@@ -172,7 +172,8 @@
                   {%- if 'position_handle' == column.type -%}
                     <span class="visually-hidden">{{ 'Move'|trans({}, 'Admin.Actions') }}</span>
                   {%- elseif 'bulk_action' == column.type -%}
-                    {%- if 'list' == state -%}
+                    {#- Without a bulk action the employee may use, the column only holds Clear filters' cell -#}
+                    {%- if 'list' == state and this.hasBulkActions -%}
                       <twig:ui:Check
                         :label="'Select all %count% rows on this page'|trans({'%count%': rowCount}, 'Admin.Global')"
                         hideLabel

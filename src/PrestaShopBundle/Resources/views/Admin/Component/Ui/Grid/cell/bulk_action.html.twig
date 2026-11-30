@@ -3,9 +3,10 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
 {#- A row's check, in the filter form so a bulk action sends it ({id}_{column}[] as the old grids); named with the row's
-    header ("Select 1024"). None on a row that cannot be picked (disabled_field, disableBulkCheckbox) -#}
+    header ("Select 1024"). None on a row that cannot be picked (disabled_field, disableBulkCheckbox), nor when the employee
+    may use no bulk action -#}
 {%- set disabled = (column.options.disabled_field is not empty and record[column.options.disabled_field]) or (record.disableBulkCheckbox ?? false) -%}
-{%- if not disabled -%}
+{%- if not disabled and component.hasBulkActions -%}
   {%- set value = record[column.options.bulk_field] -%}
   <twig:ui:Check
     :label="'Select'|trans({}, 'Admin.Actions')"

@@ -73,6 +73,9 @@ final class Grid
     /** Level of the title: the page's h1 is the page head's */
     public int $headingLevel = 2;
 
+    /** Set by postMount: whether the employee may use a bulk action */
+    private bool $bulkActions = true;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly UrlGeneratorInterface $router,
@@ -155,17 +158,17 @@ final class Grid
     #[PostMount]
     /**
      * Columns with nothing the employee may use are left out: the checks without a bulk action, the row actions when
-     * every one is refused (unless its filter cell holds Filter, which ends the filter row), the handles when the rows
-     * may not move
+     * every one is refused, the handles when the rows may not move. With a filter row, the checks' and the actions'
+     * columns stay, empty: their filter cells hold Clear filters and Filter, at the same place whatever the rights
      */
     public function postMount(): void
     {
-        $withBulk = [] !== $this->getBulkItems();
+        $this->bulkActions = [] !== $this->getBulkItems();
         $canMove = $this->canMove();
         $search = $this->getSearchAndReset()?->vars['name'];
 
         $this->grid['columns'] = array_values(array_filter($this->grid['columns'], fn (array $column): bool => match ($column['type']) {
-            'bulk_action' => $withBulk,
+            'bulk_action' => $this->bulkActions || null !== $search,
             'action' => $this->hasGrantedRowAction($column) || in_array($search, $this->grid['column_filters'][$column['id']] ?? [], true),
             'position_handle' => $canMove,
             default => true,
@@ -739,6 +742,14 @@ final class Grid
     public function canToggle(array $column): bool
     {
         return $this->access->isGranted($column['options']['route']);
+    }
+
+    /**
+     * Whether rows can be checked: the employee may use a bulk action
+     */
+    public function hasBulkActions(): bool
+    {
+        return $this->bulkActions;
     }
 
     /**

@@ -1162,7 +1162,7 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 - Closing a toast with the keyboard keeps the focus: the next toast, else where it was before, else the page's content.
 - A danger toast is read at once (`role="alert"`), the others politely.
 - On a phone, the bulk bar stays on one line: the count wraps in its own box.
-- For an employee who may not use them: the Actions column's cells are empty when every row action is refused (the column stays only when its filter cell holds Filter), no handle column when the rows may not move, no Export to SQL Manager (the query modal shows the query with Close), and no page head button leading to a page that would refuse them (Countries' Add new country without `create`).
+- For an employee who may not use them: without a bulk action the check column has no checks, and the Actions column's cells are empty when every row action is refused (both stay only with a filter row: Clear filters and Filter keep their place), no handle column when the rows may not move, no Export to SQL Manager (the query modal shows the query with Close), and no page head button leading to a page that would refuse them (Countries' Add new country without `create`).
 
 **Strings**
 - Admin.Catalog.Feature: new "Validity" (Discounts' period filter, read by screen readers).

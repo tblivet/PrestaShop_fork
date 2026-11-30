@@ -292,6 +292,16 @@ class GridTest extends TestCase
         $denied = $this->grid(['actions' => $bulk, 'columns' => $columns], [], ['admin_orders_bulk_delete']);
         $denied->postMount();
         $this->assertSame(['reference'], array_column($denied->grid['columns'], 'id'));
+        $this->assertFalse($denied->hasBulkActions());
+
+        // Kept, without checks, when the filter row needs its first cell
+        $form = new FormView();
+        $form->children['actions'] = new FormView($form);
+        $form->children['actions']->vars += ['name' => 'actions', 'block_prefixes' => ['form', 'search_and_reset']];
+        $withFilters = $this->grid(['actions' => $bulk, 'columns' => $columns, 'filter_form' => $form], [], ['admin_orders_bulk_delete']);
+        $withFilters->postMount();
+        $this->assertSame(['orders_bulk', 'reference'], array_column($withFilters->grid['columns'], 'id'));
+        $this->assertFalse($withFilters->hasBulkActions());
     }
 
     public function testNoActionsOrHandlesColumnWhenTheEmployeeMayUseNone(): void
