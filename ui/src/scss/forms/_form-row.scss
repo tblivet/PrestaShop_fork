@@ -1,0 +1,42 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:FormRow> (Admin/Component/Ui/form_row.html.twig): Bootstrap's label above its field; the field, its help and
+// its errors no wider than a readable line on a wide screen. Rows are spaced by the stack that holds them
+$component-name: ps-form-row;
+
+.#{$component-name} {
+  &__required {
+    margin-inline-start: map-get($spacers, 1);
+    font-size: $form-text-font-size;
+    font-weight: $font-weight-normal;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__control {
+    max-width: $ps-form-row-control-max-width;
+  }
+
+  // Bootstrap's form-text keeps its own top margin; the errors under it as under the field
+  &__help + .invalid-feedback {
+    margin-block-start: map-get($spacers, 1);
+  }
+
+  // Under a switch or a checkbox, its help starts under the label's text, not under the box (the box's padding, in the
+  // help's own smaller em)
+  .form-check + &__help {
+    padding-inline-start: divide($form-check-padding-start, divide($form-text-font-size, 1em));
+  }
+
+  .form-switch + &__help {
+    padding-inline-start: divide($form-switch-padding-start, divide($form-text-font-size, 1em));
+  }
+}
+
+// An employee who may only read: Bootstrap dims a disabled check's label to half; it stays as readable as the other
+// fields' labels, the disabled box says it cannot change
+.ps-form-fields:disabled .ps-check__label {
+  opacity: 1;
+}

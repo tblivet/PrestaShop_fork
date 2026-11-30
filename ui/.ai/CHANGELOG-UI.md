@@ -1169,3 +1169,26 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 
 **Old theme**
 - Nothing: the period filter's label is not shown there.
+
+## Countries: the options card on the kit — 2026-11-30
+
+`Country/index.html.twig`, `Country/Blocks/Ui/options.html.twig` (new), `CountryOptionsType`, `ui_kit_layout.html.twig`, new `<twig:ui:Card>`, `<twig:ui:FormRow>`, `<twig:ui:Form>`, Twig functions `is_route_granted()` and `ui_kit_renders_form()`.
+
+**Markup** (PS_UI_KIT=1, single shop context)
+- `#country-options` is a `section.ps-card.ps-card--outside` named by its `h2#country-options_title`, a description `p.ps-card__description` under it ("Which countries your customers can choose when they enter an address.", new string, Admin.International.Help), both above a `div.card.ps-card__box` with the rows; Save in the box's `footer.card-footer` (was a `div.card` with an `h3.card-header` and a `settings` icon); no `.form-wrapper`, no `#country-options` inner div.
+- The switch: `input[type=hidden][name="country-options[restrict_country_to_delivery]"][value=0]` then `input#country-options_restrict_country_to_delivery[type=checkbox][role=switch][value=1]` with its label beside it (were the radios `#country-options_restrict_country_to_delivery_0` and `_1` in `span.ps-switch`); its help `#country-options_restrict_country_to_delivery_help`.
+- Save: `#save-country-options-button` kept, a `<twig:ui:Button type="submit">` in the card's footer; the form `#configuration_country_options_form` holds the card; the form `#configuration_country_options_form` is `submit-once`.
+- Kit pages' `form_row` (the change zone and change order status modals): a `div.ps-form-row`, the label `label.form-label.ps-form-row__label#{id}_label` above `div.ps-form-row__control` (was Bootstrap 5's `div.mb-3`).
+
+**Behaviour**
+- An employee without the save route's rights sees the value, disabled, and "You can view these settings but not change them." instead of Save.
+- In a multistore context the card keeps its old markup (its multistore controls are not on the kit yet).
+- Every kit page: its blocks (`.ps-layout__page`, KPIs, grid, forms) are 2rem apart (were 1.5rem, as under the page head).
+
+**Strings**
+- Admin.International.Feature: "Restrict country selections in front office to those covered by active carriers" (Admin.International.Help) → "Only offer countries your carriers deliver to" (both themes).
+- Admin.International.Help: new "Customers see only countries covered by an active carrier in their address and at checkout." (both themes).
+- Admin.Notifications.Info: new "You can view these settings but not change them."
+
+**Old theme**
+- The new label and help show there too; nothing else changes.

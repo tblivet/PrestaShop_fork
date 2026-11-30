@@ -2,7 +2,9 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{# Form theme of the /ui kit pages, which render widgets one by one rather than with form_row #}
+{# Form theme of the /ui kit pages (DECISIONS.md #25): each block maps a field to a kit component. A row is a
+ # <twig:ui:FormRow>, a whole form's rows a stack (<twig:ui:Form>, a settings card); pages may still render widgets one
+ # by one (a grid's filters) #}
 {% extends 'bootstrap_5_layout.html.twig' %}
 
 {# Kit forms report their own errors, never the browser's bubbles (DECISIONS.md #30): ui/src/js/components/form-validation.ts
@@ -28,30 +30,106 @@
   ></div>
 {%- endblock client_error_slot -%}
 
-{# Links the help and the errors to their field, and marks it invalid for screen readers #}
-{%- block widget_attributes -%}
+{# The ids that describe a field: the ones it was given, its help, its errors; widget_attributes and switch_widget use it #}
+{%- block described_by -%}
   {%- set describedBy = (attr['aria-describedby'] ?? '')|split(' ')|filter(describedById => describedById is not empty) -%}
   {%- if help is not empty and (id ~ '_help') not in describedBy -%}
     {%- set describedBy = describedBy|merge([id ~ '_help']) -%}
   {%- endif -%}
   {%- if errors|length > 0 -%}
     {%- set describedBy = describedBy|merge([id ~ '_error']) -%}
+  {%- endif -%}
+  {{- describedBy|join(' ') -}}
+{%- endblock described_by -%}
+
+{# A field's label text, as Symfony's form_label gives it: its label_format or its name when it has none #}
+{%- block field_label_text -%}
+  {%- if label is empty -%}
+    {%- set label = label_format is not empty ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize -%}
+  {%- endif -%}
+  {{- translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) -}}
+{%- endblock field_label_text -%}
+
+{# Links the help and the errors to their field, and marks it invalid for screen readers #}
+{%- block widget_attributes -%}
+  {%- set describedBy = block('described_by')|trim -%}
+  {%- if errors|length > 0 -%}
     {%- set attr = attr|merge({'aria-invalid': 'true'}) -%}
   {%- endif -%}
   {%- if describedBy is not empty -%}
-    {%- set attr = attr|merge({'aria-describedby': describedBy|join(' ')}) -%}
+    {%- set attr = attr|merge({'aria-describedby': describedBy}) -%}
   {%- endif -%}
   {{- parent() -}}
 {%- endblock widget_attributes -%}
+
+{# A whole form (form_widget(form)): its errors, then its rows one under the other. ps_read_only (the employee may not
+ # save it, DECISIONS.md #51): the rows in a disabled fieldset, readable, nothing changeable or sent. A compound field
+ # inside keeps Symfony's container #}
+{%- block form_widget_compound -%}
+  {%- if form is rootform -%}
+    {%- set rows -%}
+      {{- form_errors(form) -}}
+      {{- block('form_rows') -}}
+      {{- form_rest(form) -}}
+    {%- endset -%}
+    {%- if ps_read_only ?? false -%}
+      <fieldset class="ps-form-fields" disabled><twig:ui:Layout:Stack>{{ rows }}</twig:ui:Layout:Stack></fieldset>
+    {%- else -%}
+      <twig:ui:Layout:Stack>{{ rows }}</twig:ui:Layout:Stack>
+    {%- endif -%}
+  {%- else -%}
+    {{- parent() -}}
+  {%- endif -%}
+{%- endblock form_widget_compound -%}
+
+{# A field's row: its label above it, then its help and its errors (<twig:ui:FormRow>). A switch carries its own label,
+ # beside it #}
+{%- block form_row -%}
+  {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
+  {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
+  <twig:ui:FormRow :label="rowLabel" :inputId="id" :required="required" {{ ...rowAttr }}>
+    {{- form_widget(form) -}}
+    {{- form_help(form) -}}
+    {{- form_errors(form) -}}
+  </twig:ui:FormRow>
+{%- endblock form_row -%}
+
+{# Bootstrap's form-text, linked to its field by described_by #}
+{%- block form_help -%}
+  {%- if help is not empty -%}
+    <div id="{{ id }}_help" class="form-text ps-form-row__help">{{- block('form_help_content') -}}</div>
+  {%- endif -%}
+{%- endblock form_help -%}
+
+{# A SwitchType: one Bootstrap switch with its label beside it (<twig:ui:Check type="switch">), posting the same name and
+ # values as the old Yes and No radios: a hidden off value first, that the switch's on value replaces when it is on
+ # (the server keeps the last one). Both are disabled together #}
+{%- block switch_widget -%}
+  {%- set offChoice = choices|filter(choice => choice.data is same as(false))|first -%}
+  {%- set onChoice = choices|filter(choice => choice.data is same as(true))|first -%}
+  {%- set isDisabled = disabled or (attr.disabled ?? false) -%}
+  {%- set describedBy = block('described_by')|trim -%}
+  {%- set inputAttr = attr|filter((value, name) => (name starts with 'data-' or name starts with 'aria-') and name != 'aria-describedby')
+    |merge(describedBy is not empty ? {'aria-describedby': describedBy} : {})
+    |merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) -%}
+  <input type="hidden" name="{{ full_name }}" value="{{ offChoice.value }}"{{ isDisabled ? ' disabled' }}>
+  <twig:ui:Check
+    type="switch"
+    :id="id"
+    :name="full_name"
+    :value="onChoice.value"
+    :checked="onChoice is selectedchoice(value)"
+    :disabled="isDisabled"
+    :label="label is same as(false) ? name|humanize : block('field_label_text')|trim"
+    {{ ...inputAttr }}
+  />
+{%- endblock switch_widget -%}
 
 {# Every password field gets the show/hide button (DECISIONS.md #25: the block maps the field to a kit component) #}
 {%- block password_widget -%}
   {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_client_error')|trim}) -%}
   {%- set input -%}{{- parent() -}}{%- endset -%}
-  {%- set fieldLabel = null -%}
-  {%- if label is not same as(false) -%}
-    {%- set fieldLabel = label is empty ? name|humanize : (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain)) -%}
-  {%- endif -%}
+  {%- set fieldLabel = label is same as(false) ? null : block('field_label_text')|trim -%}
   <twig:ui:PasswordField :inputId="id" :label="fieldLabel">{{ input }}</twig:ui:PasswordField>
   {#- After the group, not in it: the kit shows it through .input-group:has(> [aria-invalid]) ~ .invalid-feedback -#}
   {{- block('client_error_slot') -}}
@@ -155,7 +233,8 @@
       </div>
     {%- endfor -%}
     {%- if extra is defined and extra -%}
-      {{- form_row(extra) -}}
+      {{- form_widget(extra) -}}
+      {{- form_errors(extra) -}}
     {%- endif -%}
   </fieldset>
 {%- endblock ps_filter_range -%}

@@ -29,10 +29,8 @@ class CountryOptionsType extends TranslatorAwareType
         $builder->add('restrict_country_to_delivery', SwitchType::class, [
             'required' => false,
             'multistore_configuration_key' => 'PS_RESTRICT_DELIVERED_COUNTRIES',
-            'label' => $this->trans(
-                'Restrict country selections in front office to those covered by active carriers',
-                'Admin.International.Help'
-            ),
+            'label' => $this->trans('Only offer countries your carriers deliver to', 'Admin.International.Feature'),
+            'help' => $this->trans('Customers see only countries covered by an active carrier in their address and at checkout.', 'Admin.International.Help'),
         ]);
     }
 

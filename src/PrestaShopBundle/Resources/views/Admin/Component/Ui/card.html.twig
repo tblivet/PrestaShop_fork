@@ -1,0 +1,36 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Bootstrap's card as a section: its header holds the title, a heading, its description, then its actions (never inside
+    the heading); the body, the content block; the footer, its action bar, only when its block is filled. With an id,
+    the title names the section. layout="outside": the header above the card (body and footer), on the page
+    (components/_card.scss). Without a title, a plain box with no header -#}
+{%- set actions -%}{%- block actions %}{% endblock -%}{%- endset -%}
+{%- set footer -%}{%- block footer %}{% endblock -%}{%- endset -%}
+{%- set cardId = attributes.all.id ?? null -%}
+{%- set element = title is null ? 'div' : 'section' -%}
+{%- set outside = layout == 'outside' -%}
+{%- set classes = outside ? 'ps-card ps-card--outside' : 'card ps-card' -%}
+
+<{{ element }}{{ attributes.defaults({class: classes}|merge(cardId and title is not null ? {'aria-labelledby': cardId ~ '_title'} : {})) }}>
+  {%- if title is not null -%}
+  <header class="{{ outside ? '' : 'card-header ' }}ps-card__header">
+    <h{{ headingLevel }}{% if cardId %} id="{{ cardId }}_title"{% endif %} class="ps-card__title">{{ title }}</h{{ headingLevel }}>
+    {%- if description is not null -%}
+      <p class="ps-card__description">{{ description }}</p>
+    {%- endif -%}
+    {%- if actions|trim is not empty -%}
+      <div class="ps-card__actions">{{ actions }}</div>
+    {%- endif -%}
+  </header>
+  {%- endif -%}
+  {%- if outside %}<div class="card ps-card__box">{% endif -%}
+  <div class="card-body ps-card__body">
+    {%- block content %}{% endblock -%}
+  </div>
+  {%- if footer|trim is not empty -%}
+    <footer class="card-footer ps-card__footer">{{ footer }}</footer>
+  {%- endif -%}
+  {%- if outside %}</div>{% endif -%}
+</{{ element }}>

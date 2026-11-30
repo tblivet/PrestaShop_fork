@@ -19,3 +19,68 @@ $card-variants: (
     --#{$prefix}card-border-color: #{$value};
   }
 }
+
+// <twig:ui:Card> (Admin/Component/Ui/card.html.twig): Bootstrap's card as a section; its header holds the title, a
+// heading of the page, its description under it and the card's actions at its end; its footer is the card's action bar
+$component-name: ps-card;
+
+.#{$component-name} {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2);
+    align-items: center;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $ps-card-title-font-size;
+  }
+
+  &__description {
+    flex-basis: 100%;
+    order: 1;
+    max-width: $ps-form-row-control-max-width;
+    margin: 0;
+    font-size: $form-text-font-size;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__actions {
+    margin-inline-start: auto;
+  }
+
+  // The action bar: its buttons get as much room as the body's content
+  &__footer {
+    padding-block: $card-spacer-y;
+  }
+
+  // layout="outside" (a settings form): the title and its description above the card (body and footer), on the page
+  &--outside {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+
+    .#{$component-name}__header {
+      flex-direction: column;
+      gap: map-get($spacers, 1);
+      align-items: flex-start;
+    }
+
+    .#{$component-name}__description {
+      flex-basis: auto;
+      order: 0;
+    }
+
+    .#{$component-name}__actions {
+      margin-inline-start: 0;
+    }
+  }
+}
+
+// A line of text in the footer instead of its buttons (a settings card the employee may only read)
+.#{$component-name}__note {
+  margin: 0;
+  font-size: $form-text-font-size;
+  color: var(--#{$prefix}secondary-color);
+}

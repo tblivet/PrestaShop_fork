@@ -1,0 +1,10 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The form in the kit theme, sent to its route once; the token and any field not rendered at its end -#}
+{%- form_theme form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' -%}
+{%- set formAttr = attributes.all|merge({'data-ps-action': ((attributes.all['data-ps-action'] ?? '') ~ ' submit-once')|trim}) -%}
+{{- form_start(form, {action: path(route, routeParams), attr: formAttr}) -}}
+  {%- block content %}{% endblock -%}
+{{- form_end(form) -}}
