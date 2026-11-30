@@ -35,6 +35,8 @@ export default {
   gridResults: '[data-ps-ref="grid-results"]',
   gridRowLink: '[data-ps-action~="grid-row-link"]',
   gridClickableCell: '[data-ps-ref~="grid-clickable-cell"]',
+  // In a clickable cell, a click on one of these does not follow the row's link
+  gridRowControl: 'a, button, input, select, textarea, label, [tabindex]',
   gridPreview: '[data-ps-action~="grid-preview"]',
   gridToggle: '[data-ps-action~="grid-toggle"]',
   // The cell of a toggle column: its spinner while the switch saves
@@ -54,12 +56,17 @@ export default {
   confirmCancel: '[data-ps-ref="confirm-cancel"]',
   // A <twig:ui:Modal>'s title, a script can rename it
   modalTitle: '[data-ps-ref="modal-title"]',
-  // The page's live region (<twig:ui:Announcer>, announcer.ts)
+  // The page's live regions (<twig:ui:Announcer>, announcer.ts): polite, and the alert for errors
   announcer: '[data-ps-target="announcer"]',
+  announcerStatus: '[data-ps-ref="announcer-status"]',
+  announcerAlert: '[data-ps-ref="announcer-alert"]',
   // The page's <twig:ui:ToastStack>, its template of each type and a toast's message (toast.ts)
   toastStack: '[data-ps-target="toast-stack"]',
   toastTemplate: '[data-ps-ref="toast-template"]',
   toastMessage: '[data-ps-ref="toast-message"]',
+  toastClose: '[data-ps-ref="toast-close"]',
+  // The page's content, where the focus goes when what had it goes away
+  mainContent: '[data-ps-target="main-content"]',
   flashAlert: '[data-ps-ref="flash-alert"]',
   // A form-level error (ui_kit_layout.html.twig, form_errors): an expired token, a constraint on the whole form
   formError: '[data-ps-ref="form-error"]',

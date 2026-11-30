@@ -3,7 +3,7 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // The markup <twig:ui:Announcer> renders (announcer.html.twig) and its Twig call, for the Announcer story and the
-// region the Storybook preview keeps in every story, as the kit layouts do in every page
+// regions the Storybook preview keeps in every story, as the kit layouts do in every page
 import { twigCall } from './twig-snippet';
 
 export const ANNOUNCER_DEFAULTS = {};
@@ -14,7 +14,9 @@ export default function announcer(attributes = {}) {
   const extra = Object.entries(rest).map(([name, value]) => ` ${name}="${value}"`).join('');
 
   return {
-    html: `<div class="${classes}" role="status" aria-atomic="true" data-ps-target="announcer"${extra}></div>`,
+    html: `<div class="${classes}" data-ps-target="announcer"${extra}>`
+      + '<div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div>'
+      + '<div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div></div>',
     twig: twigCall('ui:Announcer', attributes, ANNOUNCER_DEFAULTS),
   };
 }

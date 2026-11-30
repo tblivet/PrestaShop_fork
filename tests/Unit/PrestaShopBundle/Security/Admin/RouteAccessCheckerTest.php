@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use PrestaShopBundle\Security\Admin\RouteAccessChecker;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
@@ -45,6 +46,20 @@ class RouteAccessCheckerTest extends TestCase
 
         $this->assertTrue($checker->isGranted('admin_countries_open'));
         $this->assertTrue($checker->isGranted('admin_unknown'));
+    }
+
+    public function testAUrlIsGrantedAsTheRouteItMatches(): void
+    {
+        $authorization = $this->createMock(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(false);
+        $checker = new RouteAccessChecker(self::router(), $authorization);
+
+        $this->assertFalse($checker->isUrlGranted('/admin-dev/index.php/admin_countries_delete?_token=abc'));
+        $this->assertFalse($checker->isUrlGranted('http://shop.test/admin-dev/index.php/admin_countries_delete'));
+        $this->assertTrue($checker->isUrlGranted('/admin-dev/index.php/admin_countries_open'));
+        // No route: a legacy page, another site
+        $this->assertTrue($checker->isUrlGranted('/admin-dev/index.php?controller=AdminCountries&addcountry'));
+        $this->assertTrue($checker->isUrlGranted('https://addons.prestashop.com/'));
     }
 
     public function testNothingIsHiddenWithoutAnEmployee(): void
@@ -86,7 +101,7 @@ class RouteAccessCheckerTest extends TestCase
 
             public function getContext(): RequestContext
             {
-                return new RequestContext();
+                return new RequestContext('/admin-dev/index.php');
             }
 
             public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
@@ -96,7 +111,7 @@ class RouteAccessCheckerTest extends TestCase
 
             public function match(string $pathinfo): array
             {
-                return [];
+                return (new UrlMatcher($this->collection, $this->getContext()))->match($pathinfo);
             }
         };
     }

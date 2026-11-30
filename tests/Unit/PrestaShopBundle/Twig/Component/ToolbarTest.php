@@ -12,10 +12,13 @@ use Error;
 use PHPUnit\Framework\TestCase;
 use PrestaShop\PrestaShop\Core\Action\ActionsBarButton;
 use PrestaShop\PrestaShop\Core\Hook\HookDispatcherInterface;
+use PrestaShopBundle\Security\Admin\RouteAccessChecker;
 use PrestaShopBundle\Twig\Component\Toolbar;
 use PrestaShopBundle\Twig\Layout\MenuBuilder;
 use PrestaShopBundle\Twig\Layout\MenuLink;
 use ReflectionProperty;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Tests\Unit\PrestaShopBundle\Security\Admin\RouteAccessCheckerTest;
 
 class ToolbarTest extends TestCase
 {
@@ -99,6 +102,21 @@ class ToolbarTest extends TestCase
         $this->assertSame(['Add new', 'Import'], array_column($actions, 'label'));
         $this->assertSame('upload', $actions[1]['icon']);
         $this->assertSame(['id' => 'page-header-desc-configuration-btn-secondary import', 'class' => 'import'], $actions[1]['attr']);
+    }
+
+    public function testAButtonToAPageTheEmployeeMayNotOpenIsLeftOut(): void
+    {
+        $authorization = $this->createMock(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(false);
+        $toolbar = new Toolbar($this->createMock(HookDispatcherInterface::class), $this->createMock(MenuBuilder::class));
+        $toolbar->setRouteAccessChecker(new RouteAccessChecker(RouteAccessCheckerTest::router(), $authorization));
+        (new ReflectionProperty(Toolbar::class, 'layoutHeaderToolbarBtn'))->setValue($toolbar, [
+            'delete' => ['href' => '/admin-dev/index.php/admin_countries_delete', 'desc' => 'Delete all'],
+            'open' => ['href' => '/admin-dev/index.php/admin_countries_open', 'desc' => 'Open'],
+            'legacy' => ['href' => '/admin-dev/index.php?controller=AdminCountries', 'desc' => 'Legacy page'],
+        ]);
+
+        $this->assertSame(['Open', 'Legacy page'], array_column($toolbar->getKitActions(), 'label'));
     }
 
     public function testAModuleThatFailsLeavesTheOtherButtons(): void

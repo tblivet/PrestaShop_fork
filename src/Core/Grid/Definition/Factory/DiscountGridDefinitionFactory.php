@@ -245,6 +245,8 @@ final class DiscountGridDefinitionFactory extends AbstractGridDefinitionFactory 
             ->add(
                 (new Filter('period_filter', FilterLinkFilterType::class))
                     ->setTypeOptions([
+                        // Names the group of choices for screen readers
+                        'label' => $this->trans('Validity', [], 'Admin.Catalog.Feature'),
                         'filter_field_name' => 'period_filter',
                         'filter_field_selector' => '[data-role="period_filter-filter-field"]',
                         'default_value' => DiscountSettings::PERIOD_FILTER_ALL,

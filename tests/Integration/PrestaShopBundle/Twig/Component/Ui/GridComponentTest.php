@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 
@@ -98,6 +99,7 @@ class GridComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__toggle" type="checkbox" id="carrier_grid_active_1" role="switch" checked aria-labelledby="carrier_col_active carrier_grid_rowhead_1" data-ps-action="grid-toggle" data-ps-data-url="/improve/shipping/carriers/1/toggle-status" data-ps-data-error="The change could not be saved. Try again.">', $html);
         $this->assertStringContainsString('id="carrier_grid_is_free_2" role="switch" aria-labelledby="carrier_col_is_free carrier_grid_rowhead_2"', $html);
+        $this->assertMatchesRegularExpression('#</div>\s*<span class="spinner-border spinner-border-sm ps-grid__toggle-spinner" aria-hidden="true"></span>\s*</td>#', $html);
     }
 
     public function testSortedByPositionEachRowMovesAndDoneGoesBack(): void
@@ -152,15 +154,21 @@ class GridComponentTest extends KernelTestCase
 
     public function testAQuickFilterSubmitsItsChoiceAfterItsHiddenField(): void
     {
-        $fixture = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/order-grid.json'), true, 512, JSON_THROW_ON_ERROR);
-        $fixture['filters'][] = ['name' => 'period_filter', 'type' => 'filter_link', 'options' => ['default_value' => 'all', 'filter_options' => ['all' => 'All', 'active' => 'Active', 'expired' => 'Expired']]];
-        $html = $this->render(['filters' => $fixture['filters'], 'filter_data' => ['period_filter' => 'active']]);
+        $html = $this->renderQuickFilter(['label' => 'Validity']);
 
-        $this->assertMatchesRegularExpression('#<div class="ps-grid__quick-filters btn-group" role="group" aria-label="Period filter">\s*<input type="hidden" form="order_filter_form" name="order\[period_filter\]" value="active">#', $html);
-        $this->assertMatchesRegularExpression('#<button type="submit" form="order_filter_form" class="btn btn-outline-secondary" name="order\[period_filter\]" value="all" aria-pressed="false">\s*All\s*</button>#', $html);
-        $this->assertMatchesRegularExpression('#<button type="submit" form="order_filter_form" class="btn btn-outline-secondary active" name="order\[period_filter\]" value="active" aria-pressed="true"><svg[^>]*>.*?</svg>\s*Active\s*</button>#s', $html);
-        $this->assertSame(1, substr_count($html, 'name="order[period_filter]" value="active"') - substr_count($html, 'type="submit" form="order_filter_form" class="btn btn-outline-secondary active" name="order[period_filter]" value="active"'));
+        $this->assertMatchesRegularExpression('#<div class="ps-grid__quick-filters btn-group" role="group" aria-label="Validity">\s*<input type="hidden" form="order_filter_form" name="order\[period_filter\]" value="active">#', $html);
+        $this->assertMatchesRegularExpression('#<button class="btn btn-outline-secondary ps-button" type="submit" data-ps-data-busy-label="Loading..." form="order_filter_form" name="order\[period_filter\]" value="all" aria-pressed="false">\s*All\s*</button>#', $html);
+        $this->assertMatchesRegularExpression('#<button class="btn btn-outline-secondary ps-button active" type="submit" data-ps-data-busy-label="Loading..." form="order_filter_form" name="order\[period_filter\]" value="active" aria-pressed="true"><svg[^>]*>.*?</svg><span class="ps-button__label">Active</span></button>#s', $html);
+        $this->assertSame(1, substr_count($html, '<input type="hidden" form="order_filter_form" name="order[period_filter]" value="active">'));
         $this->assertStringNotContainsString('js-filter-link-field', $html);
+    }
+
+    public function testAQuickFilterWithoutLabelIsNamedGenerically(): void
+    {
+        $html = $this->renderQuickFilter([]);
+
+        $this->assertStringContainsString('<div class="ps-grid__quick-filters btn-group" role="group" aria-label="Filter">', $html);
+        $this->assertStringNotContainsString('Period filter', $html);
     }
 
     public function testAGridsOwnEmptyStateReplacesTheDefault(): void
@@ -543,6 +551,80 @@ class GridComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('grid-select-all', $html);
     }
 
+    public function testWithoutAnActionsColumnFilterAndClearFiltersAreOverTheTable(): void
+    {
+        $html = $this->render(['columns' => array_values(array_filter($this->columns(fn (array $column): array => $column), fn (array $column): bool => 'actions' !== $column['id'])), 'filter_data' => ['reference' => 'XKB']]);
+
+        $this->assertMatchesRegularExpression('#<div class="ps-grid__results">\s*<div class="[^"]*ps-grid__search[^"]*">\s*<button class="btn btn-outline-primary ps-button" type="submit"[^>]* form="order_filter_form" data-ps-action="grid-apply-filters">.*?Filter</span>\s*</button>\s*<button class="btn btn-link ps-button"[^>]* data-ps-action="grid-reset-filters"#s', $html);
+        $this->assertStringNotContainsString('ps-grid__filter-actions', $html);
+    }
+
+    public function testWhenTheFirstColumnHasAFilterClearFiltersIsBesideFilter(): void
+    {
+        $html = $this->render(['columns' => array_values(array_filter($this->columns(fn (array $column): array => $column), fn (array $column): bool => 'bulk_action' !== $column['type'])), 'filter_data' => ['reference' => 'XKB']]);
+
+        $this->assertStringNotContainsString('ps-grid__filter-label', $html);
+        $this->assertMatchesRegularExpression('#<div class="ps-grid__filter-actions">\s*<button class="btn btn-outline-primary btn-sm ps-button" type="submit".*?</button>\s*<button class="btn btn-outline-primary btn-sm ps-button ps-icon-button" type="button"[^>]* aria-label="Clear filters"[^>]* data-ps-action="grid-reset-filters"#s', $html);
+    }
+
+    public function testAFooterIsACardFooterUnlessEmbedded(): void
+    {
+        $this->assertMatchesRegularExpression('#<footer class="ps-grid__footer card-footer">\s*Prices include taxes.\s*</footer>#', $this->render(content: '<twig:block name="footer">Prices include taxes.</twig:block>'));
+        $this->assertMatchesRegularExpression('#<footer class="ps-grid__footer">\s*Prices include taxes.\s*</footer>#', $this->render([], ' embedded', false, content: '<twig:block name="footer">Prices include taxes.</twig:block>'));
+    }
+
+    public function testOtherAttributesGoOnTheSection(): void
+    {
+        $html = $this->render([], ' class="my-grid" data-module="orders-plus"');
+
+        $this->assertStringStartsWith('<section id="order_grid_panel" class="ps-grid card my-grid" data-ps-ref="grid" data-ps-data-grid-id="order" aria-labelledby="order_grid_results" data-module="orders-plus">', $html);
+    }
+
+    /**
+     * @dataProvider pagesWithTheirOwnEmptyState
+     */
+    public function testAPagesOwnEmptyStateSaysWhatToDoFirst(string $id, string $title, string $action): void
+    {
+        $html = $this->render(['id' => $id, 'is_empty_state' => true, 'records' => [], 'records_total' => 0, 'pagination' => ['offset' => 0, 'limit' => 50]]);
+
+        $this->assertMatchesRegularExpression('#<h3 [^>]*>\s*' . preg_quote($title, '#') . '#', $html);
+        $this->assertStringContainsString($action, $html);
+        $this->assertStringNotContainsString('No records found', $html);
+    }
+
+    public static function pagesWithTheirOwnEmptyState(): iterable
+    {
+        yield 'attachments' => ['attachment', 'Upload files here', 'Add new file'];
+        yield 'credit slips' => ['credit_slip', 'Manage your credit slips', 'Learn more'];
+        yield 'customers' => ['customer', 'No customer information available yet.', 'Add new customer'];
+        yield 'discounts' => ['discount', 'No discount yet, create your first discount.', 'data-bs-target="#createDiscountModal"'];
+        yield 'products' => ['product', 'Manage your products', 'Create new product'];
+    }
+
+    public function testAnEmployeeWhoMayOnlyReadSeesNoAction(): void
+    {
+        $html = $this->renderRefusingAll('carrier-grid');
+
+        $this->assertMatchesRegularExpression('#<input class="form-check-input ps-check__input ps-grid__toggle" type="checkbox" id="carrier_grid_active_1" role="switch" checked disabled #', $html);
+        $this->assertStringNotContainsString('data-ps-ref="grid-bulk"', $html);
+        $this->assertStringNotContainsString('ps-grid__cell--bulk-action', $html);
+        // The actions column stays for Filter, at the end of the filter row; its cells are empty
+        $this->assertSame(4, substr_count($html, '<td class="ps-grid__cell ps-grid__cell--action"></td>'));
+        $this->assertStringContainsString('<div class="ps-grid__filter-actions">', $html);
+        $this->assertStringNotContainsString('ps-grid__search', $html);
+        $this->assertStringNotContainsString('ps-grid__cell--position-handle', $html);
+        $this->assertStringNotContainsString('data-ps-action="grid-move"', $html);
+        $this->assertStringNotContainsString('Rearrange', $html);
+    }
+
+    public function testAStatusTheEmployeeMayNotChangeIsABadge(): void
+    {
+        $html = $this->renderRefusingAll();
+
+        $this->assertStringNotContainsString('ps-grid__choice', $html);
+        $this->assertMatchesRegularExpression('#ps-grid__badge[^"]*" style="--ps-grid-badge-color: \#3498D8"><span class="visually-hidden">Status: </span>Payment accepted#', $html);
+    }
+
     /**
      * The fixture's columns, changed
      */
@@ -551,6 +633,39 @@ class GridComponentTest extends KernelTestCase
         $fixture = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/' . $name . '.json'), true, 512, JSON_THROW_ON_ERROR);
 
         return array_map($change, $fixture['columns']);
+    }
+
+    public function testWithoutTheSqlManagerTheQueryIsOnlyShown(): void
+    {
+        $html = $this->renderRefusingAll();
+
+        $this->assertStringContainsString('id="order_grid_common_show_query_modal"', $html);
+        $this->assertStringNotContainsString('Export to SQL Manager', $html);
+        $this->assertMatchesRegularExpression('#<button class="btn btn-outline-secondary ps-button" type="button"[^>]* data-bs-dismiss="modal">Close</button>#', $html);
+    }
+
+    /**
+     * The grid as an employee refused every action sees it
+     */
+    private function renderRefusingAll(string $fixture = 'order-grid'): string
+    {
+        self::bootKernel();
+        $refuseAll = $this->createMock(AuthorizationCheckerInterface::class);
+        $refuseAll->method('isGranted')->willReturn(false);
+        static::getContainer()->set('security.authorization_checker', $refuseAll);
+
+        return $this->render([], '', false, $fixture);
+    }
+
+    /**
+     * @param array<string, mixed> $options the quick filter's extra options
+     */
+    private function renderQuickFilter(array $options): string
+    {
+        $fixture = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/order-grid.json'), true, 512, JSON_THROW_ON_ERROR);
+        $fixture['filters'][] = ['name' => 'period_filter', 'type' => 'filter_link', 'options' => $options + ['default_value' => 'all', 'filter_options' => ['all' => 'All', 'active' => 'Active', 'expired' => 'Expired']]];
+
+        return $this->render(['filters' => $fixture['filters'], 'filter_data' => ['period_filter' => 'active']]);
     }
 
     private function render(array $override = [], string $props = '', bool $boot = true, string $fixture = 'order-grid', string $content = ''): string

@@ -5,18 +5,24 @@
 import selectors from '../selectors';
 
 // Tells screen readers what changed, without moving the focus, through the page's <twig:ui:Announcer> (announcer.html.twig,
-// placed by the kit layouts): a polite status, for progress and results. A blocking error is a visible danger alert instead.
+// placed by the kit layouts): a polite status, for progress and results, or, urgent, an alert read at once, for an error.
+// A blocking error is a visible danger alert as well.
 
-const region = (): Element => {
+export interface AnnounceOptions {
+  // An error: read at once, interrupting what the screen reader says
+  urgent?: boolean;
+}
+
+const regions = (): Element => {
   let element = document.querySelector(selectors.announcer);
 
-  // A page without a kit layout: a region added now may miss this first message, the next ones are announced
+  // A page without a kit layout: regions added now may miss this first message, the next ones are announced
   if (!element) {
     element = document.createElement('div');
     element.className = 'visually-hidden';
-    element.setAttribute('role', 'status');
-    element.setAttribute('aria-atomic', 'true');
     element.setAttribute('data-ps-target', 'announcer');
+    element.innerHTML = '<div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div>'
+      + '<div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div>';
     document.body.append(element);
   }
 
@@ -26,9 +32,12 @@ const region = (): Element => {
 /**
  * @param {string} message translated text, read once
  */
-export const announce = (message: string): void => {
-  const element = region();
+export const announce = (message: string, { urgent = false }: AnnounceOptions = {}): void => {
+  const element = regions().querySelector(urgent ? selectors.announcerAlert : selectors.announcerStatus);
 
+  if (!element) {
+    return;
+  }
   // Emptied, then filled on the next frame: the same message twice in a row is read again
   element.textContent = '';
   requestAnimationFrame(() => {
@@ -37,11 +46,11 @@ export const announce = (message: string): void => {
 };
 
 // For scripts outside the kit bundle (new-theme pages, modules):
-// document.dispatchEvent(new CustomEvent('ps:announce', {detail: {message}}))
+// document.dispatchEvent(new CustomEvent('ps:announce', {detail: {message, urgent}}))
 export default function initAnnouncer(): void {
   document.addEventListener('ps:announce', (event) => {
     if (event instanceof CustomEvent && typeof event.detail?.message === 'string') {
-      announce(event.detail.message);
+      announce(event.detail.message, { urgent: event.detail.urgent === true });
     }
   });
 }

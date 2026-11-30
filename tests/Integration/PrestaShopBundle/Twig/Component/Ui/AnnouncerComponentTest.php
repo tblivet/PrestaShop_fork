@@ -24,10 +24,10 @@ class AnnouncerComponentTest extends KernelTestCase
         $this->twig = static::getContainer()->get('twig');
     }
 
-    public function testRendersAnEmptyPoliteRegion(): void
+    public function testRendersAnEmptyStatusAndAlert(): void
     {
         $this->assertSame(
-            '<div class="visually-hidden" role="status" aria-atomic="true" data-ps-target="announcer"></div>',
+            '<div class="visually-hidden" data-ps-target="announcer"><div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div><div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div></div>',
             trim($this->render('<twig:ui:Announcer/>'))
         );
     }
@@ -35,7 +35,7 @@ class AnnouncerComponentTest extends KernelTestCase
     public function testPassesAttributesThrough(): void
     {
         $this->assertSame(
-            '<div class="visually-hidden" role="status" aria-atomic="true" data-ps-target="announcer" id="page-announcer"></div>',
+            '<div class="visually-hidden" data-ps-target="announcer" id="page-announcer"><div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div><div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div></div>',
             trim($this->render('<twig:ui:Announcer id="page-announcer"/>'))
         );
     }

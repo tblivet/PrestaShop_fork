@@ -27,7 +27,7 @@ docker exec -u www-data -w /var/www/html <prestashop container> php ui/.ai/bin/s
 | `customers` | Full customer listing, pagination, filters, active/inactive mix | `--count` (1000) |
 | `products` | Full catalog listing, stock 0, inactive products | `--count` (200) |
 | `long-names` | Long customer and product names, huge price, long shop name (header, back link) | |
-| `limited-employee` | An employee who can only read Dashboard, Orders and Customers: hidden menus, denied pages | credentials in `var/ui-seed/limited-employee.json` |
+| `limited-employee` | An employee who can only read Dashboard, Orders, Customers and Countries: hidden menus, denied pages | credentials in `var/ui-seed/limited-employee.json` |
 | `employee-language` | The back office in another installed language (long translations, untranslated strings) | `--iso` (fr) |
 | `multistore` | Multistore on with a second shop: shop selector, per-shop fields (experimental: no copied data) | |
 

@@ -1,87 +1,222 @@
 {
   "component": "Grid",
   "date": "2026-11-27",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/grid-review-2/index.html",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/grid-review-3/index.html",
   "tests": {
     "unit": "pass",
     "integration": "pass",
     "storyMarkup": "pass"
   },
   "cases": {
-    "total": 22,
-    "captured": 22,
+    "total": 21,
+    "captured": 21,
     "skipped": [
-      "long-text-emulate (total over 99999 for range text width)",
-      "axe on Countries back-office page (cdnjs axe-core 4.10.2)",
-      "default (sort a column, live)"
+      "default (submit-once busy state on the Bulk actions toggle)",
+      "filtered (Clear filters busy state)",
+      "nothing-yet-embedded / toggles-and-positions-embedded inside a host card"
     ]
   },
   "findings": {
-    "blocker": 1,
-    "major": 6,
-    "minor": 5,
-    "suggestion": 0
+    "blocker": 0,
+    "major": 13,
+    "minor": 25,
+    "suggestion": 1
   },
   "open": [
     {
-      "severity": "blocker",
-      "title": "A switch clicked again while its page reloads posts again: requests pile up, flashes stack, the state can end flipped back",
-      "where": "ui/src/js/components/grid-toggle.js:27-44 (Countries, Zones, Manufacturers, Suppliers, Discounts: every kit page with a toggle column)"
+      "severity": "major",
+      "title": "Discounts' quick filter group is announced by its field name, in English",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:127"
     },
     {
       "severity": "major",
-      "title": "grid-bulk.js selects a class and an id, with an inline selector string",
-      "where": "ui/src/js/components/grid-bulk.js:38,39,45"
+      "title": "After a Back from the browser history, the header menu, the quick filters and Move up/down stay busy or locked",
+      "where": "ui/src/js/components/submit-once.ts:18-19,52-57; ui/src/js/components/grid-position.ts:43-44,71"
     },
     {
       "severity": "major",
-      "title": "The `empty` block is untested and not in any story, while the WithBlocks story says it is shown",
-      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:83-97; ui/src/stories/components/Grid.stories.js:69-73"
+      "title": "The preview builds its loading and error markup in JS, with live regions created at the moment they speak",
+      "where": "ui/src/js/components/grid-preview.ts:25,46-48"
     },
     {
       "severity": "major",
-      "title": "Four cell templates with screen-reader text branches are not tested",
-      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/Grid/cell/{aliases,currency_name,discount_usage,employee_name_with_avatar}.html.twig"
+      "title": "The quick filter choices are raw Bootstrap buttons, not <twig:ui:Button>",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:127-136"
     },
     {
       "severity": "major",
-      "title": "The component docs and story descriptions describe the old toolbar, results summary, row actions and caption",
-      "where": "ui/src/stories/components/Grid.stories.js:36, 38, 57, 63 (and 40)"
+      "title": "The grid partial styles other blocks' classes",
+      "where": "ui/src/scss/components/_grid.scss:28,119,136,246,268-269"
     },
     {
       "severity": "major",
-      "title": "Toggle switch drops keyboard focus to <body> while it saves, with no loading look; the story hides it because its fake route answers instantly",
-      "where": "ui/src/js/components/grid-toggle.js:14-15; ui/src/stories/grid-story-chrome.js:21-24; Toggles and positions, all widths"
+      "title": "Toggle cell spinner rewrites Bootstrap's .spinner-border-sm as an ::after pseudo-element",
+      "where": "ui/src/scss/components/_grid.scss:504-526 (and Grid/cell/toggle.html.twig:7)"
     },
     {
       "severity": "major",
-      "title": "Quick filter buttons break their words mid-word at 375",
-      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:127-136; ui/src/scss/components/_buttons.scss:65; Quick filter at 375"
+      "title": "Filtered story says Clear filters sits beside Filter; it replaces the filter row's icon at the row's start",
+      "where": "ui/src/stories/components/Grid.stories.js:59"
+    },
+    {
+      "severity": "major",
+      "title": "Read-only rendering (employee without the right) is untested and has no story",
+      "where": "Grid/cell/choice.html.twig:6-10, Grid/cell/toggle.html.twig:12, Grid/cell/position_handle.html.twig:7, Grid/cell/action.html.twig:6, Grid.php:427 and :533 and :719-736"
+    },
+    {
+      "severity": "major",
+      "title": "Filter/Clear above the table, Clear beside Filter, embedded footer and extra attributes: template branches never rendered in a test",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:113-123, :219-221, :351, :52-58"
+    },
+    {
+      "severity": "major",
+      "title": "5 of the 7 page empty-state templates are never rendered in a test",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/Grid/empty/{attachment,credit_slip,customer,discount,product}.html.twig"
+    },
+    {
+      "severity": "major",
+      "title": "Toggle spinner appears beside the switch: the story's toggle columns are not centred like ToggleColumn's default",
+      "where": "ui/src/stories/fixtures/carrier-grid.json:65-89 (toggle columns without alignment); _grid.scss:507-525 (spinner on the cell); components-grid--toggles-and-positions at 1280"
+    },
+    {
+      "severity": "major",
+      "title": "Error toasts (switch that flips back, Clear filters failure) are announced through a polite role=status region",
+      "where": "ui/src/js/components/toast.ts:31 (announce(message) for every type); ui/src/js/components/announcer.ts:10-37; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/announcer.html.twig (role=status); used by grid-toggle.ts:71 and grid-filters.ts:59"
+    },
+    {
+      "severity": "major",
+      "title": "While a switch saves, its focus ring disappears (opacity 0 on the focused switch)",
+      "where": "ui/src/scss/components/_grid.scss:506-512 (&__cell--toggle [data-ps-state=\"loading\"] .ps-check { opacity: 0 })"
     },
     {
       "severity": "minor",
-      "title": "Colour badge and choice cells write a hard-coded --psk- variable",
-      "where": "Grid/cell/badge.html.twig:16; Grid/cell/choice.html.twig:17; Grid/cell/color.html.twig:6; ui/src/scss/components/_grid.scss:307,325-330"
+      "title": "Most page empty states offer Create or Import without checking the employee's rights",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/Grid/empty/product.html.twig:7-8; customer.html.twig:7; attachment.html.twig:9; supplier.html.twig:9"
     },
     {
       "severity": "minor",
-      "title": "Title and EmptyState heading share the same level when headingLevel is 6",
-      "where": "src/PrestaShopBundle/Twig/Component/Ui/Grid.php:38; grid.html.twig:88,96,279,287"
+      "title": "Untranslated fallback names for unnamed actions and icon links",
+      "where": "src/PrestaShopBundle/Twig/Component/Ui/Grid.php:760; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/Grid/cell/link_group.html.twig:12"
     },
     {
       "severity": "minor",
-      "title": "headingLevel control description says only 'the title's level'",
-      "where": "ui/src/stories/components/Grid.stories.js:48"
+      "title": "Two DECISIONS #51 gaps: the preview and Export to SQL Manager are offered without an access check",
+      "where": "src/PrestaShopBundle/Twig/Component/Ui/Grid.php:550-553,565-568,684-697"
     },
     {
       "severity": "minor",
-      "title": "Clear filters fails silently when the reset request fails",
-      "where": "ui/src/js/components/grid-filters.js:51-60; Filtered at 1280"
+      "title": "A click on a position handle leaves the whole row draggable",
+      "where": "ui/src/js/components/grid-position.ts:94-101"
     },
     {
       "severity": "minor",
-      "title": "display_name false leaves an empty grey header strip",
-      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:61-66; Hidden title, centred column at 375/768/1280"
+      "title": "Inline selector strings in the grid scripts",
+      "where": "ui/src/js/components/grid-selection.ts:19,24,62,91,107; grid-row-link.ts:18; grid-position.ts:68,96,117,126"
+    },
+    {
+      "severity": "minor",
+      "title": "Result count wording is not pluralisable and the pager threshold is a literal",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:26,31,321"
+    },
+    {
+      "severity": "minor",
+      "title": "Actions-only header fights card-header properties instead of setting its CSS variables",
+      "where": "ui/src/scss/components/_grid.scss:18-21"
+    },
+    {
+      "severity": "minor",
+      "title": "Grid sizes repeat Bootstrap's font sizes as new variables",
+      "where": "ui/src/scss/_variables.scss:529, 536; used at ui/src/scss/components/_grid.scss:161, 247, 275"
+    },
+    {
+      "severity": "minor",
+      "title": "Status choice toggle still carries its own popperConfig",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/Grid/cell/choice.html.twig:24"
+    },
+    {
+      "severity": "minor",
+      "title": "Docs Behaviour omits bulk selection, the access rule and submit-once",
+      "where": "ui/src/stories/components/Grid.stories.js:42 and :44"
+    },
+    {
+      "severity": "minor",
+      "title": "Stale comments in Grid.php and the template, and a test named after the caption",
+      "where": "Grid.php:31-32, Grid.php:70, Grid.php:713-715, grid.html.twig:5-6, GridComponentTest.php:34"
+    },
+    {
+      "severity": "minor",
+      "title": "No story or test with long text",
+      "where": "ui/src/stories/fixtures/order-grid.json, carrier-grid.json; Grid.stories.js"
+    },
+    {
+      "severity": "minor",
+      "title": "On the Docs page, the 13 grids share the same ids, so one story's controls act on another story",
+      "where": "components-grid--docs (Quick Filter story → the primary/Default canvas at the top of the page)"
+    },
+    {
+      "severity": "minor",
+      "title": "Toggles and Positions at 768: the table is 3 px too wide, so the Filter button is cut at its right edge",
+      "where": "components-grid--toggles-and-positions, canvas at 768 px"
+    },
+    {
+      "severity": "minor",
+      "title": "Bulk bar pushes the table down instead of lying over the headings, so two select-all boxes show",
+      "where": "ui/src/js/components/grid-selection.ts:61-71,109-112 (fitBar); components-grid--default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Quick filter group breaks at 375: 'Expired' wraps alone onto a full-width second row",
+      "where": "_grid.scss:133-139 (.ps-grid__quick-filters flex-wrap: wrap); components-grid--quick-filter at 375"
+    },
+    {
+      "severity": "minor",
+      "title": "Bulk actions menu: Delete selected has no divider before it, and the item without an icon is misaligned",
+      "where": "src/PrestaShopBundle/Twig/Component/Ui/Grid.php:482-520 (getBulkItems); components-grid--default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Filter row: the funnel and Clear filters cell is vertically centred while the fields sit at the top",
+      "where": "_grid.scss:233-246 (.ps-grid__filter vertical-align: top vs .ps-grid__filter-label vertical-align: middle); 375 and 768"
+    },
+    {
+      "severity": "minor",
+      "title": "An end-aligned heading runs into the next start-aligned one ('Total Status')",
+      "where": "_grid.scss heading/cell padding; components-grid--no-match at 768 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "The header band changes height depending on whether the list actions menu is present",
+      "where": "_grid.scss:13-21 (.ps-grid__header); components-grid--toggles-and-positions vs default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Preview loading row: a lone spinner at the far left edge",
+      "where": "ui/src/js/components/grid-preview.ts:24-50 and the preview row styles in _grid.scss; components-grid--default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Total column mixes small badge amounts with full-size plain amounts",
+      "where": "_grid.scss:323-335 (.ps-grid__badge, $badge-font-size 0.75em); components-grid--default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Move up / Move down drops focus to <body> and gives no feedback until the reload",
+      "where": "ui/src/js/components/grid-position.ts:68-91 (other.before(...withPreview(row)) then send(grid)); 15-46 (grid.dataset.psState = 'loading')"
+    },
+    {
+      "severity": "minor",
+      "title": "Past the last page: the heading select-all ('Select all 0 rows on this page') is offered with no rows",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:175-184 (rendered whenever state is 'list')"
+    },
+    {
+      "severity": "minor",
+      "title": "The filter row's header cell also holds the Clear filters button, so the row's name becomes 'Clear filters Filters'",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/grid.html.twig:204-211"
+    },
+    {
+      "severity": "suggestion",
+      "title": "No story shows headingLevel moving the empty states' titles",
+      "where": "components-grid--nothing-yet, --no-match, --past-the-last-page (controls disabled)"
     }
   ]
 }

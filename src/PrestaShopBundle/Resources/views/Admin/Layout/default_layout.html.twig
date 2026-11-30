@@ -129,7 +129,7 @@
 {% if ui_kit %}
   {# Centred, or the full width: a page with a grid takes it unless it sets layoutFluid (_layout.scss) #}
   {% set containerModifier = layoutFluid is defined ? (layoutFluid ? ' ps-layout__container--fluid' : ' ps-layout__container--contained') : '' %}
-  <main id="main-content" class="ps-layout__content" tabindex="-1"><div class="ps-layout__container{{ containerModifier }}">
+  <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content"><div class="ps-layout__container{{ containerModifier }}">
 {% endif %}
 
 {# Page header toolbar #}
