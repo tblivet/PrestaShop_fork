@@ -78,6 +78,11 @@ export const InThePage = withTwig(() => markup(`<div class="${stackClasses({ gap
   docs: { description: { story: 'The page\'s stack, as the kit layouts place it: each button asks it for a toast (`ps:toast`). They pile up at the bottom end of the screen, the newest last, and hide after 5 seconds, except `danger`; on a phone they take the screen\'s width.' } },
 });
 
-export const Stack = withTwig(() => toastStack(), {
+// In a <template> on the canvas: the page's stack, the preview's, stays the one toast.ts finds (on the docs page too)
+export const Stack = withTwig(() => {
+  const stack = toastStack();
+
+  return { ...stack, html: `<template>${stack.html}</template>`, rendered: stack.html };
+}, {
   docs: { description: { story: '`<twig:ui:ToastStack/>`, placed once by the kit layouts: empty on screen, a template of each type for toast.ts.' } },
 });

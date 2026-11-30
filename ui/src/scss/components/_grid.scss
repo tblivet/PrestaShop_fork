@@ -105,14 +105,17 @@ $component-name: ps-grid;
     font-weight: $font-weight-semibold;
   }
 
-  // A narrow grid (a phone): the bar on one line, the count smaller, the gaps closer and Clear selection as its cross
-  // alone, its label kept for screen readers (Button's label, _buttons.scss)
+  // A narrow grid (a phone): the bar on one line, the count smaller and wrapping in its own box when a translation is
+  // long, the gaps closer and Clear selection as its cross alone, its label kept for screen readers (Button's label,
+  // _buttons.scss)
   @container #{$component-name}-area (max-width: #{$ps-grid-bulk-narrow-max-width}) {
     &__bulk {
+      flex-wrap: nowrap;
       gap: map-get($spacers, 2);
     }
 
     &__selection {
+      min-width: 0;
       font-size: $font-size-sm;
     }
 
@@ -501,27 +504,24 @@ $component-name: ps-grid;
     white-space: nowrap;
   }
 
-  // A toggle cell while its switch saves (grid-toggle.ts): Bootstrap's small spinner in the middle of the cell, over the
-  // switch, which stays focusable and named but is not shown
+  // A toggle cell while its switch saves (grid-toggle.ts): its spinner in the middle of the cell, over the switch, which
+  // stays focusable and named but is not shown (not hidden: it keeps the keyboard focus)
   &__cell--toggle {
     position: relative;
 
-    // Not hidden: it keeps the keyboard focus
     &[data-ps-state="loading"] .ps-check {
       opacity: 0;
     }
+  }
 
-    &[data-ps-state="loading"]::after {
-      position: absolute;
-      inset: 0;
-      width: $spinner-width-sm;
-      height: $spinner-height-sm;
-      margin: auto;
-      content: "";
-      border: $spinner-border-width-sm solid currentcolor;
-      border-inline-end-color: transparent;
-      border-radius: 50%;
-      animation: $spinner-animation-speed linear infinite spinner-border;
+  &__toggle-spinner {
+    position: absolute;
+    inset: 0;
+    display: none;
+    margin: auto;
+
+    .#{$component-name}__cell--toggle[data-ps-state="loading"] & {
+      display: block;
     }
   }
 

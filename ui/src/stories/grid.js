@@ -253,7 +253,7 @@ const cell = (grid, column, record, rowHeaderId) => {
         'data-ps-action': 'grid-toggle',
         'data-ps-data-url': options.url.replace(/\{(\w+)\}/g, (match, field) => record[field]),
         'data-ps-data-error': 'The change could not be saved. Try again.',
-      }).html;
+      }).html + '<span class="spinner-border spinner-border-sm ps-grid__toggle-spinner" aria-hidden="true"></span>';
     }
     case 'position':
       return escape(Number(record[options.position_field]) + (options.display_offset ?? 1));
@@ -373,14 +373,14 @@ const bulkItems = (fixture) => (fixture.bulk_actions ?? []).map((action) => {
   };
 });
 
-// A <twig:ui:Button> of the grid: Search, Clear filters
+// A <twig:ui:Button> of the grid: Search, Clear filters, a quick filter's choice
 const button = ({
-  label, variant, size = null, type = 'button', icon = null, attributes = {},
+  label, variant, size = null, type = 'button', icon = null, className = null, attributes = {},
 }) => {
   const extra = Object.entries(attributes).map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
   const content = icon ? `${uiIcon(icon, { size: 'lg' })}<span class="ps-button__label">${label}</span>` : label;
 
-  return `<button class="btn btn-${variant}${size ? ` btn-${size}` : ''} ps-button" type="${type}" data-ps-data-busy-label="Loading..."${extra}>${content}</button>`;
+  return `<button class="btn btn-${variant}${size ? ` btn-${size}` : ''} ps-button${className ? ` ${className}` : ''}" type="${type}" data-ps-data-busy-label="Loading..."${extra}>${content}</button>`;
 };
 
 /**
@@ -460,13 +460,23 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
     const quick = fixture.filters.filter((filter) => filter.type === 'filter_link').map((filter) => {
       const name = `${id}[${filter.name}]`;
       const current = String(fixture.filter_data[filter.name] ?? filter.options.default_value ?? '');
-      const label = filter.name.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
+      // Its label, else a generic one, never its field name
+      const label = escape(filter.options.label || 'Filter');
 
       return `<div class="ps-grid__quick-filters btn-group" role="group" aria-label="${label}"><input type="hidden" form="${id}_filter_form" name="${name}" value="${current}">`
         + Object.entries(filter.options.filter_options).map(([value, text]) => {
           const pressed = value === current;
 
-          return `<button type="submit" form="${id}_filter_form" class="btn btn-outline-secondary${pressed ? ' active' : ''}" name="${name}" value="${value}" aria-pressed="${pressed}">${pressed ? uiIcon(checkIcon) : ''}${escape(text)}</button>`;
+          return button({
+            label: escape(text),
+            variant: 'outline-secondary',
+            type: 'submit',
+            icon: pressed ? checkIcon : null,
+            className: pressed ? 'active' : null,
+            attributes: {
+              form: `${id}_filter_form`, name, value, 'aria-pressed': String(pressed),
+            },
+          });
         }).join('')
         + '</div>';
     }).join('');

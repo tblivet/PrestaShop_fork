@@ -30,7 +30,7 @@ export default function toast({ type = 'success', autohide = true, delay = 5000,
     html: `<div class="${classes}" data-bs-autohide="${hides}" data-bs-delay="${delay}" data-ps-ref="toast"${extra}>
       ${uiIcon(ALERT_ICONS[STATUS_ICONS[type]], { size: 'lg', class: 'ps-toast__icon', label: STATUS_LABELS[type] })}
       <div class="toast-body ps-toast__message" data-ps-ref="toast-message">${content}</div>
-      <button type="button" class="btn-close ps-toast__close" data-bs-dismiss="toast" aria-label="Close"></button>
+      <button type="button" class="btn-close ps-toast__close" data-bs-dismiss="toast" data-ps-ref="toast-close" aria-label="Close"></button>
     </div>`,
     twig: twigCall('ui:Toast', { type, autohide, delay, ...attributes }, TOAST_DEFAULTS, content ? [markup(content)] : []),
   };

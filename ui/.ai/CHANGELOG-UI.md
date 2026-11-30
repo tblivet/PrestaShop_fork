@@ -1146,3 +1146,26 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 
 **Old theme**
 - Nothing.
+
+## Grid, toasts and Announcer: review fixes — 2026-11-30
+
+`grid.html.twig`, `Grid/cell/toggle.html.twig`, `announcer.html.twig`, `toast.html.twig`, `default_layout.html.twig`, `DiscountGridDefinitionFactory`, `toast.ts`, `announcer.ts`, `grid-row-link.ts`.
+
+**Markup**
+- `<twig:ui:Announcer>`: a `div.visually-hidden[data-ps-target=announcer]` holding `[role=status][data-ps-ref=announcer-status]` and `[role=alert][data-ps-ref=announcer-alert]` (was one `role="status"` div).
+- A toast's close button: `data-ps-ref="toast-close"`. The back office `<main>`: `data-ps-target="main-content"`.
+- A quick filter's choices are `<twig:ui:Button>` (`ps-button`, the label in `ps-button__label` beside the check); the group is named by the filter's label, else "Filter" (was the field name, "Period filter").
+- A toggle cell holds Bootstrap's spinner, `span.spinner-border.spinner-border-sm.ps-grid__toggle-spinner[aria-hidden]`, shown while it saves (was a `::after`).
+
+**Behaviour**
+- A click on a clickable row opens it again (the page's `<main tabindex="-1">` was taken for a control of the cell).
+- Closing a toast with the keyboard keeps the focus: the next toast, else where it was before, else the page's content.
+- A danger toast is read at once (`role="alert"`), the others politely.
+- On a phone, the bulk bar stays on one line: the count wraps in its own box.
+- For an employee who may not use them: the Actions column's cells are empty when every row action is refused (the column stays only when its filter cell holds Filter), no handle column when the rows may not move, no Export to SQL Manager (the query modal shows the query with Close), and no page head button leading to a page that would refuse them (Countries' Add new country without `create`).
+
+**Strings**
+- Admin.Catalog.Feature: new "Validity" (Discounts' period filter, read by screen readers).
+
+**Old theme**
+- Nothing: the period filter's label is not shown there.

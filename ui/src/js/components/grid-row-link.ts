@@ -9,14 +9,13 @@ import selectors from '../selectors';
 // text selection or a drag. The keyboard has the action's own link, so the row is not focusable.
 
 const followed = (event: MouseEvent): string | null | undefined => {
-  const cell = event.target instanceof Element ? event.target.closest(selectors.gridClickableCell) : null;
+  const target = event.target instanceof Element ? event.target : null;
+  const cell = target?.closest(selectors.gridClickableCell);
   const row = cell?.closest<HTMLElement>(selectors.gridRowLink);
+  // A control of the cell only: higher up, the page's <main tabindex="-1"> is not one
+  const control = target?.closest(selectors.gridRowControl);
 
-  if (
-    !row ||
-    !(event.target instanceof Element) ||
-    event.target.closest('a, button, input, select, textarea, label, [tabindex]')
-  ) {
+  if (!row || (control && cell?.contains(control))) {
     return null;
   }
   if (String(window.getSelection() ?? '') !== '') {

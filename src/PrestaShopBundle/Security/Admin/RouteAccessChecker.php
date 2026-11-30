@@ -12,6 +12,7 @@ use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use ReflectionClass;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
@@ -35,6 +36,27 @@ final class RouteAccessChecker
     public function isGranted(string $routeName): bool
     {
         return $this->granted[$routeName] ??= $this->check($routeName);
+    }
+
+    /**
+     * Whether the employee may open a back office URL (a toolbar button's href): the route it matches, read as above.
+     * A URL that matches no route (a legacy page, another site) is granted.
+     */
+    public function isUrlGranted(string $url): bool
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $baseUrl = $this->router->getContext()->getBaseUrl();
+        if ('' !== $baseUrl && str_starts_with($path, $baseUrl)) {
+            $path = substr($path, strlen($baseUrl));
+        }
+
+        try {
+            $routeName = $this->router->match('' === $path ? '/' : $path)['_route'] ?? null;
+        } catch (RoutingException) {
+            return true;
+        }
+
+        return !is_string($routeName) || $this->isGranted($routeName);
     }
 
     private function check(string $routeName): bool

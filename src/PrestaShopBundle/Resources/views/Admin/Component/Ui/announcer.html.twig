@@ -2,5 +2,9 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
-{#- Empty until a script calls announce(): a status, polite, read as a whole -#}
-<div{{ attributes.defaults({class: 'visually-hidden', role: 'status', 'aria-atomic': 'true', 'data-ps-target': 'announcer'}) }}></div>
+{#- Empty until a script calls announce(): a polite status for results and progress, an alert for errors, each read as a
+    whole -#}
+<div{{ attributes.defaults({class: 'visually-hidden', 'data-ps-target': 'announcer'}) }}>
+  {{- '<div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div>' -}}
+  {{- '<div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div>' -}}
+</div>

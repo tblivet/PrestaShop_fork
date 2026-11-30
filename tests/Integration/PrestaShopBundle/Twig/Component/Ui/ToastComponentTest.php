@@ -30,7 +30,7 @@ class ToastComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('<div class="toast ps-toast ps-toast--success" data-bs-autohide="true" data-bs-delay="5000" data-ps-ref="toast">', $html);
         $this->assertStringContainsString('<div class="toast-body ps-toast__message" data-ps-ref="toast-message">Saved.</div>', $html);
-        $this->assertStringContainsString('<button type="button" class="btn-close ps-toast__close" data-bs-dismiss="toast" aria-label="Close"></button>', $html);
+        $this->assertStringContainsString('<button type="button" class="btn-close ps-toast__close" data-bs-dismiss="toast" data-ps-ref="toast-close" aria-label="Close"></button>', $html);
         // Not a live region: the page's announcer says the message
         $this->assertStringNotContainsString('role="status"', $html);
         $this->assertStringNotContainsString('aria-live', $html);

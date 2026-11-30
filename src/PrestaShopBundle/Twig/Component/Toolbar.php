@@ -12,9 +12,11 @@ use PrestaShop\PrestaShop\Core\Action\ActionsBarButtonInterface;
 use PrestaShop\PrestaShop\Core\Action\ActionsBarButtonsCollection;
 use PrestaShop\PrestaShop\Core\Hook\HookDispatcherInterface;
 use PrestaShopBundle\Entity\Tab;
+use PrestaShopBundle\Security\Admin\RouteAccessChecker;
 use PrestaShopBundle\Twig\Component\Ui\Icon;
 use PrestaShopBundle\Twig\Layout\MenuBuilder;
 use PrestaShopBundle\Twig\Layout\MenuLink;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Throwable;
 
@@ -113,10 +115,19 @@ class Toolbar
     /** Whether the page is its menu entry's own page, not an add or edit page under it */
     protected bool $tabPage = true;
 
+    /** Hides the toolbar buttons leading to a page the employee may not open; unset outside the container (tests) */
+    private ?RouteAccessChecker $access = null;
+
     public function __construct(
         protected readonly HookDispatcherInterface $hookDispatcher,
         protected readonly MenuBuilder $menuBuilder,
     ) {
+    }
+
+    #[Required]
+    public function setRouteAccessChecker(RouteAccessChecker $access): void
+    {
+        $this->access = $access;
     }
 
     public function mount(string $layoutTitle, string $helpLink, bool $enableSidebar, string $layoutSubTitle, array $layoutHeaderToolbarBtn, array $breadcrumbLinks = []): void
@@ -283,6 +294,11 @@ class Toolbar
         $actions = [];
         foreach ($this->layoutHeaderToolbarBtn + $this->getModuleToolbarButtons() as $key => $button) {
             if (in_array($key, ['back', 'modules-list'], true) || !is_array($button) || empty($button['desc'])) {
+                continue;
+            }
+
+            // A page it would refuse is not offered
+            if (isset($button['href']) && null !== $this->access && !$this->access->isUrlGranted((string) $button['href'])) {
                 continue;
             }
 

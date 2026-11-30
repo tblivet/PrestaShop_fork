@@ -294,6 +294,34 @@ class GridTest extends TestCase
         $this->assertSame(['reference'], array_column($denied->grid['columns'], 'id'));
     }
 
+    public function testNoActionsOrHandlesColumnWhenTheEmployeeMayUseNone(): void
+    {
+        $actions = (new RowActionCollection())
+            ->add((new LinkRowAction('edit'))->setName('Edit')->setOptions(['route' => 'admin_orders_edit', 'route_param_name' => 'orderId', 'route_param_field' => 'id_order']))
+            ->add((new SubmitRowAction('delete'))->setName('Delete')->setOptions(['route' => 'admin_orders_delete', 'route_param_name' => 'orderId', 'route_param_field' => 'id_order']));
+        $columns = [
+            ['id' => 'position_handle', 'type' => 'position_handle', 'options' => []],
+            ['id' => 'reference', 'type' => 'data', 'options' => []],
+            ['id' => 'position', 'type' => 'position', 'options' => ['update_route' => 'admin_orders_update_position']],
+            ['id' => 'actions', 'type' => 'action', 'options' => ['actions' => $actions]],
+        ];
+
+        $oneLeft = $this->grid(['columns' => $columns], [], ['admin_orders_delete']);
+        $oneLeft->postMount();
+        $this->assertSame(['position_handle', 'reference', 'position', 'actions'], array_column($oneLeft->grid['columns'], 'id'));
+
+        $none = $this->grid(['columns' => $columns], [], ['admin_orders_edit', 'admin_orders_delete', 'admin_orders_update_position']);
+        $none->postMount();
+        $this->assertSame(['reference', 'position'], array_column($none->grid['columns'], 'id'));
+        // Kept when its filter cell holds Filter
+        $form = new FormView();
+        $form->children['actions'] = new FormView($form);
+        $form->children['actions']->vars += ['name' => 'actions', 'block_prefixes' => ['form', 'search_and_reset']];
+        $withFilter = $this->grid(['columns' => $columns, 'filter_form' => $form, 'column_filters' => ['actions' => ['actions']]], [], ['admin_orders_edit', 'admin_orders_delete', 'admin_orders_update_position']);
+        $withFilter->postMount();
+        $this->assertSame(['reference', 'position', 'actions'], array_column($withFilter->grid['columns'], 'id'));
+    }
+
     public function testARowsActionThatDoesNotApplyIsLeftOut(): void
     {
         $checker = $this->createMock(AccessibilityCheckerInterface::class);

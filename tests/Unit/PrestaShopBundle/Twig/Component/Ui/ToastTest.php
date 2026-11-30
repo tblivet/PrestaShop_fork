@@ -27,6 +27,12 @@ class ToastTest extends TestCase
         $this->assertTrue((new Toast())->preMount(['type' => 'warning'])['autohide']);
     }
 
+    public function testAnyToastMayStayUntilClosed(): void
+    {
+        $this->assertFalse((new Toast())->preMount(['type' => 'info', 'autohide' => false])['autohide']);
+        $this->assertSame(8000, (new Toast())->preMount(['delay' => 8000])['delay']);
+    }
+
     public function testKeepsExtraAttributes(): void
     {
         $this->assertSame('show', (new Toast())->preMount(['class' => 'show'])['class']);
@@ -52,6 +58,23 @@ class ToastTest extends TestCase
         $this->expectException(InvalidOptionsException::class);
 
         (new Toast())->preMount(['delay' => 0]);
+    }
+
+    /**
+     * @dataProvider wrongTypes
+     */
+    public function testRejectsAWrongType(array $props): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        (new Toast())->preMount($props);
+    }
+
+    public static function wrongTypes(): iterable
+    {
+        yield 'autohide as a string' => [['autohide' => 'false']];
+        yield 'delay as a string' => [['delay' => '5000']];
+        yield 'delay in seconds, a float' => [['delay' => 2.5]];
     }
 
     public function testTheStackHasATemplateOfEachType(): void

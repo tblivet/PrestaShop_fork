@@ -56,7 +56,7 @@ export default {
 
 export const Default = ordersStory();
 
-export const Filtered = ordersStory({ filter_data: { reference: 'XKB' }, records: orderGrid.records.slice(0, 1), records_total: 1, pagination: { offset: 0, limit: 50 } }, {}, 'A filter set: its field shows its value, Clear filters appears beside Filter; one result, no pages.');
+export const Filtered = ordersStory({ filter_data: { reference: 'XKB' }, records: orderGrid.records.slice(0, 1), records_total: 1, pagination: { offset: 0, limit: 50 } }, {}, 'A filter set: its field shows its value, Clear filters takes the place of the filter row\'s icon, at the start of the row; one result, no pages.');
 
 export const NoMatch = ordersStory({ filter_data: { reference: 'ZZZ' }, ...EMPTY }, {}, 'Filters hide every order: the headers and the filters stay, a small empty state under the table says so, with Clear filters; no sort links.');
 
@@ -95,7 +95,7 @@ export const PositionsNotSorted = carriersStory({ sorting: { order_by: 'id_carri
 
 export const QuickFilter = ordersStory({
   filters: [...orderGrid.filters, {
-    name: 'period_filter', type: 'filter_link', options: { default_value: 'all', filter_options: { all: 'All', active: 'Active', scheduled: 'Scheduled', expired: 'Expired' } },
+    name: 'period_filter', type: 'filter_link', options: { label: 'Validity', default_value: 'all', filter_options: { all: 'All', active: 'Active', scheduled: 'Scheduled', expired: 'Expired' } },
   }],
   filter_data: { period_filter: 'active' },
 }, {}, 'A quick filter (Discounts\' period, `FilterLinkFilterType`): a group of choices that submit the filter form, the current one pressed with a check.');

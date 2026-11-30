@@ -124,14 +124,13 @@
         {#- A quick filter's choices submit the filter form, the pressed one is the current value. Its hidden field comes
             first: the form sends the fields in document order, so the clicked button's value, later, wins -#}
         {%- for quick in quickFilters -%}
-          <div class="ps-grid__quick-filters btn-group" role="group" aria-label="{{ quick.field.vars.label ?: quick.field.vars.name|humanize }}">
+          {#- Named by the filter's label, else a generic one: never its field name, technical and in English -#}
+          <div class="ps-grid__quick-filters btn-group" role="group" aria-label="{{ quick.field.vars.label ?: 'Filter'|trans({}, 'Admin.Actions') }}">
             <input type="hidden" form="{{ formId }}" name="{{ quick.name }}" value="{{ quick.value }}">
             {%- for value, label in quick.choices -%}
               {%- set pressed = value == quick.value -%}
-              <button type="submit" form="{{ formId }}" class="btn btn-outline-secondary{{ pressed ? ' active' }}" name="{{ quick.name }}" value="{{ value }}" aria-pressed="{{ pressed ? 'true' : 'false' }}">
-                {%- if pressed %}<twig:ui:Icon name="check"/>{% endif -%}
-                {{ label }}
-              </button>
+              {%- set choice = {type: 'submit', variant: 'outline-secondary', form: formId, name: quick.name, value: value, 'aria-pressed': pressed ? 'true' : 'false'} -%}
+              <twig:ui:Button {{ ...(pressed ? choice|merge({icon: 'check', class: 'active'}) : choice) }}>{{ label }}</twig:ui:Button>
             {%- endfor -%}
           </div>
         {%- endfor -%}
@@ -355,9 +354,10 @@
 
   {#- The list's query, shown and sent to the SQL Manager as a new request named after the list -#}
   {%- if this.hasQueryModal -%}
-    {#- Set here: inside the modal, id is the modal's -#}
+    {#- Set here: inside the modal, id and this are the modal's -#}
     {%- set queryFormId = id ~ '_common_show_query_modal_form' -%}
     {%- set queryFieldId = id ~ '_grid_query' -%}
+    {%- set canExportQuery = this.canExportQuery -%}
     <twig:ui:Modal :id="id ~ '_grid_common_show_query_modal'" :title="'SQL query'|trans({}, 'Admin.Global')" size="lg">
       <form id="{{ queryFormId }}" class="ps-grid__query" method="post" action="{{ path('admin_sql_requests_create') }}">
         <label class="form-label" for="{{ queryFieldId }}">{{ 'SQL query'|trans({}, 'Admin.Global') }}</label>
@@ -365,8 +365,13 @@
         <input type="hidden" name="name" value="{{ grid.name }}">
       </form>
       <twig:block name="footer">
-        <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-        <twig:ui:Button type="submit" :form="queryFormId">{{ 'Export to SQL Manager'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {#- Without the right to add a request to the SQL Manager, the query is only shown -#}
+        {%- if canExportQuery -%}
+          <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" :form="queryFormId">{{ 'Export to SQL Manager'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {%- else -%}
+          <twig:ui:Button variant="outline-secondary" data-bs-dismiss="modal">{{ 'Close'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {%- endif -%}
       </twig:block>
     </twig:ui:Modal>
   {%- endif -%}

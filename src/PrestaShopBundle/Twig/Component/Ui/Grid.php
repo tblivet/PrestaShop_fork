@@ -153,11 +153,23 @@ final class Grid
      * No check column when the employee may use none of the bulk actions: a check would lead nowhere
      */
     #[PostMount]
+    /**
+     * Columns with nothing the employee may use are left out: the checks without a bulk action, the row actions when
+     * every one is refused (unless its filter cell holds Filter, which ends the filter row), the handles when the rows
+     * may not move
+     */
     public function postMount(): void
     {
-        if ([] === $this->getBulkItems()) {
-            $this->grid['columns'] = array_values(array_filter($this->grid['columns'], fn (array $column): bool => 'bulk_action' !== $column['type']));
-        }
+        $withBulk = [] !== $this->getBulkItems();
+        $canMove = $this->canMove();
+        $search = $this->getSearchAndReset()?->vars['name'];
+
+        $this->grid['columns'] = array_values(array_filter($this->grid['columns'], fn (array $column): bool => match ($column['type']) {
+            'bulk_action' => $withBulk,
+            'action' => $this->hasGrantedRowAction($column) || in_array($search, $this->grid['column_filters'][$column['id']] ?? [], true),
+            'position_handle' => $canMove,
+            default => true,
+        }));
     }
 
     /**
@@ -530,7 +542,7 @@ final class Grid
         $items = [];
         foreach ($this->grid['actions']['grid'] as $action) {
             $route = $action['options']['route'] ?? $action['options']['submit_route'] ?? null;
-            if (null !== $route && !$this->access->isGranted($route)) {
+            if ((null !== $route && !$this->access->isGranted($route)) || ('common_export_sql_manager' === $action['id'] && !$this->canExportQuery())) {
                 continue;
             }
             $item = ['label' => (string) $action['name'], 'icon' => $this->icon($action['icon'] ?? null)];
@@ -557,6 +569,14 @@ final class Grid
         }
 
         return $items;
+    }
+
+    /**
+     * Whether the employee may send the query to the SQL Manager (its new request page)
+     */
+    public function canExportQuery(): bool
+    {
+        return $this->access->isGranted('admin_sql_requests_create');
     }
 
     /**
@@ -719,6 +739,20 @@ final class Grid
     public function canToggle(array $column): bool
     {
         return $this->access->isGranted($column['options']['route']);
+    }
+
+    /**
+     * Whether an action column offers the employee at least one action, whatever the row
+     */
+    private function hasGrantedRowAction(array $column): bool
+    {
+        foreach ($column['options']['actions'] ?? [] as $action) {
+            if (in_array($action->getType(), ['link', 'submit'], true) && $this->access->isGranted($action->getOptions()['route'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

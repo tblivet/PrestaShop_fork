@@ -70,7 +70,8 @@
         "route_param_name": "carrierId",
         "extra_route_params": {},
         "url": "/improve/shipping/carriers/{id_carrier}/toggle-status",
-        "sortable": false
+        "sortable": false,
+        "alignment": "center"
       }
     },
     {
@@ -84,7 +85,8 @@
         "route_param_name": "carrierId",
         "extra_route_params": {},
         "url": "/improve/shipping/carriers/{id_carrier}/toggle-is-free",
-        "sortable": false
+        "sortable": false,
+        "alignment": "center"
       }
     },
     {

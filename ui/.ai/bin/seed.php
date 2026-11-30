@@ -42,7 +42,7 @@ $scenarios = [
     'customers' => 'N customers (default 1000) for full listings, pagination and filters',
     'products' => 'N simple products (default 200) for full catalog listings',
     'long-names' => 'a customer and a product with maximum-length names, and a long shop name',
-    'limited-employee' => 'an employee whose profile can only read Dashboard, Orders and Customers',
+    'limited-employee' => 'an employee whose profile can only read Dashboard, Orders, Customers and Countries',
     'employee-language' => 'the first employee\'s back office language switched to --iso (default fr, must be installed)',
     'multistore' => 'multistore on with a second shop (experimental: the shop has no copied data)',
 ];
@@ -212,7 +212,7 @@ function upLimitedEmployee(array &$state, callable $save, array $options): void
     $profile->add();
     created($state, Profile::class, (int) $profile->id, $save);
 
-    foreach (['ADMINDASHBOARD', 'ADMINPARENTORDERS', 'ADMINORDERS', 'ADMINPARENTCUSTOMER', 'ADMINCUSTOMERS'] as $tab) {
+    foreach (['ADMINDASHBOARD', 'ADMINPARENTORDERS', 'ADMINORDERS', 'ADMINPARENTCUSTOMER', 'ADMINCUSTOMERS', 'ADMININTERNATIONAL', 'ADMINPARENTCOUNTRIES', 'ADMINCOUNTRIES'] as $tab) {
         $roleId = (int) Db::getInstance()->getValue(sprintf(
             "SELECT id_authorization_role FROM %sauthorization_role WHERE slug = 'ROLE_MOD_TAB_%s_READ'",
             _DB_PREFIX_,
