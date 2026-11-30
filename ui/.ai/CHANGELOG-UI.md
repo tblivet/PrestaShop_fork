@@ -1133,3 +1133,16 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 **Old theme**
 - Nothing: its switches post a form.
 
+
+## Grid forms are sent once — 2026-11-30
+
+`grid.html.twig`, `submit-once.ts`.
+
+**Markup**
+- The filter form and the row action form carry `data-ps-action="submit-once"` (the filter form: `submit-once validate`).
+
+**Behaviour**
+- Filter, a quick filter, a bulk action, a row submit action, a choice or a move is sent once: further clicks before the page reloads are ignored, the clicked button (for a menu item, the menu's toggle) shows it is busy.
+
+**Old theme**
+- Nothing.

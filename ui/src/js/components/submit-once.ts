@@ -19,6 +19,14 @@ const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolea
   form.querySelectorAll<HTMLElement>(selectors.busyButton).forEach((busyButton) => setButtonBusy(busyButton, false));
 };
 
+// The button that shows the form is busy: the one clicked, or, for an item of a menu (a grid's bulk actions, a row's
+// actions), the menu's toggle, since the menu closes
+const shownBusy = (submitter: HTMLElement | null): HTMLElement | null => {
+  const menu = submitter?.closest(selectors.dropdownMenu);
+
+  return (menu && menu.parentElement?.querySelector<HTMLElement>(selectors.dropdownToggle)) || submitter;
+};
+
 // <form data-ps-action="submit-once">: once a submit goes through (no page script blocked it), its button shows it is busy and
 // further submits are ignored, so a slow server does not get the form twice. Listening on document runs after the form's own
 // checks, which block an invalid submit with preventDefault.
@@ -37,7 +45,7 @@ export default function initSubmitOnce(): void {
     }
 
     if (!event.defaultPrevented) {
-      setBusy(form, event.submitter ?? form.querySelector<HTMLElement>('[type="submit"]'), true);
+      setBusy(form, shownBusy(event.submitter ?? form.querySelector<HTMLElement>('[type="submit"]')), true);
     }
   });
 
