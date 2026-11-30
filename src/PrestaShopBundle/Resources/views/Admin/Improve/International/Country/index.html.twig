@@ -14,9 +14,14 @@
 
   {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: countryGrid}) }}
 
-  {{ form_start(countryOptionsForm, {attr: {class: 'form', id: 'configuration_country_options_form'}, action: path('admin_countries_save_options')}) }}
-    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/options.html.twig') }}
-  {{ form_end(countryOptionsForm) }}
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field (not yet in a multistore context) -#}
+  {% if ui_kit and ui_kit_renders_form(countryOptionsForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/Ui/options.html.twig') }}
+  {% else %}
+    {{ form_start(countryOptionsForm, {attr: {class: 'form', id: 'configuration_country_options_form'}, action: path('admin_countries_save_options')}) }}
+      {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/options.html.twig') }}
+    {{ form_end(countryOptionsForm) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}

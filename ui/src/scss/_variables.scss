@@ -517,6 +517,12 @@ $ps-pagination-jump-input-width: 4rem;
 // <twig:ui:Grid>: a filter field wide enough to type in, the title, the table's text, the list actions' icon, the sorted column's badge,
 // an image cell's thumbnail
 $ps-grid-filter-min-width: 5rem;
+// <twig:ui:Card>: its title, a heading of the page, the size of a card's (a grid's title too)
+$ps-card-title-font-size: 1.125rem;
+
+// <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
+$ps-form-row-control-max-width: 40rem;
+
 // The bar under the table: wider than this, the rows shown, the pages and the rows per page on one line
 $ps-grid-pager-wide-min-width: 40rem;
 // The bulk bar: narrower than this (a phone), its count smaller and Clear selection its cross alone
@@ -525,7 +531,7 @@ $ps-grid-bulk-narrow-max-width: 30rem;
 // least the second
 $ps-grid-column-narrow-min-width: 3rem;
 $ps-grid-column-wide-min-width: 16rem;
-$ps-grid-title-font-size: 1.125rem;
+$ps-grid-title-font-size: $ps-card-title-font-size;
 $ps-grid-font-size: .875rem;
 $ps-grid-list-actions-icon-size: 1.5em;
 $ps-grid-sort-badge-icon-size: .75em;

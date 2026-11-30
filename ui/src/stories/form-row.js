@@ -1,0 +1,64 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// The markup <twig:ui:FormRow> renders (form_row.html.twig) and its Twig call, for the Forms/FormRow story; the kit form
+// theme renders every form_row with it (ui_kit_layout.html.twig)
+import check from './check';
+import { markup, twigCall } from './twig-snippet';
+
+// FormRow.php defaults
+export const FORM_ROW_DEFAULTS = { label: null, inputId: null, required: false };
+
+const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// What the kit theme puts in a row's content block: Bootstrap's field, form-text help and invalid-feedback errors, linked
+// to the field by aria-describedby
+export const textControl = ({
+  id, name, value = '', help = null, error = null, required = false,
+}) => {
+  const describedBy = [help && `${id}_help`, error && `${id}_error`].filter(Boolean).join(' ');
+  const input = `<input type="text" id="${id}" name="${name}"${required ? ' required="required"' : ''}`
+    + `${describedBy ? ` aria-describedby="${describedBy}"` : ''}${error ? ' aria-invalid="true"' : ''} class="form-control${error ? ' is-invalid' : ''}" value="${escape(value)}">`;
+  const helpHtml = help ? `<div id="${id}_help" class="form-text ps-form-row__help">${escape(help)}</div>` : '';
+  const errorHtml = error ? `<div id="${id}_error" class="invalid-feedback d-block"><span class="d-block">${escape(error)}</span></div>` : '';
+
+  return markup(`${input}${helpHtml}${errorHtml}`);
+};
+
+// What the kit theme's switch_widget renders for a SwitchType: a hidden off value, then the switch with the on value and
+// its own label; its help under it
+export const switchControl = ({
+  id, name, label, checked = false, help = null, disabled = false,
+}) => {
+  const field = check({
+    type: 'switch', label, id, name, value: '1', checked, disabled, ...(help ? { 'aria-describedby': `${id}_help` } : {}),
+  });
+  const helpHtml = help ? `<div id="${id}_help" class="form-text ps-form-row__help">${escape(help)}</div>` : '';
+
+  return markup(`<input type="hidden" name="${name}" value="0"${disabled ? ' disabled' : ''}>${field.html}${helpHtml}`);
+};
+
+/**
+ * @param {object} props the props and attributes as in Twig: label, inputId, required; content the content block (a
+ *   node or HTML)
+ */
+export default function formRow({
+  label = null, inputId = null, required = false, content = '', ...attributes
+}) {
+  const body = typeof content === 'string' ? markup(content) : content;
+  const { class: extraClass, ...rest } = attributes;
+  const classes = ['ps-form-row', extraClass].filter(Boolean).join(' ');
+  const extra = Object.entries(rest).map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
+  const requiredHtml = required ? ' <span class="ps-form-row__required" aria-hidden="true">Required</span>' : '';
+  const labelHtml = label !== null && label !== ''
+    ? `<label class="form-label ps-form-row__label" for="${inputId}" id="${inputId}_label">${escape(label)}${requiredHtml}</label>`
+    : '';
+
+  return {
+    html: `<div class="${classes}"${extra}>${labelHtml}<div class="ps-form-row__control">${body.html}</div></div>`,
+    twig: twigCall('ui:FormRow', {
+      label: label === '' ? null : label, inputId, required, class: extraClass, ...rest,
+    }, FORM_ROW_DEFAULTS, [body]),
+  };
+}

@@ -9,13 +9,13 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | # | Status | Blocks | Kit component | Notes |
 |---|--------|--------|---------------|-------|
 | F1 | - [x] | `widget_attributes`, `form_errors` | — | Errors and help linked to the field, form errors as `ui:Alert` (done for the login page) |
-| F2 | - [ ] | `form_row`, `row_attributes`, `form_label`, `form_help`, `form_hint`, `form_errors_field`, `form_errors_other`, `form_unit`, `form_unit_prepend` | `ui:FormRow` | Label, field, help, errors, unit; horizontal and vertical variants |
+| F2 | - [ ] | `form_row`, `row_attributes`, `form_label`, `form_help`, `form_hint`, `form_errors_field`, `form_errors_other`, `form_unit`, `form_unit_prepend` | `ui:FormRow` | Label, field, help, errors, unit; horizontal and vertical variants. First slice 2026-11-30 (Countries options): `form_row`, `form_help`, `form_widget_compound` → `ui:FormRow`, label above (DECISIONS #53) |
 | F3 | - [ ] | `form_prepend_alert`, `form_append_alert`, `form_alert`, `form_prepend_external_link`, `form_append_external_link`, `form_external_link` | `ui:Alert`, `ui:Link` | Inside `ui:FormRow` slots |
 | F4a | - [x] | `password_widget` | `ui:PasswordField` | Every password field gets its show/hide button (2026-11-03) |
 | F4b | - [ ] | `Helpers/password_feedback.html.twig` (an include, not a form block) | `ui:PasswordStrength` (new) | The strength meter and its `<template>` for `change-password-handler.ts`, today included by hand on the reset, Employee and Customer forms. Make it a component when those forms move to the kit, and let `ui:PasswordField` render it for new-password fields (a `strength` option on the field, set by the form type), so pages stop including it |
 | F4 | - [ ] | `form_widget_simple`, `text_widget`, `email_widget`, `url_widget`, `number_widget`, `integer_widget`, `percent_widget`, `textarea_widget`, `text_with_length_counter_widget`, `text_with_recommended_length_widget`, `generatable_text_widget`, `ip_address_text_widget` | `ui:InputGroup` (prefix, suffix, counter, action) | Plain inputs keep Bootstrap `form-control` |
 | F5 | - [ ] | `choice_widget`, `choice_widget_collapsed`, `choice_widget_expanded`, `choice_label`, `checkbox_widget`, `radio_widget`, `checkbox_label`, `radio_label`, `checkbox_radio_label`, `translatable_choice_widget` | `ui:Check`, `ui:Select` | Expanded choices as a `ui:Layout:Stack` of checks |
-| F6 | - [ ] | `switch_widget`, `form_disabling_switch`, `toggle_children_choice_widget` | `ui:Switch`, `data-ps-toggle` | PrestaShop's `SwitchType` and its dependent fields |
+| F6 | - [ ] | `switch_widget`, `form_disabling_switch`, `toggle_children_choice_widget` | `ui:Switch`, `data-ps-toggle` | PrestaShop's `SwitchType` and its dependent fields. First slice 2026-11-30: `switch_widget` → `ui:Check type="switch"` with a hidden off value, no `ui:Switch` component (DECISIONS #53) |
 | F7 | - [ ] | `translatable_fields_with_tabs`, `translatable_fields_with_dropdown`, `translatable_widget`, `translatefields_widget`, `translate_fields_widget`, `translate_text_widget`, `translate_textarea_widget` | `ui:TranslatableField` | One component, tabs or dropdown variant |
 | F8 | - [ ] | `money_widget`, `currency_money_widget`, `price_reduction_widget`, `amount_currency_widget` | `ui:InputGroup` | Currency and percent units |
 | F9 | - [ ] | `choice_tree_widget`, `choice_tree_item_widget`, `material_choice_tree_widget`, `material_choice_tree_item_*` | `ui:ChoiceTree` | Category trees |
@@ -63,7 +63,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 6 | - [ ] | [`<twig:ui:HelpTip>`](#6-twiguihelptip) | feedback | 25 | 4 | S | `<twig:ui:IconButton>` | no |
 | 7 | - [ ] | [`<twig:ui:Alert> (extend)`](#7-twiguialert-extend) | feedback | 75 | 6 | M | `<twig:ui:Icon>`, `<twig:ui:IconButton>` | no |
 | 8 | - [ ] | [`<twig:ui:Spinner>`](#8-twiguispinner) | feedback | 12 | 5 | S | - | no |
-| 12 | - [ ] | [`<twig:ui:Card>`](#12-twiguicard) | content | 120 | 5 | M | `<twig:ui:Icon>`, `<twig:ui:Badge>`, `<twig:ui:HelpTip>` | no |
+| 12 | - [x] | [`<twig:ui:Card>`](#12-twiguicard) | content | 120 | 5 | M | `<twig:ui:Icon>`, `<twig:ui:Badge>`, `<twig:ui:HelpTip>` | no |
 | 13 | - [x] | [`<twig:ui:Dropdown>`](#13-twiguidropdown) | action | 70 | 8 | M | `<twig:ui:Button>`, `<twig:ui:IconButton>` | no |
 | 14 | - [ ] | [`<twig:ui:Breadcrumb>`](#14-twiguibreadcrumb) | navigation | 150 | 2 | S | `<twig:ui:Icon>` | no |
 | 15 | - [ ] | [`<twig:ui:Tabs>`](#15-twiguitabs) | navigation | 160 | 6 | M | `<twig:ui:Badge>`, `<twig:ui:IconButton>`, `<twig:ui:Icon>` | no |
@@ -79,7 +79,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 27 | - [ ] | [`<twig:ui:Switch>`](#27-twiguiswitch) | form | 45 | 5 | S | `<twig:ui:FormRow> + ui_kit_layout form theme` | no |
 | 28 | - [ ] | [`<twig:ui:Check>`](#28-twiguicheck) | form | 60 | 5 | S | `<twig:ui:FormRow> + ui_kit_layout form theme` | no |
 | 29 | - [ ] | [`<twig:ui:InputGroup>`](#29-twiguiinputgroup) | form | 45 | 4 | M | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Button>`, `<twig:ui:IconButton>` | no |
-| 31 | - [ ] | [`<twig:ui:Form>`](#31-twiguiform) | form | 100 | 3 | M | `<twig:ui:Alert> (extend)`, `<twig:ui:Button>`, `<twig:ui:Layout:FormSection>`, `<twig:ui:Layout:Cluster>` | no |
+| 31 | - [x] | [`<twig:ui:Form>`](#31-twiguiform) | form | 100 | 3 | M | `<twig:ui:Alert> (extend)`, `<twig:ui:Button>`, `<twig:ui:Layout:FormSection>`, `<twig:ui:Layout:Cluster>` | no |
 | 32 | - [ ] | [`<twig:ui:Grid>`](#32-twiguigrid) | data | 60 | 1 | XL | `<twig:ui:Card>`, `<twig:ui:Pagination>`, `<twig:ui:EmptyState>`, `<twig:ui:Dropdown>`, `<twig:ui:IconButton>`, `<twig:ui:Badge>`, `<twig:ui:Switch>`, `<twig:ui:Check>`, `<twig:ui:Modal>`, `data-ps-confirm (ConfirmDialog on <twig:ui:Modal>)`, `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Progress>` | yes |
 | 33 | - [ ] | [`<twig:ui:DataTable>`](#33-twiguidatatable) | data | 20 | 4 | M | `<twig:ui:EmptyState>`, `<twig:ui:IconButton>`, `<twig:ui:Dropdown>` | no |
 | 34 | - [ ] | [`<twig:ui:DescriptionList>`](#34-twiguidescriptionlist) | content | 10 | 3 | S | `<twig:ui:Badge>`, `<twig:ui:Link>` | no |
@@ -678,6 +678,7 @@ The section container: header (title with heading level, icon, count, help tip, 
 - Sections: forms, settings, view pages, grid panel, side panels
 - Builds on: Bootstrap 5 .card (ui Card story); TwigTemplateForm card_row block
 - Depends on: `<twig:ui:Icon>`, `<twig:ui:Badge>`, `<twig:ui:HelpTip>`
+- Done (first slice, 2026-11-30): title (optional: no header without it), description, headingLevel, layout header | outside (a settings form: the title and description above the card, DECISIONS #53), actions and footer (the action bar) blocks
 
 **Variants (props)**
 

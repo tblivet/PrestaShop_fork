@@ -7,7 +7,8 @@
 // - rendered: the HTML the Twig code renders, when html adds story labels or a frame around it (default: html)
 // - session: what the render reads from the session, e.g. { flashes: { success: ['Saved'] } }
 // - fixture: data the Twig code reads, built by the test: { name: 'order-grid', override: {…} } (a grid fixture of
-//   ui/src/stories/fixtures, its filter form a real one, see GridFixture.php)
+//   ui/src/stories/fixtures, its filter form a real one, see GridFixture.php), or { name: 'settings-form' } (a form
+//   fixture, "kind": "form", built as a real form view, see FormFixture.php)
 // ui/.ai/bin/story-markup.mjs snapshots them; StoryMarkupTest renders each Twig call and compares it with the HTML.
 
 const indent = (text) => text.split('\n').map((line) => (line ? `  ${line}` : line)).join('\n');

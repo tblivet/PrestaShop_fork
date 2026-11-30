@@ -77,11 +77,12 @@ $component-name: ps-layout;
       margin-block-start: $ps-content-padding;
     }
 
-    // The page's own blocks (KPIs, grid, forms) are spaced as the page head is from them
+    // The page's own blocks (KPIs, grid, forms): a little more space between them than under the page head, so each
+    // reads as its own
     .#{$component-name}__page {
       display: flex;
       flex-direction: column;
-      gap: $spacer * 1.5;
+      gap: $spacer * 2;
 
       // A box scripts fill later (#content-message-box) takes no gap while empty
       > :empty {
