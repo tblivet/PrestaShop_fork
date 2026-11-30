@@ -607,7 +607,10 @@ class GridComponentTest extends KernelTestCase
 
         $this->assertMatchesRegularExpression('#<input class="form-check-input ps-check__input ps-grid__toggle" type="checkbox" id="carrier_grid_active_1" role="switch" checked disabled #', $html);
         $this->assertStringNotContainsString('data-ps-ref="grid-bulk"', $html);
-        $this->assertStringNotContainsString('ps-grid__cell--bulk-action', $html);
+        // The checks' column stays for Clear filters' cell, at the start of the filter row, as for every employee; no check
+        $this->assertStringContainsString('<th scope="row" class="ps-grid__filter-label">', $html);
+        $this->assertStringNotContainsString('data-ps-action="grid-select-row"', $html);
+        $this->assertStringNotContainsString('data-ps-action="grid-select-all"', $html);
         // The actions column stays for Filter, at the end of the filter row; its cells are empty
         $this->assertSame(4, substr_count($html, '<td class="ps-grid__cell ps-grid__cell--action"></td>'));
         $this->assertStringContainsString('<div class="ps-grid__filter-actions">', $html);

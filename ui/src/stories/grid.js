@@ -293,6 +293,10 @@ const cell = (grid, column, record, rowHeaderId) => {
     case 'bulk_action': {
       const value = record[options.bulk_field];
 
+      if (!bulkItems(grid).length) {
+        return '';
+      }
+
       return check({
         label: 'Select',
         hideLabel: true,
@@ -389,8 +393,10 @@ const button = ({
  * @param {object} blocks the nodes ({html, twig}) of the blocks before, toolbar, empty, footer
  */
 export default function grid(given, { embedded = false, headingLevel = 2 } = {}, blocks = {}) {
-  // Grid::postMount(): no check column without a bulk action to use
-  const fixture = bulkItems(given).length ? given : { ...given, columns: given.columns.filter((column) => column.type !== 'bulk_action') };
+  // Grid::postMount(): without a bulk action to use, no checks, and no check column unless the filter row needs its
+  // first cell (GridFixture's search_and_reset comes with any filter)
+  const withBulk = bulkItems(given).length > 0;
+  const fixture = withBulk || given.filters.length ? given : { ...given, columns: given.columns.filter((column) => column.type !== 'bulk_action') };
   const block = (name) => blocks[name]?.html ?? '';
   const { id } = fixture;
   const empty = fixture.is_empty_state;
@@ -497,7 +503,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
         return `<th scope="col" id="${id}_col_${column.id}" class="ps-grid__heading ps-grid__heading--select"><span class="visually-hidden">Move</span></th>`;
       }
       if (column.type === 'bulk_action') {
-        const all = state === 'list' ? check({
+        const all = state === 'list' && withBulk ? check({
           label: `Select all ${fixture.records.length} rows on this page`, hideLabel: true, id: `${id}_grid_bulk_action_select_all`, class: 'ps-grid__check', 'data-ps-action': 'grid-select-all',
         }).html : '';
 
