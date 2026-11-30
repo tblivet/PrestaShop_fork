@@ -138,7 +138,9 @@
       </div>
       {%- endif -%}
 
-      {{- form_start(grid.filter_form, {action: grid.filter_form.vars.action ~ '#' ~ resultsId, attr: {id: formId, class: 'ps-grid__form'}}) -}}
+      {#- Sent once (submit-once.ts): Filter, a bulk action or a quick filter reloads the page, a second click before it would
+          send it again -#}
+      {{- form_start(grid.filter_form, {action: grid.filter_form.vars.action ~ '#' ~ resultsId, attr: {id: formId, class: 'ps-grid__form', 'data-ps-action': 'submit-once'}}) -}}
       {%- if searchAndReset -%}{%- do searchAndReset.setRendered -%}{%- endif -%}
       {%- if reorderField -%}{%- do reorderField.setRendered -%}{%- endif -%}
       {%- for quick in quickFilters -%}{%- do quick.field.setRendered -%}{%- endfor -%}
@@ -298,7 +300,7 @@
       {{- form_end(grid.filter_form) -}}
       {#- What a row's submit action, a choice and a move send (form, formaction, _method; positions[] from
           grid-position.ts): outside the filter form, so its fields do not go -#}
-      <form id="{{ id }}_grid_action_form" method="post" hidden data-ps-ref="grid-action-form"></form>
+      <form id="{{ id }}_grid_action_form" method="post" hidden data-ps-ref="grid-action-form" data-ps-action="submit-once"></form>
 
       {%- if 'list' == state and paginated and not lastPageUrl -%}
         {#- Under the table, in the card: the rows shown at the start, the pages in the middle (Previous, a field to go

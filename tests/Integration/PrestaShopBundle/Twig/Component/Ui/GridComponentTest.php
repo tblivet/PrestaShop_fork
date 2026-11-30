@@ -483,12 +483,20 @@ class GridComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('More actions', $html);
     }
 
+    public function testItsFormsAreSentOnce(): void
+    {
+        $html = $this->render();
+
+        $this->assertMatchesRegularExpression('#<form name="order" method="post" action="[^"]*" id="order_filter_form" class="ps-grid__form" data-ps-action="submit-once validate" novalidate="novalidate">#', $html);
+        $this->assertStringContainsString('data-ps-ref="grid-action-form" data-ps-action="submit-once"', $html);
+    }
+
     public function testARowSubmitActionSendsTheActionFormWithItsMethod(): void
     {
         $html = $this->render();
 
         $this->assertStringContainsString('<button type="submit" class="dropdown-item ps-dropdown-menu__item" form="order_grid_action_form" formaction="/sell/orders/?orderId=1024" formmethod="post" name="_method" value="DELETE" data-ps-confirm="Delete this order? This cannot be undone." data-ps-data-confirm-title="Delete order?" data-ps-data-confirm-label="Delete" data-ps-data-confirm-variant="danger">', $html);
-        $this->assertStringContainsString('<form id="order_grid_action_form" method="post" hidden data-ps-ref="grid-action-form"></form>', $html);
+        $this->assertStringContainsString('<form id="order_grid_action_form" method="post" hidden data-ps-ref="grid-action-form" data-ps-action="submit-once"></form>', $html);
     }
 
     public function testEachRowHasACheckNamedWithItsHeader(): void

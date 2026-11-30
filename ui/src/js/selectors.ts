@@ -110,6 +110,8 @@ export default {
   scrollFade: '[data-ps-action~="scroll-fade"]',
   // A kit menu (<twig:ui:DropdownMenu>, the notifications panel), beside its toggle: shown in the top layer
   dropdownMenuOfToggle: ':scope > [popover]',
+  // A kit menu, from one of its items
+  dropdownMenu: '[popover]',
   // What acts in a menu, so a click on it closes the menu
   dropdownAction: 'a, button, [role="menuitem"]',
   openDropdownToggle: '[data-bs-toggle="dropdown"][aria-expanded="true"]',

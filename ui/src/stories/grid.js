@@ -550,11 +550,11 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
       }).join('');
     }
 
-    body = `${toolbar}${summary}<form name="${id}" method="post" action="${fixture.action}#${id}_grid_results" id="${id}_filter_form" class="ps-grid__form" novalidate="novalidate" data-ps-action="validate">`
+    body = `${toolbar}${summary}<form name="${id}" method="post" action="${fixture.action}#${id}_grid_results" id="${id}_filter_form" class="ps-grid__form" novalidate="novalidate" data-ps-action="submit-once validate">`
       + `<div class="ps-grid__table-area">${bulk}<div class="ps-grid__scroll table-responsive ps-scroll-fade ps-scroll-fade--x" data-ps-action="scroll-fade" role="region" aria-label="${escape(fixture.name)} table">`
       + `<table id="${id}_grid_table" class="ps-grid__table table table-hover"><caption id="${id}_grid_caption" class="visually-hidden">${escape(fixture.name)}</caption>`
       + `<thead><tr class="ps-grid__headings">${headings}</tr>${filters}</thead><tbody>${rows}</tbody></table></div></div><span id="${id}_grid_select_label" hidden>Select</span>${noMatch}</form>`
-      + `<form id="${id}_grid_action_form" method="post" hidden data-ps-ref="grid-action-form"></form>`;
+      + `<form id="${id}_grid_action_form" method="post" hidden data-ps-ref="grid-action-form" data-ps-action="submit-once"></form>`;
   }
 
   // Under the table, in the card: the rows shown, the pages (Previous, a field to go to a page, Next), the rows per page
