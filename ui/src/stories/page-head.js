@@ -19,6 +19,7 @@ import translate from '../../icons/material-symbols/translate.svg?raw';
 import style from '../../icons/material-symbols/style.svg?raw';
 import upload from '../../icons/material-symbols/upload.svg?raw';
 import dropdownMenu from './dropdown-menu';
+import navNode from './nav';
 import uiIcon from './ui-icon';
 import { twigCall } from './twig-snippet';
 
@@ -66,7 +67,8 @@ const actionButton = ({ label, icon, href = null, external = false, disabled = f
  */
 export default function pageHead({ title, icon = null, pages = [], pagesLabel = null, actions = [], help = null }) {
   const iconHtml = icon ? uiIcon(ICONS[icon], { class: 'ps-page-head__icon' }) : '';
-  const nav = pages.length === 0 ? '' : `<nav class="ps-page-head__pages ps-scroll-fade ps-scroll-fade--x" data-ps-action="scroll-fade" aria-label="${pagesLabel}"><ul class="nav nav-underline">${pages.map((page) => `<li class="nav-item"><a class="nav-link${page.current ? ' active' : ''}" href="${page.href}"${page.current ? ' aria-current="page"' : ''}>${page.label}</a></li>`).join('')}</ul></nav>`;
+  // <twig:ui:Nav size="sm" scroll>, the sub-pages' links
+  const nav = pages.length === 0 ? '' : navNode({ items: pages.map((page) => ({ label: page.label, href: page.href, active: Boolean(page.current) })), label: pagesLabel, size: 'sm', scroll: true, class: 'ps-page-head__pages' }).html;
   const items = [
     ...actions.map(({ label, icon: name, href = null, external = false, disabled = false, attr = {} }) => ({
       label, icon: name, href, external, disabled, attr: Object.fromEntries(Object.entries(attr).filter(([attribute]) => attribute !== 'id')),

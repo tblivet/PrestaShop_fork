@@ -39,6 +39,14 @@ class DropdownComponentTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#^<div class="dropup"><button class="btn btn-primary ps-button ps-icon-button" type="button" data-ps-data-busy-label="Loading..." aria-label="More actions" data-bs-toggle="dropdown" aria-expanded="false"><svg #', trim($html));
     }
 
+    public function testRendersAnIconAndALabelItHidesWhenNarrow(): void
+    {
+        $html = $this->render('<twig:ui:Dropdown icon="history" hideLabel label="Reset" :items="[]" variant="outline-secondary" size="sm"/>');
+
+        $this->assertMatchesRegularExpression('#^<div class="dropdown ps-dropdown"><button class="btn btn-outline-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." data-bs-toggle="dropdown" aria-expanded="false"><svg [^>]*class="ps-icon ps-icon--lg"[^>]*>.*?</svg><span class="ps-button__label"><span class="ps-dropdown__label">Reset</span></span></button>#s', trim($html));
+        $this->assertStringNotContainsString('aria-label', $html);
+    }
+
     public function testRendersEveryItemKind(): void
     {
         $html = $this->render("<twig:ui:DropdownMenu :items=\"[{type: 'text', label: 'Pick one.'}, {type: 'heading', label: 'Search in'}, {label: 'Catalog', active: true, attr: {'data-ps-value': '1'}}, {type: 'divider'}, {label: 'Off', href: '/off', disabled: true}, {label: 'Docs', href: 'https://docs', external: true}]\"/>");

@@ -29,15 +29,7 @@
 
   {#- Before the actions in the markup, so the keyboard reaches them first; many of them scroll sideways -#}
   {%- if pages is not empty -%}
-    <nav class="ps-page-head__pages ps-scroll-fade ps-scroll-fade--x" data-ps-action="scroll-fade" aria-label="{{ pagesLabel }}">
-      <ul class="nav nav-underline">
-        {%- for page in pages -%}
-          <li class="nav-item">
-            <a class="nav-link{{ page.current ? ' active' }}" href="{{ page.href }}"{% if page.current %} aria-current="page"{% endif %}>{{ page.label }}</a>
-          </li>
-        {%- endfor -%}
-      </ul>
-    </nav>
+    <twig:ui:Nav :items="pages|map(page => {label: page.label, href: page.href, active: page.current})" :label="pagesLabel" size="sm" scroll class="ps-page-head__pages"/>
   {%- endif -%}
 
   {%- if menuItems is not empty -%}

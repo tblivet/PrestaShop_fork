@@ -19,6 +19,7 @@ Rewording is welcome on the rework (`ui/.ai/DECISIONS.md` #19): AI rewrites, the
 - **Say what happened, then what to do**: every error and warning ends with the next step. No blame ("you entered an invalid…"), no "please", no exclamation marks, no jargon ("CSRF token", "unsecure mode").
 - **Buttons and links are verbs** naming the result: "Send reset link", "Sign in", "Reset password". One verb per action across the back office.
 - **Sentence case** everywhere (titles, buttons, labels), periods on full sentences only.
+- **No dashes between two parts of a sentence** ("Required fields — managed in…", "Empty format - drag…"): write the sentence with a comma, a colon or two sentences ("Required fields, set in…", "The format is empty. Add fields…"). A middle dot "·" joins only two short labels shown side by side, the second one quieter ("Preview · Sample customer"), never inside a sentence.
 - **Consistent terms**: sign in (not log in), email address, back office, shop. When a term differs from the rest of the back office, list it in the plan rather than picking silently.
 - **Placeholders stay**: `%name%` parameters, `[1]…[/1]` markup, sprintf `%s` / `%d`. The translator has no plural forms: write one string per case ("every hour", "every %count% hours").
 - **Do not reveal** what a user should not learn (whether an account exists, why a login failed).

@@ -1,0 +1,590 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:AddressFormatBuilder> (Admin/Component/Ui/address_format_builder.html.twig, address-format-builder.ts): the
+// lines of a country's address format, edited visually or as raw text, with a preview and the fields to add. Result
+// first, toolbox second: the mode tabs over the lines (Reset beside Add line), the preview beside them when the builder is wide
+// enough (a container query on the block), then the tray of fields to add across the width (folder tabs on a white
+// panel); one column otherwise, in that order. Runtime states: aria-pressed on a grip (the line
+// chosen), aria-disabled (a field already placed), data-ps-state: on the builder idle or dragging-{field,chip,line} (the
+// lines show as targets, the zone for a new line replaces Add line), on what is dragged dragging, on the line or zone
+// under the pointer drop-into, on what was just dropped dropped; the picker browsing or searching
+$component-name: ps-address-format-builder;
+
+.#{$component-name} {
+  container: #{$component-name} / inline-size;
+
+  // The mode tabs (<twig:ui:Nav size="sm">), spaced as every underline nav ($nav-underline-gap, as the page head's sub-pages)
+  &__modes {
+    min-inline-size: 0;
+  }
+
+  // One column: the toolbar on the lines, then the preview, then the tray
+  &__body {
+    display: grid;
+    grid-template-areas: "toolbar" "lines" "preview" "picker";
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: map-get($spacers, 4);
+  }
+
+  // The mode tabs, their rule over the lines with some room under it
+  &__toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    grid-area: toolbar;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: $ps-address-format-builder-toolbar-height;
+    margin-block-end: map-get($spacers, 2);
+    border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+  }
+
+  &__lines-block {
+    grid-area: lines;
+    min-inline-size: 0;
+  }
+
+  &__visual-body &__help {
+    margin: 0;
+  }
+
+  &__visual-body {
+    display: grid;
+    gap: map-get($spacers, 2);
+  }
+
+  // Lines and the ghost line count themselves: the numbers follow a drag live
+  &__lines {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    counter-reset: #{$component-name}-line;
+  }
+
+  // A row: the grip, the number, the fields (they wrap), the bin; the buttons stay on the first row of fields. A click
+  // on the row (not on its buttons or fields) chooses it for the next fields
+  &__line {
+    position: relative;
+    display: grid;
+    grid-template-columns: $ps-address-format-builder-button-width $ps-address-format-builder-token-height minmax(0, 1fr) $ps-address-format-builder-button-width;
+    column-gap: map-get($spacers, 2);
+    align-items: start;
+    min-block-size: $ps-address-format-builder-row-height;
+    padding-block: map-get($spacers, 2);
+    padding-inline: map-get($spacers, 1) map-get($spacers, 2);
+    cursor: pointer;
+    counter-increment: #{$component-name}-line;
+    border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
+
+    &:hover {
+      background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    // Moved: collapsed while its ghost stands in its place
+    &[data-ps-state="dragging"] {
+      display: none;
+    }
+
+    &[data-ps-state="dropped"] {
+      animation: #{$component-name}-dropped $ps-address-format-builder-dropped-duration ease-out;
+    }
+  }
+
+  // While dragging, the line under the pointer is filled and framed (inset, nothing moves)
+  &[data-ps-state|="dragging"] &__line[data-ps-state="drop-into"],
+  &[data-ps-state|="dragging"] &__new-line[data-ps-state="drop-into"] {
+    background-color: var(--#{$prefix}oceanblue-50);
+    box-shadow: inset 0 0 0 $ps-address-format-builder-drop-width var(--#{$prefix}oceanblue-700);
+  }
+
+  // The line chosen: tinted, with the grid's line on its start edge (as a checked grid row)
+  &__line:has(#{&}__grip[aria-pressed="true"]) {
+    background-color: var(--#{$prefix}oceanblue-50);
+    box-shadow: inset $ps-grid-selected-line-width 0 0 var(--#{$prefix}oceanblue-500);
+  }
+
+  // Its number too, dark, so the choice also shows in shape
+  &__line:has(#{&}__grip[aria-pressed="true"]) &__line-number {
+    color: var(--#{$prefix}white);
+    background-color: var(--#{$prefix}gray-800);
+  }
+
+  // Where a dragged line lands: a ghost row opens between the lines, filled and framed as a line under the pointer,
+  // dashed as a placeholder, the frame thick enough to stand out from the rows' rules
+  &__ghost-line {
+    display: grid;
+    grid-template-columns: $ps-address-format-builder-button-width $ps-address-format-builder-token-height minmax(0, 1fr) $ps-address-format-builder-button-width;
+    column-gap: map-get($spacers, 2);
+    align-items: start;
+    min-block-size: $ps-address-format-builder-row-height;
+    padding-block: map-get($spacers, 2);
+    padding-inline: map-get($spacers, 1) map-get($spacers, 2);
+    counter-increment: #{$component-name}-line;
+    background-color: var(--#{$prefix}oceanblue-50);
+    outline: $ps-address-format-builder-drop-width dashed var(--#{$prefix}oceanblue-700);
+    outline-offset: calc(-1 * #{$ps-address-format-builder-drop-width});
+  }
+
+  // Its landing number, then the dragged line's fields at full strength
+  &__ghost-line > &__line-number {
+    grid-column: 2;
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}oceanblue-700);
+  }
+
+  &__ghost-line > &__chips {
+    grid-column: 3;
+  }
+
+  // The row's buttons: as tall as a field, so they line up with the first row of fields (more specific than the
+  // icon button's square)
+  &__line &__grip,
+  &__line &__line-remove {
+    --#{$prefix}btn-color: var(--#{$prefix}secondary-color);
+    --#{$prefix}btn-padding-x: 0;
+    --#{$prefix}btn-padding-y: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: $ps-address-format-builder-button-width;
+    block-size: $ps-address-format-builder-token-height;
+  }
+
+  // Its icon (1.25em) 1.25rem
+  &__line &__grip {
+    font-size: 1rem;
+    cursor: grab;
+  }
+
+  &__line &__line-remove {
+    --#{$prefix}btn-hover-color: var(--#{$prefix}danger-text-emphasis);
+    --#{$prefix}btn-active-color: var(--#{$prefix}danger-text-emphasis);
+  }
+
+  // The number, from the lines' counter, as tall as a field
+  &__line-number::before {
+    content: counter(#{$component-name}-line);
+  }
+
+  &__line-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: $ps-address-format-builder-token-height;
+    block-size: $ps-address-format-builder-token-height;
+    font-size: $font-size-sm;
+    font-variant-numeric: tabular-nums;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 1);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // An empty line: a slot to drop fields into
+  &__line-empty {
+    display: flex;
+    align-items: center;
+    min-block-size: $ps-address-format-builder-token-height;
+    padding-inline: map-get($spacers, 2);
+    margin: 0;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+    border: var(--#{$prefix}border-width) dashed var(--#{$prefix}gray-500);
+  }
+
+  // A field: an oceanblue token whatever its object (another object's name before the field, in secondary colour). The
+  // close button's side is narrower (.125rem, off the spacer scale: the button brings its own room)
+  &__chip {
+    position: relative;
+    display: inline-flex;
+    gap: .125rem;
+    align-items: center;
+    block-size: $ps-address-format-builder-token-height;
+    padding-inline: map-get($spacers, 2) .125rem;
+    font-size: $font-size-sm;
+    font-weight: $form-label-font-weight;
+    color: var(--#{$prefix}body-color);
+    cursor: grab;
+    background-color: var(--#{$prefix}oceanblue-100);
+    border: 0;
+
+    &:hover {
+      background-color: var(--#{$prefix}oceanblue-200);
+    }
+
+    // The ring around the whole field when its name has the keyboard focus
+    &:has(:focus-visible) {
+      box-shadow: $focus-ring-box-shadow;
+    }
+
+    // Moved: collapsed while its ghost stands in its place
+    &[data-ps-state="dragging"] {
+      display: none;
+    }
+  }
+
+  // Lit up a moment once dropped: a darker tint than the token's, fading to it
+  &__chip[data-ps-state="dropped"] {
+    animation: #{$component-name}-dropped-chip $ps-address-format-builder-dropped-duration ease-out;
+  }
+
+  // Where a dragged field lands: a ghost field, in the flow (the others make room), with the dragged field's name
+  &__ghost-chip {
+    display: inline-flex;
+    align-items: center;
+    block-size: $ps-address-format-builder-token-height;
+    padding-inline: map-get($spacers, 2);
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+    border: var(--#{$prefix}border-width) dashed var(--#{$prefix}oceanblue-700);
+  }
+
+  // An empty line holding the ghost: the ghost takes the drop slot's place
+  &__chips:not(:empty) + &__line-empty {
+    display: none;
+  }
+
+  // The field's name moves it with the arrow keys; the ring is the field's
+  &__chip-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: inherit;
+    background: none;
+    border: 0;
+
+    &:focus-visible {
+      outline: 0;
+    }
+  }
+
+  &__chip-object {
+    font-weight: $font-weight-normal;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__chip-separator {
+    margin-inline: map-get($spacers, 1);
+    font-weight: $font-weight-normal;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // A 1rem icon (the icon button's 1.25em of .8rem) in a 1.5rem target (WCAG 2.2, 2.5.8)
+  &__chip &__chip-remove {
+    --#{$prefix}btn-color: var(--#{$prefix}secondary-color);
+    --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-hover-bg: var(--#{$prefix}oceanblue-200);
+    --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-active-bg: var(--#{$prefix}oceanblue-200);
+    --#{$prefix}btn-padding-x: 0;
+    --#{$prefix}btn-padding-y: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: $ps-address-format-builder-button-width;
+    block-size: $ps-address-format-builder-button-width;
+    font-size: .8rem;
+  }
+
+  // Add line at the start, Reset at the end (<twig:ui:Layout:Cluster justify="between">): Reset keeps its width
+  &__reset {
+    flex-shrink: 0;
+  }
+
+  // As wide as its words, its + under the grip's column
+  &__visual-body &__add-line.ps-button {
+    flex: 0 0 auto;
+    padding-inline: map-get($spacers, 1);
+  }
+
+  // Compact: the count beside the alert's icon, then the fields and Insert all missing under it, in the alert's content
+  // column (aligned with the text, not under the icon)
+  &__visual-body &__missing {
+    --#{$prefix}alert-padding-y: #{map-get($spacers, 2)};
+    --#{$prefix}alert-padding-x: .75rem; // Bootstrap's btn padding-x: lined up with the buttons below
+    --#{$prefix}alert-margin-bottom: 0;
+  }
+
+  &__missing-count {
+    margin: 0;
+    font-weight: $form-label-font-weight;
+  }
+
+  &__missing-fields {
+    display: contents;
+    list-style: none;
+  }
+
+  &__raw {
+    display: grid;
+  }
+
+  // About as tall as the visual editor's lines, so switching does not jump
+  &__template {
+    min-block-size: $ps-address-format-builder-raw-min-height;
+    font-family: $font-family-monospace;
+  }
+
+  &__preview {
+    display: grid;
+    grid-area: preview;
+    gap: map-get($spacers, 2);
+    align-content: start;
+    margin-block-start: map-get($spacers, 4);
+  }
+
+  // A small title, as the tray's, as tall as the toolbar so it sits level with the mode tabs; the sample customer muted
+  &__preview-title {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: map-get($spacers, 1);
+    align-items: center;
+    min-block-size: $ps-address-format-builder-toolbar-height;
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}body-color);
+  }
+
+  &__preview-note {
+    font-weight: $font-weight-normal;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The tray: the fields to add on a tinted band (secondary text on it about 4.9:1, AA), holding the white panel
+  &__picker {
+    display: grid;
+    grid-area: picker;
+    gap: map-get($spacers, 2);
+    align-content: start;
+    padding: map-get($spacers, 3);
+    margin-block-start: map-get($spacers, 4);
+    background-color: var(--#{$prefix}tertiary-bg);
+  }
+
+  &__tray-title {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}body-color);
+  }
+
+  &__object-name {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $form-label-font-weight;
+    color: var(--#{$prefix}body-color);
+  }
+
+  // The address on a sheet (decoration: the brand's light blue on its start side); as wide as the column
+  &__address,
+  &__preview-empty {
+    padding: map-get($spacers, 3) map-get($spacers, 4);
+    margin: 0;
+    font-size: $font-size-base;
+    font-style: normal;
+    line-height: $line-height-base;
+    background-color: var(--#{$prefix}body-bg);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+  }
+
+  // Its start edge is the brand's light blue alone (one edge, not the grey border with a blue band inside it)
+  &__address {
+    border-inline-start: $ps-address-format-builder-sheet-edge-width solid var(--#{$prefix}oceanblue-500);
+  }
+
+  &__preview-empty {
+    color: var(--#{$prefix}secondary-color);
+    border-style: dashed;
+  }
+
+  // The search, Bootstrap's small input group with the icon in its text addon, at the end of the tray's head row
+  &__search {
+    flex: 1 1 $ps-address-format-builder-search-basis;
+    max-inline-size: $ps-address-format-builder-search-max-width;
+    margin-inline-start: auto;
+  }
+
+  // The folder tabs and their panel, joined: the chosen tab's white bottom edge covers the tabs' line over the panel
+  &__folder {
+    min-inline-size: 0;
+  }
+
+  // The white panel under the folder tabs: the tabs' line is its top edge
+  &__fields {
+    display: grid;
+    gap: map-get($spacers, 3);
+    // Shorter than its minimum height (one row of fields, the no-match message): as much room above as below
+    align-content: center;
+    min-block-size: $ps-address-format-builder-panel-min-height;
+    padding: map-get($spacers, 3);
+    background-color: var(--#{$prefix}body-bg);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+    border-block-start: 0;
+  }
+
+  // A pane takes the focus when its last field to add goes (tabindex -1): no ring on the panel, the focus is announced
+  &__object-fields:focus {
+    outline: 0;
+  }
+
+  // A pane's parts (an object's name while searching, the fields to add, the placed fields' label and list) are a
+  // <twig:ui:Layout:Stack gap="sm">, the placed group a Stack gap="xs", the lists Clusters: a hidden part takes no room
+
+  // Each object's name shows only while searching, over its matching fields
+  &__object-name {
+    display: none;
+  }
+
+  // In the picker and the banner: after the kit's button variants
+  &__picker &__pill,
+  &__missing &__pill {
+    --#{$prefix}btn-color: var(--#{$prefix}body-color);
+  }
+
+  // Already placed, in their own list: a light oceanblue token like its field in the lines, with a check. Reachable but
+  // inert (aria-disabled), its words for screen readers
+  &__picker &__pill[aria-disabled="true"] {
+    --#{$prefix}btn-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-bg: var(--#{$prefix}oceanblue-100);
+    --#{$prefix}btn-border-color: transparent;
+    --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-hover-bg: var(--#{$prefix}oceanblue-100);
+    --#{$prefix}btn-hover-border-color: transparent;
+    --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-active-bg: var(--#{$prefix}oceanblue-100);
+    --#{$prefix}btn-active-border-color: transparent;
+
+    cursor: default;
+  }
+
+  &__pill-icon--placed {
+    color: var(--#{$prefix}success-text-emphasis);
+  }
+
+  &__pill[aria-disabled="true"] &__pill-icon--add,
+  &__pill:not([aria-disabled="true"]) &__pill-icon--placed,
+  &__pill:not([aria-disabled="true"]) &__placed {
+    display: none;
+  }
+
+  // Bootstrap's danger red: 6.5:1 on white, 5.8:1 on a placed token, 6.3:1 on the tray (AA)
+  &__required {
+    font-weight: $font-weight-bold;
+    color: var(--#{$prefix}danger);
+  }
+
+  &__no-match {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__picker &__footer {
+    margin: 0;
+  }
+
+  // Searching: every object's matching fields, under its name; no tab looks chosen, the panel's top edge runs across
+  &__picker[data-ps-state="searching"] &__objects {
+    --ps-nav-tabs-active-bg: transparent;
+    --ps-nav-tabs-active-border-color: transparent transparent var(--#{$prefix}border-color);
+    --ps-nav-tabs-active-weight: #{$font-weight-normal};
+  }
+
+  &__picker[data-ps-state="searching"] &__object-fields {
+    display: block;
+  }
+
+  &__picker[data-ps-state="searching"] &__object-name {
+    display: block;
+  }
+
+  // While a field is dragged, a zone that makes a new line of it shows right under the lines, in place of the Add line
+  // row (Reset has nothing to do in a drag)
+  &__new-line {
+    display: none;
+    align-items: center;
+    min-block-size: $ps-address-format-builder-row-height;
+    padding-inline: map-get($spacers, 2);
+    margin: 0;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+    border: var(--#{$prefix}border-width) dashed var(--#{$prefix}oceanblue-700);
+  }
+
+  &[data-ps-state="dragging-field"] &__new-line,
+  &[data-ps-state="dragging-chip"] &__new-line {
+    display: flex;
+  }
+
+  &[data-ps-state="dragging-field"] &__add-row,
+  &[data-ps-state="dragging-chip"] &__add-row {
+    display: none;
+  }
+
+  // A touch screen: a wider target for the field's close button
+  @media (hover: none) {
+    &__chip &__chip-remove {
+      inline-size: 2rem;
+    }
+  }
+
+  // No light-up after a drop
+  @media (prefers-reduced-motion: reduce) {
+    &__line[data-ps-state="dropped"],
+    &__chip[data-ps-state="dropped"] {
+      animation: none;
+    }
+  }
+
+  // Wide enough: the preview beside the toolbar and the lines, at an address card's width, its title level with the
+  // mode tabs; the tray under both
+  @container #{$component-name} (min-width: #{$ps-address-format-builder-wide-min-width}) {
+    &__body {
+      grid-template-areas:
+        "toolbar preview"
+        "lines preview"
+        "picker picker";
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: minmax(0, 1fr) $ps-address-format-builder-sheet-width;
+    }
+
+    &__preview {
+      margin-block-start: 0;
+    }
+
+    &__address,
+    &__preview-empty {
+      max-inline-size: $ps-address-format-builder-sheet-width;
+    }
+  }
+}
+
+@keyframes #{$component-name}-dropped {
+  from {
+    background-color: var(--#{$prefix}oceanblue-100);
+  }
+}
+
+@keyframes #{$component-name}-dropped-chip {
+  from {
+    background-color: var(--#{$prefix}oceanblue-300);
+  }
+}

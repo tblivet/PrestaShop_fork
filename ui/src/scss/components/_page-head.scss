@@ -62,15 +62,9 @@ $component-name: ps-page-head;
     padding: $ps-page-head-focus-room $ps-page-head-focus-room 0;
     margin: calc(-1 * #{$ps-page-head-focus-room}) calc(-1 * #{$ps-page-head-focus-room}) 0;
 
-    .nav {
-      --#{$prefix}nav-link-font-size: #{$font-size-sm};
-
-      flex-wrap: nowrap;
-    }
-
+    // <twig:ui:Nav size="sm" scroll>: small text, one row
     .nav-link {
       position: relative;
-      white-space: nowrap;
 
       // Around the label, clear of the underline, as a button's ring stands off its edge
       &:focus-visible {

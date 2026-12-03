@@ -402,6 +402,8 @@ $pagination-disabled-border-color: $gray-300;
 // ── Navs ──────────────────────────────────────────────────────────────────────
 // The page head's sub-pages (nav-underline): more room between them than Bootstrap's 1rem, a step of $spacers (4)
 $nav-underline-gap: 1.5rem;
+// Tabs (<twig:ui:Nav variant="tabs">): a quiet hover, its background only (_nav.scss)
+$nav-tabs-link-hover-border-color: transparent;
 
 // ── Switch ────────────────────────────────────────────────────────────────────
 // Larger than Bootstrap's (2.5em × 1.25em, height in forms/_form-check.scss), a white knob. Off: a dark grey track;
@@ -560,6 +562,26 @@ $table-hover-bg-factor: .04;
 $ps-grid-selected-line-width: .1875rem;
 // A grid's range filter (forms/_filter-range.scss): narrower than this, its two fields go one under the other
 $ps-filter-range-field-min-width: 6rem;
+// <twig:ui:AddressFormatBuilder>: the preview beside the lines once the builder is this wide; a line's row, its fields
+// and buttons; the raw template about as tall as 8 lines
+$ps-address-format-builder-wide-min-width: 44rem;
+$ps-address-format-builder-row-height: 2.75rem;
+$ps-address-format-builder-token-height: 1.75rem;
+$ps-address-format-builder-button-width: 1.5rem;
+$ps-address-format-builder-raw-min-height: 8 * $ps-address-format-builder-row-height;
+// A drag: the frame of the line or zone under the pointer, the light-up of what was dropped
+$ps-address-format-builder-drop-width: 2px;
+$ps-address-format-builder-dropped-duration: 600ms;
+// The preview's sheet: an address card's width
+$ps-address-format-builder-sheet-width: 20rem;
+// The toolbar (the mode tabs) and the preview's title, level; the search in the tray's head row; the panel of
+// fields at least as tall as a row of them with its padding
+$ps-address-format-builder-toolbar-height: 2.5rem;
+$ps-address-format-builder-search-basis: 12rem;
+$ps-address-format-builder-search-max-width: 16rem;
+$ps-address-format-builder-panel-min-height: 4.5rem;
+// The preview sheet's start edge, in the brand's light blue: spacer 1
+$ps-address-format-builder-sheet-edge-width: .25rem;
 // <twig:ui:EmptyState>: the message keeps a readable line length
 $ps-empty-state-message-width: 36rem;
 // <twig:ui:Check> with its label hidden: the click target around the box (WCAG 2.5.8)

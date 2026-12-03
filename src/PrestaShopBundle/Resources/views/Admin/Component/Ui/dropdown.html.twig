@@ -2,10 +2,13 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
-<div{{ attributes.defaults({class: 'up' == direction ? 'dropup' : 'dropdown'}) }}>
+<div{{ attributes.defaults({class: ('up' == direction ? 'dropup' : 'dropdown') ~ (hideLabel ? ' ps-dropdown')}) }}>
   {%- set toggle = {variant: variant, size: size, disabled: disabled, 'data-bs-toggle': 'dropdown', 'aria-expanded': 'false'} -%}
 
-  {%- if icon -%}
+  {%- if icon and hideLabel -%}
+    {#- The label goes in a narrow area (_dropdown.scss); it stays the trigger's name -#}
+    <twig:ui:Button {{ ...toggle }} :icon="icon"><span class="ps-dropdown__label">{{ label }}</span></twig:ui:Button>
+  {%- elseif icon -%}
     <twig:ui:IconButton {{ ...toggle }} :icon="icon" :label="label"/>
   {%- else -%}
     {#- The arrow says a menu opens, and which way -#}

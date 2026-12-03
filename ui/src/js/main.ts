@@ -4,6 +4,7 @@
  */
 import '../scss/main.scss';
 import * as bootstrap from 'bootstrap';
+import initAddressFormatBuilders from './components/address-format-builder';
 import initAlertDismissFocus from './components/alert-dismiss-focus';
 import initAnnouncer from './components/announcer';
 import initBusyButtons from './components/busy-button';
@@ -67,5 +68,6 @@ initTooltips(bootstrap.Tooltip);
 document.addEventListener('DOMContentLoaded', initScrollFade);
 document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap.Modal));
 document.addEventListener('DOMContentLoaded', () => initKpis());
+document.addEventListener('DOMContentLoaded', () => initAddressFormatBuilders());
 // The script loads in <head>: wait for the page
 document.addEventListener('DOMContentLoaded', focusOnLoad);

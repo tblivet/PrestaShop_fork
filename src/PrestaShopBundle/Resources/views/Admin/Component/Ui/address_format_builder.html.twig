@@ -1,0 +1,257 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The static parts of the builder; address-format-builder.ts draws the lines from the hidden field's value, copying the
+    line, field and missing field templates (their %number% and %field% filled), and keeps the field up to date -#}
+{#- As json_encode() in JS, so the story shows the same attribute -#}
+{%- set jsonOptions = constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') -%}
+
+{%- set describedBy = (id ~ '_raw_help' ~ (errorId ? ' ' ~ errorId))|trim -%}
+
+{#- The footer's sentence around its [link]…[/link] part, which <twig:ui:Link external> renders -#}
+{%- set footer = 'Required fields, set in [link]Customers › Addresses[/link]'|trans({}, 'Admin.International.Feature') -%}
+{%- set footerBefore = footer|split('[link]')|first -%}
+{%- set footerRest = footer|split('[link]')|slice(1)|join('[link]') -%}
+{%- set footerLink = footerRest|split('[/link]')|first -%}
+{%- set footerAfter = footerRest|split('[/link]')|slice(1)|join('[/link]') -%}
+
+{#- Clear format asks first, through the page's <twig:ui:ConfirmDialog> (confirm-dialog.ts) -#}
+{%- set resetItems = [
+  {label: 'Default for this country'|trans({}, 'Admin.International.Feature'), icon: 'history', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'default'}},
+  {label: 'Last saved format'|trans({}, 'Admin.International.Feature'), icon: 'save', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'saved'}},
+  {type: 'divider'},
+  {label: 'Clear format'|trans({}, 'Admin.International.Feature'), icon: 'delete', attr: {
+    'data-ps-action': 'address-format-clear',
+    'data-ps-confirm': 'Are you sure you want to clear this address format?'|trans({}, 'Admin.International.Notification'),
+    'data-ps-data-confirm-label': 'Clear format'|trans({}, 'Admin.International.Feature'),
+    'data-ps-data-confirm-variant': 'danger',
+  }},
+] -%}
+
+{#- The mode tabs and the object tabs (<twig:ui:Nav>), and the required fields of each object, read before any component's
+    block, where `this` is that component -#}
+{%- set modeItems = [
+  {label: 'Visual editor'|trans({}, 'Admin.International.Feature'), pane: 'visual', icon: 'view_module', active: true, attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'visual'}},
+  {label: 'Raw template'|trans({}, 'Admin.International.Feature'), pane: 'raw', icon: 'code', attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'raw'}},
+] -%}
+
+{%- set pickerObjects = this.pickerObjects -%}
+{%- set objectItems = [] -%}
+{%- set requiredKeys = [] -%}
+{%- for object in pickerObjects -%}
+  {%- set objectItems = objectItems|merge([{
+    label: object,
+    pane: object|lower,
+    active: loop.first,
+    attr: {'data-ps-action': 'address-format-object', 'data-ps-data-object': object},
+    badge: {variant: 'warning', counter: true, description: '', attr: {'data-ps-ref': 'address-format-object-missing', hidden: true}},
+  }]) -%}
+  {%- for field in objects[object] -%}
+    {%- if this.isRequired(object, field) -%}
+      {%- set requiredKeys = requiredKeys|merge([object ~ ':' ~ field]) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+
+<div{{ attributes.defaults({
+  class: 'ps-address-format-builder',
+  'data-ps-ref': 'address-format-builder',
+  'data-ps-state': 'idle',
+  'data-ps-data-required-fields': requiredFields|json_encode(jsonOptions),
+  'data-ps-data-sample-data': sampleData|json_encode(jsonOptions b-or constant('JSON_FORCE_OBJECT')),
+  'data-ps-data-default-format': defaultFormat,
+  'data-ps-data-saved-format': value,
+  'data-ps-data-missing-one': '1 required field missing:'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-missing-many': '{count} required fields missing:'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-already-placed': 'Already in the format'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-field-added': '%field% added to line %line%.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-field-moved': '%field% moved to line %line%, position %position%.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-line-moved': 'Line moved to position %number%.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-line-chosen': 'Fields will be added to line %number%.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-line-released': 'Fields will be added at the end.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-picker-title': 'Add a field'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-picker-title-line': 'Add a field to line %number%'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-picker-title-raw': 'Add a field to the template'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-picker-help': 'Click a field to add it, or drag it onto a line.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-picker-help-raw': 'Click a field to insert it at the cursor, or drag it into the template.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-field-added-raw': '%field% added to the template.'|trans({}, 'Admin.International.Feature'),
+}) }}>
+  <input type="hidden" id="{{ id }}" name="{{ name }}" value="{{ value }}" data-ps-ref="address-format-input">
+
+  {#- Result first, toolbox second: the mode tabs and Reset over the lines, the preview beside them, then the tray of
+      fields to add across the width (one column when narrow, in that order) -#}
+  <div class="ps-address-format-builder__body">
+    <div class="ps-address-format-builder__toolbar">
+      <twig:ui:Nav :id="id ~ '_modes'" size="sm" :items="modeItems" class="ps-address-format-builder__modes"/>
+    </div>
+
+    {#- The lines, named for screen readers; how they move is said once for the group, under Add line -#}
+    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="{{ id }}_lines_title" aria-describedby="{{ id }}_lines_help">
+      <p class="visually-hidden" id="{{ id }}_lines_title">{{ 'Lines'|trans({}, 'Admin.International.Feature') }}</p>
+
+      <div class="tab-content ps-address-format-builder__editor">
+        <twig:ui:NavPane :nav="id ~ '_modes'" name="visual" active class="ps-address-format-builder__visual">
+          <div class="ps-address-format-builder__visual-body">
+            <ol class="ps-address-format-builder__lines" data-ps-target="address-format-lines"></ol>
+
+            {#- Right under the lines while a field is dragged, in place of the Add line row (CSS, data-ps-state on the builder) -#}
+            <p class="ps-address-format-builder__new-line" data-ps-ref="address-format-new-line">{{ 'Drop here to add a new line'|trans({}, 'Admin.International.Feature') }}</p>
+
+            {#- Add line at the start, Reset at the end -#}
+            <twig:ui:Layout:Cluster justify="between" :wrap="false" class="ps-address-format-builder__add-row">
+              <twig:ui:Button variant="link" size="sm" icon="add" class="ps-address-format-builder__add-line" data-ps-action="address-format-add-line">{{ 'Add line'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+
+              <twig:ui:Dropdown :label="'Reset'|trans({}, 'Admin.Actions')" variant="outline-secondary" size="sm" align="end" :items="resetItems" class="ps-address-format-builder__reset"/>
+            </twig:ui:Layout:Cluster>
+
+            <p class="form-text ps-address-format-builder__help" id="{{ id }}_lines_help">{{ 'Drag lines and fields to reorder them, or use the arrow keys. Press Enter on a line\'s handle to add fields to it.'|trans({}, 'Admin.International.Feature') }}</p>
+
+            {#- A live region: the count beside the alert's icon, then, in the alert's content column, the fields to add and
+                Insert all missing on one row that wraps -#}
+            <twig:ui:Alert type="warning" class="ps-address-format-builder__missing" data-ps-ref="address-format-missing" hidden>
+              <twig:ui:Layout:Stack gap="sm">
+                <p class="ps-address-format-builder__missing-count" data-ps-ref="address-format-missing-count"></p>
+
+                {#- The fields the script lists are the row's items (their list does not box them) -#}
+                <twig:ui:Layout:Cluster>
+                  <ul class="ps-address-format-builder__missing-fields" data-ps-target="address-format-missing-fields"></ul>
+
+                  <twig:ui:Button variant="secondary" size="sm" icon="add" data-ps-action="address-format-insert-all">{{ 'Insert all missing'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+                </twig:ui:Layout:Cluster>
+              </twig:ui:Layout:Stack>
+            </twig:ui:Alert>
+          </div>
+        </twig:ui:NavPane>
+
+        <twig:ui:NavPane :nav="id ~ '_modes'" name="raw" class="ps-address-format-builder__raw">
+          <label class="visually-hidden" for="{{ id }}_raw_template">{{ 'Raw template'|trans({}, 'Admin.International.Feature') }}</label>
+
+          <textarea class="form-control ps-address-format-builder__template" id="{{ id }}_raw_template" rows="9" spellcheck="false" aria-describedby="{{ describedBy }}"{% if errorId %} aria-invalid="true"{% endif %} data-ps-ref="address-format-raw">{{ value }}</textarea>
+
+          <p class="form-text ps-address-format-builder__help" id="{{ id }}_raw_help">{{ 'Edit the raw template directly. Each line maps to one address line; spaces join placeholders.'|trans({}, 'Admin.International.Feature') }}</p>
+        </twig:ui:NavPane>
+      </div>
+    </div>
+
+    {#- A small title level with the mode tabs, then the address on its sheet -#}
+    <div class="ps-address-format-builder__preview" role="group" aria-labelledby="{{ id }}_preview_title">
+      <p class="ps-address-format-builder__preview-title" id="{{ id }}_preview_title">
+        {{- 'Preview'|trans({}, 'Admin.Actions') -}}
+        <span class="ps-address-format-builder__preview-note"><span aria-hidden="true">·</span> {{ 'Sample customer'|trans({}, 'Admin.International.Feature') }}</span>
+      </p>
+
+      <address class="ps-address-format-builder__address" data-ps-target="address-format-preview"></address>
+
+      <p class="ps-address-format-builder__preview-empty" data-ps-ref="address-format-preview-empty" hidden>{{ 'The format is empty. Add fields to see the preview.'|trans({}, 'Admin.International.Feature') }}</p>
+    </div>
+
+    {#- The tray of fields to add, in both modes: with the raw template its fields go into the text at the cursor (the
+        script; its title and help say so). In the lines, its title names the line chosen, if any.
+        Searching (data-ps-state="searching"), every object's matching fields show under its name -#}
+    <div class="ps-address-format-builder__picker" role="group" aria-labelledby="{{ id }}_picker_title" aria-describedby="{{ id }}_picker_help" data-ps-ref="address-format-picker" data-ps-state="browsing">
+      <twig:ui:Layout:Cluster>
+        <p class="ps-address-format-builder__tray-title" id="{{ id }}_picker_title" data-ps-ref="address-format-picker-title">{{ 'Add a field'|trans({}, 'Admin.International.Feature') }}</p>
+
+        <twig:ui:Button variant="link" size="sm" class="ps-address-format-builder__release" data-ps-action="address-format-release-line" hidden>{{ 'Add at the end instead'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+
+        <div class="input-group input-group-sm ps-address-format-builder__search">
+          <span class="input-group-text" aria-hidden="true"><twig:ui:Icon name="search"/></span>
+
+          <input type="search" class="form-control" id="{{ id }}_search" placeholder="{{ 'Search across all objects…'|trans({}, 'Admin.International.Feature') }}" aria-label="{{ 'Search across all objects…'|trans({}, 'Admin.International.Feature') }}" autocomplete="off" data-ps-action="address-format-search">
+        </div>
+      </twig:ui:Layout:Cluster>
+
+      <p class="visually-hidden" id="{{ id }}_picker_help" data-ps-ref="address-format-picker-help">{{ 'Click a field to add it, or drag it onto a line.'|trans({}, 'Admin.International.Feature') }}</p>
+
+      {#- Folder tabs on a white panel, one row that scrolls sideways; a tab counts its object's required fields missing -#}
+      <div class="ps-address-format-builder__folder">
+        <twig:ui:Nav :id="id ~ '_objects'" variant="tabs" size="sm" scroll :items="objectItems" class="ps-address-format-builder__objects"/>
+
+        <div class="tab-content ps-address-format-builder__fields">
+          {%- for object in pickerObjects %}
+            {#- The fields that can be added, then the ones already placed (the script moves a field between the two
+                lists); the panel takes the focus when the last field to add goes -#}
+            <twig:ui:NavPane :nav="id ~ '_objects'" :name="object|lower" :active="loop.first" class="ps-address-format-builder__object-fields" tabindex="-1" data-ps-ref="address-format-object-fields">
+              <twig:ui:Layout:Stack gap="sm">
+                <p class="ps-address-format-builder__object-name">{{ object }}</p>
+
+                <twig:ui:Layout:Cluster as="ul" data-ps-target="address-format-addable">
+                  {%- for field in objects[object] %}
+                    <li>
+                      <twig:ui:Button variant="outline-secondary" size="sm" class="ps-address-format-builder__pill" draggable="true" data-ps-action="address-format-add-field" data-ps-data-object="{{ object }}" data-ps-data-field="{{ field }}">
+                        <twig:ui:Icon name="add" size="lg" class="ps-address-format-builder__pill-icon ps-address-format-builder__pill-icon--add"/>
+                        <twig:ui:Icon name="check" size="lg" class="ps-address-format-builder__pill-icon ps-address-format-builder__pill-icon--placed"/>
+                        {{- field -}}
+                        {%- if (object ~ ':' ~ field) in requiredKeys -%}
+                          <span class="ps-address-format-builder__required" aria-hidden="true">*</span><span class="visually-hidden">{{ 'Required field'|trans({}, 'Admin.International.Feature') }}</span>
+                        {%- endif -%}
+                        <span class="visually-hidden ps-address-format-builder__placed">{{ 'Already in the format'|trans({}, 'Admin.International.Feature') }}</span>
+                      </twig:ui:Button>
+                    </li>
+                  {%- endfor %}
+                </twig:ui:Layout:Cluster>
+
+                {#- Each placed field says it to screen readers already: the visible heading is for the eyes -#}
+                <twig:ui:Layout:Stack gap="xs" data-ps-ref="address-format-placed-group" hidden>
+                  <p class="form-text ps-address-format-builder__placed-label" aria-hidden="true">{{ 'Already in the format'|trans({}, 'Admin.International.Feature') }}</p>
+
+                  <twig:ui:Layout:Cluster as="ul" data-ps-target="address-format-placed"></twig:ui:Layout:Cluster>
+                </twig:ui:Layout:Stack>
+              </twig:ui:Layout:Stack>
+            </twig:ui:NavPane>
+          {%- endfor %}
+
+          {#- In the panel when no field shows (nothing matches the search), said once the search settles (the script) -#}
+          <p class="ps-address-format-builder__no-match" data-ps-ref="address-format-no-match" hidden>{{ 'No fields match your search.'|trans({}, 'Admin.International.Feature') }}</p>
+        </div>
+      </div>
+
+      <p class="form-text ps-address-format-builder__footer"><span class="ps-address-format-builder__required" aria-hidden="true">*</span> {{ footerBefore }}
+        {%- if requiredFieldsUrl and footerLink -%}
+          <twig:ui:Link :href="requiredFieldsUrl" external>{{ footerLink }}</twig:ui:Link>
+        {%- else -%}
+          {{ footerLink }}
+        {%- endif -%}
+        {{ footerAfter }}</p>
+    </div>
+  </div>
+
+  <template data-ps-ref="address-format-line-template">
+    <li class="ps-address-format-builder__line" data-ps-ref="address-format-line">
+      {#- The handle: dragged, or moved with ArrowUp / ArrowDown; Enter or Space chooses the line for the next fields -#}
+      <twig:ui:IconButton variant="link" size="sm" icon="drag_indicator" :label="'Add fields to line %number%'|trans({}, 'Admin.International.Feature')" class="ps-address-format-builder__grip" title="{{ 'Drag to reorder line'|trans({}, 'Admin.International.Feature') }}" aria-pressed="false" data-ps-action="address-format-move-line"/>
+
+      {#- Its number from a CSS counter, so lines renumber live during a drag; the buttons' names carry it -#}
+      <span class="ps-address-format-builder__line-number" aria-hidden="true"></span>
+
+      <ul class="ps-address-format-builder__chips" data-ps-target="address-format-chips"></ul>
+
+      <p class="ps-address-format-builder__line-empty" data-ps-ref="address-format-line-empty">{{ 'Drop fields here, or click + below'|trans({}, 'Admin.International.Feature') }}</p>
+
+      <twig:ui:IconButton variant="link" size="sm" icon="delete" :label="'Remove line %number%'|trans({}, 'Admin.International.Feature')" class="ps-address-format-builder__line-remove" data-ps-action="address-format-remove-line"/>
+    </li>
+  </template>
+
+  {#- A field: "firstname" for the Address's, "Country · name" for another object's (the script fills it) -#}
+  <template data-ps-ref="address-format-chip-template">
+    <li class="ps-address-format-builder__chip" draggable="true" data-ps-ref="address-format-chip">
+      <button type="button" class="ps-address-format-builder__chip-label" data-ps-action="address-format-move-chip"><span class="ps-address-format-builder__chip-object" data-ps-ref="address-format-chip-object"></span><span class="ps-address-format-builder__chip-separator" aria-hidden="true" data-ps-ref="address-format-chip-separator">·</span><span data-ps-ref="address-format-chip-field"></span></button>
+
+      <twig:ui:IconButton variant="link" size="sm" icon="close" :label="'Remove %field%'|trans({}, 'Admin.International.Feature')" class="ps-address-format-builder__chip-remove" data-ps-action="address-format-remove-chip"/>
+    </li>
+  </template>
+
+  {#- Where a dragged field or line would land, shown during the drag only -#}
+  <template data-ps-ref="address-format-ghost-chip-template">
+    <li class="ps-address-format-builder__ghost-chip" aria-hidden="true" data-ps-ref="address-format-ghost"></li>
+  </template>
+
+  <template data-ps-ref="address-format-ghost-line-template">
+    <li class="ps-address-format-builder__ghost-line" aria-hidden="true" inert data-ps-ref="address-format-ghost"><span class="ps-address-format-builder__line-number"></span><ul class="ps-address-format-builder__chips" data-ps-target="address-format-ghost-chips"></ul></li>
+  </template>
+
+  <template data-ps-ref="address-format-missing-template">
+    <li><twig:ui:Button variant="outline-secondary" size="sm" icon="add" class="ps-address-format-builder__pill" data-ps-action="address-format-insert-missing">%field%</twig:ui:Button></li>
+  </template>
+</div>
