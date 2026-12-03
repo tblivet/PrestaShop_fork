@@ -19,7 +19,7 @@ class DropdownTest extends TestCase
     public function testDefaults(): void
     {
         $this->assertEquals(
-            ['label' => 'Export', 'items' => [], 'icon' => null, 'variant' => 'primary', 'size' => 'md', 'align' => 'start', 'direction' => 'down', 'disabled' => false],
+            ['label' => 'Export', 'items' => [], 'icon' => null, 'variant' => 'primary', 'size' => 'md', 'align' => 'start', 'direction' => 'down', 'disabled' => false, 'hideLabel' => false],
             (new Dropdown())->preMount(['label' => 'Export', 'items' => []])
         );
     }
@@ -27,6 +27,11 @@ class DropdownTest extends TestCase
     public function testKeepsExtraAttributes(): void
     {
         $this->assertSame('export', (new Dropdown())->preMount(['label' => 'Export', 'items' => [], 'id' => 'export'])['id']);
+    }
+
+    public function testHidesItsLabelBesideAnIcon(): void
+    {
+        $this->assertTrue((new Dropdown())->preMount(['label' => 'Reset', 'items' => [], 'icon' => 'history', 'hideLabel' => true])['hideLabel']);
     }
 
     public function testRequiresLabel(): void
@@ -52,5 +57,7 @@ class DropdownTest extends TestCase
         yield 'unknown alignment' => [['align' => 'right']];
         yield 'unknown direction' => [['direction' => 'left']];
         yield 'non boolean disabled' => [['disabled' => 'yes']];
+        yield 'non boolean hideLabel' => [['icon' => 'history', 'hideLabel' => 'yes']];
+        yield 'hideLabel without icon' => [['hideLabel' => true]];
     }
 }

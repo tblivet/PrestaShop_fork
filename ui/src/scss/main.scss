@@ -63,6 +63,7 @@
 // ── PHASE 5: Your component overrides (appended after Bootstrap styles) ───────
 @import 'reboot';
 @import 'components/accordion';
+@import 'components/address-format-builder';
 @import 'components/alert';
 @import 'components/badge';
 @import 'components/breadcrumb';
@@ -73,6 +74,7 @@
 @import 'components/carousel';
 @import 'components/close';
 @import 'components/confirm-dialog';
+@import 'components/dropdown';
 @import 'components/dropdown-menu';
 @import 'components/employee-dropdown';
 @import 'components/empty-state';

@@ -3,3 +3,75 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // Override Bootstrap nav — https://getbootstrap.com/docs/5.3/components/navs-tabs/
+
+// <twig:ui:Nav> (Admin/Component/Ui/nav.html.twig): Bootstrap's nav (its list, .nav-tabs, .nav-pills, .nav-underline,
+// .nav-fill, .nav-justified) with the kit's own variants: small text, one item under the other, one row scrolling
+// sideways. A link holds an icon, its label and a <twig:ui:Badge>, side by side. A caller tunes the underline's gap with
+// --ps-nav-gap on the nav
+$component-name: ps-nav;
+
+.#{$component-name} {
+  min-inline-size: 0;
+
+  &__list {
+    --#{$prefix}nav-underline-gap: var(--ps-nav-gap, #{$nav-underline-gap});
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: map-get($spacers, 1);
+    align-items: center;
+  }
+
+  // Filled or justified, the items share the width: each link's content in its middle
+  &--fill &__link,
+  &--justified &__link {
+    justify-content: center;
+  }
+
+  // Folder tabs, on the panel the page puts right under them (its .tab-content, no top border): body-coloured links, a
+  // grey hover, the chosen tab white, its text bold, joined to the panel. A caller drops the chosen look with the
+  // --ps-nav-tabs-active-* properties (no tab looks chosen)
+  &--tabs &__list {
+    --#{$prefix}nav-link-color: var(--#{$prefix}body-color);
+    --#{$prefix}nav-link-hover-color: var(--#{$prefix}body-color);
+    --#{$prefix}nav-link-padding-x: #{map-get($spacers, 3)};
+    --#{$prefix}nav-link-padding-y: #{map-get($spacers, 2)};
+    --#{$prefix}nav-tabs-link-active-color: var(--#{$prefix}body-color);
+    --#{$prefix}nav-tabs-link-active-bg: var(--ps-nav-tabs-active-bg, var(--#{$prefix}body-bg));
+    --#{$prefix}nav-tabs-link-active-border-color: var(--ps-nav-tabs-active-border-color, var(--#{$prefix}border-color) var(--#{$prefix}border-color) var(--#{$prefix}body-bg));
+  }
+
+  &--tabs &__link {
+    &:hover:not([aria-selected="true"], [aria-current="page"]) {
+      background-color: var(--#{$prefix}gray-300);
+    }
+
+    &[aria-selected="true"],
+    &[aria-current="page"] {
+      font-weight: var(--ps-nav-tabs-active-weight, #{$font-weight-bold});
+    }
+  }
+
+  &--sm &__list {
+    --#{$prefix}nav-link-font-size: #{$font-size-sm};
+  }
+
+  // Bootstrap writes it with .flex-column; the kit keeps layout out of utilities (DECISIONS.md #38)
+  &--vertical &__list {
+    flex-direction: column;
+  }
+
+  &--scroll &__list {
+    flex-wrap: nowrap;
+  }
+
+  &--scroll &__link {
+    white-space: nowrap;
+
+    // The row scrolls, so it cuts what goes past its edges: the focus ring is drawn inside the link
+    &:focus-visible {
+      box-shadow: inset 0 0 0 $focus-ring-width $focus-ring-color;
+    }
+  }
+}

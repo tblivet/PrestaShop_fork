@@ -5,6 +5,70 @@
 
 // JS hooks of the kit's components: data-ps-* attributes only, never CSS classes.
 export default {
+  // A <twig:ui:AddressFormatBuilder> (address-format-builder.ts): its hidden field, raw template, templates and parts
+  addressFormatBuilder: '[data-ps-ref="address-format-builder"]',
+  addressFormatInput: '[data-ps-ref="address-format-input"]',
+  addressFormatRaw: '[data-ps-ref="address-format-raw"]',
+  addressFormatMode: '[data-ps-action~="address-format-mode"]',
+  addressFormatRawMode: '[data-ps-action~="address-format-mode"][data-ps-data-mode="raw"]',
+  addressFormatLines: '[data-ps-target="address-format-lines"]',
+  addressFormatLineTemplate: '[data-ps-ref="address-format-line-template"]',
+  addressFormatChipTemplate: '[data-ps-ref="address-format-chip-template"]',
+  addressFormatMissingTemplate: '[data-ps-ref="address-format-missing-template"]',
+  addressFormatLine: '[data-ps-ref="address-format-line"]',
+  addressFormatLineEmpty: '[data-ps-ref="address-format-line-empty"]',
+  addressFormatChips: '[data-ps-target="address-format-chips"]',
+  addressFormatChip: '[data-ps-ref="address-format-chip"]',
+  addressFormatChipObject: '[data-ps-ref="address-format-chip-object"]',
+  addressFormatChipSeparator: '[data-ps-ref="address-format-chip-separator"]',
+  addressFormatChipField: '[data-ps-ref="address-format-chip-field"]',
+  addressFormatMoveLine: '[data-ps-action~="address-format-move-line"]',
+  addressFormatRemoveLine: '[data-ps-action~="address-format-remove-line"]',
+  addressFormatMoveChip: '[data-ps-action~="address-format-move-chip"]',
+  addressFormatRemoveChip: '[data-ps-action~="address-format-remove-chip"]',
+  addressFormatAddLine: '[data-ps-action~="address-format-add-line"]',
+  addressFormatAddField: '[data-ps-action~="address-format-add-field"]',
+  addressFormatInsertMissing: '[data-ps-action~="address-format-insert-missing"]',
+  addressFormatInsertAll: '[data-ps-action~="address-format-insert-all"]',
+  addressFormatReset: '[data-ps-action~="address-format-reset"]',
+  addressFormatClear: '[data-ps-action~="address-format-clear"]',
+  addressFormatMissing: '[data-ps-ref="address-format-missing"]',
+  addressFormatMissingCount: '[data-ps-ref="address-format-missing-count"]',
+  addressFormatMissingFields: '[data-ps-target="address-format-missing-fields"]',
+  addressFormatPreview: '[data-ps-target="address-format-preview"]',
+  addressFormatPreviewEmpty: '[data-ps-ref="address-format-preview-empty"]',
+  addressFormatPicker: '[data-ps-ref="address-format-picker"]',
+  addressFormatSearch: '[data-ps-action~="address-format-search"]',
+  addressFormatObject: '[data-ps-action~="address-format-object"]',
+  addressFormatObjectMissing: '[data-ps-ref="address-format-object-missing"]',
+  // A <twig:ui:Nav> item's counter badge: its number and the words screen readers get
+  addressFormatObjectMissingCount: '[data-ps-ref="nav-badge-label"]',
+  addressFormatObjectMissingText: '[data-ps-ref="nav-badge-description"]',
+  addressFormatObjectFields: '[data-ps-ref="address-format-object-fields"]',
+  addressFormatNoMatch: '[data-ps-ref="address-format-no-match"]',
+  // The tab of the object whose fields show, the zone that makes a new line of a dropped field, the drop previews
+  addressFormatActiveObject: '[data-ps-action~="address-format-object"][aria-selected="true"]',
+  addressFormatNewLine: '[data-ps-ref="address-format-new-line"]',
+  addressFormatGhost: '[data-ps-ref="address-format-ghost"]',
+  addressFormatGhostChipTemplate: '[data-ps-ref="address-format-ghost-chip-template"]',
+  addressFormatGhostLineTemplate: '[data-ps-ref="address-format-ghost-line-template"]',
+  addressFormatGhostChips: '[data-ps-target="address-format-ghost-chips"]',
+  // The hooks a copy in a ghost loses
+  addressFormatHooked: '[data-ps-ref], [data-ps-action], [data-ps-target]',
+  // The tray's title, its "Add at the end instead", and each pane's two lists: the fields to add, the placed ones
+  addressFormatPickerTitle: '[data-ps-ref="address-format-picker-title"]',
+  addressFormatPickerHelp: '[data-ps-ref="address-format-picker-help"]',
+  addressFormatReleaseLine: '[data-ps-action~="address-format-release-line"]',
+  addressFormatAddable: '[data-ps-target="address-format-addable"]',
+  addressFormatPlaced: '[data-ps-target="address-format-placed"]',
+  addressFormatPlacedGroup: '[data-ps-ref="address-format-placed-group"]',
+  // In a line, what does not choose it: its buttons and its fields
+  addressFormatLineControl: 'button, [data-ps-ref="address-format-chip"]',
+  // A line or a field marked where a drag would drop (drop-before, drop-after, drop-into)
+  addressFormatDropMark: '[data-ps-state|="drop"]',
+  // Clicks that put a field in the format keep the line chosen for it
+  addressFormatKeepsLine:
+    '[data-ps-ref="address-format-line"], [data-ps-ref="address-format-picker"], [data-ps-action~="address-format-insert-missing"], [data-ps-action~="address-format-insert-all"]',
   passwordToggle: '[data-ps-action="toggle-password"]',
   // A translatable field of the kit form theme, its language menu's items and the language its button shows
   translatable: '[data-ps-ref="translatable"]',

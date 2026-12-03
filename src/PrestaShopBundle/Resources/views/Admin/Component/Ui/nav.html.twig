@@ -1,0 +1,65 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Links: a <nav> named by label, the current page aria-current="page". Tabs: a tablist whose buttons show their pane
+    (<twig:ui:NavPane>, ids made from the nav's id), with Bootstrap's tab plugin and its keyboard -#}
+{%- set tabs = this.tabs -%}
+
+{%- set classes = ['ps-nav'] -%}
+{%- if 'tabs' == variant -%}{%- set classes = classes|merge(['ps-nav--tabs']) -%}{%- endif -%}
+{%- if size != 'md' -%}{%- set classes = classes|merge(['ps-nav--' ~ size]) -%}{%- endif -%}
+{%- if fill -%}{%- set classes = classes|merge(['ps-nav--fill']) -%}{%- endif -%}
+{%- if justified -%}{%- set classes = classes|merge(['ps-nav--justified']) -%}{%- endif -%}
+{%- if vertical -%}{%- set classes = classes|merge(['ps-nav--vertical']) -%}{%- endif -%}
+{%- if scroll -%}{%- set classes = classes|merge(['ps-nav--scroll', 'ps-scroll-fade', 'ps-scroll-fade--x']) -%}{%- endif -%}
+
+{%- set root = {class: classes|join(' ')} -%}
+{%- if id -%}{%- set root = root|merge({id: id}) -%}{%- endif -%}
+{%- if scroll -%}{%- set root = root|merge({'data-ps-action': 'scroll-fade'}) -%}{%- endif -%}
+{%- if not tabs -%}{%- set root = root|merge({'aria-label': label}) -%}{%- endif -%}
+
+{%- set list = 'nav ps-nav__list' ~ ('plain' != variant ? ' nav-' ~ variant) ~ (fill ? ' nav-fill') ~ (justified ? ' nav-justified') -%}
+
+{%- set content -%}
+  <ul class="{{ list }}"{% if tabs %} role="tablist"{% if label %} aria-label="{{ label }}"{% endif %}{% if vertical %} aria-orientation="vertical"{% endif %}{% endif %}>
+    {%- for item in items -%}
+      {%- set extra -%}{% for name, value in item.attr|filter((value, name) => name != 'class') %} {{ name }}="{{ value }}"{% endfor %}{%- endset -%}
+      {%- set linkClasses = 'nav-link ps-nav__link' ~ (item.active ? ' active') ~ (item.disabled and not tabs ? ' disabled') ~ (item.attr.class is defined ? ' ' ~ item.attr.class) -%}
+
+      {%- set inside -%}
+        {%- if item.icon -%}
+          <twig:ui:Icon :name="item.icon"/>
+        {%- endif -%}
+
+        {{- item.label -}}
+
+        {%- if item.badge -%}
+          {%- set badge = item.badge -%}
+          <twig:ui:Badge :variant="badge.variant" :counter="badge.counter" :pill="badge.pill" {{ ...badge.attr }}>
+            {%- if badge.description is not null -%}
+              {#- A counter: its number for the eyes, words for screen readers -#}
+              <span aria-hidden="true" data-ps-ref="nav-badge-label">{{ badge.label }}</span><span class="visually-hidden" data-ps-ref="nav-badge-description">{{ badge.description }}</span>
+            {%- else -%}
+              {{- badge.label -}}
+            {%- endif -%}
+          </twig:ui:Badge>
+        {%- endif -%}
+      {%- endset -%}
+
+      {%- if tabs -%}
+        {%- set pane = id ~ '-' ~ item.pane -%}
+        <li class="nav-item" role="presentation"><button type="button" class="{{ linkClasses }}" id="{{ pane }}-tab" data-bs-toggle="{{ 'pills' == variant ? 'pill' : 'tab' }}" data-bs-target="#{{ pane }}" role="tab" aria-controls="{{ pane }}" aria-selected="{{ item.active ? 'true' : 'false' }}"{% if item.disabled %} disabled{% endif %}{{ extra|raw }}>{{ inside }}</button></li>
+      {%- else -%}
+        {#- A disabled link loses its href, like <twig:ui:Button> -#}
+        <li class="nav-item"><a class="{{ linkClasses }}"{% if item.disabled %} role="link" aria-disabled="true"{% else %} href="{{ item.href }}"{% endif %}{% if item.active %} aria-current="page"{% endif %}{{ extra|raw }}>{{ inside }}</a></li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endset -%}
+
+{%- if tabs -%}
+  <div{{ attributes.defaults(root) }}>{{ content }}</div>
+{%- else -%}
+  <nav{{ attributes.defaults(root) }}>{{ content }}</nav>
+{%- endif -%}

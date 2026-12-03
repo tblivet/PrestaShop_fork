@@ -27,7 +27,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | F15 | - [ ] | `entity_search_input_widget`, `entity_item_*`, `entity_search_*_layout`, `searched_customer_row` | `ui:EntitySearch` | |
 | F16 | - [ ] | `collection_widget`, `tagged_item_collection_widget`, `tagged_item_collection_entry_row` | `ui:CollectionEditor`, `ui:Tag` | Keeps Symfony's prototype mechanism |
 | F17 | - [ ] | `delta_quantity_widget`, `delta_quantity_*`, `submittable_delta_quantity_delta_widget` | `ui:DeltaQuantity` (new) | Stock fields |
-| F18 | - [ ] | `card_row`, `accordion_widget`, `navigation_tab_widget` | `ui:Card`, `ui:Collapse`, `ui:Tabs` | Form grouping: placed by `ui:Layout:FormSection` |
+| F18 | - [ ] | `card_row`, `accordion_widget`, `navigation_tab_widget` | `ui:Card`, `ui:Collapse`, `ui:Nav` | Form grouping: placed by `ui:Layout:FormSection` |
 | F19 | - [ ] | `enriched_choice_widget`, `color_picker_widget`, `link_preview_widget`, `text_preview_widget`, `custom_content_widget`, `unavailable_widget`, `change_password_row` | `ui:ChoiceCards`, `ui:ColorPicker`, `ui:Link`, `ui:PasswordField` | Rarer types |
 | F20 | - [ ] | `search_and_reset_widget`, `integer_min_max_filter_widget`, `number_min_max_filter_widget`, `date_range_widget` (filters) | `ui:Grid` filters | With the new grid |
 
@@ -48,7 +48,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 11 | dropped | [`<twig:ui:Layout:Columns>`](#11-twiguilayoutcolumns) | layout | 20 | 4 | S | - | no |
 | 11b | - [x] | `<twig:ui:Layout:Tiles>` (equal items, from #11; steps follow the width of the area the tiles get, a container query on the `ps-tiles` block around their `ps-tiles__items` grid, since 2026-12-01: first used in a card section, the country form's ISO code and call prefix; a page can still set `--ps-tiles-columns`) | layout | - | - | S | - | no |
 | 11c | watch | Fields of unequal widths side by side (address 2/3 + postcode 1/3, city + postcode on the address forms) | layout | - | - | S | - | no |
-| 20 | - [ ] | [`<twig:ui:Layout:Page>`](#20-twiguilayoutpage) | layout | 150 | 5 | XL | `<twig:ui:Header>`, `<twig:ui:SideMenu>`, `<twig:ui:Breadcrumb>`, `<twig:ui:Tabs>`, `<twig:ui:Button>`, `<twig:ui:Dropdown>`, `<twig:ui:Offcanvas>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Toast>`, `<twig:ui:Layout:Cluster>` | yes |
+| 20 | - [ ] | [`<twig:ui:Layout:Page>`](#20-twiguilayoutpage) | layout | 150 | 5 | XL | `<twig:ui:Header>`, `<twig:ui:SideMenu>`, `<twig:ui:Breadcrumb>`, `<twig:ui:Nav>`, `<twig:ui:Button>`, `<twig:ui:Dropdown>`, `<twig:ui:Offcanvas>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Toast>`, `<twig:ui:Layout:Cluster>` | yes |
 | 21 | - [ ] | [`<twig:ui:Layout:Standalone>`](#21-twiguilayoutstandalone) | layout | 7 | 3 | M | `<twig:ui:Alert> (extend)`, `<twig:ui:Card>`, `<twig:ui:Link>`, `<twig:ui:Layout:Stack>` | no |
 | 30 | - [ ] | [`<twig:ui:Layout:FormSection>`](#30-twiguilayoutformsection) | layout | 110 | 1 | S | `<twig:ui:FormRow> + ui_kit_layout form theme` | no |
 
@@ -67,10 +67,10 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 12 | - [x] | [`<twig:ui:Card>`](#12-twiguicard) | content | 120 | 5 | M | `<twig:ui:Icon>`, `<twig:ui:Badge>`, `<twig:ui:HelpTip>` | no |
 | 13 | - [x] | [`<twig:ui:Dropdown>`](#13-twiguidropdown) | action | 70 | 8 | M | `<twig:ui:Button>`, `<twig:ui:IconButton>` | no |
 | 14 | - [ ] | [`<twig:ui:Breadcrumb>`](#14-twiguibreadcrumb) | navigation | 150 | 2 | S | `<twig:ui:Icon>` | no |
-| 15 | - [ ] | [`<twig:ui:Tabs>`](#15-twiguitabs) | navigation | 160 | 6 | M | `<twig:ui:Badge>`, `<twig:ui:IconButton>`, `<twig:ui:Icon>` | no |
+| 15 | - [x] | [`<twig:ui:Nav>`](#15-twiguinav) | navigation | 160 | 6 | M | `<twig:ui:Badge>`, `<twig:ui:IconButton>`, `<twig:ui:Icon>` | no |
 | 16 | - [ ] | [`<twig:ui:Offcanvas>`](#16-twiguioffcanvas) | overlay | 150 | 2 | S | `<twig:ui:IconButton>`, `<twig:ui:Spinner>` | no |
 | 17 | - [x] | [`<twig:ui:Toast>`](#17-twiguitoast) | feedback | 40 | 4 | S | `<twig:ui:Icon>`, `<twig:ui:IconButton>` | no |
-| 18 | - [ ] | [`<twig:ui:Header>`](#18-twiguiheader) | navigation | 150 | 1 | L | `<twig:ui:IconButton>`, `<twig:ui:Dropdown>`, `<twig:ui:Modal>`, `<twig:ui:Badge>`, `<twig:ui:Tabs>` | yes |
+| 18 | - [ ] | [`<twig:ui:Header>`](#18-twiguiheader) | navigation | 150 | 1 | L | `<twig:ui:IconButton>`, `<twig:ui:Dropdown>`, `<twig:ui:Modal>`, `<twig:ui:Badge>`, `<twig:ui:Nav>` | yes |
 | 19 | - [x] | [`<twig:ui:SideMenu>`](#19-twiguisidemenu) | navigation | 150 | 1 | M | `<twig:ui:IconButton>`, `<twig:ui:Icon>` | no |
 | 22 | - [x] | [`<twig:ui:Modal>`](#22-twiguimodal) | overlay | 30 | 7 | M | `<twig:ui:IconButton>`, `<twig:ui:Button>`, `<twig:ui:Spinner>`, `<twig:ui:Layout:Cluster>` | no |
 | 23 | - [ ] | [`data-ps-confirm (ConfirmDialog on <twig:ui:Modal>)`](#23-data-ps-confirm-confirmdialog-on-twiguimodal) | overlay | 25 | 6 | S | `<twig:ui:Modal>`, `<twig:ui:Button>` | no |
@@ -85,7 +85,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 33 | - [ ] | [`<twig:ui:DataTable>`](#33-twiguidatatable) | data | 20 | 4 | M | `<twig:ui:EmptyState>`, `<twig:ui:IconButton>`, `<twig:ui:Dropdown>` | no |
 | 34 | - [ ] | [`<twig:ui:DescriptionList>`](#34-twiguidescriptionlist) | content | 10 | 3 | S | `<twig:ui:Badge>`, `<twig:ui:Link>` | no |
 | 35 | - [ ] | [`<twig:ui:KpiRow>`](#35-twiguikpirow) | data | 8 | 3 | M | `<twig:ui:IconButton>`, `<twig:ui:Icon>`, `<twig:ui:Spinner>` | no |
-| 36 | - [ ] | [`<twig:ui:TranslatableField>`](#36-twiguitranslatablefield) | form | 55 | 2 | M | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Dropdown>`, `<twig:ui:Tabs>`, `<twig:ui:InputGroup>` | no |
+| 36 | - [ ] | [`<twig:ui:TranslatableField>`](#36-twiguitranslatablefield) | form | 55 | 2 | M | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Dropdown>`, `<twig:ui:Nav>`, `<twig:ui:InputGroup>` | no |
 | 37 | - [ ] | [`<twig:ui:ChoiceTree>`](#37-twiguichoicetree) | form | 32 | 3 | M | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Check>`, `<twig:ui:Button>` | no |
 | 38 | - [ ] | [`<twig:ui:EntitySearch>`](#38-twiguientitysearch) | form | 12 | 4 | L | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:IconButton>`, `<twig:ui:EmptyState>`, `<twig:ui:Tag>`, `<twig:ui:Modal>` | yes |
 | 39 | - [ ] | [`<twig:ui:Tag>`](#39-twiguitag) | content | 8 | 4 | S | `<twig:ui:IconButton>` | no |
@@ -827,7 +827,9 @@ Breadcrumb trail of any depth inside <nav aria-label>, the current item is text 
 - Improve/Design/Cms/index.html.twig
 - Sell/Catalog/Categories/index
 
-### 15. `<twig:ui:Tabs>`
+### 15. `<twig:ui:Nav>`
+
+Done 2026-12-03 as `<twig:ui:Nav>` (named Tabs here before: one component for Bootstrap's navs and tabs, as its "Navs and tabs" page) and `<twig:ui:NavPane>`, story "Components/Navs and tabs". The items decide the mode: `href` links (a named `<nav>`, `aria-current="page"`), `pane` tabs (a tablist, ids made from the nav's `id`, so two sets never clash; each pane a `<twig:ui:NavPane nav name active>` in Bootstrap's `.tab-content`). `variant` plain | tabs | pills | underline (default underline), `size` sm | md, `fill`, `justified`, `vertical`, `scroll` (one row, ps-scroll-fade), items with `icon`, `badge` (Badge props + `description`: a counter's words for screen readers), `disabled`, `attr`. Used by the page head's sub-pages and the address format builder (modes; objects with counters). Not built yet: print showing all panes, hook-added items (displayAdminOrderTabLink/Content), the order view/create, theme logos, permissions and NavigationTabType pages (not on the kit yet); scroll arrows are left to ps-scroll-fade (keyboard scroll, fading edges), not buttons.
 
 Tabs or pills in two modes: link tabs (page level-3 sub-tabs, aria-current) and in-page tab panes with full ARIA (role tab/tabpanel, aria-selected, aria-controls), error marker, counts, scroll arrows and vertical layout.
 
@@ -956,7 +958,7 @@ Part 1 done 2026-11-16: `<twig:ui:Header>` (logo, version, menu button for the s
 - Role: component, kind: navigation, complexity: L, pages: 150
 - Sections: shell
 - Builds on: Component/Layout Twig components (Symfony LegacyX/X), header JS (js/components/header/*)
-- Depends on: `<twig:ui:IconButton>`, `<twig:ui:Dropdown>`, `<twig:ui:Modal>`, `<twig:ui:Badge>`, `<twig:ui:Tabs>`
+- Depends on: `<twig:ui:IconButton>`, `<twig:ui:Dropdown>`, `<twig:ui:Modal>`, `<twig:ui:Badge>`, `<twig:ui:Nav>`
 
 **Variants (props)**
 
@@ -1034,7 +1036,7 @@ The one page template: places the header, side menu and the fixed slots title, b
 - Role: layout, kind: layout, complexity: XL, pages: 150
 - Sections: page header, toolbar, help, flash alerts, content
 - Builds on: Admin/layout.html.twig + Component/Layout/Toolbar Twig component
-- Depends on: `<twig:ui:Header>`, `<twig:ui:SideMenu>`, `<twig:ui:Breadcrumb>`, `<twig:ui:Tabs>`, `<twig:ui:Button>`, `<twig:ui:Dropdown>`, `<twig:ui:Offcanvas>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Toast>`, `<twig:ui:Layout:Cluster>`
+- Depends on: `<twig:ui:Header>`, `<twig:ui:SideMenu>`, `<twig:ui:Breadcrumb>`, `<twig:ui:Nav>`, `<twig:ui:Button>`, `<twig:ui:Dropdown>`, `<twig:ui:Offcanvas>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Toast>`, `<twig:ui:Layout:Cluster>`
 
 **Variants (props)**
 
@@ -1845,7 +1847,7 @@ Multi-language field: one input per language with a language switcher (dropdown 
 - Role: component, kind: form, complexity: M, pages: 55
 - Sections: entity forms, settings forms
 - Builds on: TwigTemplateForm translatable widgets, translatable-input.ts, translatable-field.ts
-- Depends on: `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Dropdown>`, `<twig:ui:Tabs>`, `<twig:ui:InputGroup>`
+- Depends on: `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Dropdown>`, `<twig:ui:Nav>`, `<twig:ui:InputGroup>`
 
 **Variants (props)**
 
@@ -2610,7 +2612,7 @@ Colour field with swatch and hex input, contrast hint against the label text; or
 | Robots.txt generation action card | Only on Traffic & SEO; ui:Card + ui:Button |
 | Dashboard hook zones and date range bar | Only on Dashboard; ui:Layout:Columns + ui:InputGroup date range |
 | Theme card gallery | Only on Theme index |
-| Logo upload cards with tabs | Only on Theme index; ui:Card + ui:Tabs + ui:FileUpload |
+| Logo upload cards with tabs | Only on Theme index; ui:Card + ui:Nav + ui:FileUpload |
 | Module positions hook list | Only on Positions; sortable list page markup using ui:Switch, ui:Check, ui:Dropdown |
 | Tax rules JS sub-list with iframe modal editing | Only on TaxRulesGroup edit; ui:DataTable + ui:Modal iframe |
 | Currency symbol and format customization modal | Only on Currency create/edit (one entity) |
@@ -2623,7 +2625,7 @@ Colour field with swatch and hex input, contrast hint against the label text; or
 | Module upload dropzone modal | Module manager only; ui:Modal + ui:FileUpload dropzone variant |
 | Iframe callback / success closer pages | No UI: a script closing the parent fancybox |
 | Legacy back office shell (legacy_layout) | Legacy Smarty pages are out of scope (DECISIONS #8); they get ui:Header/ui:SideMenu through the shared shell |
-| Product edit header summary and sticky footer | Only on Product edit; uses ui:Tabs, ui:Badge, ui:Layout:Cluster |
+| Product edit header summary and sticky footer | Only on Product edit; uses ui:Nav, ui:Badge, ui:Layout:Cluster |
 | Combinations / specific prices JS lists | Product edit only; later on ui:Grid or ui:DataTable |
 | Product listing category filter dropdown | Product listing only; a ui:Grid extra filter slot holding ui:ChoiceTree |
 | Product category picker (tags + tree modal) | Product edit only; ui:Tag + ui:ChoiceTree + ui:Modal |

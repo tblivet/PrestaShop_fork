@@ -41,9 +41,9 @@ class PageHeadComponentTest extends KernelTestCase
         $html = $this->render('<twig:ui:PageHead title="Attributes" :pages="[{label: \'Attributes\', href: \'/a\', current: true}, {label: \'Features\', href: \'/f\'}]" pagesLabel="Attributes and Features" :actions="[{label: \'Add new attribute\', icon: \'add\', href: \'/new\'}]"/>');
 
         $this->assertStringContainsString('<header class="ps-page-head ps-page-head--with-pages">', $html);
-        $this->assertStringContainsString('<nav class="ps-page-head__pages ps-scroll-fade ps-scroll-fade--x" data-ps-action="scroll-fade" aria-label="Attributes and Features">', $html);
-        $this->assertStringContainsString('<a class="nav-link active" href="/a" aria-current="page">Attributes</a>', $html);
-        $this->assertStringContainsString('<a class="nav-link" href="/f">Features</a>', $html);
+        $this->assertStringContainsString('<nav class="ps-nav ps-nav--sm ps-nav--scroll ps-scroll-fade ps-scroll-fade--x ps-page-head__pages" data-ps-action="scroll-fade" aria-label="Attributes and Features"><ul class="nav ps-nav__list nav-underline">', $html);
+        $this->assertStringContainsString('<a class="nav-link ps-nav__link active" href="/a" aria-current="page">Attributes</a>', $html);
+        $this->assertStringContainsString('<a class="nav-link ps-nav__link" href="/f">Features</a>', $html);
         $this->assertLessThan(strpos($html, 'ps-page-head__actions'), strpos($html, 'ps-page-head__pages'));
     }
 

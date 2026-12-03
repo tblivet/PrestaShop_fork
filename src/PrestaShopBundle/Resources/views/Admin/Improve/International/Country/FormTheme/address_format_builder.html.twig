@@ -10,8 +10,23 @@
   {{- block('form_row') -}}
 {% endblock %}
 
+{# On the kit, <twig:ui:AddressFormatBuilder> and its script (address-format-builder.ts) replace the Vue builder: it
+ # renders the hidden field itself, without the old js- classes, so the Vue app does not mount #}
 {% block address_format_builder_widget %}
   {% set options = address_format_options %}
+  {% if ui_kit %}
+    <twig:ui:AddressFormatBuilder
+      :id="id"
+      :name="full_name"
+      :value="value|default('')"
+      :objects="options.available_objects"
+      :requiredFields="options.required_fields"
+      :defaultFormat="options.default_format"
+      :sampleData="options.sample_data"
+      :requiredFieldsUrl="options.required_fields_url"
+      :errorId="errors|length > 0 ? id ~ '_error' : null"
+    />
+  {% else %}
   <div class="js-address-format-wrapper address-format-wrapper">
     {{- block('hidden_widget') -}}
     <div class="js-address-format-builder"
@@ -23,4 +38,5 @@
          data-required-fields-url="{{ options.required_fields_url }}"
          data-translations="{{ options.translations|json_encode }}"></div>
   </div>
+  {% endif %}
 {% endblock %}
