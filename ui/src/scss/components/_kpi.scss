@@ -9,10 +9,10 @@
 $component-name: ps-kpi;
 
 $ps-kpi-colors: (
-  oceanblue: ("line": $oceanblue-600, "tint": $oceanblue-100, "ink": $oceanblue-800),
-  purple: ("line": $purple-600, "tint": $purple-100, "ink": $purple-800),
-  amber: ("line": $amber-600, "tint": $amber-100, "ink": $amber-800),
-  green: ("line": $green-300, "tint": $green-100, "ink": $green-800),
+  "oceanblue": ("line": $oceanblue-600, "tint": $oceanblue-100, "ink": $oceanblue-800),
+  "purple": ("line": $purple-600, "tint": $purple-100, "ink": $purple-800),
+  "amber": ("line": $amber-600, "tint": $amber-100, "ink": $amber-800),
+  "green": ("line": $green-300, "tint": $green-100, "ink": $green-800),
 );
 
 .#{$component-name} {

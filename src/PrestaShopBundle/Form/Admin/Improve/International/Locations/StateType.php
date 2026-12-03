@@ -99,9 +99,7 @@ class StateType extends AbstractType
             ])
             ->add('iso_code', TextType::class, [
                 'label' => $this->translator->trans('ISO code', [], 'Admin.International.Feature'),
-                'help' => $this->translator->trans('1 to 4 letter ISO code.', [], 'Admin.International.Help')
-                    . ' '
-                    . $this->translator->trans('You can prefix it with the country ISO code if needed.', [], 'Admin.International.Help'),
+                'help' => $this->translator->trans('Up to 4 letters or digits, for example CA. You can put the country code and a dash before it: US-CA.', [], 'Admin.International.Help'),
                 'required' => true,
                 'constraints' => [
                     new NotBlank(),
@@ -130,9 +128,7 @@ class StateType extends AbstractType
             ])
             ->add('id_country', ConfigurableCountryChoiceType::class, [
                 'label' => $this->translator->trans('Country', [], 'Admin.Global'),
-                'help' => $this->translator->trans('Country where the state is located.', [], 'Admin.International.Help')
-                    . ' '
-                    . $this->translator->trans('Only the countries with the option "contains states" enabled are displayed.', [], 'Admin.International.Help'),
+                'help' => $this->translator->trans('The country the state is in. Only countries with "Ask for a state" turned on are listed.', [], 'Admin.International.Help'),
                 'required' => true,
                 'constraints' => [
                     new NotBlank(),
@@ -156,7 +152,7 @@ class StateType extends AbstractType
                 'choices' => $this->zonesChoiceProvider->getChoices([]),
             ])
             ->add('active', SwitchType::class, [
-                'label' => $this->translator->trans('Status', [], 'Admin.Global'),
+                'label' => $this->translator->trans('Enabled', [], 'Admin.Global'),
                 'required' => true,
             ]);
     }

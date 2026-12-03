@@ -1,0 +1,22 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A described part of a card (<twig:ui:Card layout="sections">): its header (title, a heading, and its description) in a
+    tinted column at the start, its content (the fields) on the rest of the width, in a stack (components/_card-section.scss);
+    side by side, the title and description (its intro) stay in view while the fields scroll. With an id, the title names
+    the section -#}
+{%- set sectionId = attributes.all.id ?? null -%}
+<section{{ attributes.defaults({class: 'ps-card-section'}|merge(sectionId ? {'aria-labelledby': sectionId ~ '_title'} : {})) }}>
+  <header class="ps-card-section__header">
+    <div class="ps-card-section__intro">
+      <h{{ headingLevel }}{% if sectionId %} id="{{ sectionId }}_title"{% endif %} class="ps-card-section__title">{{ title }}</h{{ headingLevel }}>
+      {%- if description is not null -%}
+        <p class="ps-card-section__description">{{ description }}</p>
+      {%- endif -%}
+    </div>
+  </header>
+  <div class="ps-card-section__content ps-stack">
+    {%- block content %}{% endblock -%}
+  </div>
+</section>

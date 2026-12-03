@@ -99,3 +99,9 @@ export const ExternalAction = withTwig(() => framed(pageHead({
   title: 'Module manager', actions: [{ label: 'Marketplace', icon: 'open_in_new', href: 'https://addons.prestashop.com/', external: true }], help: HELP,
 })), { docs: { description: { story: 'An action that opens a new tab says so to screen readers.' } } });
 
+
+export const LongUnbrokenTitle = withTwig(() => framed(pageHead({
+  title: 'Editing: Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  actions: [{ label: 'Add new zone', icon: 'add', href: '#new-zone' }],
+  help: HELP,
+})), { docs: { description: { story: 'A record named with one long word (64 letters, the most a zone or state name takes): the word breaks at the end of the line rather than running under the actions or Help. Check it at 320px.' } } });

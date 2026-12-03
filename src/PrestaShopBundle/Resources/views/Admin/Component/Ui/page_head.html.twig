@@ -16,7 +16,7 @@
 }) -%}
 {%- if help -%}
   {#- A divider only parts Help from actions above it -#}
-  {%- set menuItems = menuItems|merge((menuItems is empty ? [] : [{type: 'divider'}])|merge([{label: helpLabel, icon: 'help', href: help, external: true}])) -%}
+  {%- set menuItems = menuItems|merge((menuItems is empty ? [] : [{type: 'divider'}])|merge([{label: helpLabel, icon: 'question_mark', href: help, external: true}])) -%}
 {%- endif -%}
 
 <header{{ attributes.defaults({class: 'ps-page-head' ~ (pages is not empty ? ' ps-page-head--with-pages')}) }}>
@@ -63,7 +63,7 @@
 
       {%- if help -%}
         <span class="ps-page-head__extra">
-          <twig:ui:IconButton icon="help" :label="helpLabel" variant="secondary" size="sm" tooltip tooltipPlacement="bottom" :href="help" target="_blank" rel="noopener noreferrer"/>
+          <twig:ui:IconButton icon="question_mark" :label="helpLabel" variant="secondary" size="sm" tooltip tooltipPlacement="bottom" :href="help" target="_blank" rel="noopener noreferrer"/>
         </span>
       {%- endif -%}
 

@@ -12,7 +12,7 @@ export const CARD_DEFAULTS = {
   title: null, description: null, headingLevel: 2, layout: 'header',
 };
 
-export const CARD_LAYOUTS = ['header', 'outside'];
+export const CARD_LAYOUTS = ['header', 'sections', 'outside'];
 
 export const CARD_HEADING_LEVELS = [2, 3, 4, 5];
 
@@ -46,7 +46,7 @@ export default function card({
   const body = typeof content === 'string' ? markup(content) : content;
   const { id, class: extraClass, ...rest } = attributes;
   const outside = layout === 'outside';
-  const classes = [outside ? null : 'card', 'ps-card', outside ? 'ps-card--outside' : null, extraClass].filter(Boolean).join(' ');
+  const classes = [outside ? null : 'card', 'ps-card', layout === 'header' ? null : `ps-card--${layout}`, extraClass].filter(Boolean).join(' ');
   // attributes.defaults(): its own attributes first, then the caller's in their order
   const extra = [
     ['id', id],

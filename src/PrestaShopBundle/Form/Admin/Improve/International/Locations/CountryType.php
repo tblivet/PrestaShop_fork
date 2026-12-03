@@ -115,12 +115,12 @@ class CountryType extends AbstractType
             ])
             ->add('need_zip_code', SwitchType::class, [
                 'required' => false,
-                'label' => $this->translator->trans('Does it need a ZIP/Postal code?', [], 'Admin.International.Feature'),
+                'label' => $this->translator->trans('Require a Zip/Postal code', [], 'Admin.International.Feature'),
             ])
             ->add('zip_code_format', TextType::class, [
                 'required' => true,
                 'label' => $this->translator->trans('ZIP/Postal code format', [], 'Admin.International.Feature'),
-                'help' => $this->translator->trans('Indicate the format of the postal code: use L for a letter, N for a number, and C for the country\'s ISO 3166-1 alpha-2 code. For example, NNNNN for the United States, France, Poland and many other; LNNNNLLL for Argentina, etc. If you do not want PrestaShop to verify the postal code for this country, leave it blank.', [], 'Admin.International.Help'),
+                'help' => $this->translator->trans('How a postal code is written in this country: N for a digit, L for a letter, C for the country\'s ISO code. For example, NNNNN for France or the United States, LNNNNLLL for Argentina.', [], 'Admin.International.Help'),
                 'constraints' => [
                     new TypedRegex([
                         'type' => TypedRegex::TYPE_ZIP_CODE_FORMAT,
@@ -133,19 +133,19 @@ class CountryType extends AbstractType
             ])
             ->add('is_enabled', SwitchType::class, [
                 'required' => false,
-                'label' => $this->translator->trans('Active', [], 'Admin.Global'),
+                'label' => $this->translator->trans('Enabled', [], 'Admin.Global'),
             ])
             ->add('contains_states', SwitchType::class, [
                 'required' => false,
-                'label' => $this->translator->trans('Contains states', [], 'Admin.International.Feature'),
+                'label' => $this->translator->trans('Ask for a state', [], 'Admin.International.Feature'),
             ])
             ->add('need_identification_number', SwitchType::class, [
                 'required' => false,
-                'label' => $this->translator->trans('Do you need a tax identification number?', [], 'Admin.International.Feature'),
+                'label' => $this->translator->trans('Require an identification number', [], 'Admin.International.Feature'),
             ])
             ->add('display_tax_label', SwitchType::class, [
                 'required' => false,
-                'label' => $this->translator->trans('Display tax label (e.g. "Tax incl.")', [], 'Admin.International.Feature'),
+                'label' => $this->translator->trans('Show whether prices include tax', [], 'Admin.International.Feature'),
             ]);
 
         if ($this->isMultistoreEnabled) {

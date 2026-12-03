@@ -1,0 +1,24 @@
+{
+  "page": "states",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/",
+  "date": "2026-12-02",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
+  "states": {
+    "total": 34,
+    "captured": 25,
+    "emulated": 7,
+    "missing": [
+      "limited-rights",
+      "french-back-office"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

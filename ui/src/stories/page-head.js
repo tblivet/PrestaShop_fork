@@ -9,11 +9,11 @@ import anchor from '../../icons/material-symbols/anchor.svg?raw';
 import arrowBack from '../../icons/material-symbols/arrow-back.svg?raw';
 import contactMail from '../../icons/material-symbols/contact-mail.svg?raw';
 import download from '../../icons/material-symbols/download.svg?raw';
-import help from '../../icons/material-symbols/help.svg?raw';
 import home from '../../icons/material-symbols/home.svg?raw';
 import inventory2 from '../../icons/material-symbols/inventory-2.svg?raw';
 import moreVert from '../../icons/material-symbols/more-vert.svg?raw';
 import openInNew from '../../icons/material-symbols/open-in-new.svg?raw';
+import questionMark from '../../icons/material-symbols/question-mark.svg?raw';
 import refresh from '../../icons/material-symbols/refresh.svg?raw';
 import translate from '../../icons/material-symbols/translate.svg?raw';
 import style from '../../icons/material-symbols/style.svg?raw';
@@ -26,7 +26,7 @@ import { twigCall } from './twig-snippet';
 export const PAGE_HEAD_DEFAULTS = { icon: null, pages: [], pagesLabel: null, actions: [], help: null };
 
 export const PAGE_HEAD_ICONS = {
-  add, anchor, arrow_back: arrowBack, contact_mail: contactMail, download, help, home, inventory_2: inventory2, more_vert: moreVert, open_in_new: openInNew, refresh, style, translate, upload,
+  add, anchor, arrow_back: arrowBack, contact_mail: contactMail, download, home, inventory_2: inventory2, more_vert: moreVert, open_in_new: openInNew, question_mark: questionMark, refresh, style, translate, upload,
 };
 
 // The story imports only the icons above: another name a control is given shows an empty icon instead of failing
@@ -71,10 +71,10 @@ export default function pageHead({ title, icon = null, pages = [], pagesLabel = 
     ...actions.map(({ label, icon: name, href = null, external = false, disabled = false, attr = {} }) => ({
       label, icon: name, href, external, disabled, attr: Object.fromEntries(Object.entries(attr).filter(([attribute]) => attribute !== 'id')),
     })),
-    ...(help ? [...(actions.length ? [{ type: 'divider' }] : []), { label: 'Help', icon: 'help', href: help, external: true }] : []),
+    ...(help ? [...(actions.length ? [{ type: 'divider' }] : []), { label: 'Help', icon: 'question_mark', href: help, external: true }] : []),
   ];
   const buttons = actions.map((action, index) => `<span class="${index === 0 ? 'ps-page-head__main-action' : 'ps-page-head__extra'}">${actionButton(action, index === 0 ? 'primary' : 'secondary')}</span>`).join('');
-  const helpButton = help ? `<span class="ps-page-head__extra"><a class="btn btn-secondary btn-sm ps-button ps-icon-button" href="${help}" aria-label="Help" data-bs-toggle="tooltip" data-bs-title="Help" data-bs-placement="bottom" target="_blank" rel="noopener noreferrer">${uiIcon(ICONS.help, { size: 'lg' })}</a></span>` : '';
+  const helpButton = help ? `<span class="ps-page-head__extra"><a class="btn btn-secondary btn-sm ps-button ps-icon-button" href="${help}" aria-label="Help" data-bs-toggle="tooltip" data-bs-title="Help" data-bs-placement="bottom" target="_blank" rel="noopener noreferrer">${uiIcon(ICONS.question_mark, { size: 'lg' })}</a></span>` : '';
   const menu = items.length === 0 ? '' : `<div class="dropdown ps-page-head__more"><button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="${BUSY_LABEL}" aria-label="More actions" data-bs-toggle="dropdown" aria-expanded="false">${uiIcon(ICONS.more_vert, { size: 'lg' })}</button>${dropdownMenu({ items, align: 'end' }, ICONS)}</div>`;
   const actionsHtml = items.length === 0 ? '' : `<div class="ps-page-head__actions">${buttons}${helpButton}${menu}</div>`;
 

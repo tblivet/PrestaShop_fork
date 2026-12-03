@@ -16,7 +16,10 @@ const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolea
   }
 
   form.removeAttribute('data-ps-state');
-  form.querySelectorAll<HTMLElement>(selectors.busyButton).forEach((busyButton) => setButtonBusy(busyButton, false));
+  // Its buttons, inside it or outside it (form="", a modal's footer)
+  [...form.querySelectorAll<HTMLElement>(selectors.busyButton), ...(form.id ? document.querySelectorAll<HTMLElement>(`[form="${CSS.escape(form.id)}"]`) : [])]
+    .filter((busyButton) => busyButton.matches(selectors.busyButton))
+    .forEach((busyButton) => setButtonBusy(busyButton, false));
 };
 
 // The button that shows the form is busy: the one clicked, or, for an item of a menu (a grid's bulk actions, a row's
@@ -45,7 +48,14 @@ export default function initSubmitOnce(): void {
     }
 
     if (!event.defaultPrevented) {
-      setBusy(form, shownBusy(event.submitter ?? form.querySelector<HTMLElement>('[type="submit"]')), true);
+      const submitter = event.submitter ?? form.querySelector<HTMLElement>('[type="submit"]');
+      const button = shownBusy(submitter);
+
+      setBusy(form, button, true);
+      // The menu closed with its item: the keyboard focus goes to its toggle, not to the page's start
+      if (button && button !== submitter) {
+        button.focus({ preventScroll: true });
+      }
     }
   });
 

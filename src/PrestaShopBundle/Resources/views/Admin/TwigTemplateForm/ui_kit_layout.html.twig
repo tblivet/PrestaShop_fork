@@ -42,12 +42,13 @@
   {{- describedBy|join(' ') -}}
 {%- endblock described_by -%}
 
-{# A field's label text, as Symfony's form_label gives it: its label_format or its name when it has none #}
+{# A field's label text, as Symfony's form_label gives it: its label_format or its name when it has none. Plain text, not
+ # escaped: it is only passed to a component's prop (a row's label, a switch's), which escapes it once #}
 {%- block field_label_text -%}
   {%- if label is empty -%}
     {%- set label = label_format is not empty ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize -%}
   {%- endif -%}
-  {{- translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) -}}
+  {{- (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain))|raw -}}
 {%- endblock field_label_text -%}
 
 {# Links the help and the errors to their field, and marks it invalid for screen readers #}
@@ -82,12 +83,30 @@
   {%- endif -%}
 {%- endblock form_widget_compound -%}
 
+{# The field a row's label is for: the field itself, or the shown language's field of a translatable one #}
+{%- block label_target_id -%}
+  {{- 'translatable' in block_prefixes ? block('translatable_shown_id')|trim : id -}}
+{%- endblock label_target_id -%}
+
+{# The language a translatable field shows first: the first one with an error, so the user sees what to fix, else the
+ # back office one #}
+{%- block translatable_shown_id -%}
+  {%- set shownId = null -%}
+  {%- for localeField in form|filter(localeField => not localeField.vars.valid) -%}
+    {%- set shownId = shownId ?? localeField.vars.id -%}
+  {%- endfor -%}
+  {%- for localeField in form|filter(localeField => localeField.vars.name == default_locale.id_lang) -%}
+    {%- set shownId = shownId ?? localeField.vars.id -%}
+  {%- endfor -%}
+  {{- shownId -}}
+{%- endblock translatable_shown_id -%}
+
 {# A field's row: its label above it, then its help and its errors (<twig:ui:FormRow>). A switch carries its own label,
  # beside it #}
 {%- block form_row -%}
   {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
   {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
-  <twig:ui:FormRow :label="rowLabel" :inputId="id" :required="required" {{ ...rowAttr }}>
+  <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" {{ ...rowAttr }}>
     {{- form_widget(form) -}}
     {{- form_help(form) -}}
     {{- form_errors(form) -}}
@@ -152,9 +171,9 @@
         {%- endfor -%}
       </twig:ui:Alert>
     {%- else -%}
-      <div id="{{ id }}_error" class="invalid-feedback d-block">
+      <div id="{{ id }}_error" class="invalid-feedback ps-form-row__error">
         {%- for error in errors -%}
-          <span class="d-block">{{ error.message }}</span>
+          <span class="ps-form-row__message">{{ error.message }}</span>
         {%- endfor -%}
       </div>
     {%- endif -%}
@@ -205,6 +224,49 @@
     </datalist>
   {%- endif -%}
 {%- endblock text_widget -%}
+
+{# A TranslatableType: one field per language in a Bootstrap input group, one shown (the first with an error, else the back
+ # office language's), the others hidden, and a menu of the languages after them (<twig:ui:DropdownMenu>, none with one
+ # language). Picking one shows that language in every translatable field of the form and saves it as the employee's
+ # form language (ui/src/js/components/translatable-field.ts). Each field is named by the row's label and the language on
+ # the button, described by the row's help and errors (a language's errors are the row's, with its name); the fields with
+ # an error are invalid, the shown one when the error is the row's own (the default language left empty). The back office
+ # language's field says the row is required #}
+{%- block translatable_widget -%}
+  {%- set shownId = block('translatable_shown_id')|trim -%}
+  {%- set labelledBy = shownId ~ '_label ' ~ id ~ '_locale' -%}
+  {%- set describedBy = ((help is not empty ? [id ~ '_help'] : [])|merge(errors|length > 0 ? [id ~ '_error'] : []))|join(' ') -%}
+  {%- set anyLocaleInvalid = form|filter(localeField => not localeField.vars.valid)|length > 0 -%}
+  {%- set shownIso = default_locale.iso_code -%}
+  <div class="input-group ps-translatable" data-ps-ref="translatable">
+    {%- for localeField in form -%}
+      {%- set isShown = localeField.vars.id == shownId -%}
+      {%- if isShown -%}{%- set shownIso = localeField.vars.label -%}{%- endif -%}
+      {%- set invalid = errors|length > 0 and (anyLocaleInvalid ? not localeField.vars.valid : isShown) -%}
+      {%- set localeAttr = localeField.vars.attr|merge({'data-ps-ref': 'translatable-input', 'data-ps-data-locale': localeField.vars.label})
+        |merge(hide_locales ? {} : {'aria-labelledby': labelledBy})
+        |merge(describedBy is not empty ? {'aria-describedby': describedBy} : {})
+        |merge(invalid ? {'aria-invalid': 'true'} : {})
+        |merge(required and localeField.vars.name == default_locale.id_lang ? {'aria-required': 'true'} : {})
+        |merge(isShown ? {} : {hidden: 'hidden'}) -%}
+      {#- Its own errors are the row's: not described twice, nor by an id that is not rendered -#}
+      {{- form_widget(localeField, {attr: localeAttr, errors: []}) -}}
+    {%- endfor -%}
+    {%- if not hide_locales -%}
+      {#- A menu opens: the arrow of the kit's other menu buttons (<twig:ui:Dropdown>) -#}
+      <twig:ui:Button variant="outline-secondary" id="{{ id }}_locale" data-bs-toggle="dropdown" aria-expanded="false" icon="keyboard_arrow_down" iconPosition="end"
+        {{ ...(change_form_language_url is defined ? {'data-ps-data-change-language-url': change_form_language_url} : {}) }}>
+        <span class="visually-hidden">{{ 'Language'|trans({}, 'Admin.Global') }}: </span><span data-ps-ref="translatable-current">{{ shownIso|upper }}</span>
+      </twig:ui:Button>
+      {#- The language shown is the menu's current item -#}
+      <twig:ui:DropdownMenu align="end" :items="locales|map(locale => {
+        label: locale.name,
+        active: locale.iso_code == shownIso,
+        attr: {'data-ps-action': 'translatable-locale', 'data-ps-data-locale': locale.iso_code},
+      })"/>
+    {%- endif -%}
+  </div>
+{%- endblock translatable_widget -%}
 
 {# A date: the browser's date field when the format is the one it sends (YYYY-MM-DD), text otherwise #}
 {%- block date_picker_widget -%}

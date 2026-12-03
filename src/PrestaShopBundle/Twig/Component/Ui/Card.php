@@ -21,8 +21,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  *   <twig:block name="footer">…Save…</twig:block>
  * </twig:ui:Card>
  * Bootstrap's card: the title a heading in the page's outline, naming the section when the card has an id. With
- * layout="outside" (a settings form) the title and its description sit above the card, on the page. Without a title the
- * card has no header.
+ * layout="sections" its body holds <twig:ui:CardSection>s (an edit or settings form, DECISIONS.md #54). With
+ * layout="outside" the title and its description sit above the card, on the page. Without a title the card has no header.
  */
 #[AsTwigComponent('ui:Card', template: '@PrestaShop/Admin/Component/Ui/card.html.twig')]
 final class Card
@@ -30,8 +30,8 @@ final class Card
     /** The page head is the h1; a card in the page is a h2, one in a card a h3… */
     public const HEADING_LEVELS = [2, 3, 4, 5];
 
-    /** header: the title in the card's header; outside: above the card, on the page */
-    public const LAYOUTS = ['header', 'outside'];
+    /** header: the title in the card's header; sections: a body of <twig:ui:CardSection>s; outside: the title above the card, on the page */
+    public const LAYOUTS = ['header', 'sections', 'outside'];
 
     public ?string $title = null;
 
@@ -53,7 +53,8 @@ final class Card
             ->setAllowedTypes('description', ['null', 'string'])
             ->setNormalizer('description', fn (Options $options, ?string $description): ?string => '' === trim((string) $description) ? null : $description)
             // headingLevel="3" in Twig is a string
-            ->setAllowedValues('headingLevel', fn (mixed $level): bool => is_numeric($level) && in_array((int) $level, self::HEADING_LEVELS, true))
+            ->setAllowedTypes('headingLevel', ['int', 'string'])
+            ->setAllowedValues('headingLevel', fn (int|string $level): bool => in_array((string) $level, array_map('strval', self::HEADING_LEVELS), true))
             ->setNormalizer('headingLevel', fn (Options $options, int|string $level): int => (int) $level)
             ->setAllowedValues('layout', self::LAYOUTS)
             // outside only places the title: without one it means nothing

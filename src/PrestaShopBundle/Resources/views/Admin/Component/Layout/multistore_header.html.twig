@@ -23,8 +23,9 @@
             {% if this.contextShopGroupId %}{{ 'Group'|trans({}, 'Admin.Global') ~ ' ' }} {% endif %}{{ this.contextName }}
           </h2>
 
-          <button class="header-multishop-button">
-            <i class="material-icons">expand_more</i>
+          {#- Named for screen readers (its icon is a ligature, read as "expand_more"); says whether the list is open -#}
+          <button type="button" class="header-multishop-button" aria-label="{{ 'Change store'|trans({}, 'Admin.Navigation.Header') }}" aria-expanded="false" aria-controls="multishop-modal">
+            <i class="material-icons" aria-hidden="true">expand_more</i>
           </button>
         </div>
       </div>
@@ -32,19 +33,21 @@
       {% if this.contextShopId %}
         <div class="header-multishop-right">
           {% block multishop_header_right %}
-            <a class="header-multishop-view-action" href="{{ this.link.getBaseLink(this.contextShopId) }}" target="_blank" rel="nofollow">{{ 'View my store'|trans({}, 'Admin.Navigation.Header') }} <i class="material-icons">visibility</i></a>
+            <a class="header-multishop-view-action" href="{{ this.link.getBaseLink(this.contextShopId) }}" target="_blank" rel="nofollow">{{ 'View my store'|trans({}, 'Admin.Navigation.Header') }} <i class="material-icons" aria-hidden="true">visibility</i></a>
           {% endblock %}
         </div>
       {% endif %}
 
-      <div id="multishop-modal" class="multishop-modal multishop-modal-hidden js-multishop-modal" tabindex="-1" role="dialog" aria-labelledby="multishop-modal" aria-hidden="true">
+      <div id="multishop-modal" class="multishop-modal multishop-modal-hidden js-multishop-modal" tabindex="-1" role="dialog" aria-label="{{ 'Change store'|trans({}, 'Admin.Navigation.Header') }}" aria-hidden="true">
         <div class="multishop-modal-dialog js-multishop-modal-dialog" role="document">
           <div class="multishop-modal-body">
             {% block search_shops %}
               {% if this.isLockedToAllShopContext == false %}
                 <div class="multishop-modal-search-container">
-                  <i class="material-icons">search</i>
-                  <input type="text" class="form-control multishop-modal-search js-multishop-modal-search" placeholder="{{ 'Search store name'|trans({}, 'Admin.Navigation.Header') }}" data-no-results="{{ 'No results found for'|trans({}, 'Admin.Global') }}" data-searching="{{ 'Searching for'|trans({}, 'Admin.Global') }}">
+                  <i class="material-icons" aria-hidden="true">search</i>
+                  {#- Named by a label, not only its placeholder (both themes' class for screen-reader-only text) -#}
+                  <label class="sr-only visually-hidden" for="multishop-modal-search">{{ 'Search store name'|trans({}, 'Admin.Navigation.Header') }}</label>
+                  <input type="text" id="multishop-modal-search" class="form-control multishop-modal-search js-multishop-modal-search" placeholder="{{ 'Search store name'|trans({}, 'Admin.Navigation.Header') }}" data-no-results="{{ 'No results found for'|trans({}, 'Admin.Global') }}" data-searching="{{ 'Searching for'|trans({}, 'Admin.Global') }}">
                 </div>
               {% endif %}
             {% endblock %}
@@ -54,7 +57,7 @@
                 {% if this.allShopsAllowed %}
                 <li class="multishop-modal-all multishop-modal-item">
                   {% if this.isAllShopContext %}
-                    <i class="material-icons">check</i>
+                    <i class="material-icons" aria-hidden="true">check</i>
                   {% else %}
                     <span class="multishop-modal-color multishop-modal-color--default"></span>
                   {% endif %}
@@ -68,7 +71,7 @@
                 <li class="multishop-modal-group-item multishop-modal-item{% if loop.first %} first-group-item{% endif %}">
                   {% block shop_group_item %}
                     <span class="multishop-modal-color-container{% if this.contextShopGroupId and this.contextShopGroupId == group.id %} multishop-modal-color-check{% endif %}">
-                      <i class="material-icons">check</i>
+                      <i class="material-icons" aria-hidden="true">check</i>
                       <a class="multishop-modal-color"{% if group.color is not empty %} style="background-color: {{ group.color }};"{% endif %} href="{{ getAdminLink('AdminShopGroup', true, {id_shop_group: group.id, updateshop_group: true}) }}" data-toggle="popover" data-trigger="hover" data-placement="top" data-content="{{ 'Edit color'|trans({}, 'Admin.Global') }}" data-original-title="" title=""></a>
                     </span>
                     <a class="multishop-modal-group-name" href="{{ multistore_group_url(group) }}">{{ 'Group'|trans({}, 'Admin.Global') ~ ' ' ~ group.name }}</a>
@@ -80,15 +83,15 @@
                     {% block shop_item %}
                       <div class="multishop-modal-item-left">
                       <span class="multishop-modal-color-container{% if this.contextShopId and this.contextShopId == shop.id %} multishop-modal-color-check{% endif %}">
-                        <i class="material-icons">check</i>
+                        <i class="material-icons" aria-hidden="true">check</i>
                         <a class="multishop-modal-color"{% if shop.color is not empty %} style="background-color: {{ shop.color }};"{% endif %} href="{{ getAdminLink('AdminShop', true, {shop_id: shop.id, updateshop: true}) }}" data-toggle="popover" data-trigger="hover" data-placement="top" data-content="{{ 'Edit color'|trans({}, 'Admin.Global') }}" data-original-title="" title=""></a>
                       </span>
                         <a class="multishop-modal-shop-name{% if shop.hasMainUrl() == false %} multishop-modal-no-url"{% else %}" href="{{ multistore_shop_url(shop) }}"{% endif %}>{{ shop.name }}</a>
                       </div>
                       {% if shop.hasMainUrl() %}
-                        <a class="multishop-modal-shop-view" href="{{ this.link.getBaseLink(shop.id) }}" target="_blank" rel="noreferrer">{{ 'View my store'|trans({}, 'Admin.Navigation.Header') }} <i class="material-icons">visibility</i></a>
+                        <a class="multishop-modal-shop-view" href="{{ this.link.getBaseLink(shop.id) }}" target="_blank" rel="noreferrer">{{ 'View my store'|trans({}, 'Admin.Navigation.Header') }} <i class="material-icons" aria-hidden="true">visibility</i></a>
                       {% else %}
-                        <a class="multishop-modal-shop-view" href="{{ getAdminLink('AdminShopUrl', true, {shop_id: shop.id, addshop_url: 1}) }}" rel="noreferrer">{{ 'Configure URL'|trans({}, 'Admin.Actions') }} <i class="material-icons">visibility</i></a>
+                        <a class="multishop-modal-shop-view" href="{{ getAdminLink('AdminShopUrl', true, {shop_id: shop.id, addshop_url: 1}) }}" rel="noreferrer">{{ 'Configure URL'|trans({}, 'Admin.Actions') }} <i class="material-icons" aria-hidden="true">visibility</i></a>
                       {% endif %}
                     {% endblock %}
                   </li>

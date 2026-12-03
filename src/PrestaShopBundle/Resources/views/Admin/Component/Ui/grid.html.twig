@@ -26,6 +26,8 @@
 {%- set paginated = grid.data.records_total > 10 or grid.pagination.offset > 0 -%}
 {%- set showName = grid.view_options.display_name ?? true -%}
 {%- set alignments = {end: 'end', right: 'end', center: 'center'} -%}
+{#- One row is not "all 1 rows" -#}
+{%- set selectAllLabel = rowCount == 1 ? 'Select the only row on this page'|trans({}, 'Admin.Global') : 'Select all %count% rows on this page'|trans({'%count%': rowCount}, 'Admin.Global') -%}
 {%- set total = grid.data.records_total -%}
 {#- The count for screen readers: "1 result", "1234 results" -#}
 {%- set resultsWord = 1 == total ? 'result'|trans({}, 'Admin.Global') : 'results'|trans({}, 'Admin.Global') -%}
@@ -147,13 +149,14 @@
           is checked and what to do with it, next to the checks. The headings stay in the table for screen readers -#}
       <div class="ps-grid__table-area">
       {%- if bulkItems is not empty and 'list' == state -%}
-        <div class="ps-grid__bulk" role="group" aria-label="{{ 'Bulk actions'|trans({}, 'Admin.Global') }}" data-ps-ref="grid-bulk" hidden>
+        <div class="ps-grid__bulk" role="group" aria-label="{{ 'Selected rows'|trans({}, 'Admin.Global') }}" data-ps-ref="grid-bulk" hidden>
           <twig:ui:Check
-            :label="'Select all %count% rows on this page'|trans({'%count%': rowCount}, 'Admin.Global')"
+            :label="selectAllLabel"
             hideLabel
             :id="id ~ '_grid_bulk_select_all'"
             class="ps-grid__check"
             data-ps-action="grid-select-all"
+            autocomplete="off"
           />
           <p class="ps-grid__selection" data-ps-ref="grid-selection-count" data-ps-data-none="{{ 'No rows selected'|trans({}, 'Admin.Global') }}" data-ps-data-some="{{ '%count% selected'|trans({}, 'Admin.Global') }}">{{ 'No rows selected'|trans({}, 'Admin.Global') }}</p>
           <twig:ui:Dropdown :label="'Bulk actions'|trans({}, 'Admin.Global')" :items="bulkItems" variant="secondary" size="sm" data-ps-ref="grid-bulk-actions"/>
@@ -175,11 +178,12 @@
                     {#- Without a bulk action the employee may use, the column only holds Clear filters' cell -#}
                     {%- if 'list' == state and this.hasBulkActions -%}
                       <twig:ui:Check
-                        :label="'Select all %count% rows on this page'|trans({'%count%': rowCount}, 'Admin.Global')"
+                        :label="selectAllLabel"
                         hideLabel
                         :id="id ~ '_grid_bulk_action_select_all'"
                         class="ps-grid__check"
                         data-ps-action="grid-select-all"
+                        autocomplete="off"
                       />
                     {%- endif -%}
                   {%- elseif this.isSortable(column) -%}
@@ -210,7 +214,9 @@
                       <span class="visually-hidden">{{ 'Filters'|trans({}, 'Admin.Global') }}</span>
                     </th>
                   {%- else -%}
-                  <td class="ps-grid__filter{{ (column.options.width ?? null) in ['narrow', 'wide'] ? ' ps-grid__filter--width-' ~ column.options.width }}">
+                  {#- Its column's width and alignment, so Filter stays at its place with or without rows -#}
+                  {%- set align = alignments[column.options.alignment ?? ''] ?? null -%}
+                  <td class="ps-grid__filter{{ (column.options.width ?? null) in ['narrow', 'wide'] ? ' ps-grid__filter--width-' ~ column.options.width }}{{ 'action' == column.type ? ' ps-grid__filter--action' }}{{ align ? ' ps-grid__filter--' ~ align }}">
                     {%- if column.id == filterColumnId -%}
                       {#- At the end of the fields it applies, after them for the keyboard. Its icon is the filter row's.
                           Clear filters next to it when the row has no label cell -#}
@@ -360,8 +366,9 @@
     {%- set queryFieldId = id ~ '_grid_query' -%}
     {%- set canExportQuery = this.canExportQuery -%}
     <twig:ui:Modal :id="id ~ '_grid_common_show_query_modal'" :title="'SQL query'|trans({}, 'Admin.Global')" size="lg">
-      <form id="{{ queryFormId }}" class="ps-grid__query" method="post" action="{{ path('admin_sql_requests_create') }}">
-        <label class="form-label" for="{{ queryFieldId }}">{{ 'SQL query'|trans({}, 'Admin.Global') }}</label>
+      <form id="{{ queryFormId }}" class="ps-grid__query" method="post" action="{{ path('admin_sql_requests_create') }}" data-ps-action="submit-once">
+        {#- The modal's title shows it: named for screen readers only -#}
+        <label class="visually-hidden" for="{{ queryFieldId }}">{{ 'SQL query'|trans({}, 'Admin.Global') }}</label>
         <textarea class="form-control ps-grid__query-text" id="{{ queryFieldId }}" name="sql" rows="10" readonly>{{ grid.data.query }}</textarea>
         <input type="hidden" name="name" value="{{ grid.name }}">
       </form>

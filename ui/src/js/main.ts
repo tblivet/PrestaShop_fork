@@ -31,6 +31,7 @@ import focusOnLoad from './components/load-focus';
 import initSubmitOnce from './components/submit-once';
 import initToasts from './components/toast';
 import initTooltips from './components/tooltips';
+import initTranslatableFields from './components/translatable-field';
 import registerJqueryPlugins from './compat/jquery-plugins';
 
 // Single Bootstrap instance shared with the back-office bundles.
@@ -40,6 +41,7 @@ registerJqueryPlugins(bootstrap);
 initAnnouncer();
 initToasts(bootstrap.Toast);
 initPasswordToggle();
+initTranslatableFields();
 initFormValidation();
 initHeaderSearch();
 initQuickAccess(bootstrap.Modal);

@@ -42,8 +42,9 @@ $component-name: ps-page-head;
     margin-block-end: 0;
     font-size: $h5-font-size;
     font-weight: $font-weight-semibold;
-    // Only a word longer than the line breaks
-    overflow-wrap: break-word;
+    // Only a word longer than the line breaks, and it does (anywhere: a flex item's text otherwise keeps the word's
+    // width and runs under the actions)
+    overflow-wrap: anywhere;
   }
 
   &__icon {

@@ -253,6 +253,7 @@ const cell = (grid, column, record, rowHeaderId) => {
         'data-ps-action': 'grid-toggle',
         'data-ps-data-url': options.url.replace(/\{(\w+)\}/g, (match, field) => record[field]),
         'data-ps-data-error': 'The change could not be saved. Try again.',
+        'data-ps-data-busy-label': 'Saving...',
       }).html + '<span class="spinner-border spinner-border-sm ps-grid__toggle-spinner" aria-hidden="true"></span>';
     }
     case 'position':
@@ -305,6 +306,7 @@ const cell = (grid, column, record, rowHeaderId) => {
         id: `${grid.id}_grid_select_${value}`,
         class: 'ps-grid__check',
         'data-ps-action': 'grid-select-row',
+        autocomplete: 'off',
         'aria-labelledby': `${grid.id}_grid_select_label ${rowHeaderId}`,
       }).html;
     }
@@ -351,7 +353,7 @@ const cell = (grid, column, record, rowHeaderId) => {
 };
 
 // Grid::getBulkItems(): the bulk actions as menu items (the fixture's url is what the router gives the route)
-const bulkItems = (fixture) => (fixture.bulk_actions ?? []).map((action) => {
+const bulkItem = (fixture, action) => {
   const { options } = action;
   const item = { label: action.name, icon: action.icon };
 
@@ -375,7 +377,21 @@ const bulkItems = (fixture) => (fixture.bulk_actions ?? []).map((action) => {
   return {
     ...item, type: 'button', attr: { 'data-ps-action': 'grid-bulk-modal', 'data-bs-toggle': 'modal', 'data-bs-target': `#${options.modal_id}` },
   };
-});
+};
+
+// Grid::getBulkItems(): as in a row's menu, the dangerous ones (a delete, a danger confirm) last after a divider
+const bulkItems = (fixture) => {
+  const all = (fixture.bulk_actions ?? []).map((action) => ({ action, item: bulkItem(fixture, action) }));
+  const isDanger = ({ action, item }) => item.type === 'submit'
+    && (action.id.includes('delete') || item.attr['data-ps-data-confirm-variant'] === 'danger');
+  const safe = all.filter((entry) => !isDanger(entry)).map(({ item }) => item);
+  const dangers = all.filter(isDanger).map(({ item }) => item);
+
+  return safe.length && dangers.length ? [...safe, { type: 'divider' }, ...dangers] : [...safe, ...dangers];
+};
+
+// One row is not "all 1 rows" (grid.html.twig)
+const selectAllLabel = (count) => (count === 1 ? 'Select the only row on this page' : `Select all ${count} rows on this page`);
 
 // A <twig:ui:Button> of the grid: Search, Clear filters, a quick filter's choice
 const button = ({
@@ -448,8 +464,8 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
     const items = state === 'list' ? bulkItems(fixture) : [];
     // The bulk bar, over the headings and filters while rows are checked (grid-selection.ts)
     const bulk = items.length
-      ? `<div class="ps-grid__bulk" role="group" aria-label="Bulk actions" data-ps-ref="grid-bulk" hidden>${check({
-        label: `Select all ${fixture.records.length} rows on this page`, hideLabel: true, id: `${id}_grid_bulk_select_all`, class: 'ps-grid__check', 'data-ps-action': 'grid-select-all',
+      ? `<div class="ps-grid__bulk" role="group" aria-label="Selected rows" data-ps-ref="grid-bulk" hidden>${check({
+        label: selectAllLabel(fixture.records.length), hideLabel: true, id: `${id}_grid_bulk_select_all`, class: 'ps-grid__check', 'data-ps-action': 'grid-select-all', autocomplete: 'off',
       }).html}<p class="ps-grid__selection" data-ps-ref="grid-selection-count" data-ps-data-none="No rows selected" data-ps-data-some="%count% selected">No rows selected</p>`
         + '<div class="dropdown" data-ps-ref="grid-bulk-actions"><button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." data-bs-toggle="dropdown" aria-expanded="false">'
         + `<span class="ps-button__label">Bulk actions</span>${uiIcon(keyboardArrowDown, { size: 'lg' })}</button>${dropdownMenu({ items }, ICONS)}</div>`
@@ -504,7 +520,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
       }
       if (column.type === 'bulk_action') {
         const all = state === 'list' && withBulk ? check({
-          label: `Select all ${fixture.records.length} rows on this page`, hideLabel: true, id: `${id}_grid_bulk_action_select_all`, class: 'ps-grid__check', 'data-ps-action': 'grid-select-all',
+          label: selectAllLabel(fixture.records.length), hideLabel: true, id: `${id}_grid_bulk_action_select_all`, class: 'ps-grid__check', 'data-ps-action': 'grid-select-all', autocomplete: 'off',
         }).html : '';
 
         return `<th scope="col" id="${id}_col_${column.id}" class="ps-grid__heading ps-grid__heading--select">${all}</th>`;
@@ -521,7 +537,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
 
         return index === 0 && filterLabel
           ? `<th scope="row" class="ps-grid__filter-label">${clearButton || uiIcon(filterAlt)}<span class="visually-hidden">Filters</span></th>`
-          : `<td class="ps-grid__filter${WIDTHS.includes(column.options.width) ? ` ps-grid__filter--width-${column.options.width}` : ''}">${column.id === filterColumnId ? `<div class="ps-grid__filter-actions">${filterButton('sm')}${filterLabel ? '' : clearButton}</div>` : ''}${fields.map((filter) => filterField(fixture, filter, column)).join('')}</td>`;
+          : `<td class="ps-grid__filter${WIDTHS.includes(column.options.width) ? ` ps-grid__filter--width-${column.options.width}` : ''}${column.type === 'action' ? ' ps-grid__filter--action' : ''}${ALIGNMENTS[column.options.alignment ?? ''] ? ` ps-grid__filter--${ALIGNMENTS[column.options.alignment]}` : ''}">${column.id === filterColumnId ? `<div class="ps-grid__filter-actions">${filterButton('sm')}${filterLabel ? '' : clearButton}</div>` : ''}${fields.map((filter) => filterField(fixture, filter, column)).join('')}</td>`;
       }).join('')}</tr>`
       : '';
 
@@ -607,7 +623,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
       title: 'SQL query',
       size: 'lg',
       body: {
-        html: `<form id="${queryFormId}" class="ps-grid__query" method="post" action="/configure/advanced/sql-requests/new"><label class="form-label" for="${id}_grid_query">SQL query</label>`
+        html: `<form id="${queryFormId}" class="ps-grid__query" method="post" action="/configure/advanced/sql-requests/new" data-ps-action="submit-once"><label class="visually-hidden" for="${id}_grid_query">SQL query</label>`
           + `<textarea class="form-control ps-grid__query-text" id="${id}_grid_query" name="sql" rows="10" readonly>${escape(fixture.query ?? '')}</textarea><input type="hidden" name="name" value="${escape(fixture.name)}"></form>`,
         twig: '',
       },

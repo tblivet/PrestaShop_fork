@@ -54,7 +54,7 @@ $component-name: ps-layout;
     grid-area: content;
     min-width: 0;
     // No room on top: the page head's band starts there and holds it (components/_page-head.scss)
-    padding: 0 $ps-content-padding $ps-content-padding;
+    padding: 0 $ps-content-padding-inline-xs $ps-content-padding;
     overflow-y: auto;
     background-color: var(--#{$prefix}primary-50);
   }
@@ -96,6 +96,12 @@ $component-name: ps-layout;
     &--fluid,
     &:not(.#{$component-name}__container--contained):has(.ps-grid-panel, .ps-grid:not(.ps-grid--embedded)) {
       max-width: none;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__content {
+      padding-inline: $ps-content-padding;
     }
   }
 }

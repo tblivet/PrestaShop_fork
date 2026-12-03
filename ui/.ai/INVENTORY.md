@@ -46,7 +46,8 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 9 | - [x] | [`<twig:ui:Layout:Stack>`](#9-twiguilayoutstack) | layout | 140 | 4 | S | - | no |
 | 10 | - [x] | [`<twig:ui:Layout:Cluster>`](#10-twiguilayoutcluster) | layout | 110 | 6 | S | - | no |
 | 11 | dropped | [`<twig:ui:Layout:Columns>`](#11-twiguilayoutcolumns) | layout | 20 | 4 | S | - | no |
-| 11b | - [x] | `<twig:ui:Layout:Tiles>` (equal items, from #11; steps follow the screen width: in a narrow area a page sets `--ps-tiles-columns`; revisit with container-based steps if that repeats) | layout | - | - | S | - | no |
+| 11b | - [x] | `<twig:ui:Layout:Tiles>` (equal items, from #11; steps follow the width of the area the tiles get, a container query on the `ps-tiles` block around their `ps-tiles__items` grid, since 2026-12-01: first used in a card section, the country form's ISO code and call prefix; a page can still set `--ps-tiles-columns`) | layout | - | - | S | - | no |
+| 11c | watch | Fields of unequal widths side by side (address 2/3 + postcode 1/3, city + postcode on the address forms) | layout | - | - | S | - | no |
 | 20 | - [ ] | [`<twig:ui:Layout:Page>`](#20-twiguilayoutpage) | layout | 150 | 5 | XL | `<twig:ui:Header>`, `<twig:ui:SideMenu>`, `<twig:ui:Breadcrumb>`, `<twig:ui:Tabs>`, `<twig:ui:Button>`, `<twig:ui:Dropdown>`, `<twig:ui:Offcanvas>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Toast>`, `<twig:ui:Layout:Cluster>` | yes |
 | 21 | - [ ] | [`<twig:ui:Layout:Standalone>`](#21-twiguilayoutstandalone) | layout | 7 | 3 | M | `<twig:ui:Alert> (extend)`, `<twig:ui:Card>`, `<twig:ui:Link>`, `<twig:ui:Layout:Stack>` | no |
 | 30 | - [ ] | [`<twig:ui:Layout:FormSection>`](#30-twiguilayoutformsection) | layout | 110 | 1 | S | `<twig:ui:FormRow> + ui_kit_layout form theme` | no |
@@ -614,6 +615,8 @@ Horizontal row of actions or inline items that wraps and aligns (start, end, bet
 ### 11. `<twig:ui:Layout:Columns>`
 
 Responsive columns for main + side panels, two equal info columns, centred narrow content and card groups; stacks under a breakpoint.
+
+> **Watch (2026-12-01)**: Tiles covers fields of equal widths in a form (the country form's ISO code and call prefix). Fields of unequal widths side by side (address + postcode, city + postcode) are not covered: when a second page needs them, reopen #34 for a ratio layout of fields (`2-1`, `1-2`), not a main + side split (#11c).
 
 > **Dropped on 2026-11-05** (`DECISIONS.md` #34): no Columns layout. Equal items (dashboard zones, logo cards, card groups, KPI rows) go to `<twig:ui:Layout:Tiles>` (`columns` 2, 3, 4, 6). A main + side split is placed by the page, or by the layout that needs it (`<twig:ui:Layout:Page>` #20 first), with the Bootstrap grid. Rules settled while designing it, to keep wherever a split is built: the side is never wider than main (`sideWidth` quarter 9/3, third 8/4, half 6/6) and its place is a position (start, end) that the DOM order follows; one breakpoint for the whole back office; an empty side gives main the full width; the side can be an `<aside>` with an accessible name; a sticky side starts at the breakpoint, offset by `--ps-columns-sticky-top`, under dropdowns; never a `main` tag (the shell owns `<main>`).
 
@@ -1540,6 +1543,8 @@ Input with addons: unit/currency prefix or suffix, generate button, 'add my IP',
 </details>
 
 ### 30. `<twig:ui:Layout:FormSection>`
+
+> **Partly built on 2026-12-01** as `<twig:ui:CardSection>`: a described part of a card (title and one sentence in a tinted column, its rows beside them, a line between sections; stacked when the card is narrower than 60rem, a container query). It replaces the title / intro slot and the `<hr>` separators below. Still open: horizontal labels (dropped: labels stay above their field), a fieldset with a legend, a nested conditional group.
 
 Places form rows inside a section: row spacing, horizontal/vertical label alignment, column breaks and nested sub-sections (conditional groups); used inside a ui:Card for every CRUD and settings form and by the CardType/card_row theme block.
 

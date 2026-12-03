@@ -109,6 +109,7 @@ The Bootstrap 4 theme may break on the feature branch (`ui/.ai/DECISIONS.md`): a
 
 - **Fork rather than bend**: when a shared helper, form theme or script gets in the way, give the kit its own (`Ui/` template, `ui_kit_layout.html.twig`, a `_ui` entry) instead of making one file serve both themes.
 - **Theme-specific bits** that stay shared go through the `ui_kit` global: `ui_kit ? 'visually-hidden' : 'sr-only'`, or a kit branch rendering `<twig:ui:Icon>` where the old theme keeps its font icon (`Helpers/password_feedback.html.twig`).
+- **A form never loses a field**: a template that places fields one by one (`form_row()` in `<twig:ui:CardSection>`s, `DECISIONS.md` #54) always ends with `{{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: …, id: …}) }}` inside the card: a last "Other settings" section, shown only when a visible field is left (the hidden ones and the token go with `form_end()`), so a field a module adds, or one added later to the form type, still shows and is still sent. Each such form gets a test that fails when a field of its type is in no section (`KitFormSectionsTest`). A form rendered whole (`form_widget(form)`) needs neither: the theme renders every field.
 - **Record what changes for others** in `ui/.ai/CHANGELOG-UI.md`: removed or renamed classes and ids, moved hooks, changed strings. Module developers and the final UI-test pass rely on it.
 
 ## Page shell

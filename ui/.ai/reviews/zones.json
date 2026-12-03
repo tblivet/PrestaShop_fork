@@ -1,0 +1,31 @@
+{
+  "page": "zones",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/zones/",
+  "date": "2026-12-02",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
+  "states": {
+    "total": 27,
+    "captured": 20,
+    "emulated": 4,
+    "missing": [
+      "limited-read-only",
+      "limited-update-no-delete",
+      "long-translations"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 1
+  },
+  "open": [
+    {
+      "severity": "suggestion",
+      "title": "The success alerts are nouns, not plain sentences (kept: the controllers flash messages are shared with the old theme and its E2E tests)",
+      "where": "Zones list after a save, delete or toggle; src/PrestaShopBundle/Controller/Admin/Improve/International/ZoneController.php:112,155,195,220"
+    }
+  ],
+  "outOfScope": [],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

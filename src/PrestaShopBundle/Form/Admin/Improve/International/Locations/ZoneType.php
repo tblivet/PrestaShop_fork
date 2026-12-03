@@ -50,7 +50,7 @@ class ZoneType extends AbstractType
         $builder
             ->add('name', TextType::class, [
                 'required' => true,
-                'help' => $this->translator->trans('Zone name (e.g. Africa, West Coast, Neighboring Countries).', [], 'Admin.International.Help'),
+                'help' => $this->translator->trans('For example: Africa, West Coast, Neighboring countries.', [], 'Admin.International.Help'),
                 'label' => $this->translator->trans('Name', [], 'Admin.Global'),
                 'constraints' => [
                     new NotBlank([
@@ -73,8 +73,8 @@ class ZoneType extends AbstractType
             ])
             ->add('enabled', SwitchType::class, [
                 'required' => false,
-                'help' => $this->translator->trans('Allow or disallow shipping to this zone.', [], 'Admin.International.Help'),
-                'label' => $this->translator->trans('Active', [], 'Admin.Global'),
+                'help' => $this->translator->trans('Turn off to stop shipping to the countries in this zone.', [], 'Admin.International.Help'),
+                'label' => $this->translator->trans('Enabled', [], 'Admin.Global'),
             ]);
 
         if ($this->isMultistoreEnabled) {

@@ -2,18 +2,19 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
-{#- The countries' settings, a kit settings card (DECISIONS.md #53): its title and description above the card, Save in
-    the card's action bar. An employee who may not save them reads the values, disabled, and the bar says why instead of
-    Save -#}
+{#- The countries' settings, a kit settings card (DECISIONS.md #54): one described section (its title and description in
+    the card's tinted column, the settings beside them), Save in the card's action bar. An employee who may not save them
+    reads the values, disabled, and the bar says why instead of Save -#}
 {%- set canSave = is_route_granted('admin_countries_save_options') -%}
 <twig:ui:Form :form="countryOptionsForm" route="admin_countries_save_options" id="configuration_country_options_form">
-  <twig:ui:Card
-    id="country-options"
-    :title="'Country options'|trans({}, 'Admin.International.Feature')"
-    :description="'Which countries your customers can choose when they enter an address.'|trans({}, 'Admin.International.Help')"
-    layout="outside"
-  >
-    {{ form_widget(countryOptionsForm, {ps_read_only: not canSave}) }}
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="country-options"
+      :title="'Country options'|trans({}, 'Admin.International.Feature')"
+      :description="'Which countries your customers can choose when they enter an address.'|trans({}, 'Admin.International.Help')"
+    >
+      {{ form_widget(countryOptionsForm, {ps_read_only: not canSave}) }}
+    </twig:ui:CardSection>
     <twig:block name="footer">
       {%- if canSave -%}
         <twig:ui:Layout:Cluster justify="end">

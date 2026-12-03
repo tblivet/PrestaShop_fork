@@ -16,6 +16,7 @@
   data-ps-action="grid-toggle"
   :data-ps-data-url="component.toggleUrl(record, column)"
   :data-ps-data-error="'The change could not be saved. Try again.'|trans({}, 'Admin.Notifications.Error')"
+  :data-ps-data-busy-label="'Saving...'|trans({}, 'Admin.Global')"
 />
 {#- Shown over the switch while it saves (grid-toggle.ts): Bootstrap's small spinner, decoration only -#}
 <span class="spinner-border spinner-border-sm ps-grid__toggle-spinner" aria-hidden="true"></span>

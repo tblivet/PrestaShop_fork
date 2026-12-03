@@ -1,140 +1,44 @@
 {
   "page": "countries",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/",
-  "date": "2026-11-27",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/countries-review-3/index.html",
+  "date": "2026-12-02",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
   "states": {
-    "total": 33,
-    "captured": 24,
-    "emulated": 5,
+    "total": 22,
+    "captured": 0,
+    "emulated": 0,
     "missing": [
-      "toggle-session-expired",
-      "read-only-employee",
-      "update-only-employee",
-      "delete-only-employee"
+      "options-wide-sections-side-by-side",
+      "options-stacked-tablet",
+      "options-phone",
+      "options-switch-on",
+      "options-switch-interaction-focus",
+      "options-save-busy",
+      "options-read-only-limited-employee",
+      "options-long-translation",
+      "options-long-content",
+      "grid-list-default",
+      "grid-filtered-sorted",
+      "grid-no-match",
+      "grid-page-past-end",
+      "grid-bulk-selection-and-zone-modal",
+      "grid-row-actions-and-delete-confirm",
+      "flash-error-default-country",
+      "flash-success-bulk-enable",
+      "grid-toggle-saving-and-success",
+      "grid-toggle-error",
+      "grid-list-actions-and-sql-modal",
+      "grid-empty-no-countries",
+      "page-head-and-help"
     ]
   },
   "findings": {
-    "blocker": 1,
-    "major": 4,
-    "minor": 14,
-    "suggestion": 3
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
   },
-  "open": [
-    {
-      "severity": "blocker",
-      "title": "Country options card is still old-theme markup inside a kit page",
-      "where": "Country/Blocks/options.html.twig:7-25; Country/index.html.twig:17-19 (every width, worst in a shop context)"
-    },
-    {
-      "severity": "major",
-      "title": "At 375 the bulk bar wraps Clear selection to a second line and shifts the rows",
-      "where": "long-translation-fr at 375 (any long Bulk actions label); _grid.scss:77-91 and 108-122"
-    },
-    {
-      "severity": "major",
-      "title": "The multistore shop header above the page is unstyled",
-      "where": "Any multistore context at 1280, 768 and 375; Layout/Ui/toolbar.html.twig:10 renders the old MultistoreHeader"
-    },
-    {
-      "severity": "major",
-      "title": "Clicking a row never opens Edit: the control guard matches the page's <main tabindex=-1>",
-      "where": "ui/src/js/components/grid-row-link.ts:18 (every clickable cell, every width)"
-    },
-    {
-      "severity": "major",
-      "title": "Back/forward: restored checks don't show the bulk bar, and checks land on rows nobody picked",
-      "where": "ui/src/js/components/grid-selection.ts:110-113; Grid/cell/bulk_action.html.twig:10-19 (1280)"
-    },
-    {
-      "severity": "minor",
-      "title": "A 64-character name with no spaces widens its column and pushes Actions off screen at 1280",
-      "where": "long-content at 1280, 768 and 375; Grid/cell/data.html.twig:6-12, _grid.scss cells"
-    },
-    {
-      "severity": "minor",
-      "title": "The bulk menu breaks the row menu's pattern: no divider before Delete selected, no icons",
-      "where": "bulk-menu-and-zone-modal at 1280; Grid.php:481-519 (getBulkItems) vs Grid.php:577-621 (rowActions)"
-    },
-    {
-      "severity": "minor",
-      "title": "With no rows, the column widths collapse and Filter leaves the Actions column",
-      "where": "no-match and past-last-page at 1280; grid.html.twig:213-216 (filter td has no alignment class)"
-    },
-    {
-      "severity": "minor",
-      "title": "At 375, names wrap to three lines in a table that scrolls sideways anyway",
-      "where": "filters-applied-few-rows and list-default at 375 (and 768); _grid.scss cells"
-    },
-    {
-      "severity": "minor",
-      "title": "One action has three names: \"Assign to a new zone\", \"Choose a zone\", \"Update zone\"",
-      "where": "CountryGridDefinitionFactory.php:277; Ui/change_countries_zone_modal.html.twig:10,20; CountryController.php:287"
-    },
-    {
-      "severity": "minor",
-      "title": "\"No countries yet\" / \"Add new country\" misleads in a shop whose countries are only unassociated",
-      "where": "Component/Ui/Grid/empty/country.html.twig:6-11 (multistore shop context)"
-    },
-    {
-      "severity": "minor",
-      "title": "Saving switch: focused but invisible, and no busy state announced",
-      "where": "Enabled cell while a toggle POST is pending, 1280; _grid.scss:509-512; grid-toggle.ts:20-33"
-    },
-    {
-      "severity": "minor",
-      "title": "Bulk action submit drops keyboard focus to <body>",
-      "where": "Bulk actions > Enable selection (and row Actions > Delete via the dialog), 1280; submit-once.ts:24-28"
-    },
-    {
-      "severity": "minor",
-      "title": "Identical toasts stack and cover the switches they report on",
-      "where": "ui/src/js/components/toast.ts:40-43"
-    },
-    {
-      "severity": "minor",
-      "title": "Grid and toast partials style other blocks' classes",
-      "where": "_grid.scss:28,119,136,246,268-270,365,510; _toasts.scss:17,47-59"
-    },
-    {
-      "severity": "minor",
-      "title": "Zone modal and SQL export forms can be posted twice",
-      "where": "Ui/change_countries_zone_modal.html.twig:11-14; grid.html.twig:362"
-    },
-    {
-      "severity": "minor",
-      "title": "Page field: an out-of-range number on the current page does nothing and keeps the typed value",
-      "where": "ui/src/js/components/pagination-jump.ts:84-87"
-    },
-    {
-      "severity": "minor",
-      "title": "The toggle cell's spinner rebuilds .spinner-border-sm in a pseudo-element",
-      "where": "ui/src/scss/components/_grid.scss:514-525"
-    },
-    {
-      "severity": "minor",
-      "title": "Clear filters tooltip stays open over the ID heading while the button is busy",
-      "where": "Clear filters icon while busy; ui/src/js/components/grid-filters.ts:35-36"
-    },
-    {
-      "severity": "suggestion",
-      "title": "Bulk bar group and its dropdown are both announced \"Bulk actions\"",
-      "where": "grid.html.twig:151,160"
-    },
-    {
-      "severity": "suggestion",
-      "title": "Result counts and \"%count% selected\" are not plural-aware messages",
-      "where": "grid.html.twig:31,159,321"
-    },
-    {
-      "severity": "suggestion",
-      "title": "SQL query modal repeats its title as the field label",
-      "where": "grid.html.twig:361,363"
-    }
-  ],
-  "outOfScope": [
-    "Preset the 'Choose a zone' select to the selected countries' current zone (it defaults to the first zone, Africa, which makes an accidental reassignment likely). This is a form type change.",
-    "Validate the numeric ID filter: 'abc' is accepted with no message, gives an empty list and is dropped on the next load. Validation belongs in the filter form type.",
-    "Name the record in messages: let the toggle JSON route return the country name and state ('Belgium is now disabled.'), and the delete confirm say 'Delete Belgium?'."
-  ]
+  "open": [],
+  "outOfScope": [],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\"). The 2026-12-02 capture of this page failed (no session): re-review it."
 }

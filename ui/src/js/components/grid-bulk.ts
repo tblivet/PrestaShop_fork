@@ -7,7 +7,7 @@ import selectors from '../selectors';
 // A <twig:ui:Grid>'s bulk actions that are not a form submit (grid.html.twig, Grid::getBulkItems()):
 // - a button tells the page: ps:grid-bulk-action on the grid, detail {gridId, actionId, ids} (Orders opens the tabs);
 // - a modal form (data-bs-target, the page's modal): when that modal's form is sent, the checked rows go with it, one
-//   input each from the prototype of its [data-prototype] block named by data-bulk-inputs-id, as on the old grids.
+//   input each from the prototype of its block, data-ps-ref="grid-bulk-inputs" (the form type's collection field).
 
 const checkedIds = (grid: Element): string[] =>
   [...grid.querySelectorAll<HTMLInputElement>(selectors.gridSelectRow)]
@@ -47,10 +47,9 @@ export default function initGridBulk(): void {
     'submit',
     (event) => {
       const form = event.target;
-      // Its prototype block, named by the form (data-bulk-inputs-id, as on the old grids)
       const block =
-        modalGrid && form instanceof HTMLFormElement && modal?.contains(form) && form.dataset.bulkInputsId
-          ? document.getElementById(form.dataset.bulkInputsId)
+        modalGrid && form instanceof HTMLFormElement && modal?.contains(form)
+          ? form.querySelector<HTMLElement>(selectors.gridBulkInputs)
           : null;
 
       if (!block || !modalGrid || !(form instanceof HTMLFormElement)) {

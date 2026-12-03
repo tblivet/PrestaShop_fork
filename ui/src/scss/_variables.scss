@@ -367,7 +367,13 @@ $border-color: $gray-400;
 $focus-ring-color: rgba($primary, 0.5);
 // Bootstrap's, set here so the kit's focus rooms below can use it
 $focus-ring-width: .25rem;
+// The gap in the page colour between a control and its focus ring (buttons, checks, pagination)
+$ps-focus-ring-gap: .125rem;
 $input-focus-border-color: var(--#{$prefix}border-color);
+// A select's arrow: the unfold_more (↕) two chevrons, through Bootstrap's own variable so an invalid select keeps its
+// feedback icon beside it, as a text field has
+$form-select-indicator-color: $gray-700;
+$form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4-4 4 4'/><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 10 4 4 4-4'/></svg>");
 
 // ── Pagination ────────────────────────────────────────────────────────────────
 // Round outlined arrows (components/_pagination.scss), the one that leads nowhere disabled in a lighter grey; the focus
@@ -385,7 +391,7 @@ $pagination-hover-bg: $gray-200;
 $pagination-hover-border-color: $gray-400;
 $pagination-focus-color: $primary;
 $pagination-focus-bg: $gray-200;
-$pagination-focus-box-shadow: 0 0 0 .125rem var(--#{$prefix}body-bg), 0 0 0 calc(.125rem + #{$focus-ring-width}) $focus-ring-color;
+$pagination-focus-box-shadow: 0 0 0 $ps-focus-ring-gap var(--#{$prefix}body-bg), 0 0 0 calc(#{$ps-focus-ring-gap} + #{$focus-ring-width}) $focus-ring-color;
 $pagination-active-color: $primary;
 $pagination-active-bg: var(--#{$prefix}body-bg);
 $pagination-active-border-color: $primary-800;
@@ -408,7 +414,7 @@ $form-switch-focus-color: #fff;
 $form-switch-checked-color: #fff;
 // Checkboxes, radios and switches take the buttons' focus ring (components/_buttons.scss): a gap in the page color,
 // then .25rem of ring
-$form-check-input-focus-box-shadow: 0 0 0 .125rem var(--#{$prefix}body-bg), 0 0 0 .375rem $focus-ring-color;
+$form-check-input-focus-box-shadow: 0 0 0 $ps-focus-ring-gap var(--#{$prefix}body-bg), 0 0 0 calc(#{$ps-focus-ring-gap} + #{$focus-ring-width}) $focus-ring-color;
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
 // Header, body and footer read as one block: no lines between them (Bootstrap draws them by default), 24px around
@@ -502,8 +508,10 @@ $ps-header-focus-ring: 0 0 0 .125rem var(--#{$prefix}primary), 0 0 0 calc(.125re
 // Fixed, centered design canvas for page content — pages are designed against
 // this width instead of fluid full-width, which is faster to design and build
 $ps-content-max-width: 75rem;
-// The padding of the content area, which the page head's band covers to reach the header
+// The padding of the content area, which the page head's band covers to reach the header; on a phone, at its sides,
+// less, so the fields keep most of the screen's width
 $ps-content-padding: 1.5rem;
+$ps-content-padding-inline-xs: .75rem;
 // The room the page title keeps beside the actions; narrower, the actions go under it
 $ps-page-head-title-min-width: 10rem;
 // <twig:ui:Kpi>: the line on top that gives its colour (a step of $border-widths, defined later), the tinted square of
@@ -519,6 +527,11 @@ $ps-pagination-jump-input-width: 4rem;
 $ps-grid-filter-min-width: 5rem;
 // <twig:ui:Card>: its title, a heading of the page, the size of a card's (a grid's title too)
 $ps-card-title-font-size: 1.125rem;
+
+// <twig:ui:CardSection>: its header's column (title and description) and the space around its header and its content
+$ps-card-section-header-width: 17rem;
+$ps-card-section-padding: 1.5rem; // Bootstrap's spacer 4
+$ps-card-section-padding-xs: 1rem; // on a phone, the sections stacked
 
 // <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
 $ps-form-row-control-max-width: 40rem;

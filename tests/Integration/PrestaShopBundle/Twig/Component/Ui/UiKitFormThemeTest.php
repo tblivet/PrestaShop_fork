@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
+use PrestaShopBundle\Form\Admin\Type\TranslatableType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -58,7 +59,71 @@ class UiKitFormThemeTest extends KernelTestCase
 
         $this->assertStringContainsString('<div class="ps-form-row"><label class="form-label ps-form-row__label" for="options_name" id="options_name_label">Shop name <span class="ps-form-row__required" aria-hidden="true">Required</span></label><div class="ps-form-row__control"><input type="text"', $html);
         $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" class="form-control is-invalid" aria-invalid="true" aria-describedby="options_name_help options_name_error" />#', $html);
-        $this->assertStringContainsString('<div id="options_name_help" class="form-text ps-form-row__help">Shown in emails.</div><div id="options_name_error" class="invalid-feedback d-block"><span class="d-block">This field is required.</span></div>', $html);
+        $this->assertStringContainsString('<div id="options_name_help" class="form-text ps-form-row__help">Shown in emails.</div><div id="options_name_error" class="invalid-feedback ps-form-row__error"><span class="ps-form-row__message">This field is required.</span></div>', $html);
+    }
+
+    public function testALabelIsEscapedOnce(): void
+    {
+        $html = $this->render($this->form(['restrict' => true], ['label' => 'Display tax label (e.g. "Tax incl.")']));
+
+        $this->assertStringContainsString('>Display tax label (e.g. &quot;Tax incl.&quot;)</label>', $html);
+    }
+
+    public function testATranslatableFieldShowsTheShopLanguageAndAMenuOfTheOthers(): void
+    {
+        $locales = [['id_lang' => 1, 'iso_code' => 'en', 'name' => 'English'], ['id_lang' => 2, 'iso_code' => 'fr', 'name' => 'Français']];
+        $html = $this->render($this->form(['country' => []], [], ['locales' => $locales]));
+
+        $this->assertStringContainsString('<label class="form-label ps-form-row__label" for="options_country_1" id="options_country_1_label">Country', $html);
+        // The back office language's field says the row is required
+        $this->assertStringContainsString('<div class="input-group ps-translatable" data-ps-ref="translatable"><input type="text" id="options_country_1" name="options[country][1]" data-ps-ref="translatable-input" data-ps-data-locale="en" aria-labelledby="options_country_1_label options_country_locale" aria-required="true" class="form-control" />', $html);
+        $this->assertMatchesRegularExpression('#id="options_country_2" name="options\[country\]\[2\]" data-ps-ref="translatable-input" data-ps-data-locale="fr" aria-labelledby="options_country_1_label options_country_locale" hidden="hidden"#', $html);
+        $this->assertStringContainsString('id="options_country_locale" data-bs-toggle="dropdown"', $html);
+        // The kit's menu (<twig:ui:DropdownMenu>), the language shown its current item
+        $this->assertStringContainsString('<ul class="dropdown-menu ps-dropdown-menu dropdown-menu-end" popover="manual"><li><button type="button" class="dropdown-item ps-dropdown-menu__item" aria-current="true" data-ps-action="translatable-locale" data-ps-data-locale="en"><span class="ps-dropdown-menu__label">English</span></button></li><li><button type="button" class="dropdown-item ps-dropdown-menu__item" data-ps-action="translatable-locale" data-ps-data-locale="fr"><span class="ps-dropdown-menu__label">Français</span></button></li></ul>', $html);
+    }
+
+    public function testATranslatableFieldInOneLanguageHasNoMenu(): void
+    {
+        $html = $this->render($this->form(['country' => []], [], ['locales' => [['id_lang' => 1, 'iso_code' => 'en', 'name' => 'English']]]));
+
+        $this->assertStringContainsString('<div class="input-group ps-translatable" data-ps-ref="translatable"><input type="text" id="options_country_1" name="options[country][1]" data-ps-ref="translatable-input" data-ps-data-locale="en" aria-required="true" class="form-control" /></div>', $html);
+    }
+
+    public function testAnErrorOfTheWholeTranslatableFieldMarksTheShownLanguage(): void
+    {
+        $form = $this->translatableForm();
+        $form->get('country')->addError(new FormError('Enter the country in the default language.'));
+        $html = $this->render($form);
+
+        $this->assertMatchesRegularExpression('#id="options_country_1" name="options\[country\]\[1\]" data-ps-ref="translatable-input" data-ps-data-locale="en" aria-labelledby="options_country_1_label options_country_locale" aria-describedby="options_country_error" aria-invalid="true" aria-required="true" class="form-control" />#', $html);
+        $this->assertMatchesRegularExpression('#id="options_country_2" [^>]*aria-describedby="options_country_error" hidden="hidden"#', $html);
+        $this->assertStringContainsString('<div id="options_country_error" class="invalid-feedback ps-form-row__error"><span class="ps-form-row__message">Enter the country in the default language.</span></div>', $html);
+    }
+
+    public function testAnErrorInAHiddenLanguageShowsThatLanguage(): void
+    {
+        $form = $this->translatableForm();
+        $form->get('country')->get('2')->addError(new FormError('This value is too long.'));
+        $html = $this->render($form);
+
+        // Its field shown and invalid, the label and the button on it; the other language hidden and valid
+        $this->assertStringContainsString('<label class="form-label ps-form-row__label" for="options_country_2" id="options_country_2_label">Country', $html);
+        $this->assertMatchesRegularExpression('#id="options_country_2" name="options\[country\]\[2\]" data-ps-ref="translatable-input" data-ps-data-locale="fr" aria-labelledby="options_country_2_label options_country_locale" aria-describedby="options_country_error" aria-invalid="true" class="form-control is-invalid" value="Frankreich" />#', $html);
+        $this->assertMatchesRegularExpression('#id="options_country_1" [^>]*aria-describedby="options_country_error" aria-required="true" hidden="hidden"#', $html);
+        $this->assertStringContainsString('<span data-ps-ref="translatable-current">FR</span>', $html);
+        $this->assertStringContainsString('aria-current="true" data-ps-action="translatable-locale" data-ps-data-locale="fr"', $html);
+        // Described by the row's errors only: no id of its own that is not rendered
+        $this->assertStringNotContainsString('options_country_2_error', $html);
+    }
+
+    private function translatableForm(): FormInterface
+    {
+        $locales = [['id_lang' => 1, 'iso_code' => 'en', 'name' => 'English'], ['id_lang' => 2, 'iso_code' => 'fr', 'name' => 'Français']];
+        $form = $this->form(['country' => []], [], ['locales' => $locales]);
+        $form->submit(['country' => ['1' => '', '2' => 'Frankreich']]);
+
+        return $form;
     }
 
     public function testReadOnlyTheRowsAreInADisabledFieldset(): void
@@ -69,10 +134,11 @@ class UiKitFormThemeTest extends KernelTestCase
     }
 
     /**
-     * @param array<string, mixed> $data restrict: a switch, name: a required text field
+     * @param array<string, mixed> $data restrict: a switch, name: a required text field, country: a translatable one
      * @param array<string, mixed> $switchOptions
+     * @param array<string, mixed> $translatableOptions
      */
-    private function form(array $data, array $switchOptions = []): FormInterface
+    private function form(array $data, array $switchOptions = [], array $translatableOptions = []): FormInterface
     {
         self::bootKernel();
         $request = new Request();
@@ -80,7 +146,10 @@ class UiKitFormThemeTest extends KernelTestCase
         static::getContainer()->get('request_stack')->push($request);
         $builder = static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, $data, ['csrf_protection' => false]);
         if (array_key_exists('restrict', $data)) {
-            $builder->add('restrict', SwitchType::class, ['required' => false, 'label' => 'Only offer countries your carriers deliver to', 'help' => 'Customers see only countries covered by an active carrier.'] + $switchOptions);
+            $builder->add('restrict', SwitchType::class, $switchOptions + ['required' => false, 'label' => 'Only offer countries your carriers deliver to', 'help' => 'Customers see only countries covered by an active carrier.']);
+        }
+        if (array_key_exists('country', $data)) {
+            $builder->add('country', TranslatableType::class, $translatableOptions + ['label' => 'Country', 'type' => TextType::class]);
         }
         if (array_key_exists('name', $data)) {
             $builder->add('name', TextType::class, ['label' => 'Shop name', 'help' => 'Shown in emails.']);
