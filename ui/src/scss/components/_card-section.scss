@@ -1,0 +1,71 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:CardSection> (Admin/Component/Ui/card_section.html.twig): a described part of a card made of sections
+// (<twig:ui:Card layout="sections">, components/_card.scss). Its header in a column tinted with the brand's colours,
+// its content (the fields, in a stack) on the rest of the card's width; when the card is narrower, the header above
+// its content. A line between two sections
+$component-name: ps-card-section;
+// The container the card's body is (components/_card.scss)
+$container-name: ps-card-sections;
+
+.#{$component-name} {
+  & ~ & {
+    border-block-start: var(--#{$prefix}card-border-width) solid var(--#{$prefix}card-border-color);
+  }
+
+  &__header {
+    padding: $ps-card-section-padding-xs;
+    background: linear-gradient(180deg, var(--#{$prefix}oceanblue-50), var(--#{$prefix}purple-50));
+  }
+
+  // The side menu's heading mark before the title marks where each section starts
+  &__title {
+    @include ps-heading-mark();
+
+    margin: 0;
+    font-size: $font-size-base;
+  }
+
+  &__description {
+    margin-block: map-get($spacers, 2) 0;
+    margin-inline: 0;
+    font-size: $form-text-font-size;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The fields take the whole width they get: beside the header, the column is a readable line already; above it,
+  // as wide as the card (a choice, DECISIONS.md #54)
+  &__content {
+    --ps-form-row-control-max-width: none;
+
+    min-inline-size: 0;
+    padding: $ps-card-section-padding-xs;
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__header,
+    &__content {
+      padding: $ps-card-section-padding;
+    }
+  }
+
+  // Side by side only when the fields keep a readable line beside the header's column, their padding counted (a
+  // container query: the card's own width, whatever the side menu and the page around it take)
+  @container #{$container-name} (min-width: #{$ps-card-section-header-width + $ps-form-row-control-max-width + 2 * $ps-card-section-padding}) {
+    display: grid;
+    grid-template-columns: $ps-card-section-header-width minmax(0, 1fr);
+
+    &__header {
+      border-inline-end: var(--#{$prefix}card-border-width) solid var(--#{$prefix}card-border-color);
+    }
+
+    // The tinted column runs the section's height; its title and description follow the fields as they scroll
+    &__intro {
+      position: sticky;
+      inset-block-start: $ps-card-section-padding;
+    }
+  }
+}

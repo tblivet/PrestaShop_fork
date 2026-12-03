@@ -29,7 +29,7 @@ export const clusterClasses = ({ gap = 'sm', justify = 'start', align = 'center'
   LISTS.includes(as) && 'ps-cluster--list',
 ].filter(Boolean).join(' ');
 
-// Items per line at full width; the steps below it are built in (see scss/layout/_tiles.scss)
+// Items per line in a wide area; the steps below it are built in, on the area's width (see scss/layout/_tiles.scss)
 export const TILES_COLUMNS = ['2', '3', '4', '6'];
 
 export const tilesClasses = ({ columns = '3', gap = 'md', as = 'div' }) => [

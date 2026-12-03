@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ui-screen-review',
   description: 'Screenshot every state of reworked /ui pages, including the hard-to-reach ones, review them as a design/UX/a11y panel and propose improvements',
-  whenToUse: 'After a back-office page is reworked with the /ui kit (PS_UI_KIT=1), to see all its states side by side, especially the ones rarely seen while developing, and get reviewed improvement proposals. Args: {pages: [{name, url, story?, files?, scenarios?}], outDir, reviewsDir?, date?, widths?, setup?, fresh?}. With reviewsDir, a page that already has a review is reviewed as a follow-up (earlier findings re-checked, only new blockers and majors added) unless fresh: true. scenarios are ui/.ai/bin/seed.php scenario names; reviewsDir (absolute, usually <repo>/ui/.ai/reviews) keeps a JSON summary per page for PROGRESS.md',
+  whenToUse: 'After a back-office page is reworked with the /ui kit (PS_UI_KIT=1), to see all its states side by side, especially the ones rarely seen while developing, and get reviewed improvement proposals. Args: {pages: [{name, url, story?, files?, scenarios?, notes?}], outDir, reviewsDir?, date?, widths?, setup?, fresh?}. With reviewsDir, a page that already has a review is reviewed as a follow-up (earlier findings re-checked, only new blockers and majors added) unless fresh: true. scenarios are ui/.ai/bin/seed.php scenario names; notes narrow the scope (e.g. a part of the page to leave out); reviewsDir (absolute, usually <repo>/ui/.ai/reviews) keeps a JSON summary per page for PROGRESS.md',
   phases: [
     { title: 'Plan', detail: 'list every state of each page from its code and Storybook story, and how to reach it' },
     { title: 'Capture', detail: 'one page at a time in Chrome: set up, screenshot per state and width, restore, axe, keyboard pass' },
@@ -229,6 +229,7 @@ const pageBrief = (page) => [
   page.story ? `Reference story / mockup: ${page.story}` : 'Reference: find its Storybook story or playground mockup under ui/src/stories or ui/src/playground (may not exist).',
   page.files && page.files.length ? `Source files: ${page.files.join(', ')}` : 'Find the template, SCSS and JS that render it (Ui/ templates, ui/src/scss, admin-dev/themes/new-theme/js), and the controller behind it.',
   page.scenarios && page.scenarios.length ? `Data scenarios (ui/.ai/bin/seed.php, see ui/.ai/skills/ui-seed/SKILL.md): ${page.scenarios.join(', ')}` : '',
+  page.notes ? `Scope notes from the requester (follow them; they narrow what to plan, capture and report): ${page.notes}` : '',
 ].filter(Boolean).join('\n')
 
 // All capture agents drive the same Chrome and the same shop, so they run one at a time.

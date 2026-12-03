@@ -21,11 +21,12 @@ $component-name: ps-grid;
     }
   }
 
-  // At the end even when the title is for screen readers only; its icon larger than a button's, alone in the band
+  // At the end even when the title is for screen readers only; its button's icon larger than a button's, alone in the
+  // band (only the button's: the menu's items keep their own size)
   &__list-actions {
     margin-inline-start: auto;
 
-    .ps-icon {
+    > .ps-icon-button .ps-icon {
       --ps-icon-size: #{$ps-grid-list-actions-icon-size};
     }
   }
@@ -240,6 +241,19 @@ $component-name: ps-grid;
     &--width-narrow {
       min-width: $ps-grid-column-narrow-min-width;
     }
+
+    // The actions column: as narrow as its cells (&__cell--action), with no row as well
+    &--action {
+      width: 1%;
+    }
+
+    &--end {
+      text-align: end;
+    }
+
+    &--center {
+      text-align: center;
+    }
   }
 
   &__filter-label {
@@ -259,6 +273,14 @@ $component-name: ps-grid;
 
     // Filter on one line: the actions column is as narrow as its content (the button's own property, _buttons.scss)
     --ps-button-label-wrap: nowrap;
+  }
+
+  &__filter--end &__filter-actions {
+    justify-content: flex-end;
+  }
+
+  &__filter--center &__filter-actions {
+    justify-content: center;
   }
 
   // The check columns: as narrow as their box, centred on the heading's line (Bootstrap sets thead cells at the bottom)
@@ -305,6 +327,12 @@ $component-name: ps-grid;
 
     &--center {
       text-align: center;
+    }
+
+    // A value of one long word (a code, an e-mail, a name typed without spaces) breaks rather than widening its
+    // column and pushing the switches and menus out of sight
+    &--data {
+      overflow-wrap: anywhere;
     }
   }
 
@@ -504,8 +532,9 @@ $component-name: ps-grid;
     white-space: nowrap;
   }
 
-  // A toggle cell while its switch saves (grid-toggle.ts): its spinner in the middle of the cell, over the switch, which
-  // stays focusable and named but is not shown (not hidden: it keeps the keyboard focus)
+  // A toggle cell while its switch saves (grid-toggle.ts): only its spinner shows, in the middle of the cell. The switch
+  // stays focusable and named but is not shown (not hidden: it keeps the keyboard focus); "Saving..." is announced
+  // (DECISIONS.md #55)
   &__cell--toggle {
     position: relative;
 

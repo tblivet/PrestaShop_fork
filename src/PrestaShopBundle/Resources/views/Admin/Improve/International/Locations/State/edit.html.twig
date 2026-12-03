@@ -6,5 +6,10 @@
 {% trans_default_domain 'Admin.International.Feature' %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Locations/State/Blocks/form.html.twig', {stateForm: stateForm}) }}
+  {#- With PS_UI_KIT on, the kit's form when the kit renders every field -#}
+  {% if ui_kit and ui_kit_renders_form(stateForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Locations/State/Blocks/Ui/form.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Locations/State/Blocks/form.html.twig', {stateForm: stateForm}) }}
+  {% endif %}
 {% endblock %}

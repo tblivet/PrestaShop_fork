@@ -55,6 +55,23 @@ $component-name: ps-card;
     padding-block: $card-spacer-y;
   }
 
+  // layout="sections": a card made of <twig:ui:CardSection>s (components/_card-section.scss). They reach the body's
+  // edges, each with its own padding, and the body is the container whose width places them side by side; the action
+  // bar's buttons line up with their fields. A container takes no width from its content: in a row (a Cluster) the card
+  // still takes the whole line rather than none
+  &--sections {
+    inline-size: 100%;
+
+    > .#{$component-name}__body {
+      container: ps-card-sections / inline-size;
+      padding: 0;
+    }
+
+    > .#{$component-name}__footer {
+      padding-inline: $ps-card-section-padding-xs;
+    }
+  }
+
   // layout="outside" (a settings form): the title and its description above the card (body and footer), on the page
   &--outside {
     display: flex;
@@ -74,6 +91,12 @@ $component-name: ps-card;
 
     .#{$component-name}__actions {
       margin-inline-start: 0;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    &--sections > .#{$component-name}__footer {
+      padding-inline: $ps-card-section-padding;
     }
   }
 }

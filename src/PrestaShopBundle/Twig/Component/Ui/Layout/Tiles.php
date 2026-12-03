@@ -14,9 +14,9 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 /**
- * Equal tiles for repeated items, more per line as the screen widens, mirrors ui/src/stories/layouts/Tiles.stories.js:
+ * Equal tiles for repeated items, more per line as the area they get widens, mirrors ui/src/stories/layouts/Tiles.stories.js:
  * <twig:ui:Layout:Tiles columns="4">...</twig:ui:Layout:Tiles>
- * The steps per breakpoint live in ui/src/scss/layout/_tiles.scss.
+ * The steps (a container query on the block, around its items) live in ui/src/scss/layout/_tiles.scss.
  */
 #[AsTwigComponent('ui:Layout:Tiles', template: '@PrestaShop/Admin/Component/Ui/Layout/tiles.html.twig')]
 final class Tiles

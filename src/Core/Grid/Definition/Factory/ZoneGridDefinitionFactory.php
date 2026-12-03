@@ -69,6 +69,7 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'id_zone',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -76,6 +77,7 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('Zone', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'name',
+                        'width' => 'wide',
                     ])
             )
             ->add(
@@ -167,7 +169,13 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
                 $this->buildDeleteAction(
                     'admin_zones_delete',
                     'zoneId',
-                    'id_zone'
+                    'id_zone',
+                    'POST',
+                    [],
+                    [
+                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                        'modal_options' => ['title' => $this->trans('Delete this zone?', [], 'Admin.International.Feature')],
+                    ]
                 )
             );
 
@@ -206,6 +214,7 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_zones_bulk_toggle_status',
                         'route_params' => [
@@ -216,6 +225,7 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_zones_bulk_toggle_status',
                         'route_params' => [
@@ -223,6 +233,9 @@ final class ZoneGridDefinitionFactory extends AbstractGridDefinitionFactory
                         ],
                     ])
             )
-            ->add($this->buildBulkDeleteAction('admin_zones_bulk_delete'));
+            ->add($this->buildBulkDeleteAction('admin_zones_bulk_delete', [
+                'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                'modal_options' => ['title' => $this->trans('Delete the selected zones?', [], 'Admin.International.Feature')],
+            ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete'));
     }
 }

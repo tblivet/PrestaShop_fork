@@ -41,6 +41,22 @@ export const showToast = ({ type = 'success', message }: ToastMessage): void => 
   announce(message, { urgent: type === 'danger' });
 
   const stack = document.querySelector(selectors.toastStack);
+  // The same message shown already (switches flipped in a row): it stays the one toast, its time to hide starts again
+  const same = stack
+    ? [...stack.children].find(
+      (shown): shown is HTMLElement =>
+        shown instanceof HTMLElement &&
+        !shown.matches(selectors.toastTemplate) &&
+        shown.dataset.psDataType === type &&
+        shown.querySelector(selectors.toastMessage)?.textContent === message
+    )
+    : undefined;
+
+  if (same && Toast) {
+    Toast.getOrCreateInstance(same).show();
+
+    return;
+  }
   const toast = stack && templateOf(stack, type)?.content.firstElementChild?.cloneNode(true);
   const text = toast instanceof HTMLElement ? toast.querySelector(selectors.toastMessage) : null;
 
@@ -49,6 +65,7 @@ export const showToast = ({ type = 'success', message }: ToastMessage): void => 
     return;
   }
   text.textContent = message;
+  toast.dataset.psDataType = type;
   toast.addEventListener('hide.bs.toast', () => {
     if (toast.contains(document.activeElement)) {
       handFocusOn(toast, stack);

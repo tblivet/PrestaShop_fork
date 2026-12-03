@@ -4,14 +4,15 @@
  -#}
 {#- Bootstrap's card as a section: its header holds the title, a heading, its description, then its actions (never inside
     the heading); the body, the content block; the footer, its action bar, only when its block is filled. With an id,
-    the title names the section. layout="outside": the header above the card (body and footer), on the page
-    (components/_card.scss). Without a title, a plain box with no header -#}
+    the title names the section. layout="sections": a body of <twig:ui:CardSection>s, reaching its edges.
+    layout="outside": the header above the card (body and footer), on the page (components/_card.scss). Without a title,
+    a plain box with no header -#}
 {%- set actions -%}{%- block actions %}{% endblock -%}{%- endset -%}
 {%- set footer -%}{%- block footer %}{% endblock -%}{%- endset -%}
 {%- set cardId = attributes.all.id ?? null -%}
 {%- set element = title is null ? 'div' : 'section' -%}
 {%- set outside = layout == 'outside' -%}
-{%- set classes = outside ? 'ps-card ps-card--outside' : 'card ps-card' -%}
+{%- set classes = outside ? 'ps-card ps-card--outside' : (layout == 'sections' ? 'card ps-card ps-card--sections' : 'card ps-card') -%}
 
 <{{ element }}{{ attributes.defaults({class: classes}|merge(cardId and title is not null ? {'aria-labelledby': cardId ~ '_title'} : {})) }}>
   {%- if title is not null -%}

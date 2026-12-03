@@ -43,6 +43,11 @@ class CardTest extends TestCase
         $this->assertSame('outside', (new Card())->preMount(['title' => 'Country options', 'layout' => 'outside'])['layout']);
     }
 
+    public function testABodyOfSections(): void
+    {
+        $this->assertSame('sections', (new Card())->preMount(['layout' => 'sections'])['layout']);
+    }
+
     public function testAnEmptyDescriptionIsNone(): void
     {
         $this->assertNull((new Card())->preMount(['title' => 'Country options', 'description' => ' '])['description']);
@@ -68,6 +73,9 @@ class CardTest extends TestCase
         yield 'an empty title' => [['title' => ' ']];
         yield 'h1, the page head' => [['headingLevel' => 1]];
         yield 'h6, under its title' => [['headingLevel' => 6]];
+        yield 'a level written as a decimal' => [['headingLevel' => '2.5']];
+        yield 'a level written as an exponent' => [['headingLevel' => '2e0']];
+        yield 'a level as a float' => [['headingLevel' => 2.0]];
         yield 'an unknown layout' => [['layout' => 'sidebar']];
     }
 }

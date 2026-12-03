@@ -97,7 +97,7 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render([], '', true, 'carrier-grid');
 
-        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__toggle" type="checkbox" id="carrier_grid_active_1" role="switch" checked aria-labelledby="carrier_col_active carrier_grid_rowhead_1" data-ps-action="grid-toggle" data-ps-data-url="/improve/shipping/carriers/1/toggle-status" data-ps-data-error="The change could not be saved. Try again.">', $html);
+        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__toggle" type="checkbox" id="carrier_grid_active_1" role="switch" checked aria-labelledby="carrier_col_active carrier_grid_rowhead_1" data-ps-action="grid-toggle" data-ps-data-url="/improve/shipping/carriers/1/toggle-status" data-ps-data-error="The change could not be saved. Try again." data-ps-data-busy-label="Saving...">', $html);
         $this->assertStringContainsString('id="carrier_grid_is_free_2" role="switch" aria-labelledby="carrier_col_is_free carrier_grid_rowhead_2"', $html);
         $this->assertMatchesRegularExpression('#</div>\s*<span class="spinner-border spinner-border-sm ps-grid__toggle-spinner" aria-hidden="true"></span>\s*</td>#', $html);
     }
@@ -439,8 +439,8 @@ class GridComponentTest extends KernelTestCase
         $html = $this->render();
 
         $this->assertStringContainsString('id="order_grid_common_show_query_modal"', $html);
-        $this->assertMatchesRegularExpression('#<form id="order_common_show_query_modal_form" class="ps-grid__query" method="post" action="[^"]*">#', $html);
-        $this->assertStringContainsString('<label class="form-label" for="order_grid_query">SQL query</label>', $html);
+        $this->assertMatchesRegularExpression('#<form id="order_common_show_query_modal_form" class="ps-grid__query" method="post" action="[^"]*" data-ps-action="submit-once">#', $html);
+        $this->assertStringContainsString('<label class="visually-hidden" for="order_grid_query">SQL query</label>', $html);
         $this->assertStringContainsString('id="order_grid_query" name="sql" rows="10" readonly>SELECT o.id_order, o.reference FROM ps_orders o ORDER BY o.date_add DESC LIMIT 50, 50</textarea>', $html);
         $this->assertStringContainsString('<input type="hidden" name="name" value="Orders">', $html);
         $this->assertMatchesRegularExpression('#<button class="btn btn-primary ps-button" type="submit"[^>]* form="order_common_show_query_modal_form">#', $html);
@@ -458,7 +458,7 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render();
 
-        $this->assertMatchesRegularExpression('#<td class="ps-grid__filter"><div class="ps-grid__filter-actions">\s*<button class="btn btn-outline-primary btn-sm ps-button" type="submit"[^>]* form="order_filter_form" data-ps-action="grid-apply-filters">.*?Filter</span>\s*</button>\s*</div></td>\s*</tr>#s', $html);
+        $this->assertMatchesRegularExpression('#<td class="ps-grid__filter ps-grid__filter--action ps-grid__filter--end"><div class="ps-grid__filter-actions">\s*<button class="btn btn-outline-primary btn-sm ps-button" type="submit"[^>]* form="order_filter_form" data-ps-action="grid-apply-filters">.*?Filter</span>\s*</button>\s*</div></td>\s*</tr>#s', $html);
         $this->assertSame(1, substr_count($html, 'data-ps-action="grid-apply-filters"'));
         $this->assertStringContainsString('<tr class="ps-grid__filters" data-ps-ref="grid-filter-row">', $html);
     }
@@ -511,9 +511,9 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render();
 
-        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__check" type="checkbox" id="order_grid_bulk_action_select_all" data-ps-action="grid-select-all">', $html);
+        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__check" type="checkbox" id="order_grid_bulk_action_select_all" data-ps-action="grid-select-all" autocomplete="off">', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Select all 3 rows on this page</span>', $html);
-        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__check" type="checkbox" id="order_grid_select_1024" name="order_orders_bulk[]" value="1024" data-ps-action="grid-select-row" aria-labelledby="order_grid_select_label order_grid_rowhead_1">', $html);
+        $this->assertStringContainsString('<input class="form-check-input ps-check__input ps-grid__check" type="checkbox" id="order_grid_select_1024" name="order_orders_bulk[]" value="1024" data-ps-action="grid-select-row" autocomplete="off" aria-labelledby="order_grid_select_label order_grid_rowhead_1">', $html);
         $this->assertStringContainsString('<span id="order_grid_select_label" hidden>Select</span>', $html);
     }
 
@@ -532,7 +532,7 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render();
 
-        $this->assertMatchesRegularExpression('#<div class="ps-grid__table-area"><div class="ps-grid__bulk" role="group" aria-label="Bulk actions" data-ps-ref="grid-bulk" hidden>#', $html);
+        $this->assertMatchesRegularExpression('#<div class="ps-grid__table-area"><div class="ps-grid__bulk" role="group" aria-label="Selected rows" data-ps-ref="grid-bulk" hidden>#', $html);
         $this->assertStringContainsString('id="order_grid_bulk_select_all" data-ps-action="grid-select-all"', $html);
         $this->assertMatchesRegularExpression('#<div class="dropdown" data-ps-ref="grid-bulk-actions"><button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." data-bs-toggle="dropdown"#', $html);
         $this->assertStringContainsString('<p class="ps-grid__selection" data-ps-ref="grid-selection-count" data-ps-data-none="No rows selected" data-ps-data-some="%count% selected">No rows selected</p>', $html);

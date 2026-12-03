@@ -2,61 +2,72 @@
  * For the full copyright and license information, please view the
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
-// <twig:ui:Layout:Tiles>: equal columns for repeated items, one per line on phones, more as the width grows.
-// The items stay the direct children (a Twig content block cannot wrap each one), so it is a CSS grid, not a Bootstrap .row.
-// The tiles own the space between items, so the items lose their own block margins.
+// <twig:ui:Layout:Tiles>: equal columns for repeated items, one per line in a narrow area, more as it widens. The steps
+// follow the width of the area the tiles get (a container query on the block), not the screen's: the same tiles fit a
+// full-width page, a card's section or a side column. The block holds its items element (__items), the grid.
+// The items stay the direct children of __items (a Twig content block cannot wrap each one), so it is a CSS grid, not a
+// Bootstrap .row. The tiles own the space between items, so the items lose their own block margins.
 $component-name: ps-tiles;
 
 .#{$component-name} {
-  display: grid;
-  grid-template-columns: repeat(var(--ps-tiles-columns, 1), minmax(0, 1fr));
-  gap: map-get($spacers, map-get($ps-layout-gaps, md));
+  // A container takes no width from its content: in a row (a Cluster) the tiles still take the whole line rather than none
+  inline-size: 100%;
+  container: #{$component-name} / inline-size;
 
-  > * {
-    margin-block: 0;
+  &__items {
+    display: grid;
+    // A page's own count (--ps-tiles-columns) wins over the built-in steps
+    grid-template-columns: repeat(var(--ps-tiles-columns, var(--ps-tiles-steps, 1)), minmax(0, 1fr));
+    gap: var(--ps-tiles-gap, #{map-get($spacers, map-get($ps-layout-gaps, md))});
+
+    > * {
+      margin-block: 0;
+    }
   }
 
   @each $size, $spacer in $ps-layout-gaps {
     &--gap-#{$size} {
-      gap: map-get($spacers, $spacer);
+      --ps-tiles-gap: #{map-get($spacers, $spacer)};
     }
   }
 
   // Rendered as ul or ol: the items are its li
-  &--list {
+  &--list > &__items {
     padding-inline-start: 0;
     list-style: none;
   }
 
-  // Small items: two per line on phones already
+  // Small items: two per line already
   &--6 {
-    --ps-tiles-columns: 2;
+    --ps-tiles-steps: 2;
   }
 
-  @include media-breakpoint-up(md) {
-    &--2,
-    &--4 {
-      --ps-tiles-columns: 2;
+  // A tile gets a new column when each one keeps about 15rem (a small one 10rem). The block is the container: the
+  // steps go on its items
+  @container #{$component-name} (min-width: 30rem) {
+    &--2 > &__items,
+    &--4 > &__items {
+      --ps-tiles-steps: 2;
     }
 
-    &--6 {
-      --ps-tiles-columns: 3;
-    }
-  }
-
-  @include media-breakpoint-up(lg) {
-    &--3 {
-      --ps-tiles-columns: 3;
+    &--6 > &__items {
+      --ps-tiles-steps: 3;
     }
   }
 
-  @include media-breakpoint-up(xl) {
-    &--4 {
-      --ps-tiles-columns: 4;
+  @container #{$component-name} (min-width: 45rem) {
+    &--3 > &__items {
+      --ps-tiles-steps: 3;
+    }
+  }
+
+  @container #{$component-name} (min-width: 60rem) {
+    &--4 > &__items {
+      --ps-tiles-steps: 4;
     }
 
-    &--6 {
-      --ps-tiles-columns: 6;
+    &--6 > &__items {
+      --ps-tiles-steps: 6;
     }
   }
 }

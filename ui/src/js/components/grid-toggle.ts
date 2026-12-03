@@ -3,13 +3,14 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 import selectors from '../selectors';
+import { announce } from './announcer';
 import { showToast } from './toast';
 
 // A <twig:ui:Grid> toggle cell (Grid/cell/toggle.html.twig): a switch that posts to its URL when flipped. The routes
 // answer one of two ways, both handled: JSON {status, message} (the switch stays and a toast says the message; on a
 // false status it flips back and a danger toast says why) or a redirect with a flash (the page reloads on the list, the
-// flash shown). While saving, the cell shows a spinner over the switch and the switch keeps the focus but takes no
-// click; once a reload is asked, no switch of the page takes one any more: a click then would post again and its
+// flash shown). While saving, the cell shows only a spinner: the switch keeps the focus, not shown, but takes no click,
+// and "Saving..." is announced; once a reload is asked, no switch of the page takes one any more: a click then would post again and its
 // flash would show on the next page.
 
 let reloading = false;
@@ -26,6 +27,7 @@ const setBusy = (box: HTMLInputElement, on: boolean): void => {
     if (cell) {
       cell.dataset.psState = 'loading';
     }
+    announce(box.dataset.psDataBusyLabel ?? '');
   } else {
     box.removeAttribute('aria-disabled');
     if (cell) {

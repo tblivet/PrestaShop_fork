@@ -19,16 +19,16 @@
   </twig:block>
 </twig:ui:Grid>
 
-{#- The checked orders go with the form (grid-bulk.ts), one order_ids input each from its prototype. Set here: inside the
-    modal, id is the modal's -#}
+{#- The checked orders go with the form (grid-bulk.ts), one order_ids input each from the prototype of
+    data-ps-ref="grid-bulk-inputs", sent once (submit-once). Set here: inside the modal, id is the modal's -#}
 {%- set statusFormId = 'change_orders_status_form' -%}
 <twig:ui:Modal id="changeOrdersStatusModal" :title="'Choose an order status'|trans({}, 'Admin.Orderscustomers.Feature')">
   {{ form_start(changeOrderStatusesForm, {
     action: path('admin_orders_change_orders_status'),
-    attr: {id: statusFormId, 'data-bulk-inputs-id': changeOrderStatusesForm.order_ids.vars.id},
+    attr: {id: statusFormId, 'data-ps-action': 'submit-once'},
   }) }}
     {{ form_row(changeOrderStatusesForm.new_order_status_id, {label: 'Status'|trans({}, 'Admin.Global')}) }}
-    <div hidden>{{ form_widget(changeOrderStatusesForm.order_ids) }}</div>
+    <div hidden>{{ form_widget(changeOrderStatusesForm.order_ids, {attr: {'data-ps-ref': 'grid-bulk-inputs'}}) }}</div>
   {{ form_end(changeOrderStatusesForm) }}
   <twig:block name="footer">
     <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>

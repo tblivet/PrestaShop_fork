@@ -2,5 +2,7 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{# as is one of the allowed elements (checked in PreMount); with ul/ol the caller writes each item as an <li> #}
-<{{ as }}{{ attributes.defaults({class: this.classes}) }}>{% block content %}{% endblock %}</{{ as }}>
+{# The block (its columns and gap) is the area whose width sets the steps (layout/_tiles.scss); its items element is the
+ # grid, as (one of the allowed elements, checked in PreMount) with the caller's attributes, so a list's aria-label names
+ # the list. With ul/ol the caller writes each item as an <li> #}
+<div class="{{ this.classes }}"><{{ as }}{{ attributes.defaults({class: 'ps-tiles__items'}) }}>{% block content %}{% endblock %}</{{ as }}></div>

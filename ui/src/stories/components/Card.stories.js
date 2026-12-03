@@ -6,6 +6,7 @@
 import card, {
   CARD_DEFAULTS, CARD_HEADING_LEVELS, CARD_LAYOUTS, cardButton, cardFooterButtons,
 } from '../card';
+import cardSection from '../card-section';
 import { withTwig } from '../twig-snippet';
 import { NONE, nullableSelect, withDefaults } from '../story-defaults';
 
@@ -21,9 +22,9 @@ export default {
       description: {
         component: [
           '**Twig usage**: `<twig:ui:Card id="country-options" title="{{ \'Country options\'|trans({}, \'Admin.International.Feature\') }}">{{ content }}<twig:block name="footer"><twig:ui:Layout:Cluster justify="end"><twig:ui:Button type="submit">Save</twig:ui:Button></twig:ui:Layout:Cluster></twig:block></twig:ui:Card>`. A titled section of a page: Bootstrap\'s card, its title a heading in the page\'s outline.',
-          '**Props**: `title` (default none, translated: says what the section holds; without it the card has no header and is a plain box), `headingLevel` (2 to 5, default 2: the page head is the h1, a card in the page a h2, a card in a card a h3), `description` (default none: one sentence under the title, when it says more than the title), `layout` (`header` by default: the title above the body; `outside`: the title and its description above the card (body and action bar), on the page, for a settings form; needs a title). Content: the body. Block `actions`: buttons beside the title, at the end of the header, never inside the heading. Block `footer`: the card\'s action bar under the whole card, shown only when filled, its buttons in a `<twig:ui:Layout:Cluster justify="end">`. Other attributes (`id`, `class`, `data-ps-*`) go on the `<section>`; with an `id`, the title names the section for screen readers (`aria-labelledby="{id}_title"`).',
+          '**Props**: `title` (default none, translated: says what the section holds; without it the card has no header and is a plain box), `headingLevel` (2 to 5, default 2: the page head is the h1, a card in the page a h2, a card in a card a h3), `description` (default none: one sentence under the title, when it says more than the title), `layout` (`header` by default: the title above the body; `sections`: a body of `<twig:ui:CardSection>`s reaching its edges, an edit or settings form (DECISIONS.md #54), its action bar lined up with their fields; `outside`: the title and its description above the card (body and action bar), on the page; needs a title. No page uses it since #54, kept for a lone settings card). Content: the body. Block `actions`: buttons beside the title, at the end of the header, never inside the heading. Block `footer`: the card\'s action bar under the whole card, shown only when filled, its buttons in a `<twig:ui:Layout:Cluster justify="end">`. Other attributes (`id`, `class`, `data-ps-*`) go on the `<section>`; with an `id`, the title names the section for screen readers (`aria-labelledby="{id}_title"`).',
           '**Do**: one card per subject (a settings group, a block of an edit page), a title in a few words, the Save of a form in its footer. **Don\'t**: a card in a card only for a border, an icon before the title (it is read and says nothing), a heading level that skips one, a button inside the title.',
-          '**States**: content only, with a footer, with header actions, a long translated title, a card in a card (h3), no title, the title outside (a settings form) with one setting, several, a description.',
+          '**States**: content only, with a footer, with header actions, a long translated title, a card in a card (h3), no title, a card of sections, the title outside with one setting, several, a description. More cases of sections: see CardSection.',
         ].join('\n\n'),
       },
     },
@@ -31,7 +32,7 @@ export default {
   argTypes: withDefaults({
     title: nullableSelect(['Country options', 'Restriction des pays proposés lors de la commande aux zones couvertes par les transporteurs actifs'], 'Says what the section holds; none: no header'),
     description: nullableSelect(['Which countries your customers can choose when they enter an address.'], 'One sentence under the title'),
-    layout: { control: 'inline-radio', options: CARD_LAYOUTS, description: 'header: the title in the card\'s header; outside: above the card, on the page' },
+    layout: { control: 'inline-radio', options: CARD_LAYOUTS, description: 'header: the title in the card\'s header; sections: a body of CardSections; outside: the title above the card, on the page' },
     headingLevel: { control: 'select', options: CARD_HEADING_LEVELS, description: 'The title\'s heading level in the page' },
     content: { control: 'text', description: 'Content block: the body', table: { type: { summary: 'HTML' } } },
   }, CARD_DEFAULTS),
@@ -63,6 +64,18 @@ export const LongTitle = withTwig(() => card({
 
 export const Untitled = withTwig(() => card({ content: '<p>Jane Doe, customer since 2021.</p>' }), fixed('No title: no header, a plain box.'));
 
+export const Sections = withTwig(() => card({
+  id: 'country-options-card',
+  layout: 'sections',
+  content: cardSection({
+    id: 'country-options',
+    title: 'Country options',
+    description: 'Which countries your customers can choose when they enter an address.',
+    content: '<p>The settings of the countries, in rows.</p>',
+  }),
+  footer: save,
+}), fixed('layout="sections": the body holds CardSections reaching its edges, the action bar lined up with their fields.'));
+
 const settingRow = (label, help, id) => `<div class="form-check ps-check form-switch"><input class="form-check-input ps-check__input" type="checkbox" role="switch" id="${id}"><label class="form-check-label ps-check__label" for="${id}">${label}</label></div><div class="form-text ps-form-row__help">${help}</div>`;
 const oneSetting = `<div class="ps-form-row">${settingRow('Only offer countries your carriers deliver to', 'Customers see only countries covered by an active carrier in their address and at checkout.', 'outside-restrict')}</div>`;
 const threeSettings = `<div class="ps-stack">${[
@@ -73,7 +86,7 @@ const threeSettings = `<div class="ps-stack">${[
 
 export const Outside = withTwig(() => card({
   id: 'country-options', title: 'Country options', layout: 'outside', content: oneSetting, footer: save,
-}), fixed('A settings form with one setting: the title above the card, on the page, Save in its action bar.'));
+}), fixed('The title above the card, on the page, Save in its action bar. No page uses it since DECISIONS.md #54 (a settings form is a card of sections).'));
 
 export const OutsideSeveralSettings = withTwig(() => card({
   id: 'order-options', title: 'Order options', layout: 'outside', content: threeSettings, footer: save,

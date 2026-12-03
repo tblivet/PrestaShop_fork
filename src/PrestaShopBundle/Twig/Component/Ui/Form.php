@@ -15,24 +15,29 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 /**
  * A kit page's form, mirrors ui/src/stories/forms/Form.stories.js: the <form> of a Symfony form view in the kit theme
- * (ui_kit_layout.html.twig), sent to a route once (submit-once), its fields checked by the kit (validate):
- * <twig:ui:Form :form="optionsForm" route="admin_countries_save_options"><twig:ui:Card …>{{ form_widget(optionsForm) }}…
+ * (ui_kit_layout.html.twig), sent once (submit-once) to a route or, without one, to the page's own URL (an add or edit
+ * page), its fields checked by the kit (validate):
+ * <twig:ui:Form :form="countryOptionsForm" route="admin_countries_save_options"><twig:ui:Card layout="sections">
+ *   <twig:ui:CardSection …>{{ form_widget(countryOptionsForm) }}</twig:ui:CardSection>…
  * The token and any field not rendered come at its end. A page renders a form this way only when renders() says the
  * kit has a block for each of its fields (ui_kit_renders_form()); otherwise it keeps its old markup.
  */
 #[AsTwigComponent('ui:Form', template: '@PrestaShop/Admin/Component/Ui/form.html.twig')]
 final class Form
 {
-    /** The field types the kit theme renders (a type is the block prefix before the field's own) */
-    public const FIELD_TYPES = ['button', 'csrf_token', 'date_picker', 'email', 'hidden', 'password', 'reset', 'submit', 'switch', 'text'];
+    /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
+    public const FIELD_TYPES = [
+        'button', 'choice', 'configurable_country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'hidden',
+        'integer', 'number', 'password', 'reset', 'submit', 'switch', 'text', 'translatable', 'zone_choice',
+    ];
 
     /** Row options the kit rows do not show yet: a form using one keeps its old markup */
     public const ROW_VARS_NOT_RENDERED = ['alert_message', 'external_link', 'multistore_dropdown'];
 
     public FormView $form;
 
-    /** The route the form is sent to */
-    public string $route;
+    /** The route the form is sent to; none: the page's own URL */
+    public ?string $route = null;
 
     /** @var array<string, mixed> */
     public array $routeParams = [];
@@ -43,11 +48,11 @@ final class Form
         $resolver = new OptionsResolver();
         $resolver
             ->setIgnoreUndefined()
-            ->setRequired(['form', 'route'])
-            ->setDefaults(['routeParams' => []])
+            ->setRequired('form')
+            ->setDefaults(['route' => null, 'routeParams' => []])
             ->setAllowedTypes('form', FormView::class)
-            ->setAllowedTypes('route', 'string')
-            ->setAllowedValues('route', fn (string $route): bool => '' !== trim($route))
+            ->setAllowedTypes('route', ['null', 'string'])
+            ->setAllowedValues('route', fn (?string $route): bool => null === $route || '' !== trim($route))
             ->setAllowedTypes('routeParams', 'array')
         ;
 
@@ -56,14 +61,17 @@ final class Form
 
     /**
      * Whether the kit renders every field of the form: a known type, none of the multistore controls (their scripts are
-     * not on kit pages yet) and no row option the kit rows do not show
+     * not on kit pages yet) and no row option the kit rows do not show. $pageTypes: the types the page's own form theme
+     * renders for the kit (a country's address format)
+     *
+     * @param string[] $pageTypes
      */
-    public static function renders(FormView $form): bool
+    public static function renders(FormView $form, array $pageTypes = []): bool
     {
         foreach ($form->children as $name => $child) {
             $prefixes = $child->vars['block_prefixes'] ?? [];
             $type = $prefixes[count($prefixes) - 2] ?? null;
-            if (str_starts_with((string) $name, 'multistore_') || !in_array($type, self::FIELD_TYPES, true)) {
+            if (str_starts_with((string) $name, 'multistore_') || !in_array($type, [...self::FIELD_TYPES, ...$pageTypes], true)) {
                 return false;
             }
             foreach (self::ROW_VARS_NOT_RENDERED as $var) {
@@ -71,7 +79,7 @@ final class Form
                     return false;
                 }
             }
-            if (!self::renders($child)) {
+            if (!self::renders($child, $pageTypes)) {
                 return false;
             }
         }

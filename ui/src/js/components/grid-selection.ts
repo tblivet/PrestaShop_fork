@@ -111,4 +111,18 @@ export default function initGridSelection(): void {
     fitBar(grid);
     update(grid);
   });
+
+  // Back to the list from the browser history: the page is as it was left, but its rows may have changed since. No
+  // check is kept, so a bulk action never acts on a row nobody picked
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) {
+      return;
+    }
+    document.querySelectorAll(selectors.grid).forEach((grid) => {
+      rowsOf(grid).forEach((row) => {
+        row.checked = false;
+      });
+      update(grid);
+    });
+  });
 }

@@ -3,8 +3,10 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 
-{# We redefine the form type row block, because since the parent is HiddentType, it doesn't display labels and errors by default #}
+{# We redefine the form type row block, because since the parent is HiddentType, it doesn't display labels and errors by default.
+ # The builder needs the whole width: in the kit theme its row is not limited to a readable line (ps-form-row--wide) #}
 {% block address_format_builder_row %}
+  {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' ps-form-row--wide')|trim}) -%}
   {{- block('form_row') -}}
 {% endblock %}
 

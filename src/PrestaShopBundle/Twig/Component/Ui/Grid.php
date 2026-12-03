@@ -491,12 +491,14 @@ final class Grid
      * The bulk actions as <twig:ui:DropdownMenu> items: a submit sends the filter form (the checked rows are in it) to its
      * route, asking first with confirm_message; a button tells the page (grid-bulk.ts, ps:grid-bulk-action); a modal
      * form opens the page's modal, which gets the checked rows. Other types (ajax, a module's) are not on kit grids yet.
+     * As in a row's menu, the dangerous ones (a delete, or a danger confirm) come last after a divider.
      *
      * @return list<array{type: string, label: string, icon: ?string, attr: array<string, string>}>
      */
     public function getBulkItems(): array
     {
         $items = [];
+        $dangers = [];
         foreach ($this->grid['actions']['bulk'] as $action) {
             $options = $action['options'];
             if (isset($options['submit_route']) && !$this->access->isGranted($options['submit_route'])) {
@@ -506,11 +508,17 @@ final class Grid
 
             switch ($action['type']) {
                 case 'submit':
-                    $items[] = $item + ['type' => 'submit', 'attr' => [
+                    $confirm = $this->confirmAttributes($options);
+                    $submit = $item + ['type' => 'submit', 'attr' => [
                         'form' => $this->grid['id'] . '_filter_form',
                         'formaction' => $this->router->generate($options['submit_route'], $options['route_params'] ?? []),
                         'formmethod' => strtolower($options['submit_method'] ?? 'POST'),
-                    ] + $this->confirmAttributes($options)];
+                    ] + $confirm];
+                    if (str_contains((string) $action['id'], 'delete') || 'danger' === ($confirm['data-ps-data-confirm-variant'] ?? null)) {
+                        $dangers[] = $submit;
+                    } else {
+                        $items[] = $submit;
+                    }
                     break;
                 case 'button':
                     $attributes = array_map('strval', array_filter($options['attributes'] ?? [], 'is_scalar'));
@@ -530,7 +538,7 @@ final class Grid
             }
         }
 
-        return $items;
+        return [] === $items || [] === $dangers ? [...$items, ...$dangers] : [...$items, ['type' => 'divider'], ...$dangers];
     }
 
     /**

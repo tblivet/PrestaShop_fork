@@ -77,11 +77,12 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'id_state',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
                 (new DataColumn('name'))
-                    ->setName($this->trans('Name', [], 'Admin.Global'))
+                    ->setName($this->trans('State', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'name',
                     ])
@@ -91,6 +92,7 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ISO code', [], 'Admin.International.Feature'))
                     ->setOptions([
                         'field' => 'iso_code',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -131,6 +133,7 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
                                         'route' => 'admin_states_edit',
                                         'route_param_name' => 'stateId',
                                         'route_param_field' => 'id_state',
+                                        'clickable_row' => true,
                                     ])
                             )
                             ->add(
@@ -138,7 +141,12 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
                                     'admin_states_delete',
                                     'stateId',
                                     'id_state',
-                                    Request::METHOD_DELETE
+                                    Request::METHOD_DELETE,
+                                    [],
+                                    [
+                                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                                        'modal_options' => ['title' => $this->trans('Delete this state?', [], 'Admin.International.Feature')],
+                                    ]
                                 )
                             ),
                     ])
@@ -165,7 +173,7 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
                 (new Filter('name', TextType::class))
                     ->setTypeOptions([
                         'attr' => [
-                            'placeholder' => $this->trans('Search name', [], 'Admin.Actions'),
+                            'placeholder' => $this->trans('Search state', [], 'Admin.Actions'),
                         ],
                         'required' => false,
                     ])
@@ -200,6 +208,10 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new Filter('active', YesAndNoChoiceType::class))
                     ->setAssociatedColumn('active')
+                    ->setTypeOptions([
+                        'required' => false,
+                        'choice_translation_domain' => false,
+                    ])
             )
             ->add(
                 (new Filter('actions', SearchAndResetType::class))
@@ -246,6 +258,7 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_states_bulk_enable_status',
                     ])
@@ -253,20 +266,25 @@ final class StateGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_states_bulk_disable_status',
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_states_delete_bulk')
-            )
-            ->add(
                 (new ModalFormSubmitBulkAction('assign_zone'))
-                    ->setName($this->trans('Assign to a new zone', [], 'Admin.International.Feature'))
+                    ->setName($this->trans('Change zone', [], 'Admin.International.Feature'))
+                    ->setIcon('public')
                     ->setOptions([
                         'submit_route' => 'admin_states_bulk_update_zone',
                         'modal_id' => 'changeStatesZoneModal',
                     ])
+            )
+            ->add(
+                $this->buildBulkDeleteAction('admin_states_delete_bulk', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected states?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

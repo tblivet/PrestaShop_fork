@@ -15,8 +15,21 @@ $component-name: ps-form-row;
     color: var(--#{$prefix}secondary-color);
   }
 
+  // A component around the rows may lift the limit (--ps-form-row-control-max-width: none, a card's section)
   &__control {
-    max-width: $ps-form-row-control-max-width;
+    max-width: var(--ps-form-row-control-max-width, #{$ps-form-row-control-max-width});
+  }
+
+  // A field that needs the whole width (a country's address format builder)
+  &--wide &__control {
+    max-width: none;
+  }
+
+  // The server's errors on the field (the form theme's form_errors): always shown, one message a line. Bootstrap shows
+  // an .invalid-feedback only after an .is-invalid field, which a translatable field's group is not
+  &__error,
+  &__message {
+    display: block;
   }
 
   // Bootstrap's form-text keeps its own top margin; the errors under it as under the field

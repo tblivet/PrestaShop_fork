@@ -5,11 +5,19 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Zone/Blocks/form.html.twig', {zoneForm: zoneForm}) }}
+  {#- With PS_UI_KIT on, the kit's form when the kit renders every field (not yet in a multistore context) -#}
+  {% if ui_kit and ui_kit_renders_form(zoneForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Zone/Blocks/Ui/form.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Zone/Blocks/form.html.twig', {zoneForm: zoneForm}) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/zone.bundle.js') }}"></script>
+  {#- The store tree of the old form (multistore) -#}
+  {% if not (ui_kit and ui_kit_renders_form(zoneForm)) %}
+    <script src="{{ asset('themes/new-theme/public/zone.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}

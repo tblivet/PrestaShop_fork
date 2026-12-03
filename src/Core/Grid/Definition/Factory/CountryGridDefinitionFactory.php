@@ -222,7 +222,13 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
                 $this->buildDeleteAction(
                     'admin_countries_delete',
                     'countryId',
-                    'id_country'
+                    'id_country',
+                    'POST',
+                    [],
+                    [
+                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                        'modal_options' => ['title' => $this->trans('Delete this country?', [], 'Admin.International.Feature')],
+                    ]
                 )
             );
 
@@ -261,6 +267,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_enable_status',
                     ])
@@ -268,20 +275,25 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_disable_status',
                     ])
             )
             ->add(
                 (new ModalFormSubmitBulkAction('assign_zone'))
-                    ->setName($this->trans('Assign to a new zone', [], 'Admin.International.Feature'))
+                    ->setName($this->trans('Change zone', [], 'Admin.International.Feature'))
+                    ->setIcon('public')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_update_zone',
                         'modal_id' => 'changeCountriesZoneModal',
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_countries_bulk_delete')
+                $this->buildBulkDeleteAction('admin_countries_bulk_delete', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected countries?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

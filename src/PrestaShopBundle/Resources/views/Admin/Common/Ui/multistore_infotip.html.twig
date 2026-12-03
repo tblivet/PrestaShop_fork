@@ -1,0 +1,9 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Common/multistore-infotip.html.twig on the kit: the note on what the page changes across stores, an information
+    (role status), not an alert. The message holds its own markup (a link) -#}
+{%- if multistoreIsUsed -%}
+  <twig:ui:Alert type="info">{{ multistoreInfoTip|raw }}</twig:ui:Alert>
+{%- endif -%}

@@ -67,7 +67,7 @@ class LayoutComponentsTest extends KernelTestCase
     {
         $html = $this->render('<twig:ui:Layout:Tiles columns="4" as="ul" aria-label="Key figures"><li>KPI</li></twig:ui:Layout:Tiles>');
 
-        $this->assertStringContainsString('<ul class="ps-tiles ps-tiles--4 ps-tiles--list" aria-label="Key figures"><li>KPI</li></ul>', $html);
+        $this->assertStringContainsString('<div class="ps-tiles ps-tiles--4 ps-tiles--list"><ul class="ps-tiles__items" aria-label="Key figures"><li>KPI</li></ul></div>', $html);
     }
 
     private function render(string $template, array $context = []): string

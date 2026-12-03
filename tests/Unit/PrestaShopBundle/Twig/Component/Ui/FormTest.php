@@ -23,11 +23,16 @@ class FormTest extends TestCase
         $this->assertEquals(['form' => $view, 'route' => 'admin_countries_save_options', 'routeParams' => []], (new Form())->preMount(['form' => $view, 'route' => 'admin_countries_save_options']));
     }
 
-    public function testNeedsAFormAndARoute(): void
+    public function testWithoutARouteTheFormIsSentToThePage(): void
+    {
+        $this->assertNull((new Form())->preMount(['form' => new FormView()])['route']);
+    }
+
+    public function testNeedsAForm(): void
     {
         $this->expectException(MissingOptionsException::class);
 
-        (new Form())->preMount(['form' => new FormView()]);
+        (new Form())->preMount(['route' => 'admin_countries_save_options']);
     }
 
     public function testRejectsAnEmptyRoute(): void
@@ -40,7 +45,17 @@ class FormTest extends TestCase
     public function testRendersAFormOfKnownFieldsOnly(): void
     {
         $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', '_token' => 'csrf_token'])));
-        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'zone' => 'choice'])));
+        $this->assertTrue(Form::renders(self::form(['name' => 'translatable', 'zone' => 'choice', 'call_prefix' => 'integer'])));
+        $this->assertTrue(Form::renders(self::form(['id_country' => 'configurable_country_choice', 'id_zone' => 'zone_choice'])));
+        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shops' => 'shop_choice_tree'])));
+    }
+
+    public function testRendersTheTypesThePageThemes(): void
+    {
+        $form = self::form(['zone' => 'choice', 'address_format' => 'address_format_builder']);
+
+        $this->assertFalse(Form::renders($form));
+        $this->assertTrue(Form::renders($form, ['address_format_builder']));
     }
 
     public function testKeepsTheOldMarkupForMultistoreControlsAndRowOptionsItDoesNotShow(): void

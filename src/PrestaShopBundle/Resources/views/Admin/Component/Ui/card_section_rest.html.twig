@@ -1,0 +1,16 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The last section of a form's card (<twig:ui:Card layout="sections">, DECISIONS.md #54): the fields the page placed in
+    no section (a module adds them), one under the other. Only the visible ones: the hidden fields and the token go
+    with form_end(), so a module that adds only a hidden field adds no empty section.
+    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: countryForm, id: 'country-more'}) }} -#}
+{%- set fields = form.children|filter(field => not field.rendered and 'hidden' not in field.vars.block_prefixes) -%}
+{%- if fields is not empty -%}
+  <twig:ui:CardSection :id="id" :title="'Other settings'|trans({}, 'Admin.Global')" :description="'Settings added by your modules.'|trans({}, 'Admin.Global')">
+    {%- for field in fields -%}
+      {{ form_row(field) }}
+    {%- endfor -%}
+  </twig:ui:CardSection>
+{%- endif -%}

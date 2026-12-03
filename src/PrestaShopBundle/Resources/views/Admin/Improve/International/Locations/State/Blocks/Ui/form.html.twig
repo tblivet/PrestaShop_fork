@@ -1,0 +1,31 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A state's add or edit form on the kit (DECISIONS.md #54): one card under the page head, its fields in described
+    sections (the status first), Cancel and Save at the end of the card's action bar, an error of the whole form above
+    the card. A field placed in no section (one a module adds) comes last, under "Other settings" -#}
+<twig:ui:Form :form="stateForm" id="state-form">
+  <twig:ui:Layout:Stack>
+    {#- An error of the whole form, not of one field: above the card -#}
+    {{ form_errors(stateForm) }}
+    <twig:ui:Card id="state" layout="sections">
+      <twig:ui:CardSection id="state-general" :title="'General'|trans({}, 'Admin.Global')" :description="'Whether customers can choose the state, and how it is named in addresses and on invoices.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(stateForm.active) }}
+        {{ form_row(stateForm.name) }}
+        {{ form_row(stateForm.iso_code) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="state-location" :title="'Location'|trans({}, 'Admin.International.Feature')" :description="'The country the state is in, and its zone, which sets shipping costs and taxes.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(stateForm.id_country) }}
+        {{ form_row(stateForm.id_zone) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: stateForm, id: 'state-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_states_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>

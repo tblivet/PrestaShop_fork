@@ -1,0 +1,24 @@
+{
+  "page": "country-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/8/edit",
+  "date": "2026-12-02",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
+  "states": {
+    "total": 23,
+    "captured": 17,
+    "emulated": 4,
+    "missing": [
+      "french-back-office",
+      "permission-denied-redirect"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

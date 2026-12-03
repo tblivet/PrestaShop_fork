@@ -1192,3 +1192,122 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 
 **Old theme**
 - The new label and help show there too; nothing else changes.
+
+## Countries: the form in described sections, Tiles on its area — 2026-12-01
+
+`Country/Blocks/Ui/form.html.twig`, `Country/Blocks/Ui/options.html.twig`, new `<twig:ui:CardSection>` (`card_section.html.twig`, `components/_card-section.scss`), `<twig:ui:Layout:Tiles>` (`Layout/tiles.html.twig`, `layout/_tiles.scss`).
+
+**Markup** (PS_UI_KIT=1, single shop context)
+- Country add and edit: `#country` is an untitled `div.card.ps-card` (no title above it any more); its fields in three `section.ps-card-section` (`#country-general`, `#country-addresses`, `#country-address-format`); Active is the first field of General, Display tax label its last, each named by its `h2#{id}_title` in `header.ps-card-section__header > div.ps-card-section__intro` (sticky while the sections are side by side), the fields in `div.ps-card-section__content`. The address format row has no label (the section's title names it). A field placed in no section (a module's) shows in a last section `#country-more`.
+- Country options: `#country-options` is now the `section.ps-card-section` inside an untitled `div.card.ps-card` (was `section.ps-card.ps-card--outside` with `div.card.ps-card__box`); `h2#country-options_title` kept.
+- Cancel of the country form: `btn-secondary` (was `btn-outline-secondary`).
+- `<twig:ui:Layout:Tiles>`: the tiles are wrapped in `div.ps-tiles-area`; the tiles element keeps its classes and attributes.
+
+**Behaviour**
+- A card section shows its title beside its fields when the card is at least 57rem wide, above them otherwise (the card's width, not the screen's).
+- Tiles steps follow the width of the area they get (30rem, 45rem, 60rem), not the screen's (`md`, `lg`, `xl`).
+
+**Strings**
+- Admin.International.Feature: new "General", "Addresses" ("Address format" exists).
+- Admin.International.Help: new "Whether customers can choose the country, how it is named in addresses and how prices are shown.", "What customers fill in when they enter an address in this country.", "The lines of an address, in order. Drag a line to move it; the preview shows a sample customer."
+- Admin.Global: new "More settings".
+
+**Old theme**
+- Nothing: the old forms are unchanged.
+
+## Zones and States: forms in described sections, grids aligned on Countries — 2026-12-01
+
+`Zone/Blocks/Ui/form.html.twig`, `Locations/State/Blocks/Ui/form.html.twig`, `Locations/State/Blocks/Ui/change_states_zone_modal.html.twig`, `ZoneGridDefinitionFactory`, `StateGridDefinitionFactory`, `Ui/Form::FIELD_TYPES`.
+
+**Markup** (PS_UI_KIT=1, single shop context for Zones)
+- Zone add and edit: `form#zone-form > div.card.ps-card#zone`, one `section.ps-card-section#zone-general` (Active, then Name); `#zone-more` for a field placed in no section. Was `div.card` with `h3.card-header` "Zone".
+- State add and edit: `form#state-form > div.card.ps-card#state`, sections `#state-general` (Active, Name, ISO code) and `#state-location` (Country, Zone); `#state-more` for a field placed in no section. Was `div.card` with `h3.card-header` and a `public` icon.
+- Cancel of both forms: `btn-secondary` (was `btn-outline-secondary`); Save keeps `#save-button`.
+- States "Assign to a new zone": `<twig:ui:Modal id="changeStatesZoneModal">`, its form `#change_states_zone_form` (was the `bootstrap_popup` modal, `.js-submit-modal-form-btn`).
+- Zones and States index: `zone.bundle.js`, `state.bundle.js` and `pagination.js` no longer load with the kit (the kit grid has its own scripts); `zone.bundle.js` still loads on the old zone form (multistore store tree).
+
+**Grids**
+- States: a click on a row opens the state (`clickable_row` on Edit, as on Countries and Zones); the name column reads "State" (was "Name"), its filter "Search state"; ID and ISO code columns narrow; the Enabled filter not required; bulk "Assign to a new zone" before "Delete selected", as on Countries.
+- Zones: ID column narrow.
+
+**Kit**
+- `ui_kit_renders_form()` accepts `zone_choice` and `configurable_country_choice` fields (choices the kit theme already renders).
+
+**Strings**
+- Admin.International.Feature: new "Location".
+- Admin.International.Help: new "A zone groups countries and states, to set shipping costs and taxes by region.", "Whether customers can choose the state, and how it is named in addresses and on invoices.", "The country the state is in, and its zone, which sets shipping costs and taxes."
+- Admin.Global: "General" (exists), "State" and Admin.Actions "Search state" (exist).
+- State form: the switch reads "Active" (Admin.Global, exists), as on Countries and Zones (was "Status").
+
+**Old theme**
+- The States grid changes (row click, column name, widths, order) and the State switch label show there too; the forms' markup is unchanged.
+
+## Locations review follow-up: grid, form theme, page head, Countries, Zones and States — 2026-12-03
+
+`Ui/Grid` (`Grid::getBulkItems()`, `grid.html.twig`, `Grid/cell/toggle.html.twig`, `Grid/cell/bulk_action.html.twig`, `Grid/empty/zone.html.twig` and `Grid/empty/state.html.twig`, new), `components/_grid.scss`, `components/_page-head.scss`, `forms/_form-row.scss`, `forms/_form-select.scss` (removed), `_variables.scss`, `ui_kit_layout.html.twig` (`form_errors`, `label_target_id`, `translatable_shown_id` (new), `translatable_widget`), `grid-bulk.ts`, `grid-selection.ts`, `grid-toggle.ts`, `submit-once.ts`, `toast.ts`, `translatable-field.ts`, `selectors.ts`, `Common/Ui/multistore_infotip.html.twig` (new), `Component/Layout/multistore_header.html.twig` and `multistore-header.ts`, the Country, State and Zone grid definitions, the Countries, States and Orders kit modals, `Country/Blocks/Ui/form.html.twig`, `country-map.ts`, `zip-code-manager.ts`, `country/form/index.ts`, `State/add.html.twig`, `StateType`, `ZoneType`.
+
+**Markup** (PS_UI_KIT=1)
+- Grid bulk menu: the dangerous items (a delete, a danger confirm) last after a `hr.dropdown-divider`, as in a row's menu.
+- Grid filter row: the actions column's cell is `td.ps-grid__filter.ps-grid__filter--action`, with its column's alignment (`--end`, `--center`): Filter stays at the end of its column with or without rows.
+- Grid bulk bar: `div.ps-grid__bulk[aria-label="Selected rows"]` (was "Bulk actions", the dropdown's name too). The checks have `autocomplete="off"`. With one row, the select-all is named "Select the only row on this page".
+- Grid query modal: its form has `data-ps-action="submit-once"`; its label is `label.visually-hidden` (the modal's title shows it).
+- Grid toggle: the switch has `data-ps-data-busy-label="Saving..."`.
+- Change zone modals (Countries, States) and the Orders status modal: the form has `data-ps-action="submit-once"` and no `data-bulk-inputs-id`; the prototype block is `[data-ps-ref="grid-bulk-inputs"]` (`grid-bulk.ts` finds it in the form, no id).
+- Form theme, field errors: `div.invalid-feedback.ps-form-row__error > span.ps-form-row__message` (was `d-block` on both).
+- Translatable field: each input `data-ps-ref="translatable-input" data-ps-data-locale="{iso}"` (was `data-ps-locale`), the menu `<twig:ui:DropdownMenu align="end">` (top layer, `popover`), its items `data-ps-data-locale` (was `data-ps-locale`), the label under each item's `span.ps-dropdown-menu__label`. The language shown first is the first one with an error, else the back office one (the row's label, the button and the menu's current item follow). Every language's input is described by the row's help and errors (`{id}_help`, `{id}_error`; no more `{id}_{lang}_error` that was not rendered); the inputs with an error have `aria-invalid="true"`, the shown one when the error is the row's own; the back office language's input has `aria-required="true"` when the row is required.
+- Country form: `need_zip_code` has `data-ps-action="toggle-zip-code-format"`, `zip_code_format` has `data-ps-ref="zip-code-format"`.
+- States add page: the multistore note is `<twig:ui:Alert type="info">` (role status) in the page's stack (`Common/Ui/multistore_infotip.html.twig`), was the old `alert alert-info` with `role="alert"`.
+- Multistore header (both themes): the toggle is `button[type="button"][aria-label="Change store"][aria-expanded][aria-controls="multishop-modal"]`, the shop list `[role="dialog"][aria-label="Change store"]`, its `aria-hidden` follows the list's display; the icons are `aria-hidden="true"`; the search field has a visually hidden label (`#multishop-modal-search`).
+- Zones and States grids with no row: their own empty state (`Grid/empty/zone.html.twig`, `state.html.twig`) with "Add new zone" / "Add new state" for an employee who may create one.
+
+**Behaviour**
+- A toggle saving: "Saving..." is announced; only the spinner shows, as before (DECISIONS.md #55).
+- A bulk action sent from the keyboard: the focus goes to the Bulk actions button (busy), not to the page's start.
+- The same toast shown again (switches flipped in a row): one toast, its time to hide starts again.
+- Back to a list from the browser history: no row stays checked.
+- A long unbroken value in a grid cell breaks instead of widening the table; a long unbroken page title breaks instead of running under the actions (`overflow-wrap: anywhere`). The Zones grid's Zone column is `wide`.
+- An invalid select keeps Bootstrap's ! icon beside its arrow: the ↕ arrow is now `$form-select-indicator` (`forms/_form-select.scss` removed).
+- Checks, switches and pagination take their focus ring from `$ps-focus-ring-gap` and `$focus-ring-width` (no visible change).
+- Country form: the ZIP/Postal code format field is enabled and disabled by its attribute only (no `disabled` class); on the kit, the page script no longer starts the old `TranslatableInput` and `FormSubmitButton`.
+
+**Strings**
+- Admin.International.Feature: "Change zone" (bulk item and button, was "Assign to a new zone" and "Update zone"), "Change the zone of the selected countries" / "… states" (modal titles, was "Choose a zone"); "Delete this country?", "Delete this zone?", "Delete this state?", "Delete the selected countries?", "… zones?", "… states?" (delete dialogs' titles, were "Delete item" / "Delete selection"); "No zones yet", "Group countries into zones to set shipping costs and taxes by region.", "No states yet", "Add the states of a country so customers can choose one in their address.".
+- Admin.Notifications.Warning: "You can't undo this." (the delete dialogs' message on these three grids, was "Are you sure you want to delete this item?" / "… the selected item(s)?").
+- Admin.Actions: the bulk delete of these three grids reads "Delete selection" (exists; was "Delete selected").
+- Admin.Global, new: "Selected rows", "Select the only row on this page", "Saving...".
+- Admin.Navigation.Header, new: "Change store".
+- Admin.International.Help: Zone name "For example: Africa, West Coast, Neighboring countries." (was "Zone name (e.g. …)"), Zone enabled "Turn off to stop shipping to the countries in this zone." (was "Allow or disallow shipping to this zone."), State ISO code "Up to 4 letters or digits, for example CA. You can put the country code and a dash before it: US-CA." (was two strings), State country "The country the state is in. Only countries with "Ask for a state" turned on are listed." (was two strings, naming "contains states").
+
+**Old theme**
+- The grid labels, delete dialogs, help texts and the multistore header's accessibility attributes show there too; its markup and look are otherwise unchanged. Its ZIP/Postal code toggle is back to its own selector.
+
+## Country, Zone and State forms: review fixes (card of sections, Other settings, wording) — 2026-12-02
+
+`Ui/Card` (`layout="sections"`), `Ui/CardSection`, `card_section_rest.html.twig` (new), `Ui/Layout/Tiles`, `components/_card.scss`, `components/_card-section.scss`, `forms/_form-row.scss`, `layout/_tiles.scss`, `layout/_layout.scss`, `ui_kit_layout.html.twig` (translatable menu), `translatable-field.ts`, the Country, Zone and State `Blocks/Ui/form.html.twig`, `Country/Blocks/Ui/options.html.twig`, `CountryType`, `ZoneType`, `StateType`.
+
+**Markup** (PS_UI_KIT=1)
+- `<twig:ui:Card>` takes `layout="sections"`: `div.card.ps-card.ps-card--sections`. The card of sections styles its own body (no padding, the container of the sections) and its action bar (lined up with the fields); `_card-section.scss` no longer styles `.ps-card__body` nor `.ps-form-row__control`. The Country, Zone and State forms and the Country options card use it.
+- `ps-card-section__content` also has `ps-stack` (the stack spaces the fields; was its own flex rules).
+- FormRow: the field's limit is `var(--ps-form-row-control-max-width, 40rem)`; a card section sets it to `none`.
+- Tiles: `div.ps-tiles.ps-tiles--{n}` (the block, its modifiers, the container) around `{as}.ps-tiles__items` (the grid, with the caller's attributes). Was `div.ps-tiles-area` around `{as}.ps-tiles.ps-tiles--{n}`. The container is now named `ps-tiles` (was `ps-tiles-area`): a page tuning `--ps-tiles-columns` writes `@container ps-tiles (…)`.
+- Country, Zone and State forms: `form > div.ps-stack > [form error alert] + div.card.ps-card--sections`. An error of the whole form (`[data-ps-ref="form-error"]`) is above the card (was the first thing of General). The token is no longer rendered by hand between the sections; `form_end()` renders it with the hidden fields.
+- "More settings" (`#country-more`, `#zone-more`, `#state-more`) is now "Other settings", rendered by `card_section_rest.html.twig`: only the visible fields left (a module's), nothing for hidden ones (was a section, sometimes empty, holding `form_rest()`).
+- Cancel and Save at the end of the action bar (`ps-cluster--justify-end`, was `--justify-between`).
+- Translatable field: its language menu is `ul.dropdown-menu.ps-dropdown-menu`, its items `button.dropdown-item.ps-dropdown-menu__item`, the shown language with `aria-current="true"` (the script moves it).
+- `<twig:ui:Card>` and `<twig:ui:CardSection>` reject a `headingLevel` written `"2.5"`, `"2e0"` or a float.
+
+**Behaviour**
+- Sections side by side from a card of 60rem (was 57rem): the title's column, a 40rem field and their padding.
+- Below `sm`: the content area's sides 0.75rem (was 1.5rem), on every kit page; a card's sections and its action bar 1rem (was 1.5rem).
+- Tiles and a card of sections take the whole line in a row (a Cluster) instead of collapsing to no width.
+- Grid list actions: only the settings button's icon is 1.5em; the menu's item icons keep their 1.25em (they were 1.5em too).
+
+**Strings**
+- Admin.Global: new "Other settings", "Settings added by your modules."; "More settings" no longer used.
+- Country form: "General" and "Addresses" now in Admin.Global (exist, translated; were new in Admin.International.Feature).
+- Admin.International.Feature, new: "Require a Zip/Postal code" (was "Does it need a ZIP/Postal code?"), "Require an identification number" (was "Do you need a tax identification number?"), "Ask for a state" (was "Contains states"), "Show whether prices include tax" (was "Display tax label (e.g. "Tax incl.")").
+- Country, Zone and State forms: the status switch reads "Enabled" (Admin.Global, exists), as in their grids (was "Active").
+- Admin.International.Help, new: "How a postal code is written in this country: N for a digit, L for a letter, C for the country's ISO code. For example, NNNNN for France or the United States, LNNNNLLL for Argentina." (was "Indicate the format of the postal code: … leave it blank.", which the required field did not allow).
+
+**Old theme**
+- The Country switch labels, the ZIP/Postal code format help and the "Enabled" label of the three forms show there too; the markup is unchanged.

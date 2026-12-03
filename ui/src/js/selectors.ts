@@ -6,6 +6,12 @@
 // JS hooks of the kit's components: data-ps-* attributes only, never CSS classes.
 export default {
   passwordToggle: '[data-ps-action="toggle-password"]',
+  // A translatable field of the kit form theme, its language menu's items and the language its button shows
+  translatable: '[data-ps-ref="translatable"]',
+  translatableLocale: '[data-ps-action~="translatable-locale"]',
+  translatableCurrent: '[data-ps-ref="translatable-current"]',
+  translatableInput: '[data-ps-ref="translatable-input"]',
+  changeLanguageUrl: '[data-ps-data-change-language-url]',
   // data-ps-action can hold several behaviours ("submit-once validate")
   submitOnce: '[data-ps-action~="submit-once"]',
   validate: '[data-ps-action~="validate"]',
@@ -32,6 +38,7 @@ export default {
   gridBulkModal: '[data-ps-action~="grid-bulk-modal"]',
   // A checked row's input, added to the bulk modal's form when it is sent
   gridBulkInput: '[data-ps-ref="grid-bulk-input"]',
+  gridBulkInputs: '[data-ps-ref="grid-bulk-inputs"]',
   gridResults: '[data-ps-ref="grid-results"]',
   gridRowLink: '[data-ps-action~="grid-row-link"]',
   gridClickableCell: '[data-ps-ref~="grid-clickable-cell"]',
