@@ -17,4 +17,8 @@
   {{ parent() }}
 
   <script src="{{ asset('themes/new-theme/public/country_form.bundle.js') }}"></script>
+  {#- The Vue address format builder of the old theme; on the kit, <twig:ui:AddressFormatBuilder> and its own script -#}
+  {% if not ui_kit %}
+    <script src="{{ asset('themes/new-theme/public/country_address_format_builder.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}

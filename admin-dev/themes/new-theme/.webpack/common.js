@@ -112,6 +112,7 @@ module.exports = {
     combination_form: './js/pages/product/combination/form',
     contacts: './js/pages/contacts',
     country: './js/pages/country',
+    country_address_format_builder: './js/pages/country/form/address-format-builder',
     country_form: './js/pages/country/form',
     create_product: './js/pages/product/create/create-product',
     create_product_default_theme: './scss/pages/product/create_product_default_theme.scss',
