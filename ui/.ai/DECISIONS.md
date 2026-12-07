@@ -318,3 +318,8 @@ Left aside: keeping Vue on kit pages, Stimulus or Live Components (#13), the tra
 
 A `<twig:ui:Nav>` label or an address format builder error made of one long word (a German compound, a module's label, an unknown field name) is not broken: in a row it can push the page sideways on a phone, in a vertical nav it can run over the pane. Accepted (reviews 2026-12-03 and 2026-12-07, WCAG 1.4.10, major): real labels and errors have spaces, and `scroll` is there for long rows of tabs.
 Left aside: `overflow-wrap: anywhere` on `.ps-nav__link` or on `.ps-form-row__message`.
+
+## 59. Navs: the space around them is the page's — 2026-12-07
+
+`<twig:ui:Nav>` keeps Bootstrap's own spacing: the underline gap stays `--bs-nav-underline-gap` (1.5rem, vertical too), and nothing separates a nav from the panes under it: the page places them, as with every component (#38). Accepted (component review 2026-12-07, minor): the Default, Pills and Tabs stories show the pane text right under the tabs.
+Left aside: a smaller gap for vertical underline navs, a gap in the stories' chrome.

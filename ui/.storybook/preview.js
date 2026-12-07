@@ -154,7 +154,7 @@ const preview = {
         root.querySelectorAll('.toast:not(.hide)').forEach((node) => bootstrap.Toast.getOrCreateInstance(node));
         root.querySelectorAll('.carousel').forEach((node) => bootstrap.Carousel.getOrCreateInstance(node));
         // Bootstrap's tabs, so the arrow keys move between them from the start
-        root.querySelectorAll('[data-bs-toggle="tab"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
+        root.querySelectorAll('[data-bs-toggle="tab"], [data-bs-toggle="pill"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
         // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
         initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines

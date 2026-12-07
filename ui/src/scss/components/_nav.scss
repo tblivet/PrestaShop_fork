@@ -53,6 +53,36 @@ $component-name: ps-nav;
     }
   }
 
+  // Vertical folder tabs, beside their panel: the rule on the column's end side, the chosen tab open on that side
+  &--tabs#{&}--vertical &__list {
+    border-block-end: 0;
+    border-inline-end: var(--#{$prefix}nav-tabs-border-width) solid var(--#{$prefix}nav-tabs-border-color);
+  }
+
+  &--tabs#{&}--vertical &__link {
+    display: flex;
+    inline-size: 100%;
+    margin-block-end: 0;
+    margin-inline-end: calc(-1 * var(--#{$prefix}nav-tabs-border-width));
+
+    &.active {
+      border-color: var(--#{$prefix}nav-tabs-border-color);
+      border-inline-end-color: var(--ps-nav-tabs-active-bg, var(--#{$prefix}body-bg));
+    }
+  }
+
+  // The panel folder tabs open onto: the page's .tab-content, closed on every side but the tabs'
+  &__panel {
+    padding: map-get($spacers, 3);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+    border-block-start: 0;
+  }
+
+  &--vertical + &__panel {
+    border-block-start: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+    border-inline-start: 0;
+  }
+
   &--sm &__list {
     --#{$prefix}nav-link-font-size: #{$font-size-sm};
   }
