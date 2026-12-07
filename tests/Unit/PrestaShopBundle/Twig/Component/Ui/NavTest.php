@@ -55,6 +55,21 @@ class NavTest extends TestCase
         $this->assertFalse($nav->isTabs());
     }
 
+    public function testActivatesTheFirstTabThatCanBeChosen(): void
+    {
+        $items = (new Nav())->preMount(['id' => 'n', 'items' => [['label' => 'A', 'pane' => 'a', 'disabled' => true], ['label' => 'B', 'pane' => 'b'], ['label' => 'C', 'pane' => 'c']]])['items'];
+
+        $this->assertSame([false, true, false], array_column($items, 'active'));
+        $this->assertSame([false, false], array_column((new Nav())->preMount(['label' => 'x', 'items' => [['label' => 'A', 'href' => '/a'], ['label' => 'B', 'href' => '/b']]])['items'], 'active'));
+    }
+
+    public function testFolderTabsInARowAlwaysScroll(): void
+    {
+        $this->assertTrue((new Nav())->preMount(self::TABS + ['variant' => 'tabs'])['scroll']);
+        $this->assertFalse((new Nav())->preMount(self::TABS + ['variant' => 'tabs', 'vertical' => true])['scroll']);
+        $this->assertFalse((new Nav())->preMount(self::TABS + ['variant' => 'pills'])['scroll']);
+    }
+
     public function testKeepsExtraAttributes(): void
     {
         $this->assertSame('ps-page-head__pages', (new Nav())->preMount(self::LINKS + ['class' => 'ps-page-head__pages'])['class']);

@@ -51,7 +51,7 @@ final class Nav
     /** One item under the other */
     public bool $vertical = false;
 
-    /** One row that scrolls sideways when the items do not fit, its edges fading (scroll-fade.ts) */
+    /** One row that scrolls sideways when the items do not fit, its edges fading (scroll-fade.ts); always for folder tabs in a row */
     public bool $scroll = false;
 
     #[PreMount]
@@ -98,6 +98,15 @@ final class Nav
                 if ([] !== array_filter($items, fn (array $item): bool => $item['active'] && $item['disabled'])) {
                     throw new InvalidOptionsException('The active item cannot be disabled.');
                 }
+                // The active tab holds the tab list's one tab stop and shows its pane: the first one that can be chosen
+                if ([] !== $tabs && [] === array_filter($items, fn (array $item): bool => $item['active'])) {
+                    foreach ($items as $index => $item) {
+                        if (!$item['disabled']) {
+                            $items[$index]['active'] = true;
+                            break;
+                        }
+                    }
+                }
                 if ([] !== $tabs && null === $options['id']) {
                     throw new InvalidOptionsException('Tabs need the nav\'s id: their ids and their panes\' are made from it.');
                 }
@@ -119,7 +128,8 @@ final class Nav
                     throw new InvalidOptionsException('A vertical nav does not scroll sideways.');
                 }
 
-                return $scroll;
+                // Wrapped folder tabs would join the chosen tab to the row under it, not to its panel
+                return $scroll || ('tabs' === $options['variant'] && !$options['vertical']);
             })
         ;
 

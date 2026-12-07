@@ -35,6 +35,52 @@ const badgeHtml = ({ label = '', description = null, variant = 'primary', counte
 };
 
 /**
+ * Why Nav.php refuses these props, or null
+ */
+export function navRefusal({ items = [], id = null, label = null, fill = false, justified = false, vertical = false, scroll = false }) {
+  const tabs = items.some((item) => item.pane);
+
+  if (items.length === 0) {
+    return 'A nav needs items.';
+  }
+  if (tabs && items.some((item) => !item.pane)) {
+    return 'A nav holds links (href) or tabs (pane), not both.';
+  }
+  if (items.filter((item) => item.active).length > 1) {
+    return 'One item at most is active.';
+  }
+  if (items.some((item) => item.active && item.disabled)) {
+    return 'The active item cannot be disabled.';
+  }
+  if (tabs && !id) {
+    return 'Tabs need the nav\'s id: their ids and their panes\' are made from it.';
+  }
+  if (!tabs && (label === null || String(label).trim() === '')) {
+    return 'A nav of links needs a label, the name of the navigation.';
+  }
+  if (fill && justified) {
+    return 'A nav is filled or justified, not both.';
+  }
+  if (scroll && vertical) {
+    return 'A vertical nav does not scroll sideways.';
+  }
+
+  return null;
+}
+
+/**
+ * The items as Nav.php resolves them: with tabs, the first one that can be chosen is active when none is
+ */
+export function resolvedItems(items) {
+  if (!items.some((item) => item.pane) || items.some((item) => item.active)) {
+    return items;
+  }
+  const first = items.findIndex((item) => !item.disabled);
+
+  return items.map((item, index) => (index === first ? { ...item, active: true } : item));
+}
+
+/**
  * @param {object} props the props and attributes as in Twig
  * @param {object} icons icon name => SVG file
  */
@@ -51,12 +97,14 @@ export default function nav({
   ...rest
 }, icons = {}) {
   const tabs = items.some((item) => item.pane);
-  const classes = ['ps-nav', variant === 'tabs' && 'ps-nav--tabs', size !== 'md' && `ps-nav--${size}`, fill && 'ps-nav--fill', justified && 'ps-nav--justified', vertical && 'ps-nav--vertical', scroll && 'ps-nav--scroll ps-scroll-fade ps-scroll-fade--x', rest.class].filter(Boolean).join(' ');
-  const root = `${id ? ` id="${id}"` : ''}${scroll ? ' data-ps-action="scroll-fade"' : ''}${tabs ? '' : ` aria-label="${escape(label)}"`}${attributes(rest)}`;
+  // As Nav.php: wrapped folder tabs would join the chosen tab to the row under it, so they scroll
+  const scrolls = scroll || (variant === 'tabs' && !vertical);
+  const classes = ['ps-nav', variant === 'tabs' && 'ps-nav--tabs', size !== 'md' && `ps-nav--${size}`, fill && 'ps-nav--fill', justified && 'ps-nav--justified', vertical && 'ps-nav--vertical', scrolls && 'ps-nav--scroll ps-scroll-fade ps-scroll-fade--x', rest.class].filter(Boolean).join(' ');
+  const root = `${id ? ` id="${id}"` : ''}${scrolls ? ' data-ps-action="scroll-fade"' : ''}${tabs ? '' : ` aria-label="${escape(label)}"`}${attributes(rest)}`;
   const list = ['nav', 'ps-nav__list', `nav-${variant}`, fill && 'nav-fill', justified && 'nav-justified'].filter(Boolean).join(' ');
   const listAttributes = tabs ? ` role="tablist"${label ? ` aria-label="${escape(label)}"` : ''}${vertical ? ' aria-orientation="vertical"' : ''}` : '';
 
-  const entries = items.map((item) => {
+  const entries = resolvedItems(items).map((item) => {
     const attr = item.attr ?? {};
     const linkClasses = ['nav-link', 'ps-nav__link', item.active && 'active', item.disabled && !tabs && 'disabled', attr.class].filter(Boolean).join(' ');
     const inside = `${item.icon ? uiIcon(icons[item.icon]) : ''}${item.label}${item.badge ? badgeHtml(item.badge) : ''}`;
