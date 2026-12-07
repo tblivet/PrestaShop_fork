@@ -1375,3 +1375,31 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 - While the builder's picker searches, its object tabs step back (opacity .65) instead of losing their active look.
 
 **Strings**: none new.
+
+## Review fixes: address format builder, Nav, NavPane, Dropdown — 2026-12-07
+
+From the Country page review and the component review of 2026-12-03 (`ui/.ai/reviews/country-form.json`, `components/*.json`).
+
+**Markup**
+- `<twig:ui:AddressFormatBuilder>`: prop `errorId` → `errors` (the field's messages). The builder renders them itself, first in the editor's column: `div#{id}_error.invalid-feedback.ps-form-row__error.ps-address-format-builder__error > span.ps-form-row__message`, the root `ps-address-format-builder--invalid`, the "Lines" group and the raw template described by it (the raw template `aria-invalid`). On the kit the Country form theme no longer renders the field's errors under the builder (`address_format_builder_errors`).
+- New prop `mode` (`visual`, `raw`; default `visual`): the editor the builder opens on.
+- The missing fields alert is `role="none"` (was `role="status"`); its fields are announced through the page's announcer when one goes missing.
+- The object panes no longer take `tabindex="-1"`.
+- The preview marks a field the sample customer has no value for: `span.ps-address-format-builder__placeholder` (its name).
+- New data strings on the root: `data-ps-data-field-removed`, `-line-removed`, `-format-defaulted`, `-format-undone`, `-format-cleared`.
+- `<twig:ui:Nav>`: variant `plain` removed (`tabs`, `pills`, `underline`); an item both `active` and `disabled` is refused.
+
+**Behaviour**
+- Punctuation written around a field (`city,` in the United States' format) is no longer read as part of it, as the server reads it: the token shows "city", the required field counts as placed, the format and the preview keep the comma.
+- Reset "Default for this country" → "Default format", "Last saved format" → "Undo my changes" (the format the page opened with); both, and Clear format, say what they did in an info toast. Removing a field or a line is announced. After a refused save the page opens with the refused format, so the builder has no "Undo my changes" while it shows an error.
+- Every kit dropdown (`dropdown-return-focus.ts`): choosing an item gives the focus back to the menu's toggle (it dropped to `<body>`).
+- Once the last field of an object is added, the focus goes to the tray's search (was the panel, with no visible focus).
+- A long field name with no space breaks inside its token and in the preview; the token's remove button stays visible.
+- Storybook: the builders draw their lines on the docs page; Bootstrap's tabs get their instance, so the arrow keys work from the start.
+
+**Strings**
+- Admin.International.Feature: "Default for this country" → "Default format", "Last saved format" → "Undo my changes"; new "%field% removed from line %line%.", "Line %number% removed.".
+- Admin.International.Notification (new): "Default format restored.", "Your changes were undone.", "Format cleared.".
+
+**Old theme**
+- Unchanged (the Vue builder keeps its own strings).

@@ -11,8 +11,8 @@ import code from '../../icons/material-symbols/code.svg?raw';
 import deleteIcon from '../../icons/material-symbols/delete.svg?raw';
 import dragIndicator from '../../icons/material-symbols/drag-indicator.svg?raw';
 import history from '../../icons/material-symbols/history.svg?raw';
-import save from '../../icons/material-symbols/save.svg?raw';
 import search from '../../icons/material-symbols/search.svg?raw';
+import undo from '../../icons/material-symbols/undo.svg?raw';
 import viewModule from '../../icons/material-symbols/view-module.svg?raw';
 import alert from './alert';
 import dropdown from './dropdown';
@@ -22,7 +22,7 @@ import { clusterClasses, stackClasses } from './layouts/layout-classes';
 import { twigCall } from './twig-snippet';
 
 // AddressFormatBuilder.php defaults; id, name and objects are required
-export const ADDRESS_FORMAT_BUILDER_DEFAULTS = { value: '', requiredFields: [], defaultFormat: '', sampleData: [], requiredFieldsUrl: null, errorId: null };
+export const ADDRESS_FORMAT_BUILDER_DEFAULTS = { value: '', requiredFields: [], defaultFormat: '', sampleData: [], requiredFieldsUrl: null, errors: [], mode: 'visual' };
 
 // AddressFormatBuilder::PICKER_OBJECTS
 const PICKER_OBJECTS = ['Address', 'Country', 'State', 'Customer', 'Warehouse'];
@@ -54,7 +54,7 @@ export const ADDRESS_FORMAT_SAMPLE = {
   },
 };
 
-const ICONS = { history, save, delete: deleteIcon };
+const ICONS = { history, undo, delete: deleteIcon };
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -97,19 +97,23 @@ export default function addressFormatBuilder({
   defaultFormat = '',
   sampleData = [],
   requiredFieldsUrl = null,
-  errorId = null,
+  errors = [],
+  mode = 'visual',
   ...attributes
 }) {
+  const errorId = errors.length > 0 ? `${id}_error` : null;
+  const raw = mode === 'raw';
   const shown = PICKER_OBJECTS.filter((object) => object in objects);
   const describedBy = `${id}_raw_help${errorId ? ` ${errorId}` : ''}`;
-  const extraClass = attributes.class ? ` ${attributes.class}` : '';
+  const extraClass = `${errorId ? ' ps-address-format-builder--invalid' : ''}${attributes.class ? ` ${attributes.class}` : ''}`;
   const extra = Object.entries(attributes).filter(([attribute]) => attribute !== 'class').map(([attribute, text]) => ` ${attribute}="${escape(text)}"`).join('');
   // As json_encode(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) in Twig; sample data always an object
   const sampleJson = JSON.stringify(Array.isArray(sampleData) ? {} : sampleData);
 
   const resetItems = [
-    { label: 'Default for this country', icon: 'history', attr: { 'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'default' } },
-    { label: 'Last saved format', icon: 'save', attr: { 'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'saved' } },
+    { label: 'Default format', icon: 'history', attr: { 'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'default' } },
+    // After a refused save, the value is the refused format: no Undo then
+    ...(errorId ? [] : [{ label: 'Undo my changes', icon: 'undo', attr: { 'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'saved' } }]),
     { type: 'divider' },
     {
       label: 'Clear format',
@@ -129,10 +133,15 @@ export default function addressFormatBuilder({
     size: 'sm',
     class: 'ps-address-format-builder__modes',
     items: [
-      { label: 'Visual editor', pane: 'visual', icon: 'view_module', active: true, attr: { 'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'visual' } },
-      { label: 'Raw template', pane: 'raw', icon: 'code', attr: { 'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'raw' } },
+      { label: 'Visual editor', pane: 'visual', icon: 'view_module', active: !raw, attr: { 'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'visual' } },
+      { label: 'Raw template', pane: 'raw', icon: 'code', active: raw, attr: { 'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'raw' } },
     ],
   }, { view_module: viewModule, code }).html;
+
+  // As the form theme's field errors, first in the editor's column
+  const errorBlock = errorId
+    ? `<div id="${errorId}" class="invalid-feedback ps-form-row__error ps-address-format-builder__error">${errors.map((error) => `<span class="ps-form-row__message">${escape(error)}</span>`).join('')}</div>`
+    : '';
 
   const objectTabs = nav({
     id: `${id}_objects`,
@@ -157,11 +166,12 @@ export default function addressFormatBuilder({
       content: `${icon(add, 'ps-address-format-builder__pill-icon ps-address-format-builder__pill-icon--add')}${icon(check, 'ps-address-format-builder__pill-icon ps-address-format-builder__pill-icon--placed')}${field}${isRequired(requiredFields, object, field) ? required('Required field') : ''}<span class="visually-hidden ps-address-format-builder__placed">Already in the format</span>`,
     })}</li>`).join('');
 
-    return navPane({ nav: `${id}_objects`, name: object.toLowerCase(), active: index === 0, class: 'ps-address-format-builder__object-fields', tabindex: '-1', 'data-ps-ref': 'address-format-object-fields', content: `<div class="${stackClasses({ gap: 'sm' })}"><p class="ps-address-format-builder__object-name">${object}</p><ul class="${clusterClasses({ as: 'ul' })}" data-ps-target="address-format-addable">${pills}</ul><div class="${stackClasses({ gap: 'xs' })}" data-ps-ref="address-format-placed-group" hidden><p class="form-text ps-address-format-builder__placed-label" aria-hidden="true">Already in the format</p><ul class="${clusterClasses({ as: 'ul' })}" data-ps-target="address-format-placed"></ul></div></div>` }).html;
+    return navPane({ nav: `${id}_objects`, name: object.toLowerCase(), active: index === 0, class: 'ps-address-format-builder__object-fields', 'data-ps-ref': 'address-format-object-fields', content: `<div class="${stackClasses({ gap: 'sm' })}"><p class="ps-address-format-builder__object-name">${object}</p><ul class="${clusterClasses({ as: 'ul' })}" data-ps-target="address-format-addable">${pills}</ul><div class="${stackClasses({ gap: 'xs' })}" data-ps-ref="address-format-placed-group" hidden><p class="form-text ps-address-format-builder__placed-label" aria-hidden="true">Already in the format</p><ul class="${clusterClasses({ as: 'ul' })}" data-ps-target="address-format-placed"></ul></div></div>` }).html;
   }).join('');
 
   const banner = alert({
     type: 'warning',
+    role: 'none',
     class: 'ps-address-format-builder__missing',
     'data-ps-ref': 'address-format-missing',
     hidden: true,
@@ -180,16 +190,17 @@ export default function addressFormatBuilder({
 
   const missingTemplate = `<li>${button({ variant: 'outline-secondary', icon: add, content: '%field%', class: 'ps-address-format-builder__pill', attributes: ' data-ps-action="address-format-insert-missing"' })}</li>`;
 
-  const html = `<div class="ps-address-format-builder${extraClass}" data-ps-ref="address-format-builder" data-ps-state="idle" data-ps-data-required-fields="${escape(JSON.stringify(requiredFields))}" data-ps-data-sample-data="${escape(sampleJson)}" data-ps-data-default-format="${escape(defaultFormat)}" data-ps-data-saved-format="${escape(value)}" data-ps-data-missing-one="1 required field missing:" data-ps-data-missing-many="{count} required fields missing:" data-ps-data-already-placed="Already in the format" data-ps-data-field-added="%field% added to line %line%." data-ps-data-field-moved="%field% moved to line %line%, position %position%." data-ps-data-line-moved="Line moved to position %number%." data-ps-data-line-chosen="Fields will be added to line %number%." data-ps-data-line-released="Fields will be added at the end." data-ps-data-picker-title="Add a field" data-ps-data-picker-title-line="Add a field to line %number%" data-ps-data-picker-title-raw="Add a field to the template" data-ps-data-picker-help="Click a field to add it, or drag it onto a line." data-ps-data-picker-help-raw="Click a field to insert it at the cursor, or drag it into the template." data-ps-data-field-added-raw="%field% added to the template."${extra}>
+  const html = `<div class="ps-address-format-builder${extraClass}" data-ps-ref="address-format-builder" data-ps-state="idle" data-ps-data-required-fields="${escape(JSON.stringify(requiredFields))}" data-ps-data-sample-data="${escape(sampleJson)}" data-ps-data-default-format="${escape(defaultFormat)}" data-ps-data-saved-format="${escape(value)}" data-ps-data-missing-one="1 required field missing:" data-ps-data-missing-many="{count} required fields missing:" data-ps-data-already-placed="Already in the format" data-ps-data-field-added="%field% added to line %line%." data-ps-data-field-moved="%field% moved to line %line%, position %position%." data-ps-data-line-moved="Line moved to position %number%." data-ps-data-line-chosen="Fields will be added to line %number%." data-ps-data-line-released="Fields will be added at the end." data-ps-data-picker-title="Add a field" data-ps-data-picker-title-line="Add a field to line %number%" data-ps-data-picker-title-raw="Add a field to the template" data-ps-data-picker-help="Click a field to add it, or drag it onto a line." data-ps-data-picker-help-raw="Click a field to insert it at the cursor, or drag it into the template." data-ps-data-field-added-raw="%field% added to the template." data-ps-data-field-removed="%field% removed from line %line%." data-ps-data-line-removed="Line %number% removed." data-ps-data-format-defaulted="Default format restored." data-ps-data-format-undone="Your changes were undone." data-ps-data-format-cleared="Format cleared."${extra}>
   <input type="hidden" id="${id}" name="${escape(name)}" value="${escape(value)}" data-ps-ref="address-format-input">
   <div class="ps-address-format-builder__body">
     <div class="ps-address-format-builder__toolbar">
       ${modes}
     </div>
-    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="${id}_lines_title" aria-describedby="${id}_lines_help">
+    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="${id}_lines_title" aria-describedby="${id}_lines_help${errorId ? ` ${errorId}` : ''}">
       <p class="visually-hidden" id="${id}_lines_title">Lines</p>
+      ${errorBlock}
       <div class="tab-content ps-address-format-builder__editor">
-        ${navPane({ nav: `${id}_modes`, name: 'visual', active: true, class: 'ps-address-format-builder__visual', content: `
+        ${navPane({ nav: `${id}_modes`, name: 'visual', active: !raw, class: 'ps-address-format-builder__visual', content: `
           <div class="ps-address-format-builder__visual-body">
             <ol class="ps-address-format-builder__lines" data-ps-target="address-format-lines"></ol>
             <p class="ps-address-format-builder__new-line" data-ps-ref="address-format-new-line">Drop here to add a new line</p>
@@ -201,7 +212,7 @@ export default function addressFormatBuilder({
             ${banner}
           </div>
 ` }).html}
-        ${navPane({ nav: `${id}_modes`, name: 'raw', class: 'ps-address-format-builder__raw', content: `
+        ${navPane({ nav: `${id}_modes`, name: 'raw', active: raw, class: 'ps-address-format-builder__raw', content: `
           <label class="visually-hidden" for="${id}_raw_template">Raw template</label>
           <textarea class="form-control ps-address-format-builder__template" id="${id}_raw_template" rows="9" spellcheck="false" aria-describedby="${describedBy}"${errorId ? ' aria-invalid="true"' : ''} data-ps-ref="address-format-raw">${escape(value)}</textarea>
           <p class="form-text ps-address-format-builder__help" id="${id}_raw_help">Edit the raw template directly. Each line maps to one address line; spaces join placeholders.</p>
@@ -236,6 +247,6 @@ export default function addressFormatBuilder({
 
   return {
     html,
-    twig: twigCall('ui:AddressFormatBuilder', { id, name, value, objects, requiredFields, defaultFormat, sampleData, requiredFieldsUrl, errorId, ...attributes }, ADDRESS_FORMAT_BUILDER_DEFAULTS),
+    twig: twigCall('ui:AddressFormatBuilder', { id, name, value, objects, requiredFields, defaultFormat, sampleData, requiredFieldsUrl, errors, mode, ...attributes }, ADDRESS_FORMAT_BUILDER_DEFAULTS),
   };
 }

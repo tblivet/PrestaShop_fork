@@ -1,0 +1,28 @@
+{
+  "component": "Dropdown",
+  "date": "2026-12-07",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/component-review-afb-2/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 25,
+    "captured": 25,
+    "skipped": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "LongLabels story says the trigger wraps at 14rem, but nothing limits its width",
+      "where": "ui/src/stories/components/Dropdown.stories.js:113-114 (long-labels)"
+    }
+  ]
+}

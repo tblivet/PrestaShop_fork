@@ -5,6 +5,13 @@
 
 {# We redefine the form type row block, because since the parent is HiddentType, it doesn't display labels and errors by default.
  # The builder needs the whole width: in the kit theme its row is not limited to a readable line (ps-form-row--wide) #}
+{# On the kit, the builder shows its errors itself, over the editor #}
+{% block address_format_builder_errors %}
+  {%- if not ui_kit -%}
+    {{- block('form_errors') -}}
+  {%- endif -%}
+{% endblock %}
+
 {% block address_format_builder_row %}
   {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' ps-form-row--wide')|trim}) -%}
   {{- block('form_row') -}}
@@ -24,7 +31,7 @@
       :defaultFormat="options.default_format"
       :sampleData="options.sample_data"
       :requiredFieldsUrl="options.required_fields_url"
-      :errorId="errors|length > 0 ? id ~ '_error' : null"
+      :errors="errors|map(error => error.message)"
     />
   {% else %}
   <div class="js-address-format-wrapper address-format-wrapper">

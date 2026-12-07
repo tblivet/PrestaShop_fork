@@ -66,7 +66,7 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
         $this->assertSame(['Address', 'Country', 'Warehouse'], $tabs[1]);
         $this->assertStringNotContainsString('Order', $html);
         $this->assertStringContainsString('<div class="ps-nav ps-nav--tabs ps-nav--sm ps-nav--scroll ps-scroll-fade ps-scroll-fade--x ps-address-format-builder__objects" id="country_address_format_objects" data-ps-action="scroll-fade"><ul class="nav ps-nav__list nav-tabs" role="tablist">', $html);
-        $this->assertStringContainsString('<div class="tab-pane active ps-address-format-builder__object-fields" id="country_address_format_objects-address" role="tabpanel" aria-labelledby="country_address_format_objects-address-tab" tabindex="-1" data-ps-ref="address-format-object-fields">', $html);
+        $this->assertStringContainsString('<div class="tab-pane active ps-address-format-builder__object-fields" id="country_address_format_objects-address" role="tabpanel" aria-labelledby="country_address_format_objects-address-tab" data-ps-ref="address-format-object-fields">', $html);
         $this->assertSame(3, substr_count($html, 'data-ps-ref="address-format-object-missing" hidden>'));
     }
 
@@ -122,7 +122,7 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
     public function testTheMissingFieldsBannerIsHiddenUntilTheScriptFillsIt(): void
     {
         // The zone for a new line right under the lines, then the Add line row, the help, the banner
-        $this->assertMatchesRegularExpression('#<ol class="ps-address-format-builder__lines" data-ps-target="address-format-lines"></ol>\s*<p class="ps-address-format-builder__new-line" data-ps-ref="address-format-new-line">Drop here to add a new line</p>\s*<div class="ps-cluster ps-cluster--justify-between ps-cluster--nowrap ps-address-format-builder__add-row">.*?</div>\s*</div>\s*<p class="form-text ps-address-format-builder__help" id="country_address_format_lines_help">[^<]*</p>\s*<div class="ps-alert alert alert-warning ps-alert--icon ps-address-format-builder__missing" role="status" data-ps-ref="address-format-missing" hidden>#s', $this->render(self::CALL));
+        $this->assertMatchesRegularExpression('#<ol class="ps-address-format-builder__lines" data-ps-target="address-format-lines"></ol>\s*<p class="ps-address-format-builder__new-line" data-ps-ref="address-format-new-line">Drop here to add a new line</p>\s*<div class="ps-cluster ps-cluster--justify-between ps-cluster--nowrap ps-address-format-builder__add-row">.*?</div>\s*</div>\s*<p class="form-text ps-address-format-builder__help" id="country_address_format_lines_help">[^<]*</p>\s*<div class="ps-alert alert alert-warning ps-alert--icon ps-address-format-builder__missing" role="none" data-ps-ref="address-format-missing" hidden>#s', $this->render(self::CALL));
     }
 
     public function testTheBannersCountComesFirstThenItsButtonsUnderIt(): void
@@ -190,11 +190,24 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
         $this->assertMatchesRegularExpression('#<template data-ps-ref="address-format-ghost-line-template">\s*<li class="ps-address-format-builder__ghost-line" aria-hidden="true" inert data-ps-ref="address-format-ghost"><span class="ps-address-format-builder__line-number"></span><ul class="ps-address-format-builder__chips" data-ps-target="address-format-ghost-chips"></ul></li>\s*</template>#', $html);
     }
 
-    public function testAnErrorDescribesTheRawTemplate(): void
+    public function testShowsItsErrorsOverTheEditorAndLinksBothEditors(): void
     {
-        $html = $this->render('<twig:ui:AddressFormatBuilder id="a" name="a" :objects="{Address: [\'city\']}" errorId="a_error"/>');
+        $html = $this->render('<twig:ui:AddressFormatBuilder id="a" name="a" :objects="{Address: [\'city\']}" :errors="[\'Invalid format.\']"/>');
 
+        $this->assertStringContainsString('class="ps-address-format-builder ps-address-format-builder--invalid"', $html);
+        $this->assertStringContainsString('<div id="a_error" class="invalid-feedback ps-form-row__error ps-address-format-builder__error"><span class="ps-form-row__message">Invalid format.</span></div>', $html);
+        $this->assertStringContainsString('role="group" aria-labelledby="a_lines_title" aria-describedby="a_lines_help a_error">', $html);
         $this->assertStringContainsString('aria-describedby="a_raw_help a_error" aria-invalid="true" data-ps-ref="address-format-raw">', $html);
+        $this->assertStringContainsString('data-ps-data-format="default"', $html);
+        $this->assertStringNotContainsString('data-ps-data-format="saved"', $html);
+    }
+
+    public function testOpensOnTheRawTemplate(): void
+    {
+        $html = $this->render('<twig:ui:AddressFormatBuilder id="a" name="a" :objects="{Address: [\'city\']}" mode="raw"/>');
+
+        $this->assertMatchesRegularExpression('#<button[^>]*id="a_modes-raw-tab"[^>]*aria-selected="true"#', $html);
+        $this->assertStringContainsString('<div class="tab-pane active ps-address-format-builder__raw" id="a_modes-raw"', $html);
     }
 
     public function testTheCountryFormRendersTheKitBuilderOnTheKit(): void

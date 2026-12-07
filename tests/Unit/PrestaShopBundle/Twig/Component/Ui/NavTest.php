@@ -84,6 +84,8 @@ class NavTest extends TestCase
         yield 'an item with neither href nor pane' => [['label' => 'x', 'items' => [['label' => 'A']]]];
         yield 'an item with both' => [['id' => 'n', 'items' => [['label' => 'A', 'href' => '/a', 'pane' => 'a']]]];
         yield 'two active items' => [['label' => 'x', 'items' => [['label' => 'A', 'href' => '/a', 'active' => true], ['label' => 'B', 'href' => '/b', 'active' => true]]]];
+        yield 'an active item disabled' => [['id' => 'n', 'items' => [['label' => 'A', 'pane' => 'a', 'active' => true, 'disabled' => true], ['label' => 'B', 'pane' => 'b']]]];
+        yield 'plain variant, removed' => [self::LINKS + ['variant' => 'plain']];
         yield 'blank item label' => [['label' => 'x', 'items' => [['label' => ' ', 'href' => '/a']]]];
         yield 'a pane that is no id' => [['id' => 'n', 'items' => [['label' => 'A', 'pane' => 'a b']]]];
         yield 'an id with a space' => [['id' => 'order tabs'] + self::TABS];
@@ -113,6 +115,8 @@ class NavTest extends TestCase
     {
         yield 'no nav' => [['name' => 'status'], MissingOptionsException::class];
         yield 'no name' => [['nav' => 'order-tabs'], MissingOptionsException::class];
+        yield 'a nav that is no id' => [['nav' => 'order tabs', 'name' => 'status'], InvalidOptionsException::class];
+        yield 'a nav starting with a digit' => [['nav' => '1tabs', 'name' => 'status'], InvalidOptionsException::class];
         yield 'a name that is no id' => [['nav' => 'order-tabs', 'name' => 'a b'], InvalidOptionsException::class];
         yield 'non boolean active' => [['nav' => 'order-tabs', 'name' => 'status', 'active' => 'yes'], InvalidOptionsException::class];
     }

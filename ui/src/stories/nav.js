@@ -15,7 +15,7 @@ export const NAV_DEFAULTS = { id: null, label: null, variant: 'underline', size:
 export const NAV_PANE_DEFAULTS = { active: false };
 
 // Nav::VARIANTS
-export const NAV_VARIANTS = ['plain', 'pills', 'tabs', 'underline'];
+export const NAV_VARIANTS = ['pills', 'tabs', 'underline'];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -53,7 +53,7 @@ export default function nav({
   const tabs = items.some((item) => item.pane);
   const classes = ['ps-nav', variant === 'tabs' && 'ps-nav--tabs', size !== 'md' && `ps-nav--${size}`, fill && 'ps-nav--fill', justified && 'ps-nav--justified', vertical && 'ps-nav--vertical', scroll && 'ps-nav--scroll ps-scroll-fade ps-scroll-fade--x', rest.class].filter(Boolean).join(' ');
   const root = `${id ? ` id="${id}"` : ''}${scroll ? ' data-ps-action="scroll-fade"' : ''}${tabs ? '' : ` aria-label="${escape(label)}"`}${attributes(rest)}`;
-  const list = ['nav', 'ps-nav__list', variant !== 'plain' && `nav-${variant}`, fill && 'nav-fill', justified && 'nav-justified'].filter(Boolean).join(' ');
+  const list = ['nav', 'ps-nav__list', `nav-${variant}`, fill && 'nav-fill', justified && 'nav-justified'].filter(Boolean).join(' ');
   const listAttributes = tabs ? ` role="tablist"${label ? ` aria-label="${escape(label)}"` : ''}${vertical ? ' aria-orientation="vertical"' : ''}` : '';
 
   const entries = items.map((item) => {

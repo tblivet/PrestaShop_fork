@@ -21,7 +21,7 @@ class AddressFormatBuilderTest extends TestCase
     public function testDefaults(): void
     {
         $this->assertEquals(
-            self::REQUIRED + ['value' => '', 'requiredFields' => [], 'defaultFormat' => '', 'sampleData' => [], 'requiredFieldsUrl' => null, 'errorId' => null],
+            self::REQUIRED + ['value' => '', 'requiredFields' => [], 'defaultFormat' => '', 'sampleData' => [], 'requiredFieldsUrl' => null, 'errors' => [], 'mode' => 'visual'],
             (new AddressFormatBuilder())->preMount(self::REQUIRED)
         );
     }
@@ -69,6 +69,9 @@ class AddressFormatBuilderTest extends TestCase
         yield 'non string sample value' => [['sampleData' => ['Address' => ['postcode' => 75002]]]];
         yield 'sample values not by field' => [['sampleData' => ['Address' => 'Paris']]];
         yield 'non string url' => [['requiredFieldsUrl' => false]];
+        yield 'errors not a list' => [['errors' => 'The address format is invalid.']];
+        yield 'non string error' => [['errors' => [3]]];
+        yield 'unknown mode' => [['mode' => 'preview']];
     }
 
     public function testListsThePickerObjectsInTheirOrder(): void

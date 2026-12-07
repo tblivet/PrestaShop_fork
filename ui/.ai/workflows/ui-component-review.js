@@ -39,7 +39,7 @@ const OUT_OF_SCOPE = 'Never report a choice recorded in ui/.ai/DECISIONS.md (rea
 
 const REPORT_STYLE = `How the report reads (it is for a developer who did not follow the review and must know in one minute what to fix):
 - Top: one plain verdict sentence per item ("Button: 2 problems to fix before it is done, 9 small ones"), then a short "What to do first" list of the blocking findings, each a link to its card.
-- Then one card per finding, blocking ones first, then "Non-blocking: fix if cheap". Each card: a coloured severity badge (Must fix for blocker and major, Small for minor, Idea for suggestion), the title, where it is (file:line or case + width), what is wrong and who it hurts in one or two sentences, the proposed fix, and ALWAYS its evidence inline, never only a path:
+- Then one card per finding, blocking ones first, then "Non-blocking: fix if cheap". Each card: a coloured severity badge (Must fix for blocker and major, Small for minor, Idea for suggestion), the title, where it is (file:line or case + width), what is wrong and who it hurts in one or two sentences, the proposed fix, the choices (the finding's options, the first marked recommended), and ALWAYS its evidence inline, never only a path:
   - a screenshot (in evidence, or a capture of the same case and width): the image itself, 360px wide, click to open full size;
   - a file:line: read the file and show the lines around it (3 before, 3 after) in a <pre> with line numbers, the cited lines highlighted;
   - a command or axe output: the relevant lines in a <pre>.
@@ -67,8 +67,22 @@ const FINDINGS_SCHEMA = {
           evidence: { type: 'string', description: 'always at least one: the screenshot path(s) for anything visible, the file:line for anything in code, the output lines for a command or axe result' },
           problem: { type: 'string', description: 'what is wrong and who it hurts (or the WCAG criterion)' },
           proposal: { type: 'string', description: 'the concrete fix, in kit terms (prop, BEM class, Bootstrap variable, story args, test)' },
+          options: {
+            type: 'array',
+            minItems: 2,
+            maxItems: 3,
+            description: 'the ways to act on it the user picks from: the recommended one first, then a real alternative (a lighter fix, another approach, or leave it with a reason for DECISIONS.md)',
+            items: {
+              type: 'object',
+              properties: {
+                label: { type: 'string', description: '1 to 5 words' },
+                description: { type: 'string', description: 'what this choice changes, in one sentence' },
+              },
+              required: ['label', 'description'],
+            },
+          },
         },
-        required: ['title', 'severity', 'where', 'evidence', 'problem', 'proposal'],
+        required: ['title', 'severity', 'where', 'evidence', 'problem', 'proposal', 'options'],
       },
     },
   },
@@ -404,4 +418,8 @@ return {
     findings: SEVERITIES.reduce((acc, s) => ({ ...acc, [s]: r.findings.filter((f) => f.severity === s).length }), {}),
     done: !r.findings.some((f) => BLOCKING.includes(f.severity)),
   })),
+  // Asked to the user one by one (AskUserQuestion: the card title as header, the problem as question, the options as choices)
+  decisions: reportData.flatMap((r) => r.findings
+    .filter((f) => BLOCKING.includes(f.severity))
+    .map((f) => ({ component: r.component, section: f.title, severity: f.severity, where: f.where, problem: f.problem, options: f.options || [] }))),
 }
