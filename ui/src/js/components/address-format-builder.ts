@@ -4,6 +4,7 @@
  */
 import selectors from '../selectors';
 import { announce } from './announcer';
+import { showToast } from './toast';
 import {
   type Line,
   type SampleData,
@@ -12,8 +13,8 @@ import {
   moveChip,
   moveLine,
   parseFormat,
+  pickedToken,
   placedFieldKeys,
-  preferredRaw,
   renderPreview,
   resolveToken,
   serializeLines,
@@ -78,7 +79,7 @@ interface Builder {
   searching: number;
   required: string[];
   sample: SampleData;
-  // The missing fields the banner shows, redrawn only when they change (it is a live region)
+  // The missing fields the banner shows, redrawn and said only when they change
   missing: string | null;
 }
 
@@ -221,7 +222,7 @@ const renderLines = (builder: Builder): void => {
       if (object && field && separator instanceof HTMLElement) {
         object.textContent = isAddress ? '' : token.object;
         separator.hidden = isAddress;
-        field.textContent = token.field;
+        field.textContent = token.field === '' ? token.raw : token.field;
       }
       fill(chip, { '%field%': fieldName(token) });
       chips?.append(chip);
@@ -247,11 +248,25 @@ const renderPreviewPane = (builder: Builder): void => {
   if (!(preview instanceof HTMLElement) || !(empty instanceof HTMLElement)) {
     return;
   }
+  // A field the sample customer has no value for shows its name, dimmed (CSS)
   preview.replaceChildren(
-    ...lines.map((text) => {
+    ...lines.map((parts) => {
       const line = document.createElement('div');
 
-      line.textContent = text;
+      parts.forEach((part, index) => {
+        if (index > 0) {
+          line.append(' ');
+        }
+        if (part.placeholder) {
+          const name = document.createElement('span');
+
+          name.className = 'ps-address-format-builder__placeholder';
+          name.textContent = part.text;
+          line.append(name);
+        } else {
+          line.append(part.text);
+        }
+      });
 
       return line;
     })
@@ -284,6 +299,13 @@ const renderMissing = (builder: Builder): void => {
 
   if (!(banner instanceof HTMLElement) || !count || !list || builder.missing === missing.join('\n')) {
     return;
+  }
+  // Said when a field goes missing (not when the page opens, nor while the raw template is typed): the banner is not a
+  // live region, it shows before it would speak
+  const before = builder.missing ? builder.missing.split('\n').length : 0;
+
+  if (builder.missing !== null && builder.mode === 'visual' && missing.length > before) {
+    announce(`${missingWords(builder, missing.length)}: ${missing.map((field) => fieldName(resolveToken(field))).join(', ')}`);
   }
   builder.missing = missing.join('\n');
   banner.hidden = missing.length === 0;
@@ -392,8 +414,8 @@ const renderPicker = (builder: Builder): void => {
 };
 
 // Where the focus goes when this field, just added, moves to the placed list: the next field to add, else the one
-// before, else its panel
-const afterAdding = (pill: HTMLElement): HTMLElement | null => {
+// before, else the search of the tray
+const afterAdding = (builder: Builder, pill: HTMLElement): HTMLElement | null => {
   const item = pill.parentElement;
   const siblings = item?.parentElement
     ? [...item.parentElement.children].filter((sibling) => sibling instanceof HTMLElement && !sibling.hidden)
@@ -402,7 +424,7 @@ const afterAdding = (pill: HTMLElement): HTMLElement | null => {
   const next = siblings[index + 1] ?? siblings[index - 1];
   const button = next?.querySelector<HTMLElement>(selectors.addressFormatAddField);
 
-  return button ?? pill.closest<HTMLElement>(selectors.addressFormatObjectFields);
+  return button ?? builder.root.querySelector<HTMLElement>(selectors.addressFormatSearch);
 };
 
 const focusOn = (builder: Builder, focus: Focus): void => {
@@ -747,14 +769,18 @@ const onClick = (event: MouseEvent): void => {
   if (action(selectors.addressFormatRemoveChip)) {
     const chip = indexIn(target.closest(selectors.addressFormatChip), selectors.addressFormatChip);
 
-    builder.lines[line]?.splice(chip, 1);
+    const [removed] = builder.lines[line]?.splice(chip, 1) ?? [];
     const left = builder.lines[line]?.length ?? 0;
 
     render(builder, left > 0 ? { ref: 'chip', line, chip: Math.min(chip, left - 1) } : { ref: 'toggle', line });
+    if (removed) {
+      announce(format(builder.root.dataset.psDataFieldRemoved, { '%field%': fieldName(removed), '%line%': line + 1 }));
+    }
   } else if (action(selectors.addressFormatRemoveLine)) {
     builder.lines.splice(line, 1);
     builder.lines = atLeastOneLine(builder.lines);
     render(builder, { ref: 'grip', line: Math.min(line, builder.lines.length - 1) });
+    announce(format(builder.root.dataset.psDataLineRemoved, { '%number%': line + 1 }));
   } else if (lineElement && action(selectors.addressFormatMoveLine)) {
     // Enter or Space on the grip (a click without a pointer) chooses its line; the pointer drags it
     if (event.detail === 0) {
@@ -773,7 +799,7 @@ const onClick = (event: MouseEvent): void => {
     if (pill?.getAttribute('aria-disabled') === 'true') {
       return;
     }
-    const token = { object, field, raw: preferredRaw(object, field) };
+    const token = pickedToken(object, field);
 
     // Raw template shown: the token goes in the text, at the caret, and the text is read back as when typed
     if (builder.mode === 'raw') {
@@ -793,7 +819,7 @@ const onClick = (event: MouseEvent): void => {
       return;
     }
     const index = append(builder, token);
-    const next = pill && document.activeElement === pill ? afterAdding(pill) : null;
+    const next = pill && document.activeElement === pill ? afterAdding(builder, pill) : null;
 
     render(builder);
     if (next) {
@@ -839,17 +865,15 @@ const onClick = (event: MouseEvent): void => {
     render(builder, last ? { ref: 'chip', line: last.line, chip: (builder.lines[last.line]?.length ?? 1) - 1 } : null);
     announce(messages.map(({ token, line: index }) => added(builder, token, index)).join(' '));
   } else if (action(selectors.addressFormatReset)) {
-    const { psDataDefaultFormat, psDataSavedFormat } = builder.root.dataset;
+    const { psDataDefaultFormat, psDataSavedFormat, psDataFormatDefaulted, psDataFormatUndone } = builder.root.dataset;
+    const toDefault = action(selectors.addressFormatReset)?.dataset.psDataFormat === 'default';
 
-    setFormat(
-      builder,
-      (action(selectors.addressFormatReset)?.dataset.psDataFormat === 'default'
-        ? psDataDefaultFormat
-        : psDataSavedFormat) ?? ''
-    );
+    setFormat(builder, (toDefault ? psDataDefaultFormat : psDataSavedFormat) ?? '');
+    showToast({ type: 'info', message: (toDefault ? psDataFormatDefaulted : psDataFormatUndone) ?? '' });
   } else if (action(selectors.addressFormatClear)) {
     // Asked first by the page's confirm dialog (data-ps-confirm), which clicks again once confirmed
     setFormat(builder, '');
+    showToast({ type: 'info', message: builder.root.dataset.psDataFormatCleared ?? '' });
   } else if (action(selectors.addressFormatObject)) {
     // An object's tab ends the search
     const input = builder.root.querySelector(selectors.addressFormatSearch);
@@ -978,7 +1002,7 @@ const onDragStart = (event: DragEvent): void => {
       return;
     }
     drag = { kind: 'field', object, field, source: pill };
-    transfer?.setData('text/plain', preferredRaw(object, field));
+    transfer?.setData('text/plain', pickedToken(object, field).raw);
   } else if (target instanceof HTMLElement && target.matches(selectors.addressFormatChip)) {
     const line = indexIn(target.closest(selectors.addressFormatLine), selectors.addressFormatLine);
 
@@ -1055,7 +1079,7 @@ const onDragOver = (event: DragEvent): void => {
 
 const drop = (builder: Builder, drag: Drag, place: Place): void => {
   if (drag.kind === 'field') {
-    const token = { object: drag.object, field: drag.field, raw: preferredRaw(drag.object, drag.field) };
+    const token = pickedToken(drag.object, drag.field);
 
     if (placedFieldKeys(builder.lines).has(`${drag.object}:${drag.field}`) || place.kind === 'between') {
       return;
@@ -1285,7 +1309,8 @@ const setUp = (root: HTMLElement): void => {
     frame: 0,
     roving: null,
     pills: [...root.querySelectorAll<HTMLElement>(selectors.addressFormatAddField)],
-    mode: 'visual',
+    // The tab the page opened on (the component's mode prop)
+    mode: root.querySelector(selectors.addressFormatRawMode)?.getAttribute('aria-selected') === 'true' ? 'raw' : 'visual',
     typing: 0,
     searching: 0,
     required: Array.isArray(required) ? required.filter((field): field is string => typeof field === 'string') : [],

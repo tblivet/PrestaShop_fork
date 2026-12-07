@@ -23,7 +23,7 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 #[AsTwigComponent('ui:Nav', template: '@PrestaShop/Admin/Component/Ui/nav.html.twig')]
 final class Nav
 {
-    public const VARIANTS = ['plain', 'pills', 'tabs', 'underline'];
+    public const VARIANTS = ['pills', 'tabs', 'underline'];
 
     public const SIZES = ['sm', 'md'];
 
@@ -38,7 +38,7 @@ final class Nav
     /** The name of the navigation (required with links) or of the tab list */
     public ?string $label = null;
 
-    /** Underline by default, the look of the back office's sub-pages and tabs; plain is Bootstrap's base nav */
+    /** Underline by default, the look of the back office's sub-pages and tabs */
     public string $variant = 'underline';
 
     public string $size = 'md';
@@ -93,6 +93,10 @@ final class Nav
                 }
                 if (count(array_filter($items, fn (array $item): bool => $item['active'])) > 1) {
                     throw new InvalidOptionsException('One item at most is active.');
+                }
+                // The active tab holds the tab list's one tab stop: disabled, no tab could be reached
+                if ([] !== array_filter($items, fn (array $item): bool => $item['active'] && $item['disabled'])) {
+                    throw new InvalidOptionsException('The active item cannot be disabled.');
                 }
                 if ([] !== $tabs && null === $options['id']) {
                     throw new InvalidOptionsException('Tabs need the nav\'s id: their ids and their panes\' are made from it.');

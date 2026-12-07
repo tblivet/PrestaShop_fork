@@ -47,6 +47,21 @@ $component-name: ps-address-format-builder;
     min-inline-size: 0;
   }
 
+  // The field's errors, first in the editor's column (the form theme's .invalid-feedback, its top margin dropped)
+  &__error {
+    margin-block: 0 map-get($spacers, 2);
+  }
+
+  // With an error, the editor shown has the invalid field's colour: an edge along the lines, the template's border
+  &--invalid &__visual-body {
+    padding-inline-start: map-get($spacers, 3);
+    border-inline-start: $ps-address-format-builder-sheet-edge-width solid var(--#{$prefix}form-invalid-border-color);
+  }
+
+  &--invalid &__template {
+    border-color: var(--#{$prefix}form-invalid-border-color);
+  }
+
   &__visual-body &__help {
     margin: 0;
   }
@@ -213,7 +228,8 @@ $component-name: ps-address-format-builder;
     display: inline-flex;
     gap: .125rem;
     align-items: center;
-    block-size: $ps-address-format-builder-token-height;
+    max-inline-size: 100%;
+    min-block-size: $ps-address-format-builder-token-height;
     padding-inline: map-get($spacers, 2) .125rem;
     font-size: $font-size-sm;
     font-weight: $form-label-font-weight;
@@ -259,12 +275,15 @@ $component-name: ps-address-format-builder;
   }
 
   // The field's name moves it with the arrow keys; the ring is the field's
+  // A long name with no space breaks anywhere: the close button stays in the line
   &__chip-label {
-    display: inline-flex;
-    align-items: center;
+    display: block;
+    min-inline-size: 0;
     padding: 0;
     font: inherit;
     color: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
     cursor: inherit;
     background: none;
     border: 0;
@@ -296,6 +315,7 @@ $component-name: ps-address-format-builder;
     --#{$prefix}btn-padding-y: 0;
 
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     inline-size: $ps-address-format-builder-button-width;
@@ -347,6 +367,7 @@ $component-name: ps-address-format-builder;
     grid-area: preview;
     gap: map-get($spacers, 2);
     align-content: start;
+    min-inline-size: 0;
     margin-block-start: map-get($spacers, 4);
   }
 
@@ -406,13 +427,20 @@ $component-name: ps-address-format-builder;
   }
 
   // Its start edge is the brand's light blue alone (one edge, not the grey border with a blue band inside it)
+  // A long value or field name with no space breaks rather than widening the column
   &__address {
+    overflow-wrap: anywhere;
     border-inline-start: $ps-address-format-builder-sheet-edge-width solid var(--#{$prefix}oceanblue-500);
   }
 
   &__preview-empty {
     color: var(--#{$prefix}secondary-color);
     border-style: dashed;
+  }
+
+  // A field the sample customer has no value for: its name, in the secondary colour
+  &__placeholder {
+    color: var(--#{$prefix}secondary-color);
   }
 
   // The search, Bootstrap's small input group with the icon in its text addon, at the end of the tray's head row

@@ -7,7 +7,10 @@
 {#- As json_encode() in JS, so the story shows the same attribute -#}
 {%- set jsonOptions = constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') -%}
 
+{#- The field's errors, over the editor: both editors are described by them and marked invalid -#}
+{%- set errorId = errors is not empty ? id ~ '_error' : null -%}
 {%- set describedBy = (id ~ '_raw_help' ~ (errorId ? ' ' ~ errorId))|trim -%}
+{%- set raw = mode == 'raw' -%}
 
 {#- The footer's sentence around its [link]…[/link] part, which <twig:ui:Link external> renders -#}
 {%- set footer = 'Required fields, set in [link]Customers › Addresses[/link]'|trans({}, 'Admin.International.Feature') -%}
@@ -16,10 +19,13 @@
 {%- set footerLink = footerRest|split('[/link]')|first -%}
 {%- set footerAfter = footerRest|split('[/link]')|slice(1)|join('[/link]') -%}
 
-{#- Clear format asks first, through the page's <twig:ui:ConfirmDialog> (confirm-dialog.ts) -#}
+{#- Clear format asks first, through the page's <twig:ui:ConfirmDialog> (confirm-dialog.ts). After a refused save, the
+    value is the refused format, not the stored one: no Undo then -#}
 {%- set resetItems = [
-  {label: 'Default for this country'|trans({}, 'Admin.International.Feature'), icon: 'history', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'default'}},
-  {label: 'Last saved format'|trans({}, 'Admin.International.Feature'), icon: 'save', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'saved'}},
+  {label: 'Default format'|trans({}, 'Admin.International.Feature'), icon: 'history', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'default'}},
+]|merge(errorId ? [] : [
+  {label: 'Undo my changes'|trans({}, 'Admin.International.Feature'), icon: 'undo', attr: {'data-ps-action': 'address-format-reset', 'data-ps-data-format': 'saved'}},
+])|merge([
   {type: 'divider'},
   {label: 'Clear format'|trans({}, 'Admin.International.Feature'), icon: 'delete', attr: {
     'data-ps-action': 'address-format-clear',
@@ -27,13 +33,13 @@
     'data-ps-data-confirm-label': 'Clear format'|trans({}, 'Admin.International.Feature'),
     'data-ps-data-confirm-variant': 'danger',
   }},
-] -%}
+]) -%}
 
 {#- The mode tabs and the object tabs (<twig:ui:Nav>), and the required fields of each object, read before any component's
     block, where `this` is that component -#}
 {%- set modeItems = [
-  {label: 'Visual editor'|trans({}, 'Admin.International.Feature'), pane: 'visual', icon: 'view_module', active: true, attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'visual'}},
-  {label: 'Raw template'|trans({}, 'Admin.International.Feature'), pane: 'raw', icon: 'code', attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'raw'}},
+  {label: 'Visual editor'|trans({}, 'Admin.International.Feature'), pane: 'visual', icon: 'view_module', active: not raw, attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'visual'}},
+  {label: 'Raw template'|trans({}, 'Admin.International.Feature'), pane: 'raw', icon: 'code', active: raw, attr: {'data-ps-action': 'address-format-mode', 'data-ps-data-mode': 'raw'}},
 ] -%}
 
 {%- set pickerObjects = this.pickerObjects -%}
@@ -55,7 +61,7 @@
 {%- endfor -%}
 
 <div{{ attributes.defaults({
-  class: 'ps-address-format-builder',
+  class: 'ps-address-format-builder' ~ (errorId ? ' ps-address-format-builder--invalid'),
   'data-ps-ref': 'address-format-builder',
   'data-ps-state': 'idle',
   'data-ps-data-required-fields': requiredFields|json_encode(jsonOptions),
@@ -76,6 +82,11 @@
   'data-ps-data-picker-help': 'Click a field to add it, or drag it onto a line.'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-picker-help-raw': 'Click a field to insert it at the cursor, or drag it into the template.'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-field-added-raw': '%field% added to the template.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-field-removed': '%field% removed from line %line%.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-line-removed': 'Line %number% removed.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-format-defaulted': 'Default format restored.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-format-undone': 'Your changes were undone.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-format-cleared': 'Format cleared.'|trans({}, 'Admin.International.Notification'),
 }) }}>
   <input type="hidden" id="{{ id }}" name="{{ name }}" value="{{ value }}" data-ps-ref="address-format-input">
 
@@ -87,11 +98,20 @@
     </div>
 
     {#- The lines, named for screen readers; how they move is said once for the group, under Add line -#}
-    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="{{ id }}_lines_title" aria-describedby="{{ id }}_lines_help">
+    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="{{ id }}_lines_title" aria-describedby="{{ (id ~ '_lines_help' ~ (errorId ? ' ' ~ errorId))|trim }}">
       <p class="visually-hidden" id="{{ id }}_lines_title">{{ 'Lines'|trans({}, 'Admin.International.Feature') }}</p>
 
+      {#- As the form theme's field errors (ui_kit_layout.html.twig, form_errors), first in the editor's column -#}
+      {%- if errorId %}
+        <div id="{{ errorId }}" class="invalid-feedback ps-form-row__error ps-address-format-builder__error">
+          {%- for error in errors -%}
+            <span class="ps-form-row__message">{{ error }}</span>
+          {%- endfor -%}
+        </div>
+      {%- endif %}
+
       <div class="tab-content ps-address-format-builder__editor">
-        <twig:ui:NavPane :nav="id ~ '_modes'" name="visual" active class="ps-address-format-builder__visual">
+        <twig:ui:NavPane :nav="id ~ '_modes'" name="visual" :active="not raw" class="ps-address-format-builder__visual">
           <div class="ps-address-format-builder__visual-body">
             <ol class="ps-address-format-builder__lines" data-ps-target="address-format-lines"></ol>
 
@@ -107,9 +127,9 @@
 
             <p class="form-text ps-address-format-builder__help" id="{{ id }}_lines_help">{{ 'Drag lines and fields to reorder them, or use the arrow keys. Press Enter on a line\'s handle to add fields to it.'|trans({}, 'Admin.International.Feature') }}</p>
 
-            {#- A live region: the count beside the alert's icon, then, in the alert's content column, the fields to add and
-                Insert all missing on one row that wraps -#}
-            <twig:ui:Alert type="warning" class="ps-address-format-builder__missing" data-ps-ref="address-format-missing" hidden>
+            {#- The count beside the alert's icon, then, in the alert's content column, the fields to add and Insert all
+                missing on one row that wraps. Not a live region (it shows when it would speak): the script says it -#}
+            <twig:ui:Alert type="warning" role="none" class="ps-address-format-builder__missing" data-ps-ref="address-format-missing" hidden>
               <twig:ui:Layout:Stack gap="sm">
                 <p class="ps-address-format-builder__missing-count" data-ps-ref="address-format-missing-count"></p>
 
@@ -124,7 +144,7 @@
           </div>
         </twig:ui:NavPane>
 
-        <twig:ui:NavPane :nav="id ~ '_modes'" name="raw" class="ps-address-format-builder__raw">
+        <twig:ui:NavPane :nav="id ~ '_modes'" name="raw" :active="raw" class="ps-address-format-builder__raw">
           <label class="visually-hidden" for="{{ id }}_raw_template">{{ 'Raw template'|trans({}, 'Admin.International.Feature') }}</label>
 
           <textarea class="form-control ps-address-format-builder__template" id="{{ id }}_raw_template" rows="9" spellcheck="false" aria-describedby="{{ describedBy }}"{% if errorId %} aria-invalid="true"{% endif %} data-ps-ref="address-format-raw">{{ value }}</textarea>
@@ -171,8 +191,8 @@
         <div class="tab-content ps-address-format-builder__fields">
           {%- for object in pickerObjects %}
             {#- The fields that can be added, then the ones already placed (the script moves a field between the two
-                lists); the panel takes the focus when the last field to add goes -#}
-            <twig:ui:NavPane :nav="id ~ '_objects'" :name="object|lower" :active="loop.first" class="ps-address-format-builder__object-fields" tabindex="-1" data-ps-ref="address-format-object-fields">
+                lists); when the last field to add goes, the focus goes to the search -#}
+            <twig:ui:NavPane :nav="id ~ '_objects'" :name="object|lower" :active="loop.first" class="ps-address-format-builder__object-fields" data-ps-ref="address-format-object-fields">
               <twig:ui:Layout:Stack gap="sm">
                 <p class="ps-address-format-builder__object-name">{{ object }}</p>
 

@@ -1,24 +1,36 @@
 {
   "page": "country-form",
-  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/8/edit",
-  "date": "2026-12-02",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/21/edit",
+  "date": "2026-12-07",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/country-builder-review-2/index.html",
   "states": {
-    "total": 23,
-    "captured": 17,
-    "emulated": 4,
-    "missing": [
-      "french-back-office",
-      "permission-denied-redirect"
-    ]
+    "total": 30,
+    "captured": 25,
+    "emulated": 5,
+    "missing": []
   },
   "findings": {
     "blocker": 0,
-    "major": 0,
+    "major": 2,
     "minor": 0,
     "suggestion": 0
   },
-  "open": [],
-  "outOfScope": [],
+  "open": [
+    {
+      "severity": "major",
+      "title": "'Last saved format' restores a format that was never saved",
+      "where": "Edit page after a failed Save (server-error-undo-rejected, 1280); src/PrestaShopBundle/Resources/views/Admin/Component/Ui/address_format_builder.html.twig:25 and :67; ui/src/js/components/address-format-builder.ts:867-872"
+    },
+    {
+      "severity": "major",
+      "title": "Choosing 'Default format' or 'Undo my changes' sends the keyboard focus to the page body",
+      "where": "Reset menu, countries/21/edit and countries/new, every width; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/address_format_builder.html.twig:24-25, :122; ui/src/js/components/address-format-builder.ts:867-872"
+    }
+  ],
+  "outOfScope": [
+    "Pass the stored address format to the builder separately from the submitted value (CountryController / AddressFormatType), so 'Undo my changes' after a failed Save goes back to the stored format, not the rejected one.",
+    "Validate the 255-character limit of the address format in the form type, before the country row is updated, so a long format fails with a field error rather than a generic flash error.",
+    "Rewrite the AddressFormatChecker messages (Admin.Notifications.Error) to name fields as the builder does and end with a next step: 'Country · name is required. Add it to a line.'"
+  ],
   "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
 }

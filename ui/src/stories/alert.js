@@ -39,12 +39,12 @@ export default function alert({ type = 'info', icon = null, dismissible = false,
   if (dismissible) classes.push('alert-dismissible', 'fade', 'show');
   if (shown) classes.push('ps-alert--icon');
   if (attributes.class) classes.push(attributes.class);
-  const extra = Object.entries(attributes).filter(([name]) => name !== 'class').map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${value}"`)).join('');
+  const extra = Object.entries(attributes).filter(([name]) => name !== 'class' && name !== 'role').map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${value}"`)).join('');
   const iconHtml = shown ? uiIcon(ALERT_ICONS[shown], { size: 'lg', class: 'ps-alert__icon', label: STATUS_LABELS[type] ?? null }) : '';
 
   return {
     html: `
-    <div class="${classes.join(' ')}" role="${role(type)}"${extra}>
+    <div class="${classes.join(' ')}" role="${attributes.role ?? role(type)}"${extra}>
       ${iconHtml}
       <div class="ps-alert__content">${content}</div>
       ${dismissible ? '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' : ''}

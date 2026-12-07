@@ -39,7 +39,7 @@ final class AddressFormatBuilder
     /** @var list<string> fields the format must hold (`Object:field`, or a bare Address field) */
     public array $requiredFields = [];
 
-    /** What "Default for this country" restores */
+    /** What "Default format" restores */
     public string $defaultFormat = '';
 
     /** @var array<string, array<string, string>> the sample customer of the preview, by object and field */
@@ -48,8 +48,11 @@ final class AddressFormatBuilder
     /** Where the required fields are managed; the picker's footer links to it */
     public ?string $requiredFieldsUrl = null;
 
-    /** The id of the field's error message, when it has one: linked from the raw template */
-    public ?string $errorId = null;
+    /** @var list<string> the field's error messages, shown over the editor and linked from it */
+    public array $errors = [];
+
+    /** The editor the builder opens on: visual (the lines) or raw (the template's text) */
+    public string $mode = 'visual';
 
     #[PreMount]
     public function preMount(array $data): array
@@ -64,7 +67,8 @@ final class AddressFormatBuilder
                 'defaultFormat' => '',
                 'sampleData' => [],
                 'requiredFieldsUrl' => null,
-                'errorId' => null,
+                'errors' => [],
+                'mode' => 'visual',
             ])
             ->setAllowedTypes('id', 'string')
             ->setAllowedValues('id', fn (string $id): bool => 1 === preg_match('/^[A-Za-z][\w-]*$/', $id))
@@ -78,7 +82,8 @@ final class AddressFormatBuilder
             ->setAllowedTypes('sampleData', 'array')
             ->setAllowedValues('sampleData', fn (array $sampleData): bool => $this->isSampleData($sampleData))
             ->setAllowedTypes('requiredFieldsUrl', ['null', 'string'])
-            ->setAllowedTypes('errorId', ['null', 'string'])
+            ->setAllowedTypes('errors', 'string[]')
+            ->setAllowedValues('mode', ['visual', 'raw'])
         ;
 
         return $resolver->resolve($data) + $data;

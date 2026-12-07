@@ -19,7 +19,7 @@
 {%- if scroll -%}{%- set root = root|merge({'data-ps-action': 'scroll-fade'}) -%}{%- endif -%}
 {%- if not tabs -%}{%- set root = root|merge({'aria-label': label}) -%}{%- endif -%}
 
-{%- set list = 'nav ps-nav__list' ~ ('plain' != variant ? ' nav-' ~ variant) ~ (fill ? ' nav-fill') ~ (justified ? ' nav-justified') -%}
+{%- set list = 'nav ps-nav__list nav-' ~ variant ~ (fill ? ' nav-fill') ~ (justified ? ' nav-justified') -%}
 
 {%- set content -%}
   <ul class="{{ list }}"{% if tabs %} role="tablist"{% if label %} aria-label="{{ label }}"{% endif %}{% if vertical %} aria-orientation="vertical"{% endif %}{% endif %}>

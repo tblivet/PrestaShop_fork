@@ -1,0 +1,35 @@
+{
+  "component": "AddressFormatBuilder",
+  "date": "2026-12-07",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/component-review-afb-2/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 25,
+    "captured": 25,
+    "skipped": [
+      "docs"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 2,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "The new `mode` and `errors` checks in preMount have no rejection test",
+      "where": "tests/Unit/PrestaShopBundle/Twig/Component/Ui/AddressFormatBuilderTest.php:60-72; src/PrestaShopBundle/Twig/Component/Ui/AddressFormatBuilder.php:85-86"
+    },
+    {
+      "severity": "major",
+      "title": "A long server error with no space runs out of the editor column",
+      "where": "ui/src/scss/components/_address-format-builder.scss:51-53 (&__error); case error-long-no-spaces at 375 and 768"
+    }
+  ]
+}

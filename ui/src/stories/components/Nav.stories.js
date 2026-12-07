@@ -56,6 +56,7 @@ const navWithPanes = (args) => joinNodes([nav(args, ICONS), panes(args.id, args.
 // Story chrome: side by side (a vertical nav and its panes), or a narrow area
 const sideBySide = (node) => ({ ...node, html: `<div style="display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; max-width: 40rem">${node.html}</div>`, rendered: node.rendered ?? node.html });
 const narrow = (node) => ({ ...node, html: `<div style="max-width: 20rem">${node.html}</div>`, rendered: node.rendered ?? node.html });
+const inTabContent = (node) => ({ ...node, html: `<div class="tab-content">${node.html}</div>`, rendered: node.rendered ?? node.html });
 
 export default {
   title: 'Components/Navs and tabs',
@@ -64,9 +65,9 @@ export default {
       description: {
         component: [
           '**Twig usage**: links to other pages, `<twig:ui:Nav label="{{ \'Attributes & Features\'|trans({}, \'Admin.Navigation.Menu\') }}" :items="[{label: \'Attributes\', href: path(\'…\'), active: true}, {label: \'Features\', href: path(\'…\')}]"/>`; tabs that show a pane of the same page, `<twig:ui:Nav id="order-tabs" variant="tabs" :items="[{label: \'Status\', pane: \'status\', active: true}, {label: \'Documents\', pane: \'documents\'}]"/>` then `<div class="tab-content"><twig:ui:NavPane nav="order-tabs" name="status" active>…</twig:ui:NavPane><twig:ui:NavPane nav="order-tabs" name="documents">…</twig:ui:NavPane></div>`. One component for Bootstrap\'s navs and tabs: the items decide. Items with `href` are links (a `<nav>` named by `label`, the current page `aria-current="page"`); items with `pane` are tabs (a `tablist`, buttons with `aria-controls` and `aria-selected`, Bootstrap\'s tab plugin and its arrow keys). The ids of the tabs and of their panes are made from the nav\'s `id` (`{id}-{pane}-tab`, `{id}-{pane}`), so two sets never clash.',
-          '**Props** of `<twig:ui:Nav>`: `items` (required: each `{label, href, active, disabled, icon, badge, attr}` for a link, `pane` instead of `href` for a tab; `badge` takes `<twig:ui:Badge>`\'s `variant`, `counter`, `pill`, its `label` and, for a counter, a `description` read by screen readers instead; `attr` goes on the link or tab, `data-ps-*` included), `id` (required with tabs), `label` (required with links: the navigation\'s name; optional with tabs: the tab list\'s), `variant` (`plain`, `tabs`, `pills`, `underline`; default `underline`, the back office\'s look for sub-pages and tabs), `size` (`sm`, `md`; default `md`), `fill` and `justified` (the items share the width; default `false`, one or the other), `vertical` (one under the other; default `false`), `scroll` (one row that scrolls sideways, its edges fading; default `false`, not with `vertical`). Other attributes go on the nav. A caller tunes the underline\'s gap with `--ps-nav-gap`. `tabs` are folder tabs (body-coloured, a grey hover, the chosen one white and bold, joined to the panel the page puts right under them, without a top border); a caller drops the chosen look with `--ps-nav-tabs-active-bg`, `-border-color`, `-weight` (no tab looks chosen, e.g. while a search shows every pane). **Props** of `<twig:ui:NavPane>`: `nav` (required: the nav\'s id), `name` (required: its tab\'s `pane`), `active` (default `false`: the pane of the active item). Its content is the pane\'s; other attributes (`class`, `data-ps-*`, `tabindex="0"` for a pane with nothing to focus) go on it.',
+          '**Props** of `<twig:ui:Nav>`: `items` (required: each `{label, href, active, disabled, icon, badge, attr}` for a link, `pane` instead of `href` for a tab; `badge` takes `<twig:ui:Badge>`\'s `variant`, `counter`, `pill`, its `label` and, for a counter, a `description` read by screen readers instead; `attr` goes on the link or tab, `data-ps-*` included), `id` (required with tabs), `label` (required with links: the navigation\'s name; optional with tabs: the tab list\'s), `variant` (`tabs`, `pills`, `underline`; default `underline`, the back office\'s look for sub-pages and tabs), `size` (`sm`, `md`; default `md`), `fill` and `justified` (the items share the width; default `false`, one or the other), `vertical` (one under the other; default `false`), `scroll` (one row that scrolls sideways, its edges fading; default `false`, not with `vertical`). Other attributes go on the nav. A caller tunes the underline\'s gap with `--ps-nav-gap`. `tabs` are folder tabs (body-coloured, a grey hover, the chosen one white and bold, joined to the panel the page puts right under them, without a top border); a caller drops the chosen look with `--ps-nav-tabs-active-bg`, `-border-color`, `-weight` (no tab looks chosen, e.g. while a search shows every pane). **Props** of `<twig:ui:NavPane>`: `nav` (required: the nav\'s id), `name` (required: its tab\'s `pane`), `active` (default `false`: the pane of the active item). Its content is the pane\'s; other attributes (`class`, `data-ps-*`, `tabindex="0"` for a pane with nothing to focus) go on it.',
           '**Do**: links to change page (sub-pages of a menu entry), tabs to show part of the same page without leaving it; a short noun per item; a counter with its words (`description`: "2 required fields missing"); `scroll` when the items may not fit on a phone. **Don\'t**: tabs that load another page (make them links), links that only show a part of the page (make them tabs), a nav of one item, an error shown by colour alone (a badge with words), a hand-written `ul.nav` in a page.',
-          '**States**: underline tabs with their panes (default), tabs, pills, plain links, links with the current page, filled and justified, vertical, icons and counters, one scrolling row, long translations, disabled items, and one pane alone.',
+          '**States**: underline tabs with their panes (default), tabs, pills, links with the current page, filled and justified, vertical, icons and counters, one scrolling row, long translations, disabled items, and one pane alone.',
         ].join('\n\n'),
       },
     },
@@ -102,11 +103,6 @@ export const Pills = {
 export const Links = {
   ...withTwig((args) => nav(args, ICONS), { docs: { description: { story: 'Links to the sibling sub-pages: a `<nav>` named by its label, the current page `aria-current="page"`, as the page head shows them.' } } }),
   args: { id: null, label: 'Attributes & Features', items: LINKS },
-};
-
-export const Plain = {
-  ...withTwig((args) => nav(args, ICONS), { docs: { description: { story: 'Bootstrap\'s base nav: links without a style of their own.' } } }),
-  args: { id: null, label: 'Attributes & Features', items: LINKS, variant: 'plain' },
 };
 
 export const Fill = {
@@ -162,15 +158,17 @@ export const LongTranslation = {
 };
 
 export const DisabledItems = {
-  ...withTwig((args) => joinNodes([nav(args, ICONS), nav({ label: 'Attributes & Features', items: [LINKS[0], { ...LINKS[1], disabled: true }, LINKS[2]] }, ICONS)]), {
+  ...withTwig((args) => joinNodes([navWithPanes(args), nav({ label: 'Attributes & Features', items: [LINKS[0], { ...LINKS[1], disabled: true }, LINKS[2]] }, ICONS)]), {
     docs: { description: { story: 'A disabled tab (a disabled button) and a disabled link (no href, `aria-disabled`): seen, not reached. Say why next to it when it is not obvious.' } },
   }),
   args: { id: 'story-nav-disabled', variant: 'tabs', items: [TABS[0], { ...TABS[1], disabled: true }, TABS[2]] },
 };
 
 export const OnePane = {
-  ...withTwig(({ nav: navId, name, active }) => navPane({ nav: navId, name, active, content: '<p>The pane\'s content.</p>' }), {
-    docs: { description: { story: '`<twig:ui:NavPane>` alone: Bootstrap\'s tab pane, named by its tab (`aria-labelledby`); `active` shows it first.' } },
+  ...withTwig(({ nav: navId, name, active }) => inTabContent(navPane({ nav: navId, name, active, content: '<p>The pane\'s content.</p>' })), {
+    docs: { description: { story: '`<twig:ui:NavPane>` alone, in Bootstrap\'s `.tab-content` as a page places it: its tab pane, named by its tab (`aria-labelledby`); `active` shows it first, an inactive pane is hidden until its tab is chosen.' } },
+    // Its own props only: the Nav controls do not apply to a pane
+    controls: { include: ['nav', 'name', 'active'] },
   }),
   argTypes: {
     nav: { control: 'text', description: 'The nav\'s id (required)' },

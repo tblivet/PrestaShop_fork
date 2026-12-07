@@ -56,7 +56,6 @@ class NavComponentTest extends KernelTestCase
     {
         $items = ":items=\"[{label: 'A', href: '/a'}]\"";
 
-        $this->assertStringStartsWith('<nav class="ps-nav" aria-label="x"><ul class="nav ps-nav__list">', $this->render("<twig:ui:Nav label=\"x\" variant=\"plain\" $items/>"));
         $this->assertStringStartsWith('<nav class="ps-nav ps-nav--fill" aria-label="x"><ul class="nav ps-nav__list nav-pills nav-fill">', $this->render("<twig:ui:Nav label=\"x\" variant=\"pills\" fill $items/>"));
         $this->assertStringStartsWith('<nav class="ps-nav ps-nav--tabs ps-nav--justified" aria-label="x"><ul class="nav ps-nav__list nav-tabs nav-justified">', $this->render("<twig:ui:Nav label=\"x\" variant=\"tabs\" justified $items/>"));
         $this->assertStringStartsWith('<nav class="ps-nav ps-nav--sm ps-nav--scroll ps-scroll-fade ps-scroll-fade--x ps-page-head__pages" data-ps-action="scroll-fade" aria-label="x">', $this->render("<twig:ui:Nav label=\"x\" size=\"sm\" scroll class=\"ps-page-head__pages\" $items/>"));

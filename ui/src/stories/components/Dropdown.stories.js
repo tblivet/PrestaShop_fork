@@ -73,7 +73,10 @@ export default {
   args: { label: 'Actions', items: ACTIONS, ...DEFAULTS, icon: NONE },
 };
 
-export const Default = withTwig((args) => framedNodes([dropdown(args)], (html) => room(html)));
+// Dropdown.php refuses hideLabel without an icon: the controls say so instead of drawing a trigger Twig never renders
+export const Default = withTwig((args) => (args.hideLabel && !args.icon
+  ? { html: '<p class="text-danger">Twig refuses this: <code>hideLabel</code> needs an <code>icon</code>.</p>', rendered: '', twig: '' }
+  : framedNodes([dropdown(args)], (html) => room(html))));
 
 export const IconOnly = withTwig(() => framedNodes(
   [dropdown({ label: 'More actions', icon: 'more_vert', items: ACTIONS, variant: 'link', align: 'end' })],
@@ -107,8 +110,8 @@ export const LongLabels = withTwig(() => framedNodes(
       { label: 'Produktdatenblattvorschauanzeige', href: '#preview', icon: 'visibility' },
     ],
   })],
-  (html) => room(html, '14rem'),
-), { docs: { description: { story: 'A long trigger label stays on one line like any button; long items wrap in a menu at most 20rem wide.' } } });
+  (html) => room(`<div style="inline-size: 14rem">${html}</div>`, '14rem'),
+), { docs: { description: { story: 'A long trigger label wraps when its area is too narrow for it (14rem here), like any button; long items wrap in a menu at most 20rem wide.' } } });
 
 // Story chrome: a container as wide as asked, as a card or a builder is
 const container = (html, width) => `<div style="container-type: inline-size; width: ${width}">${html}</div>`;

@@ -6,6 +6,7 @@ import '../src/scss/main.scss';
 import * as bootstrap from 'bootstrap';
 import initAddressFormatBuilders from '../src/js/components/address-format-builder';
 import initDropdownInsideClick from '../src/js/components/dropdown-inside-click';
+import initDropdownReturnFocus from '../src/js/components/dropdown-return-focus';
 import initDropdownTopLayer from '../src/js/components/dropdown-top-layer';
 import initAlertDismissFocus from '../src/js/components/alert-dismiss-focus';
 import initAnnouncer from '../src/js/components/announcer';
@@ -56,6 +57,7 @@ initPaginationJump();
 initConfirmDialog(bootstrap.Modal, bootstrap.Dropdown);
 initDropdownTopLayer(bootstrap.Dropdown);
 initDropdownInsideClick();
+initDropdownReturnFocus();
 initGridBulk();
 initGridFilters();
 initGridPosition();
@@ -140,8 +142,9 @@ const preview = {
 
       // Auto-init Bootstrap JS components (data-api fires on DOMContentLoaded
       // which has already passed by the time Storybook injects story HTML).
+      // The whole document: on a docs page, the stories are not in #storybook-root
       requestAnimationFrame(() => {
-        const root = document.getElementById('storybook-root') ?? document.body;
+        const root = document.body;
         root
           .querySelectorAll('[data-bs-toggle="tooltip"]')
           .forEach((node) => bootstrap.Tooltip.getOrCreateInstance(node));
@@ -150,6 +153,8 @@ const preview = {
           .forEach((node) => bootstrap.Popover.getOrCreateInstance(node));
         root.querySelectorAll('.toast:not(.hide)').forEach((node) => bootstrap.Toast.getOrCreateInstance(node));
         root.querySelectorAll('.carousel').forEach((node) => bootstrap.Carousel.getOrCreateInstance(node));
+        // Bootstrap's tabs, so the arrow keys move between them from the start
+        root.querySelectorAll('[data-bs-toggle="tab"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
         // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
         initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines

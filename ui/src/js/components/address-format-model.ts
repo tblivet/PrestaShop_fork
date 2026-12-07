@@ -6,15 +6,26 @@
 // The address format of a country, as <twig:ui:AddressFormatBuilder> edits it: lines of space-separated tokens,
 // `Object:field` or a bare `field`. A bare token is always the Address's, as the legacy parser reads it
 // (AddressFormat::_checkLiableAssociation): a bare `firstname` is `Address:firstname`, a customer's first name is
-// `Customer:firstname`. Pure functions, ported from new-theme's addressFormatModel.ts (the old theme's Vue builder).
+// `Customer:firstname`. Punctuation around a token (`city,`) is not part of its field, as the server reads it
+// (AddressFormat::_CLEANING_REGEX_): it stays in the format and in the preview. Pure functions, ported from new-theme's
+// addressFormatModel.ts (the old theme's Vue builder).
 
 export type ObjectKey = string;
 
 export interface Token {
   object: ObjectKey;
   field: string;
-  // As written in the format: kept for the tokens read from it
+  // As written in the format, punctuation included: kept for the tokens read from it
   raw: string;
+  // The punctuation written before and after the field (`,` in `city,`)
+  before: string;
+  after: string;
+}
+
+// One part of a preview line: a sample value, or the field's name when the sample customer has none for it
+export interface PreviewPart {
+  text: string;
+  placeholder: boolean;
 }
 
 export type Line = Token[];
@@ -25,19 +36,25 @@ export interface SampleData {
 
 export function resolveToken(raw: string): Token {
   const trimmed = raw.trim();
+  // The server's separators are any character but a word character, `:` and `_`
+  const [, before = '', name = '', after = ''] = /^([^\w:]*)([\w:]*)(.*)$/u.exec(trimmed) ?? [];
 
-  if (trimmed.includes(':')) {
-    const [object = '', field = ''] = trimmed.split(':');
+  if (name.includes(':')) {
+    const [object = '', field = ''] = name.split(':');
 
-    return { object, field, raw: trimmed };
+    return { object, field, raw: trimmed, before, after };
   }
 
-  return { object: 'Address', field: trimmed, raw: trimmed };
+  return { object: 'Address', field: name, raw: trimmed, before, after };
 }
 
 // How a field picked in the builder is written: bare for the Address, `Object:field` for the others
 export function preferredRaw(object: ObjectKey, field: string): string {
   return object === 'Address' ? field : `${object}:${field}`;
+}
+
+export function pickedToken(object: ObjectKey, field: string): Token {
+  return { object, field, raw: preferredRaw(object, field), before: '', after: '' };
 }
 
 // Empty lines stay, as empty arrays: a blank line the user added is kept
@@ -58,16 +75,27 @@ export function serializeLines(lines: Line[]): string {
   return lines.map((line) => line.map((token) => token.raw).join(' ')).join('\n');
 }
 
-// The address lines of the sample customer; a line whose values are all empty is left out
-export function renderPreview(lines: Line[], sample: SampleData): string[] {
+// The address lines of the sample customer, each value with its punctuation. A field the sample customer has no entry
+// for shows its name (a placeholder); an empty value is left out with its punctuation, and so is a line left empty
+export function renderPreview(lines: Line[], sample: SampleData): PreviewPart[][] {
   return lines
     .map((line) =>
-      line
-        .map((token) => sample[token.object]?.[token.field] ?? '')
-        .filter((value) => value !== '')
-        .join(' ')
+      line.flatMap((token): PreviewPart[] => {
+        if (token.field === '') {
+          return [];
+        }
+        const value = sample[token.object]?.[token.field];
+
+        if (value === undefined) {
+          const name = token.object === 'Address' ? token.field : `${token.object} ${token.field}`;
+
+          return [{ text: `${token.before}${name}${token.after}`, placeholder: true }];
+        }
+
+        return value === '' ? [] : [{ text: `${token.before}${value}${token.after}`, placeholder: false }];
+      })
     )
-    .filter((joined) => joined !== '');
+    .filter((parts) => parts.length > 0);
 }
 
 // The required entries not placed yet. A bare entry needs the Address's field (`Customer:firstname` does not count for
@@ -84,7 +112,12 @@ export function missingRequired(lines: Line[], requiredFields: string[]): string
 
 // "Object:field" of every field placed
 export function placedFieldKeys(lines: Line[]): Set<string> {
-  return new Set(lines.flat().map((token) => `${token.object}:${token.field}`));
+  return new Set(
+    lines
+      .flat()
+      .filter((token) => token.field !== '')
+      .map((token) => `${token.object}:${token.field}`)
+  );
 }
 
 // Moves a line before the line at `to` (the line count: last); returns its new index

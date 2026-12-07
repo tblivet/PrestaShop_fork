@@ -1,0 +1,68 @@
+{
+  "component": "Nav",
+  "date": "2026-12-07",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/component-review-afb-2/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 36,
+    "captured": 36,
+    "skipped": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 8,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "Long one-word label overflows the row and the vertical column",
+      "where": "ui/src/scss/components/_nav.scss:20-24 (.ps-nav__link); long-no-space-tabs at 375, vertical-long-no-space at 375/768/1280"
+    },
+    {
+      "severity": "minor",
+      "title": "The Links label control offers \"none\", and the story then renders aria-label=\"null\"",
+      "where": "ui/src/stories/components/Nav.stories.js:78, ui/src/stories/nav.js:55"
+    },
+    {
+      "severity": "minor",
+      "title": "Storybook never creates the Bootstrap Tab instance for pills, so arrow keys do nothing",
+      "where": "ui/.storybook/preview.js:154-155; stories Pills and Vertical"
+    },
+    {
+      "severity": "minor",
+      "title": "Controls accept fill+justified and vertical+scroll, which the component refuses",
+      "where": "ui/src/stories/components/Nav.stories.js:81-84; Nav.php:97-123"
+    },
+    {
+      "severity": "minor",
+      "title": "Wrapped folder tabs put a row of tabs between the chosen tab and its pane",
+      "where": "ui/src/scss/components/_nav.scss:35-54; icons-and-counters and long-translation at 375"
+    },
+    {
+      "severity": "minor",
+      "title": "Pane text sits flush under underline and pill tabs in the stories",
+      "where": "ui/src/stories/components/Nav.stories.js:45-52 (panes helper); Default, Pills, Tabs"
+    },
+    {
+      "severity": "minor",
+      "title": "Vertical folder tabs: open-bottomed chosen tab and a rule under the column",
+      "where": "ui/src/scss/components/_nav.scss:35-63; case vertical-folder-tabs"
+    },
+    {
+      "severity": "minor",
+      "title": "Vertical underline items are spread far apart",
+      "where": "ui/src/scss/components/_nav.scss:16-18 and 61-63; case vertical-underline-sm"
+    },
+    {
+      "severity": "minor",
+      "title": "A tabs nav with no active item shows no pane and has no tab stop",
+      "where": "src/PrestaShopBundle/Twig/Component/Ui/Nav.php:94-96; case no-active-tab"
+    }
+  ]
+}
