@@ -3,8 +3,8 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // The page shell every back office page shares: header, side menu and the content area, the page head
-// (<twig:ui:PageHead>) on top. A page with a grid takes the full width, the others the centred container (layoutFluid
-// overrides it).
+// (<twig:ui:PageHead>) on top, across the whole area. Under it, a page with a grid takes the full width, the others are
+// centred (layoutFluid overrides it).
 import { playgroundMeta } from '../../playground.meta.js';
 import { boLayout } from '../bo-layout.js';
 import pageHead from '../../../stories/page-head';
@@ -33,6 +33,9 @@ const listing = (title, columns, rows) => `
     </div>
   </div>`;
 
+// A page: its head, then its content
+const page = (head, content) => boLayout(content, { head });
+
 const dashboard = pageHead({
   title: 'Dashboard',
   icon: 'home',
@@ -41,11 +44,11 @@ const dashboard = pageHead({
 }).html;
 
 export const Default = {
-  render: () => boLayout(dashboard + placeholder),
+  render: () => boLayout(placeholder, { head: dashboard }),
 };
 
 export const FullWidth = {
-  render: () => boLayout(dashboard + placeholder, { fluid: true }),
+  render: () => boLayout(placeholder, { head: dashboard, fluid: true }),
 };
 
 // The page's introduction: it opens by itself until someone closes it (stored for the shop), then never again
@@ -58,32 +61,32 @@ const attributesShowcase = showcaseModal({
 }).html;
 
 export const AttributesListing = {
-  render: () => boLayout(pageHead({
+  render: () => page(pageHead({
     title: 'Attributes & Features',
     icon: 'style',
     pages: [{ label: 'Attributes', href: '#attributes', current: true }, { label: 'Features', href: '#features' }],
     pagesLabel: 'Attributes & Features',
     actions: [{ label: 'Add new attribute', icon: 'add', href: '#new-attribute' }, { label: 'Add new value', icon: 'add', href: '#new-value' }],
     help: HELP,
-  }).html + listing('Attributes', ['ID', 'Name', 'Values', 'Position'], [[1, 'Size', 4, 1], [2, 'Color', 14, 2], [3, 'Dimension', 3, 3], [4, 'Paper Type', 4, 4]]) + attributesShowcase),
+  }).html, listing('Attributes', ['ID', 'Name', 'Values', 'Position'], [[1, 'Size', 4, 1], [2, 'Color', 14, 2], [3, 'Dimension', 3, 3], [4, 'Paper Type', 4, 4]]) + attributesShowcase),
   play: ({ canvasElement }) => {
     window.bootstrap.Modal.getOrCreateInstance(canvasElement.querySelector('[data-ps-ref="showcase-modal"]')).show();
   },
 };
 
 export const ContactsListing = {
-  render: () => boLayout(pageHead({
+  render: () => page(pageHead({
     title: 'Contact',
     icon: 'contact_mail',
     pages: [{ label: 'Contacts', href: '#contacts', current: true }, { label: 'Stores', href: '#stores' }],
     pagesLabel: 'Contact',
     actions: [{ label: 'Add new contact', icon: 'add', href: '#new-contact' }],
     help: HELP,
-  }).html + listing('Contacts', ['ID', 'Title', 'Email address', 'Description'], [[1, 'Webmaster', 'admin@prestashop.com', 'If a technical problem occurs on this website'], [2, 'Customer service', 'admin@prestashop.com', 'For any question about a product, an order']])),
+  }).html, listing('Contacts', ['ID', 'Title', 'Email address', 'Description'], [[1, 'Webmaster', 'admin@prestashop.com', 'If a technical problem occurs on this website'], [2, 'Customer service', 'admin@prestashop.com', 'For any question about a product, an order']])),
 };
 
 // A settings page: the centred container, no action but Help
 export const SettingsCentred = {
-  render: () => boLayout(pageHead({ title: 'Product Settings', help: HELP }).html
-    + '<div class="card"><div class="card-body"><h2 class="h5">General</h2><p>Settings form goes here.</p></div></div>'),
+  render: () => page(pageHead({ title: 'Product Settings', help: HELP }).html,
+    '<div class="card"><div class="card-body"><h2 class="h5">General</h2><p>Settings form goes here.</p></div></div>'),
 };

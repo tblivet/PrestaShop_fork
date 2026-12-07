@@ -1405,3 +1405,8 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 
 **Old theme**
 - Unchanged (the Vue builder keeps its own strings).
+
+## Page width: the page head always across the content area — 2026-12-07
+
+- `.ps-layout__container` is no longer capped: the page head spans the content area on every page. The 75rem cap and centring move to `.ps-layout__page` (the page under the head); a page with a grid, or `layoutFluid`, still takes the full width. Form and settings pages keep their centred content; their title and actions now sit where a list page has them.
+- Playground: `boLayout(content, {head, fluid})` wraps the content in `.ps-layout__page` as the layout does.
