@@ -59,18 +59,16 @@ $component-name: ps-layout;
     background-color: var(--#{$prefix}primary-50);
   }
 
-  // Fixed design canvas — pages target one width instead of fluid full-width.
-  // Full-height flex column so pages can stretch content to fill the viewport
-  // yet still scroll once it overflows.
+  // The page head across the whole content area, the page under it centred (75rem) so a list and its edit page keep
+  // their title and actions in place. Full-height flex column so pages can stretch content to fill the viewport yet
+  // still scroll once it overflows.
   &__container {
     display: flex;
     flex-direction: column;
     // Between the page head and the page
     gap: $spacer * 1.5;
     width: 100%;
-    max-width: $ps-content-max-width;
     min-height: 100%;
-    margin-inline: auto;
 
     // A page without the page head (or the multistore header before it) gets the room on top the band would hold
     > :first-child:not(.ps-page-head) {
@@ -83,6 +81,9 @@ $component-name: ps-layout;
       display: flex;
       flex-direction: column;
       gap: $spacer * 2;
+      width: 100%;
+      max-width: $ps-content-max-width;
+      margin-inline: auto;
 
       // A box scripts fill later (#content-message-box) takes no gap while empty
       > :empty {
@@ -95,7 +96,9 @@ $component-name: ps-layout;
     // while the old grids still render on kit pages
     &--fluid,
     &:not(.#{$component-name}__container--contained):has(.ps-grid-panel, .ps-grid:not(.ps-grid--embedded)) {
-      max-width: none;
+      .#{$component-name}__page {
+        max-width: none;
+      }
     }
   }
 

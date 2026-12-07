@@ -87,5 +87,5 @@ const names = [...new Set(MENU.flatMap(([, entryIcon, pages]) => [entryIcon, ...
 
 export const AllTitles = {
   loaders: [async () => ({ svg: Object.fromEntries(await Promise.all(names.map(async (name) => [name, await files[path(name)]()]))) })],
-  render: (args, { loaded: { svg } }) => boLayout(pageHead({ title: 'Page titles' }).html + table(svg)),
+  render: (args, { loaded: { svg } }) => boLayout(table(svg), { head: pageHead({ title: 'Page titles' }).html }),
 };

@@ -39,10 +39,10 @@ const kpis = `<div class="ps-kpi-row ps-kpi-row--4 ps-scroll-fade ps-scroll-fade
 
 const list = grid(orderGrid).html;
 
-export const Default = { render: () => boLayout(head + kpis + list, { fluid: true }) };
+export const Default = { render: () => boLayout(kpis + list, { head, fluid: true }) };
 
 export const NoOrderYet = {
-  render: () => boLayout(head + kpis + grid({
+  render: () => boLayout(kpis + grid({
     ...orderGrid, records: [], records_total: 0, is_empty_state: true, pagination: { offset: 0, limit: 50 },
   }, {}, {
     // The page's own empty state (Blocks/EmptyState/order.html.twig today)
@@ -52,5 +52,5 @@ export const NoOrderYet = {
       headingLevel: 3,
       message: 'Find all your orders on this page and access their main information in one click: check the cart total, the payment method, the shipping details, or if it comes from a new client. You can even update the status from the listing!',
     }, { receipt_long: receiptLong }),
-  }).html, { fluid: true }),
+  }).html, { head, fluid: true }),
 };
