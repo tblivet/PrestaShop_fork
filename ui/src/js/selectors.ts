@@ -177,6 +177,8 @@ export default {
   quickAccessName: '[data-ps-ref="quick-access-name"]',
   quickAccessNewTab: '[data-ps-ref="quick-access-new-tab"]',
   quickAccessError: '[data-ps-ref="quick-access-error"]',
+  helpPanel: '[data-ps-ref="help-panel"]',
+  helpPanelFrame: '[data-ps-target="help-panel-frame"]',
   quickAccessErrorMessage: '[data-ps-ref="quick-access-error-message"]',
   quickAccessRemove: '[data-ps-ref="quick-access-remove"]',
   quickAccessRemoveMessage: '[data-ps-ref="quick-access-remove-message"]',

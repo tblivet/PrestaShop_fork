@@ -53,10 +53,20 @@ class PageHeadComponentTest extends KernelTestCase
 
         $this->assertMatchesRegularExpression('#<span class="ps-page-head__main-action">\s*<a class="btn btn-primary btn-sm ps-button" href="/new"><svg [^>]*>.*?</svg><span class="ps-button__label">Add new attribute</span></a>\s*</span>#s', $html);
         $this->assertMatchesRegularExpression('#<span class="ps-page-head__extra">\s*<a class="btn btn-secondary btn-sm ps-button" href="/value" id="add-value">#', $html);
-        $this->assertMatchesRegularExpression('#<a class="btn btn-secondary btn-sm ps-button ps-icon-button" href="https://docs.example" aria-label="Help" data-bs-toggle="tooltip" data-bs-title="Help" data-bs-placement="bottom" target="_blank" rel="noopener noreferrer">#', $html);
+        $this->assertMatchesRegularExpression('#<span class="ps-page-head__extra" data-ps-action="tooltip" data-bs-title="Help" data-bs-placement="bottom">\s*<button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="[^"]+" aria-label="Help" data-bs-toggle="offcanvas" data-bs-target="\#ps-help-panel" aria-controls="ps-help-panel">#', $html);
         $this->assertStringContainsString('<div class="dropdown ps-page-head__more">', $html);
         $this->assertSame(3, substr_count($html, 'dropdown-item ps-dropdown-menu__item'));
         $this->assertSame(1, substr_count($html, 'id="add-value"'));
+    }
+
+    public function testHelpOpensTheDocumentationInASidePanel(): void
+    {
+        $html = $this->render('<twig:ui:PageHead title="Countries" help="https://docs.example"/>');
+
+        $this->assertMatchesRegularExpression('#<button type="button" class="dropdown-item ps-dropdown-menu__item" data-bs-toggle="offcanvas" data-bs-target="\#ps-help-panel" aria-controls="ps-help-panel">#', $html);
+        $this->assertMatchesRegularExpression('#</header>\s*<div class="offcanvas offcanvas-end ps-help-panel" id="ps-help-panel"[^>]* data-ps-data-url="https://docs.example">#', $html);
+        $this->assertStringNotContainsString('target="_blank" rel="noopener noreferrer">', explode('</header>', $html)[0]);
+        $this->assertStringNotContainsString('ps-help-panel', $this->render('<twig:ui:PageHead title="Maintenance"/>'));
     }
 
     public function testADividerPartsHelpOnlyFromActions(): void

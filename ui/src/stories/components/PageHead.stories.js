@@ -7,7 +7,8 @@ import pageHead, { PAGE_HEAD_DEFAULTS, PAGE_HEAD_ICONS } from '../page-head';
 import { withTwig } from '../twig-snippet';
 import { nullableSelect, withDefaults } from '../story-defaults';
 
-const HELP = 'https://docs.prestashop-project.org/';
+// Toolbar::getKitHelp(): a page's documentation, as the Attributes page gives it
+const HELP = 'https://help.prestashop-project.org/en/doc/AdminAttributesGroups?version=9.3.0&country=en';
 
 const ATTRIBUTES = {
   title: 'Attributes & Features',
@@ -31,7 +32,7 @@ export default {
         component: [
           '**Twig usage**: every kit page gets it from the layout (`Layout/Ui/toolbar.html.twig`), filled from the page: `layoutTitle` (or the menu entry; on a page with sub-pages, the name of their group, the same on each), `layoutIcon` (to override the icon of the page\'s menu entry, `Toolbar::KIT_TITLE_ICONS`; on a sub-page, its group\'s), `layoutHeaderToolbarBtn` (its buttons), the help link, and the menu\'s sibling sub-pages. A module adds a button with `actionGetAdminToolbarButtons`, as on a legacy page. A page does not render it itself. Called directly:',
           '```twig\n<twig:ui:PageHead\n  title="Attributes & Features"\n  icon="style"\n  :pages="[…]"\n  pagesLabel="Attributes & Features"\n  :actions="[{label: \'Add new attribute\', icon: \'add\', href: path(\'admin_attribute_groups_create\')}]"\n  help="…"\n/>\n```',
-          '**Props**: `title` (required: the h1), `icon` (default none: a [Material Symbols](https://fonts.google.com/icons) name before the title, decorative), `pages` (default none: the sibling sub-pages, `{label, href, current}`), `pagesLabel` (required with `pages`: what they are part of, the name of their navigation), `actions` (default none: `{label, icon, href, external, disabled, attr}`, the main one first; `attr` goes on the button: `id`, `data-*`, a modal toggle), `help` (default none: the page\'s help, an icon button opening it in a new tab).',
+          '**Props**: `title` (required: the h1), `icon` (default none: a [Material Symbols](https://fonts.google.com/icons) name before the title, decorative), `pages` (default none: the sibling sub-pages, `{label, href, current}`), `pagesLabel` (required with `pages`: what they are part of, the name of their navigation), `actions` (default none: `{label, icon, href, external, disabled, attr}`, the main one first; `attr` goes on the button: `id`, `data-*`, a modal toggle), `help` (default none: the page\'s documentation, an icon button opening it in a side panel, `<twig:ui:HelpPanel>`, rendered after the head).',
           '**Layout**: a white band across the content area. The sub-pages sit on its bottom edge and scroll sideways when they do not fit, with a fade on the edge that hides more; they come before the actions in the markup, so the keyboard reaches them first. Every action is a small button with its icon and its label, the main one filled; Help alone is an icon button, its tooltip under it. Under the md breakpoint (768px) every action, the main one first, and Help are in the "More actions" menu. A title keeps at least 10rem: narrower, the actions go under it.',
           '**Do**: an icon on every action, the main action first, a label that says the action ("Add new attribute"). **Don\'t**: a breadcrumb (the side menu says where the page is), more than three actions, an action that only links to the help.',
           '**States**: a title only, with its icon, the sub-pages (2, 4 and 15), up to three actions, a disabled action, an action opening a new tab; resize to a phone for the actions menu.',
@@ -45,7 +46,7 @@ export default {
     pages: { control: 'object', description: 'Sibling sub-pages: {label, href, current}' },
     pagesLabel: { control: 'text', description: 'What the sub-pages are part of; required with pages', table: { type: { summary: 'string' } } },
     actions: { control: 'object', description: 'Page actions, the main one first: {label, icon, href, external, disabled, attr}' },
-    help: { control: 'text', description: 'Help URL, opened in a new tab', table: { type: { summary: 'string' } } },
+    help: { control: 'text', description: 'Documentation URL, opened in a side panel (HelpPanel)', table: { type: { summary: 'string' } } },
   }, PAGE_HEAD_DEFAULTS),
   args: { ...ATTRIBUTES },
 };

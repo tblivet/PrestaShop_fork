@@ -17,7 +17,8 @@ export default {
   ...playgroundMeta,
 };
 
-const HELP = 'https://docs.prestashop-project.org/';
+// Toolbar::getKitHelp(): a page's documentation, as the Attributes page gives it
+const HELP = 'https://help.prestashop-project.org/en/doc/AdminAttributesGroups?version=9.3.0&country=en';
 
 // Story chrome: what the page's content will be
 const placeholder = '<div class="card flex-grow-1"><div class="card-body text-body-secondary"><p>Page content goes here.</p></div></div>';

@@ -1,0 +1,26 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Bootstrap's offcanvas with its backdrop: the page under it dimmed, a click on it closes the panel. No body scrolling:
+    the kit's page scrolls its content area, not the document, so the backdrop would stop the wheel anyway. The frame
+    has no src until the panel first opens (help-panel.ts), so a page does not load its documentation for nothing -#}
+<div{{ attributes.defaults({
+  class: 'offcanvas offcanvas-end ps-help-panel',
+  id: id,
+  tabindex: '-1',
+  'aria-labelledby': id ~ '-title',
+  'data-ps-ref': 'help-panel',
+  'data-ps-data-url': url,
+}) }}>
+  <div class="offcanvas-header ps-help-panel__header">
+    <h2 class="offcanvas-title ps-help-panel__title" id="{{ id }}-title">{{ 'Help'|trans({}, 'Admin.Global') }}</h2>
+    <twig:ui:Link :href="url" icon="open_in_new" iconPosition="end" target="_blank" rel="noopener noreferrer" class="ps-help-panel__new-tab">
+      {{- 'Open in a new tab'|trans({}, 'Admin.Actions') -}}
+    </twig:ui:Link>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ 'Close'|trans({}, 'Admin.Actions') }}"></button>
+  </div>
+  <div class="offcanvas-body ps-help-panel__body">
+    <iframe class="ps-help-panel__frame" title="{{ 'Documentation'|trans({}, 'Admin.Global') }}" data-ps-target="help-panel-frame"></iframe>
+  </div>
+</div>
