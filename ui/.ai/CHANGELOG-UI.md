@@ -1410,3 +1410,11 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 
 - `.ps-layout__container` is no longer capped: the page head spans the content area on every page. The 75rem cap and centring move to `.ps-layout__page` (the page under the head); a page with a grid, or `layoutFluid`, still takes the full width. Form and settings pages keep their centred content; their title and actions now sit where a list page has them.
 - Playground: `boLayout(content, {head, fluid})` wraps the content in `.ps-layout__page` as the layout does.
+
+## Grid: Refresh list reloads the list — 2026-12-09
+
+- Refresh list (`common_refresh_list`) in a `<twig:ui:Grid>` header menu did nothing: its link is the list's own URL with `#{id}_grid_results`, so the browser only scrolled. The item gets `data-ps-action="grid-refresh"`, and `grid-filters.ts` reloads the page there with `reloadTo()` (load-focus.ts), the results summary focused as after any filter. A modified click (new tab) is left to the browser.
+- Back from Export to SQL Manager (or any menu item that sends a `submit-once` form) through the browser history, the menu's toggle kept its spinner: `submit-once.ts` shows the toggle busy but only cleared buttons inside the form or tied to it by `form=""`. It now remembers the button it set busy and clears it on `pageshow`.
+- Select all checked from the keyboard in the headings: the bulk bar covered the box, which kept the focus out of sight, and Tab went on to the filters. The focus now moves to the bar's select-all in its place, so Tab reaches Bulk actions (`grid-selection.ts`), as clearing from the bar already sent it back to the headings' box.
+- The bulk bar's select-all lay 1px right of and 0.5px below the headings' one, so the box jumped when the bar showed: the bar's inline padding now takes off its border, and its height is the headings' exact one (`getBoundingClientRect()`, `offsetHeight` rounded 45.5px to 46px).
+- Address format builder: its "Customers › Addresses" link, which opens in a new tab, shows the `open_in_new` icon after its text (`<twig:ui:Link external icon="open_in_new" iconPosition="end">`), as View my shop and the showcase's Learn more do; before, only screen readers were told.

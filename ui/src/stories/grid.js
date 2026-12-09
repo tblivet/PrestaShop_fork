@@ -203,7 +203,7 @@ const gridItems = (fixture) => (fixture.grid_actions ?? []).map((action) => {
   return {
     ...item,
     ...({
-      common_refresh_list: { type: 'link', href: url(fixture, {}) },
+      common_refresh_list: { type: 'link', href: url(fixture, {}), attr: { 'data-ps-action': 'grid-refresh' } },
       common_show_query: { type: 'button', attr: { 'data-bs-toggle': 'modal', 'data-bs-target': `#${fixture.id}_grid_common_show_query_modal` } },
       common_export_sql_manager: { type: 'submit', attr: { form: `${fixture.id}_common_show_query_modal_form` } },
     }[action.id] ?? { type: 'button', attr: { class: `js-${action.id}-grid-action`, 'data-ps-action': 'grid-action', 'data-ps-data-action-id': action.id } }),

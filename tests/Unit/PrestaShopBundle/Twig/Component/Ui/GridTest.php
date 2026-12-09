@@ -221,6 +221,7 @@ class GridTest extends TestCase
         $this->assertSame(['form' => 'order_grid_action_form', 'formaction' => '/orders?', 'formmethod' => 'post', 'name' => 'order[_token]', 'value' => 'token-of-erase', 'data-ps-confirm' => 'Erase all?'], $items[5]['attr']);
         $this->assertSame(['label' => 'Export', 'icon' => null, 'type' => 'link', 'href' => '/orders?a=1'], $items[0]);
         $this->assertSame('/orders?#order_grid_results', $items[1]['href']);
+        $this->assertSame(['data-ps-action' => 'grid-refresh'], $items[1]['attr']);
         $this->assertSame(['data-bs-toggle' => 'modal', 'data-bs-target' => '#order_grid_common_show_query_modal'], $items[2]['attr']);
         $this->assertSame(['form' => 'order_common_show_query_modal_form'], $items[3]['attr']);
         $this->assertSame(['class' => 'js-import-grid-action', 'data-ps-action' => 'grid-action', 'data-ps-data-action-id' => 'import'], $items[4]['attr']);
