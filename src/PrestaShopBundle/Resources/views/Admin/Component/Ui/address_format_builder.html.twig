@@ -229,7 +229,7 @@
 
       <p class="form-text ps-address-format-builder__footer"><span class="ps-address-format-builder__required" aria-hidden="true">*</span> {{ footerBefore }}
         {%- if requiredFieldsUrl and footerLink -%}
-          <twig:ui:Link :href="requiredFieldsUrl" external>{{ footerLink }}</twig:ui:Link>
+          <twig:ui:Link :href="requiredFieldsUrl" external icon="open_in_new" iconPosition="end">{{ footerLink }}</twig:ui:Link>
         {%- else -%}
           {{ footerLink }}
         {%- endif -%}
