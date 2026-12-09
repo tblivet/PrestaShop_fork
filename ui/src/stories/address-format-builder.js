@@ -11,6 +11,7 @@ import code from '../../icons/material-symbols/code.svg?raw';
 import deleteIcon from '../../icons/material-symbols/delete.svg?raw';
 import dragIndicator from '../../icons/material-symbols/drag-indicator.svg?raw';
 import history from '../../icons/material-symbols/history.svg?raw';
+import openInNew from '../../icons/material-symbols/open-in-new.svg?raw';
 import search from '../../icons/material-symbols/search.svg?raw';
 import undo from '../../icons/material-symbols/undo.svg?raw';
 import viewModule from '../../icons/material-symbols/view-module.svg?raw';
@@ -81,7 +82,7 @@ const footer = (url) => {
   const text = 'Required fields, set in [link]Customers › Addresses[/link]';
 
   return url
-    ? escape(text).replace('[link]', `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">`).replace('[/link]', '<span class="visually-hidden"> (opens in a new tab)</span></a>')
+    ? escape(text).replace('[link]', `<a href="${escape(url)}" class="icon-link icon-link-hover" target="_blank" rel="noopener noreferrer">`).replace('[/link]', `<span class="visually-hidden"> (opens in a new tab)</span>${uiIcon(openInNew, { size: 'lg' })}</a>`)
     : escape(text.replace('[link]', '').replace('[/link]', ''));
 };
 

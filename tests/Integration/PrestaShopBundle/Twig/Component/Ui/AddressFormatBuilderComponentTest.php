@@ -84,7 +84,7 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
     public function testLinksTheRequiredFieldsPageInANewTab(): void
     {
         // <twig:ui:Link external> in the translated sentence
-        $this->assertMatchesRegularExpression('#Required fields, set in <a href="/addresses\?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">Customers › Addresses<span class="visually-hidden"> \(opens in a new tab\)</span></a>\s*</p>#', $this->render(self::CALL));
+        $this->assertMatchesRegularExpression('#Required fields, set in <a href="/addresses\?a=1&amp;b=2" class="icon-link icon-link-hover" target="_blank" rel="noopener noreferrer">Customers › Addresses<span class="visually-hidden"> \(opens in a new tab\)</span><svg [^>]*class="ps-icon ps-icon--lg"[^>]*>.*?</svg></a>\s*</p>#', $this->render(self::CALL));
         $this->assertMatchesRegularExpression('#</span> Required fields, set in Customers › Addresses\s*</p>#', $this->render('<twig:ui:AddressFormatBuilder id="a" name="a" :objects="{Address: [\'city\']}"/>'));
     }
 
