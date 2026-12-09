@@ -1424,3 +1424,10 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - `.ps-card-section__title` is `$h5-font-size`, semibold (the page title's size, #52), a step above the fields' labels it matched (16px, 500): a section start shows in a single column too. Stacked only: side by side, the title keeps its size and weight.
 - Above its content (below the 57rem container query), `.ps-card-section__header` gets a bottom line in the card's border, so the fields start where the description ends; side by side it has none.
 - Reviewed by the visual designer: the rhythm (8/16/32px), the scrolling builder tabs (#56/#58) and the long preview (#57) were not the cause; the builder's sub-titles and the picker's padding at 390px were left as they are.
+
+## Help in a side panel: `<twig:ui:HelpPanel>` — 2026-12-09
+
+- New `<twig:ui:HelpPanel url id>` (`HelpPanel.php`, `help_panel.html.twig`, `_help-panel.scss`, `help-panel.ts`, `$ps-help-panel-width`): the page's documentation in a Bootstrap offcanvas over the page (with its backdrop), loaded on first opening; DECISIONS #60.
+- `<twig:ui:PageHead help>`: Help is now a `<button>` (`data-bs-toggle="offcanvas"`, `data-bs-target="#ps-help-panel"`, `aria-controls`), no longer a link with `target="_blank"`; its tooltip moves to its box (`.ps-page-head__extra[data-ps-action="tooltip"]`). In "More actions", Help is a button item too. The panel (`#ps-help-panel`) is rendered after the `<header>`.
+- New strings: "Open in a new tab" (Admin.Actions), "Documentation" (Admin.Global, the frame's title).
+

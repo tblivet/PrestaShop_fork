@@ -19,8 +19,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * The top of a kit page, mirrors ui/src/stories/components/PageHead.stories.js:
  * <twig:ui:PageHead title="Attributes" :pages="[…]" pagesLabel="Attributes & Features" :actions="[…]" help="…"/>
  * The title (h1) and an optional icon, the links to the sibling sub-pages on the bottom edge of a white band, the page
- * actions as small buttons with an icon, the main one first, and Help as an icon button. On a phone every action is in
- * a "More actions" menu.
+ * actions as small buttons with an icon, the main one first, and Help as an icon button that opens the documentation
+ * beside the page. On a phone every action is in a "More actions" menu.
  */
 #[AsTwigComponent('ui:PageHead', template: '@PrestaShop/Admin/Component/Ui/page_head.html.twig')]
 final class PageHead
@@ -47,7 +47,7 @@ final class PageHead
      */
     public array $actions = [];
 
-    /** The page's help: an icon button that opens it in a new tab */
+    /** The page's documentation: Help, an icon button that opens it in a side panel (<twig:ui:HelpPanel>) */
     public ?string $help = null;
 
     #[PreMount]

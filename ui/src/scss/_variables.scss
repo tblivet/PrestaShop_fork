@@ -535,6 +535,9 @@ $ps-card-section-header-width: 17rem;
 $ps-card-section-padding: 1.5rem; // Bootstrap's spacer 4
 $ps-card-section-padding-xs: 1rem; // on a phone, the sections stacked
 
+// <twig:ui:HelpPanel>: the documentation beside the page, a column wide enough to read it (the whole screen on a phone)
+$ps-help-panel-width: 28rem;
+
 // <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
 $ps-form-row-control-max-width: 40rem;
 

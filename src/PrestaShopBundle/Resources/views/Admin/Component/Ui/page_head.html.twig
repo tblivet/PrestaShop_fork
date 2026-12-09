@@ -14,9 +14,11 @@
   disabled: action.disabled,
   attr: action.attr|filter((value, name) => name != 'id'),
 }) -%}
+{#- Help opens the page's documentation in a side panel (<twig:ui:HelpPanel>), over the page -#}
+{%- set helpPanel = {'data-bs-toggle': 'offcanvas', 'data-bs-target': '#ps-help-panel', 'aria-controls': 'ps-help-panel'} -%}
 {%- if help -%}
   {#- A divider only parts Help from actions above it -#}
-  {%- set menuItems = menuItems|merge((menuItems is empty ? [] : [{type: 'divider'}])|merge([{label: helpLabel, icon: 'question_mark', href: help, external: true}])) -%}
+  {%- set menuItems = menuItems|merge((menuItems is empty ? [] : [{type: 'divider'}])|merge([{type: 'button', label: helpLabel, icon: 'question_mark', attr: helpPanel}])) -%}
 {%- endif -%}
 
 <header{{ attributes.defaults({class: 'ps-page-head' ~ (pages is not empty ? ' ps-page-head--with-pages')}) }}>
@@ -54,8 +56,9 @@
       {%- endfor -%}
 
       {%- if help -%}
-        <span class="ps-page-head__extra">
-          <twig:ui:IconButton icon="question_mark" :label="helpLabel" variant="secondary" size="sm" tooltip tooltipPlacement="bottom" :href="help" target="_blank" rel="noopener noreferrer"/>
+        {#- Its tooltip on its box: Bootstrap allows one data-bs-toggle per element (tooltips.ts) -#}
+        <span class="ps-page-head__extra" data-ps-action="tooltip" data-bs-title="{{ helpLabel }}" data-bs-placement="bottom">
+          <twig:ui:IconButton icon="question_mark" :label="helpLabel" variant="secondary" size="sm" {{ ...helpPanel }}/>
         </span>
       {%- endif -%}
 
@@ -63,3 +66,7 @@
     </div>
   {%- endif -%}
 </header>
+
+{%- if help -%}
+  <twig:ui:HelpPanel :url="help"/>
+{%- endif -%}

@@ -19,6 +19,7 @@ import translate from '../../icons/material-symbols/translate.svg?raw';
 import style from '../../icons/material-symbols/style.svg?raw';
 import upload from '../../icons/material-symbols/upload.svg?raw';
 import dropdownMenu from './dropdown-menu';
+import helpPanel from './help-panel';
 import navNode from './nav';
 import uiIcon from './ui-icon';
 import { twigCall } from './twig-snippet';
@@ -35,6 +36,8 @@ const MISSING = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960
 const ICONS = new Proxy(PAGE_HEAD_ICONS, { get: (icons, name) => icons[name] ?? MISSING });
 
 const NEW_TAB = '(opens in a new tab)';
+// Help opens the documentation in <twig:ui:HelpPanel>
+const HELP_PANEL = { 'data-bs-toggle': 'offcanvas', 'data-bs-target': '#ps-help-panel', 'aria-controls': 'ps-help-panel' };
 const BUSY_LABEL = 'Loading...';
 
 const html = (attributes) => Object.entries(attributes).map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${value}"`)).join('');
@@ -73,15 +76,15 @@ export default function pageHead({ title, icon = null, pages = [], pagesLabel = 
     ...actions.map(({ label, icon: name, href = null, external = false, disabled = false, attr = {} }) => ({
       label, icon: name, href, external, disabled, attr: Object.fromEntries(Object.entries(attr).filter(([attribute]) => attribute !== 'id')),
     })),
-    ...(help ? [...(actions.length ? [{ type: 'divider' }] : []), { label: 'Help', icon: 'question_mark', href: help, external: true }] : []),
+    ...(help ? [...(actions.length ? [{ type: 'divider' }] : []), { type: 'button', label: 'Help', icon: 'question_mark', attr: HELP_PANEL }] : []),
   ];
   const buttons = actions.map((action, index) => `<span class="${index === 0 ? 'ps-page-head__main-action' : 'ps-page-head__extra'}">${actionButton(action, index === 0 ? 'primary' : 'secondary')}</span>`).join('');
-  const helpButton = help ? `<span class="ps-page-head__extra"><a class="btn btn-secondary btn-sm ps-button ps-icon-button" href="${help}" aria-label="Help" data-bs-toggle="tooltip" data-bs-title="Help" data-bs-placement="bottom" target="_blank" rel="noopener noreferrer">${uiIcon(ICONS.question_mark, { size: 'lg' })}</a></span>` : '';
+  const helpButton = help ? `<span class="ps-page-head__extra" data-ps-action="tooltip" data-bs-title="Help" data-bs-placement="bottom"><button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="${BUSY_LABEL}" aria-label="Help"${html(HELP_PANEL)}>${uiIcon(ICONS.question_mark, { size: 'lg' })}</button></span>` : '';
   const menu = items.length === 0 ? '' : `<div class="dropdown ps-page-head__more"><button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="${BUSY_LABEL}" aria-label="More actions" data-bs-toggle="dropdown" aria-expanded="false">${uiIcon(ICONS.more_vert, { size: 'lg' })}</button>${dropdownMenu({ items, align: 'end' }, ICONS)}</div>`;
   const actionsHtml = items.length === 0 ? '' : `<div class="ps-page-head__actions">${buttons}${helpButton}${menu}</div>`;
 
   return {
-    html: `<header class="ps-page-head${pages.length ? ' ps-page-head--with-pages' : ''}"><h1 class="ps-page-head__title">${iconHtml}${title}</h1>${nav}${actionsHtml}</header>`,
+    html: `<header class="ps-page-head${pages.length ? ' ps-page-head--with-pages' : ''}"><h1 class="ps-page-head__title">${iconHtml}${title}</h1>${nav}${actionsHtml}</header>${help ? helpPanel({ url: help }).html : ''}`,
     twig: twigCall('ui:PageHead', { title, icon, pages, pagesLabel, actions, help }, PAGE_HEAD_DEFAULTS),
   };
 }
