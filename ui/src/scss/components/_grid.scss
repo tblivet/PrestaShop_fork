@@ -85,7 +85,8 @@ $component-name: ps-grid;
     gap: map-get($spacers, 3);
     align-items: center;
     min-height: var(--#{$component-name}-head-height, auto);
-    padding: 0 $table-cell-padding-x;
+    // Less its border, so its select-all lies exactly over the headings' one
+    padding: 0 calc(#{$table-cell-padding-x} - var(--#{$prefix}border-width));
     margin-block-end: calc(-1 * var(--#{$component-name}-head-height, 0px));
     color: var(--#{$prefix}oceanblue-800);
     background-color: var(--#{$prefix}oceanblue-bg-subtle);

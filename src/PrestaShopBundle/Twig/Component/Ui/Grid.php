@@ -542,8 +542,8 @@ final class Grid
     }
 
     /**
-     * The grid actions as <twig:ui:DropdownMenu> items, for the header's menu: a link goes to its route; Refresh list is
-     * the current page again; Show SQL query opens the grid's query modal, Export to SQL Manager sends its form; another
+     * The grid actions as <twig:ui:DropdownMenu> items, for the header's menu: a link goes to its route; Refresh list
+     * reloads the current page (data-ps-action="grid-refresh": its URL differs only by the fragment, a click would scroll); Show SQL query opens the grid's query modal, Export to SQL Manager sends its form; another
      * simple action is a button for the page (data-ps-action="grid-action"); a submit sends the grid's action form.
      *
      * @return list<array<string, mixed>>
@@ -571,7 +571,7 @@ final class Grid
                 ] + $this->confirmAttributes($action['options'])];
             } elseif ('simple' === $action['type']) {
                 $items[] = $item + match ($action['id']) {
-                    'common_refresh_list' => ['type' => 'link', 'href' => $this->url([])],
+                    'common_refresh_list' => ['type' => 'link', 'href' => $this->url([]), 'attr' => ['data-ps-action' => 'grid-refresh']],
                     'common_show_query' => ['type' => 'button', 'attr' => ['data-bs-toggle' => 'modal', 'data-bs-target' => '#' . $this->grid['id'] . '_grid_common_show_query_modal']],
                     'common_export_sql_manager' => ['type' => 'submit', 'attr' => ['form' => $this->grid['id'] . '_common_show_query_modal_form']],
                     default => ['type' => 'button', 'attr' => ['class' => 'js-' . $action['id'] . '-grid-action', 'data-ps-action' => 'grid-action', 'data-ps-data-action-id' => (string) $action['id']]],

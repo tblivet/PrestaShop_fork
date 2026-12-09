@@ -5,10 +5,14 @@
 import selectors from '../selectors';
 import { setButtonBusy } from './busy-button';
 
+// The button shown busy for each form sent: a menu's toggle is neither in the form nor tied to it by form=""
+const shown = new WeakMap<HTMLFormElement, HTMLElement>();
+
 const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolean): void => {
   if (busy) {
     form.setAttribute('data-ps-state', 'loading');
     if (button) {
+      shown.set(form, button);
       setButtonBusy(button, true);
     }
 
@@ -16,10 +20,15 @@ const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolea
   }
 
   form.removeAttribute('data-ps-state');
-  // Its buttons, inside it or outside it (form="", a modal's footer)
-  [...form.querySelectorAll<HTMLElement>(selectors.busyButton), ...(form.id ? document.querySelectorAll<HTMLElement>(`[form="${CSS.escape(form.id)}"]`) : [])]
+  // Its buttons, inside it or outside it (form="", a modal's footer, a menu's toggle)
+  [
+    ...form.querySelectorAll<HTMLElement>(selectors.busyButton),
+    ...(form.id ? document.querySelectorAll<HTMLElement>(`[form="${CSS.escape(form.id)}"]`) : []),
+    ...[shown.get(form)].filter((busyButton): busyButton is HTMLElement => busyButton !== undefined),
+  ]
     .filter((busyButton) => busyButton.matches(selectors.busyButton))
     .forEach((busyButton) => setButtonBusy(busyButton, false));
+  shown.delete(form);
 };
 
 // The button that shows the form is busy: the one clicked, or, for an item of a menu (a grid's bulk actions, a row's

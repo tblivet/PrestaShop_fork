@@ -65,9 +65,9 @@ const fitBar = (grid: Element): void => {
   if (!headings || !area) {
     return;
   }
-  new ResizeObserver(() => area.style.setProperty('--ps-grid-head-height', `${headings.offsetHeight}px`)).observe(
-    headings
-  );
+  new ResizeObserver(() =>
+    area.style.setProperty('--ps-grid-head-height', `${headings.getBoundingClientRect().height}px`)
+  ).observe(headings);
 };
 
 export default function initGridSelection(): void {
@@ -86,9 +86,14 @@ export default function initGridSelection(): void {
       return;
     }
     update(grid, { speak: true });
-    // Cleared from the bar, which goes: the focus goes to the headings' select-all it uncovers
+    const bar = grid.querySelector<HTMLElement>(selectors.gridBulk);
+
+    // Cleared from the bar, which goes: the focus goes to the headings' select-all it uncovers. Checked from the
+    // headings, which the bar now covers: the focus goes to the bar's select-all in its place, then Tab to its menu
     if (box.closest<HTMLElement>(selectors.gridBulk)?.hidden) {
       grid.querySelector<HTMLInputElement>(`thead ${selectors.gridSelectAll}`)?.focus();
+    } else if (bar && !bar.hidden && box.closest('thead')) {
+      bar.querySelector<HTMLInputElement>(selectors.gridSelectAll)?.focus();
     }
   });
 

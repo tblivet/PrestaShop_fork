@@ -429,7 +429,7 @@ class GridComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('aria-label="List actions" id="order-grid-actions-button" data-bs-toggle="dropdown" aria-expanded="false"', $html);
         $this->assertMatchesRegularExpression('#<a class="dropdown-item ps-dropdown-menu__item" href="/sell/orders/">.*?Export</span></a>#', $html);
-        $this->assertMatchesRegularExpression('#<a class="dropdown-item ps-dropdown-menu__item" href="\?\#order_grid_results">.*?Refresh list</span></a>#', $html);
+        $this->assertMatchesRegularExpression('#<a class="dropdown-item ps-dropdown-menu__item" href="\?\#order_grid_results" data-ps-action="grid-refresh">.*?Refresh list</span></a>#', $html);
         $this->assertStringContainsString('<button type="button" class="dropdown-item ps-dropdown-menu__item" data-bs-toggle="modal" data-bs-target="#order_grid_common_show_query_modal">', $html);
         $this->assertStringContainsString('<button type="submit" class="dropdown-item ps-dropdown-menu__item" form="order_common_show_query_modal_form">', $html);
     }
