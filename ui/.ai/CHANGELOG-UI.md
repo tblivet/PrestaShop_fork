@@ -1418,3 +1418,9 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - Select all checked from the keyboard in the headings: the bulk bar covered the box, which kept the focus out of sight, and Tab went on to the filters. The focus now moves to the bar's select-all in its place, so Tab reaches Bulk actions (`grid-selection.ts`), as clearing from the bar already sent it back to the headings' box.
 - The bulk bar's select-all lay 1px right of and 0.5px below the headings' one, so the box jumped when the bar showed: the bar's inline padding now takes off its border, and its height is the headings' exact one (`getBoundingClientRect()`, `offsetHeight` rounded 45.5px to 46px).
 - Address format builder: its "Customers › Addresses" link, which opens in a new tab, shows the `open_in_new` icon after its text (`<twig:ui:Link external icon="open_in_new" iconPosition="end">`), as View my shop and the showcase's Learn more do; before, only screen readers were told.
+
+## Card sections: easier to scan once stacked — 2026-12-09
+
+- `.ps-card-section__title` is `$h5-font-size`, semibold (the page title's size, #52), a step above the fields' labels it matched (16px, 500): a section start shows in a single column too. Stacked only: side by side, the title keeps its size and weight.
+- Above its content (below the 57rem container query), `.ps-card-section__header` gets a bottom line in the card's border, so the fields start where the description ends; side by side it has none.
+- Reviewed by the visual designer: the rhythm (8/16/32px), the scrolling builder tabs (#56/#58) and the long preview (#57) were not the cause; the builder's sub-titles and the picker's padding at 390px were left as they are.

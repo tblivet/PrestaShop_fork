@@ -16,17 +16,22 @@ $container-name: ps-card-sections;
     border-block-start: var(--#{$prefix}card-border-width) solid var(--#{$prefix}card-border-color);
   }
 
+  // Above its content, a line closes it, so the fields start where the description ends
   &__header {
     padding: $ps-card-section-padding-xs;
     background: linear-gradient(180deg, var(--#{$prefix}oceanblue-50), var(--#{$prefix}purple-50));
+    border-block-end: var(--#{$prefix}card-border-width) solid var(--#{$prefix}card-border-color);
   }
 
-  // The side menu's heading mark before the title marks where each section starts
+  // The side menu's heading mark before the title marks where each section starts. Above its content, the size of
+  // the page's title (DECISIONS.md #52), a step above the fields' labels, so a section start shows in a single column;
+  // beside it, the column says it already
   &__title {
     @include ps-heading-mark();
 
     margin: 0;
-    font-size: $font-size-base;
+    font-size: $h5-font-size;
+    font-weight: $font-weight-semibold;
   }
 
   &__description {
@@ -59,7 +64,13 @@ $container-name: ps-card-sections;
     grid-template-columns: $ps-card-section-header-width minmax(0, 1fr);
 
     &__header {
+      border-block-end: 0;
       border-inline-end: var(--#{$prefix}card-border-width) solid var(--#{$prefix}card-border-color);
+    }
+
+    &__title {
+      font-size: $font-size-base;
+      font-weight: $headings-font-weight;
     }
 
     // The tinted column runs the section's height; its title and description follow the fields as they scroll
