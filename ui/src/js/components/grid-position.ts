@@ -63,6 +63,13 @@ const withPreview = (row: Element): Element[] => {
 };
 
 export default function initGridPosition(): void {
+  // Back to the list from the browser history while a move was being sent: the page is as it was left, locked and with
+  // its rows in an order the server may not have kept. It loads again, unlocked, in the saved order
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && document.querySelector(`${selectors.grid}[data-ps-state="loading"]`)) {
+      window.location.reload();
+    }
+  });
   document.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest<HTMLElement>(selectors.gridMove) : null;
     const row = button?.closest('tr');

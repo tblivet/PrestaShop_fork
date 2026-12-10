@@ -22,8 +22,9 @@ $component-name: ps-alert;
 .#{$component-name} {
   // No single short word alone on the last line (where supported)
   text-wrap: pretty;
-  // A long word (path, URL, token) breaks rather than overflowing the box
-  overflow-wrap: break-word;
+  // A long word (path, URL, token) breaks rather than overflowing the box. anywhere, not break-word: the word does not
+  // set the alert's minimum width either, so a grid or a flex row holding it (the flash messages) cannot widen to it
+  overflow-wrap: anywhere;
 
   // Links written in a message (a translated string, a module) cannot carry .alert-link: they get its look anyway
   a:not(.btn) {

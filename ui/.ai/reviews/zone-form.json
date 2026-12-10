@@ -1,0 +1,34 @@
+{
+  "page": "zone-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/zones/1/edit",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "states": {
+    "total": 20,
+    "captured": 12,
+    "emulated": 5,
+    "missing": [
+      "permission-denied",
+      "multistore-old-form",
+      "long-translations"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 1,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "minor",
+      "title": "Title icon is centred on the middle line of a wrapped title",
+      "where": "Edit zone with a long name at 375 (and 768); ui/src/scss/components/_page-head.scss:19 and :39"
+    }
+  ],
+  "outOfScope": [
+    "Add maxlength=64 on the Name input (attr in ZoneType) so the length error cannot happen and keyboard and screen reader users learn the limit before a round trip (WCAG 3.3.2).",
+    "TypedRegex's generic_name message ('\"<value>\" is invalid', no period) could name the forbidden characters; it helps every name field.",
+    "The help panel has no fallback when the docs site is unreachable: a short message plus the 'Open in a new tab' link inside the panel (component review)."
+  ]
+}

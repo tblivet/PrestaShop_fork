@@ -216,6 +216,9 @@ export default function addressFormatBuilder({
         ${navPane({ nav: `${id}_modes`, name: 'raw', active: raw, class: 'ps-address-format-builder__raw', content: `
           <label class="visually-hidden" for="${id}_raw_template">Raw template</label>
           <textarea class="form-control ps-address-format-builder__template" id="${id}_raw_template" rows="9" spellcheck="false" aria-describedby="${describedBy}"${errorId ? ' aria-invalid="true"' : ''} data-ps-ref="address-format-raw">${escape(value)}</textarea>
+          <div class="${clusterClasses({ justify: 'end', wrap: false })} ps-address-format-builder__add-row">
+            ${dropdown({ label: 'Reset', items: resetItems, variant: 'outline-secondary', size: 'sm', align: 'end', class: 'ps-address-format-builder__reset' }, ICONS).html}
+          </div>
           <p class="form-text ps-address-format-builder__help" id="${id}_raw_help">Edit the raw template directly. Each line maps to one address line; spaces join placeholders.</p>
 ` }).html}
       </div>

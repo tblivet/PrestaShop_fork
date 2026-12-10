@@ -305,7 +305,9 @@ const renderMissing = (builder: Builder): void => {
   const before = builder.missing ? builder.missing.split('\n').length : 0;
 
   if (builder.missing !== null && builder.mode === 'visual' && missing.length > before) {
-    announce(`${missingWords(builder, missing.length)}: ${missing.map((field) => fieldName(resolveToken(field))).join(', ')}`);
+    announce(
+      `${missingWords(builder, missing.length)}: ${missing.map((field) => fieldName(resolveToken(field))).join(', ')}`
+    );
   }
   builder.missing = missing.join('\n');
   banner.hidden = missing.length === 0;
@@ -781,13 +783,9 @@ const onClick = (event: MouseEvent): void => {
     builder.lines = atLeastOneLine(builder.lines);
     render(builder, { ref: 'grip', line: Math.min(line, builder.lines.length - 1) });
     announce(format(builder.root.dataset.psDataLineRemoved, { '%number%': line + 1 }));
-  } else if (lineElement && action(selectors.addressFormatMoveLine)) {
-    // Enter or Space on the grip (a click without a pointer) chooses its line; the pointer drags it
-    if (event.detail === 0) {
-      toggleSelection(builder, line);
-    }
-  } else if (lineElement && !action(selectors.addressFormatLineControl)) {
-    // A click on the line's background (not on a field or a button) chooses it
+  } else if (lineElement && (action(selectors.addressFormatMoveLine) || !action(selectors.addressFormatLineControl))) {
+    // The grip (a click, a tap, Enter or Space, a voice command; a drag fires no click) or the line's background (not
+    // a field or a button) chooses the line
     toggleSelection(builder, line);
   } else if (action(selectors.addressFormatAddLine)) {
     builder.lines.push([]);
@@ -1249,6 +1247,14 @@ const listen = (): void => {
     },
     true
   );
+  // Raw template shown: pressing a field of the tray leaves the focus in the text, so the click inserts it at the caret
+  document.addEventListener('mousedown', (event) => {
+    const found = builderOf(event.target);
+
+    if (found?.builder.mode === 'raw' && found.target.closest(selectors.addressFormatAddField)) {
+      event.preventDefault();
+    }
+  });
   // A line is dragged by its grip only
   document.addEventListener('pointerdown', (event) => {
     const grip = event.target instanceof Element ? event.target.closest(selectors.addressFormatMoveLine) : null;
@@ -1310,7 +1316,8 @@ const setUp = (root: HTMLElement): void => {
     roving: null,
     pills: [...root.querySelectorAll<HTMLElement>(selectors.addressFormatAddField)],
     // The tab the page opened on (the component's mode prop)
-    mode: root.querySelector(selectors.addressFormatRawMode)?.getAttribute('aria-selected') === 'true' ? 'raw' : 'visual',
+    mode:
+      root.querySelector(selectors.addressFormatRawMode)?.getAttribute('aria-selected') === 'true' ? 'raw' : 'visual',
     typing: 0,
     searching: 0,
     required: Array.isArray(required) ? required.filter((field): field is string => typeof field === 'string') : [],

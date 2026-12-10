@@ -1,35 +1,21 @@
 {
   "page": "countries",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/",
-  "date": "2026-12-02",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-review-5/index.html",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
   "states": {
-    "total": 22,
-    "captured": 0,
-    "emulated": 0,
+    "total": 35,
+    "captured": 21,
+    "emulated": 6,
     "missing": [
-      "options-wide-sections-side-by-side",
-      "options-stacked-tablet",
-      "options-phone",
-      "options-switch-on",
-      "options-switch-interaction-focus",
-      "options-save-busy",
-      "options-read-only-limited-employee",
-      "options-long-translation",
-      "options-long-content",
-      "grid-list-default",
-      "grid-filtered-sorted",
-      "grid-no-match",
-      "grid-page-past-end",
-      "grid-bulk-selection-and-zone-modal",
-      "grid-row-actions-and-delete-confirm",
-      "flash-error-default-country",
-      "flash-success-bulk-enable",
-      "grid-toggle-saving-and-success",
-      "grid-toggle-error",
-      "grid-list-actions-and-sql-modal",
-      "grid-empty-no-countries",
-      "page-head-and-help"
+      "error-flash-default-country",
+      "error-flash-several",
+      "demo-mode",
+      "limited-employee-page",
+      "limited-employee-sql-modal",
+      "multistore-old-options-markup",
+      "empty-no-countries",
+      "long-translations-fr"
     ]
   },
   "findings": {
@@ -39,6 +25,9 @@
     "suggestion": 0
   },
   "open": [],
-  "outOfScope": [],
+  "outOfScope": [
+    "CountryController::saveOptionsAction (CountryController.php:94-107) redirects with no flash when the options form is invalid (expired token): the save fails silently for everyone, screen reader users included. Add an error flash.",
+    "The page's success flashes name the same outcome three ways ('Update successful', 'Successful update', 'The status has been successfully updated.') and 'Failed to update country status.' gives no next step: one controller-side wording pass."
+  ],
   "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\"). The 2026-12-02 capture of this page failed (no session): re-review it."
 }
