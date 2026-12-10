@@ -257,9 +257,10 @@ $component-name: ps-grid;
     }
   }
 
+  // At the top, with the first line of the fields (a date range or a min/max filter takes two)
   &__filter-label {
     color: var(--#{$prefix}secondary-color);
-    vertical-align: middle;
+    vertical-align: top;
 
     > .ps-icon {
       --ps-icon-size: #{$ps-grid-control-size};

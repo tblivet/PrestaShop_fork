@@ -1431,3 +1431,6 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - `<twig:ui:PageHead help>`: Help is now a `<button>` (`data-bs-toggle="offcanvas"`, `data-bs-target="#ps-help-panel"`, `aria-controls`), no longer a link with `target="_blank"`; its tooltip moves to its box (`.ps-page-head__extra[data-ps-action="tooltip"]`). In "More actions", Help is a button item too. The panel (`#ps-help-panel`) is rendered after the `<header>`.
 - New strings: "Open in a new tab" (Admin.Actions), "Documentation" (Admin.Global, the frame's title).
 
+## Grid: Clear filters at the top of the filter row — 2026-12-10
+
+- `.ps-grid__filter-label` (Clear filters at the start of the filter row) sits at the top of its cell like the fields, no longer in the middle of a row made two lines tall by a range filter (a min/max or date range).
