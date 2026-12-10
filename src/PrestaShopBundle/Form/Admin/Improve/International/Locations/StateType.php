@@ -102,7 +102,11 @@ class StateType extends AbstractType
                 'help' => $this->translator->trans('Up to 4 letters or digits, for example CA. You can put the country code and a dash before it: US-CA.', [], 'Admin.International.Help'),
                 'required' => true,
                 'constraints' => [
-                    new NotBlank(),
+                    new NotBlank([
+                        'message' => $this->translator->trans(
+                            'This field cannot be empty.', [], 'Admin.Notifications.Error'
+                        ),
+                    ]),
                     new Length(
                         [
                             'max' => StateSettings::MAX_ISO_CODE_LENGTH,
@@ -131,7 +135,11 @@ class StateType extends AbstractType
                 'help' => $this->translator->trans('The country the state is in. Only countries with "Ask for a state" turned on are listed.', [], 'Admin.International.Help'),
                 'required' => true,
                 'constraints' => [
-                    new NotBlank(),
+                    new NotBlank([
+                        'message' => $this->translator->trans(
+                            'This field cannot be empty.', [], 'Admin.Notifications.Error'
+                        ),
+                    ]),
                 ],
                 'placeholder' => false,
                 'contains_states' => true,
@@ -146,7 +154,11 @@ class StateType extends AbstractType
                     . $this->translator->trans('Used for shipping', [], 'Admin.International.Help'),
                 'required' => true,
                 'constraints' => [
-                    new NotBlank(),
+                    new NotBlank([
+                        'message' => $this->translator->trans(
+                            'This field cannot be empty.', [], 'Admin.Notifications.Error'
+                        ),
+                    ]),
                 ],
                 'placeholder' => false,
                 'choices' => $this->zonesChoiceProvider->getChoices([]),

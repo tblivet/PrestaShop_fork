@@ -1450,6 +1450,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - Kit form rows: a field's errors come right under it, then its help (was help then errors), and `aria-describedby` reads them in that order, as the client check already did; the address format builder's editors too.
 - `grid-filters.ts`: Enter on a grid's box (a row's selection, a status switch) does nothing; it sent the form's first submit button, the first bulk action (Countries: Enable selection, which enabled the checked rows). Enter in a filter field sends Filter also when Filter is over the table, not in the filter row (it sent the bulk action too).
 - `<twig:ui:Pagination>`: the arrow that leads nowhere is greyed out more clearly (`$pagination-disabled-color` `$gray-400`, was `$gray-600`; border `$gray-200`, was `$gray-300`), no `not-allowed` cursor. Its Go button is `secondary` (was `outline-secondary`).
+- States and address format forms: their `NotBlank` without a message (a state's ISO code, country and zone; the address format) say "This field cannot be empty." (Admin.Notifications.Error), as the state's name, instead of Symfony's "This value should not be blank.": one message for an empty field on every Locations form, client and server.
 - `<twig:ui:PageHead>`: 1rem above the title on a phone (`$ps-page-head-padding-block-start-xs`), 1.5rem from `sm` up, as the content area's sides.
 
 **Strings**
