@@ -63,12 +63,13 @@ $component-name: ps-address-format-builder;
   }
 
   &__visual-body &__help,
-  &__raw &__help {
+  &__raw-body &__help {
     margin: 0;
   }
 
+  // In a body inside the pane: the pane's own display is Bootstrap's (.tab-content > .active)
   &__visual-body,
-  &__raw {
+  &__raw-body {
     display: grid;
     gap: map-get($spacers, 2);
   }

@@ -19,8 +19,9 @@ $component-name: ps-page-head;
   align-items: center;
   justify-content: space-between;
   // The same room above and under the title; with sub-pages, they close the band instead. The layout leaves the top of
-  // its content area to it (_layout.scss), so the band starts at the top
-  padding-block: $ps-content-padding;
+  // its content area to it (_layout.scss), so the band starts at the top. Less room on top on a phone, as the content
+  // area's sides
+  padding-block: $ps-page-head-padding-block-start-xs $ps-content-padding;
   // The band and its bottom line, painted out to both sides (border-image-outset takes no room)
   border-image:
     linear-gradient(
@@ -103,6 +104,10 @@ $component-name: ps-page-head;
   &__main-action,
   &__extra {
     display: none;
+  }
+
+  @include media-breakpoint-up(sm) {
+    padding-block-start: $ps-content-padding;
   }
 
   @include media-breakpoint-up(md) {
