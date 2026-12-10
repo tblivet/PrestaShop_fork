@@ -376,7 +376,8 @@ $form-select-indicator-color: $gray-700;
 $form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4-4 4 4'/><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 10 4 4 4-4'/></svg>");
 
 // ── Pagination ────────────────────────────────────────────────────────────────
-// Round outlined arrows (components/_pagination.scss), the one that leads nowhere disabled in a lighter grey; the focus
+// Round outlined arrows (components/_pagination.scss), the one that leads nowhere greyed out (a light chevron, a
+// faint outline: a disabled control has no contrast minimum, and Bootstrap's pointer-events: none leaves no cursor); the focus
 // ring of the buttons (DECISIONS.md #29)
 $pagination-padding-y: 0;
 $pagination-padding-x: 0;
@@ -395,9 +396,9 @@ $pagination-focus-box-shadow: 0 0 0 $ps-focus-ring-gap var(--#{$prefix}body-bg),
 $pagination-active-color: $primary;
 $pagination-active-bg: var(--#{$prefix}body-bg);
 $pagination-active-border-color: $primary-800;
-$pagination-disabled-color: $gray-600;
+$pagination-disabled-color: $gray-400;
 $pagination-disabled-bg: transparent;
-$pagination-disabled-border-color: $gray-300;
+$pagination-disabled-border-color: $gray-200;
 
 // ── Navs ──────────────────────────────────────────────────────────────────────
 // The page head's sub-pages (nav-underline): more room between them than Bootstrap's 1rem, a step of $spacers (4)
