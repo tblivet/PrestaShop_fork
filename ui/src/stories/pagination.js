@@ -46,7 +46,7 @@ export default function pagination({
   const position = jumpUrl
     ? `<form class="ps-pagination__jump" data-ps-action="pagination-jump" data-ps-data-url="${escape(jumpUrl)}" data-ps-data-last="${last}" data-ps-data-invalid-message="Enter a page number from 1 to ${last}"${perPage ? ` data-ps-data-per-page="${perPage}"` : ''} novalidate>`
       + `<label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" pattern="[0-9]*" name="page" value="${current}" autocomplete="off"> of ${last}</label>`
-      + '<button class="btn btn-outline-secondary btn-sm ps-button" type="submit" data-ps-data-busy-label="Loading...">Go</button></form>'
+      + '<button class="btn btn-secondary btn-sm ps-button" type="submit" data-ps-data-busy-label="Loading...">Go</button></form>'
     : `<span class="ps-pagination__position" aria-current="page">Page ${current} of ${last}</span>`;
 
   return {
