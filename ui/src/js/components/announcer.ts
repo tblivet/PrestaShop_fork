@@ -21,8 +21,9 @@ const regions = (): Element => {
     element = document.createElement('div');
     element.className = 'visually-hidden';
     element.setAttribute('data-ps-target', 'announcer');
-    element.innerHTML = '<div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div>'
-      + '<div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div>';
+    element.innerHTML =
+      '<div role="status" aria-atomic="true" data-ps-ref="announcer-status"></div>' +
+      '<div role="alert" aria-atomic="true" data-ps-ref="announcer-alert"></div>';
     document.body.append(element);
   }
 

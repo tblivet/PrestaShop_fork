@@ -9,7 +9,8 @@ import selectors from '../selectors';
 // and saves it as the employee's form language when the button says where (as the old theme's TranslatableInput).
 export default function initTranslatableFields(): void {
   document.addEventListener('click', (event) => {
-    const item = event.target instanceof Element ? event.target.closest<HTMLElement>(selectors.translatableLocale) : null;
+    const item =
+      event.target instanceof Element ? event.target.closest<HTMLElement>(selectors.translatableLocale) : null;
     const locale = item?.dataset.psDataLocale;
     const field = item?.closest(selectors.translatable);
 
@@ -50,7 +51,9 @@ export default function initTranslatableFields(): void {
     const saveUrl = field.querySelector<HTMLElement>(selectors.changeLanguageUrl)?.dataset.psDataChangeLanguageUrl;
 
     if (saveUrl) {
-      fetch(saveUrl, {method: 'POST', body: new URLSearchParams({language_iso_code: locale})}).catch(() => undefined);
+      fetch(saveUrl, { method: 'POST', body: new URLSearchParams({ language_iso_code: locale }) }).catch(
+        () => undefined
+      );
     }
   });
 }
