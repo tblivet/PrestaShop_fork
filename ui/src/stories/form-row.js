@@ -12,18 +12,18 @@ export const FORM_ROW_DEFAULTS = { label: null, inputId: null, required: false }
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// What the kit theme puts in a row's content block: Bootstrap's field, form-text help and invalid-feedback errors, linked
-// to the field by aria-describedby
+// What the kit theme puts in a row's content block: Bootstrap's field, invalid-feedback errors right under it, then
+// form-text help, linked to the field by aria-describedby in that order
 export const textControl = ({
   id, name, value = '', help = null, error = null, required = false,
 }) => {
-  const describedBy = [help && `${id}_help`, error && `${id}_error`].filter(Boolean).join(' ');
+  const describedBy = [error && `${id}_error`, help && `${id}_help`].filter(Boolean).join(' ');
   const input = `<input type="text" id="${id}" name="${name}"${required ? ' required="required"' : ''}`
     + `${describedBy ? ` aria-describedby="${describedBy}"` : ''}${error ? ' aria-invalid="true"' : ''} class="form-control${error ? ' is-invalid' : ''}" value="${escape(value)}">`;
   const helpHtml = help ? `<div id="${id}_help" class="form-text ps-form-row__help">${escape(help)}</div>` : '';
   const errorHtml = error ? `<div id="${id}_error" class="invalid-feedback d-block"><span class="d-block">${escape(error)}</span></div>` : '';
 
-  return markup(`${input}${helpHtml}${errorHtml}`);
+  return markup(`${input}${errorHtml}${helpHtml}`);
 };
 
 // What the kit theme's switch_widget renders for a SwitchType: a hidden off value, then the switch with the on value and

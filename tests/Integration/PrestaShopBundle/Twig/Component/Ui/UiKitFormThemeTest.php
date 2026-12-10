@@ -51,7 +51,7 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#id="options_restrict" role="switch" name="options\[restrict\]" value="1" checked disabled#', $html);
     }
 
-    public function testATextRowHasItsLabelAboveItsHelpAndItsErrorsLinked(): void
+    public function testATextRowHasItsLabelAboveItsErrorsThenItsHelpLinked(): void
     {
         $form = $this->form(['name' => '']);
         $form->submit(['name' => '']);
@@ -59,8 +59,8 @@ class UiKitFormThemeTest extends KernelTestCase
         $html = $this->render($form);
 
         $this->assertStringContainsString('<div class="ps-form-row"><label class="form-label ps-form-row__label" for="options_name" id="options_name_label">Shop name <span class="ps-form-row__required" aria-hidden="true">Required</span></label><div class="ps-form-row__control"><input type="text"', $html);
-        $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" class="form-control is-invalid" aria-invalid="true" aria-describedby="options_name_help options_name_error" />#', $html);
-        $this->assertStringContainsString('<div id="options_name_help" class="form-text ps-form-row__help">Shown in emails.</div><div id="options_name_error" class="invalid-feedback ps-form-row__error"><span class="ps-form-row__message">This field is required.</span></div>', $html);
+        $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" class="form-control is-invalid" aria-invalid="true" aria-describedby="options_name_error options_name_help" />#', $html);
+        $this->assertStringContainsString('<div id="options_name_error" class="invalid-feedback ps-form-row__error"><span class="ps-form-row__message">This field is required.</span></div><div id="options_name_help" class="form-text ps-form-row__help">Shown in emails.</div>', $html);
     }
 
     public function testATextFieldTheServerRequiresIsCheckedEmptyWithTheServerWords(): void

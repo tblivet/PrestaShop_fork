@@ -196,8 +196,8 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
 
         $this->assertStringContainsString('class="ps-address-format-builder ps-address-format-builder--invalid"', $html);
         $this->assertStringContainsString('<div id="a_error" class="invalid-feedback ps-form-row__error ps-address-format-builder__error"><span class="ps-form-row__message">Invalid format.</span></div>', $html);
-        $this->assertStringContainsString('role="group" aria-labelledby="a_lines_title" aria-describedby="a_lines_help a_error">', $html);
-        $this->assertStringContainsString('aria-describedby="a_raw_help a_error" aria-invalid="true" data-ps-ref="address-format-raw">', $html);
+        $this->assertStringContainsString('role="group" aria-labelledby="a_lines_title" aria-describedby="a_error a_lines_help">', $html);
+        $this->assertStringContainsString('aria-describedby="a_error a_raw_help" aria-invalid="true" data-ps-ref="address-format-raw">', $html);
         $this->assertStringContainsString('data-ps-data-format="default"', $html);
         $this->assertStringNotContainsString('data-ps-data-format="saved"', $html);
     }
@@ -228,7 +228,7 @@ Country:name" :objects="{Warehouse: [\'name\'], Country: [\'name\', \'iso_code\'
 
         $html = $this->renderField($form, true);
 
-        $this->assertStringContainsString('aria-describedby="country_address_format_raw_help country_address_format_error" aria-invalid="true"', $html);
+        $this->assertStringContainsString('aria-describedby="country_address_format_error country_address_format_raw_help" aria-invalid="true"', $html);
     }
 
     public function testTheCountryFormKeepsTheVueBuilderOnTheOldTheme(): void

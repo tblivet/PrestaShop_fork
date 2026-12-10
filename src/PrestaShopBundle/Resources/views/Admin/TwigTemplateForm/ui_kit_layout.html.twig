@@ -30,14 +30,15 @@
   ></div>
 {%- endblock client_error_slot -%}
 
-{# The ids that describe a field: the ones it was given, its help, its errors; widget_attributes and switch_widget use it #}
+{# The ids that describe a field: the ones it was given, its errors, its help (the order they are read in, and shown);
+ # widget_attributes and switch_widget use it #}
 {%- block described_by -%}
-  {%- set describedBy = (attr['aria-describedby'] ?? '')|split(' ')|filter(describedById => describedById is not empty) -%}
-  {%- if help is not empty and (id ~ '_help') not in describedBy -%}
-    {%- set describedBy = describedBy|merge([id ~ '_help']) -%}
-  {%- endif -%}
+  {%- set describedBy = (attr['aria-describedby'] ?? '')|split(' ')|filter(describedById => describedById is not empty and describedById != id ~ '_help') -%}
   {%- if errors|length > 0 -%}
     {%- set describedBy = describedBy|merge([id ~ '_error']) -%}
+  {%- endif -%}
+  {%- if help is not empty -%}
+    {%- set describedBy = describedBy|merge([id ~ '_help']) -%}
   {%- endif -%}
   {{- describedBy|join(' ') -}}
 {%- endblock described_by -%}
@@ -101,15 +102,15 @@
   {{- shownId -}}
 {%- endblock translatable_shown_id -%}
 
-{# A field's row: its label above it, then its help and its errors (<twig:ui:FormRow>). A switch carries its own label,
- # beside it #}
+{# A field's row: its label above it, then its errors, right under it, and its help (<twig:ui:FormRow>). A switch
+ # carries its own label, beside it #}
 {%- block form_row -%}
   {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
   {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
   <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" {{ ...rowAttr }}>
     {{- form_widget(form) -}}
-    {{- form_help(form) -}}
     {{- form_errors(form) -}}
+    {{- form_help(form) -}}
   </twig:ui:FormRow>
 {%- endblock form_row -%}
 
@@ -244,7 +245,7 @@
 {%- block translatable_widget -%}
   {%- set shownId = block('translatable_shown_id')|trim -%}
   {%- set labelledBy = shownId ~ '_label ' ~ id ~ '_locale' -%}
-  {%- set describedBy = ((help is not empty ? [id ~ '_help'] : [])|merge(errors|length > 0 ? [id ~ '_error'] : []))|join(' ') -%}
+  {%- set describedBy = ((errors|length > 0 ? [id ~ '_error'] : [])|merge(help is not empty ? [id ~ '_help'] : []))|join(' ') -%}
   {%- set anyLocaleInvalid = form|filter(localeField => not localeField.vars.valid)|length > 0 -%}
   {%- set shownIso = default_locale.iso_code -%}
   <div class="input-group ps-translatable" data-ps-ref="translatable">
