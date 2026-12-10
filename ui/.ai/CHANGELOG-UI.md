@@ -1448,6 +1448,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - `<twig:ui:Grid>`: with no filter applied, the filter row's icon is centred on the first line of fields, as Clear filters is (it sat at the top of the cell since the label went to `vertical-align: top`).
 - Kit form theme: a text field the server requires (a `NotBlank`) is checked empty on submit, with the server's words: `RequiredMessageExtension` gives the view its translated `NotBlank` message (`required_message`), `text_widget` adds the client error slot only then (not in a TranslatableType). The generic client message is now "This field cannot be empty." (was "This field is required."), the one 48 core forms already send.
 - Kit form rows: a field's errors come right under it, then its help (was help then errors), and `aria-describedby` reads them in that order, as the client check already did; the address format builder's editors too.
+- `grid-filters.ts`: Enter on a grid's box (a row's selection, a status switch) does nothing; it sent the form's first submit button, the first bulk action (Countries: Enable selection, which enabled the checked rows). Enter in a filter field sends Filter also when Filter is over the table, not in the filter row (it sent the bulk action too).
 - `<twig:ui:PageHead>`: 1rem above the title on a phone (`$ps-page-head-padding-block-start-xs`), 1.5rem from `sm` up, as the content area's sides.
 
 **Strings**

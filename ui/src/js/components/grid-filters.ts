@@ -12,16 +12,25 @@ import { showToast } from './toast';
 // button stays busy meanwhile; if the reset fails, it is back as it was, keeps the focus, and a danger toast says so
 // (data-ps-data-error).
 export default function initGridFilters(): void {
-  // Enter in a filter field sends Filter. The browser would send the form's first submit button: a bulk action or a
-  // quick filter's choice, both before the filter row in the page
+  // Enter in a grid's form: the browser would send its first submit button, a bulk action (Enable selection) or a quick
+  // filter's choice. In a filter field it sends Filter, wherever Filter is (in the filter row or over the table); on a
+  // box (a row's selection, a status switch) it does nothing, as on any checkbox
   document.addEventListener('keydown', (event) => {
     const field =
       event.target instanceof HTMLInputElement && event.key === 'Enter' && !event.isComposing ? event.target : null;
-    const filter = field?.closest(selectors.gridFilterRow)?.querySelector<HTMLElement>(selectors.gridApplyFilters);
+    const form = field?.form;
+    const filter = form
+      ? Array.from(form.elements).find((element): element is HTMLButtonElement =>
+          element.matches(selectors.gridApplyFilters)
+        )
+      : undefined;
 
-    if (filter && field?.form) {
-      event.preventDefault();
-      field.form.requestSubmit(filter);
+    if (!field || !form || !filter) {
+      return;
+    }
+    event.preventDefault();
+    if (field.closest(selectors.gridFilterRow) && !['checkbox', 'radio'].includes(field.type)) {
+      form.requestSubmit(filter);
     }
   });
   // Refresh list goes to the list's own URL on its results summary: the browser would only scroll there
