@@ -1431,6 +1431,20 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - `<twig:ui:PageHead help>`: Help is now a `<button>` (`data-bs-toggle="offcanvas"`, `data-bs-target="#ps-help-panel"`, `aria-controls`), no longer a link with `target="_blank"`; its tooltip moves to its box (`.ps-page-head__extra[data-ps-action="tooltip"]`). In "More actions", Help is a button item too. The panel (`#ps-help-panel`) is rendered after the `<header>`.
 - New strings: "Open in a new tab" (Admin.Actions), "Documentation" (Admin.Global, the frame's title).
 
+
 ## Grid: Clear filters at the top of the filter row — 2026-12-10
 
 - `.ps-grid__filter-label` (Clear filters at the start of the filter row) sits at the top of its cell like the fields, no longer in the middle of a row made two lines tall by a range filter (a min/max or date range).
+
+## Locations: final review fixes — 2026-12-10
+
+- Address format builder: a click or tap on a line's handle chooses the line, as Enter and Space did (a pointer click did nothing: VoiceOver, TalkBack, voice control); a drag still moves it. With the raw template, pressing a field of the tray keeps the focus in the text, so the click inserts it at the caret (it was lost on the redraw at blur). Reset is in both modes: a second Reset menu under the raw template, at the end of its row (`.ps-address-format-builder__add-row` in `__raw`, which takes the same grid and gap as `__visual-body`). Stacked, the tray's search takes its own row under the title (it moved as the title changed); side by side as before.
+- `load-focus.ts`: a page with both a flash message and a grid fragment (a refused filter, `#state_grid_results`) drops the fragment and keeps the message in view, so the browser no longer scrolls to the grid away from the error (DECISIONS #31).
+- `.ps-alert`: `overflow-wrap: anywhere` (was `break-word`), so a long word no longer widens a grid or a flex row holding the alert (the flash messages at 375px).
+- `<twig:ui:Grid>`: "No results match these filters" and "This page is empty" are the size of the empty state (no `ps-empty-state--sm`), each with a sentence saying what to do, and their button filled (Clear filters, Go to the last page; were `outline-secondary`).
+- `grid-position.ts`: back to a list through the browser history while a move was being sent, the page reloads (it stayed locked, Move up and Move down doing nothing).
+- HelpPanel: Escape from inside the documentation frame is documented as a limit (DECISIONS #60).
+- Tests: the Zones and States empty states, with and without the create right, beside Countries'.
+
+**Strings**
+- Admin.Global (new): "Try other filters, or clear them to see the whole list.", "The list has fewer results than when this page was opened.".

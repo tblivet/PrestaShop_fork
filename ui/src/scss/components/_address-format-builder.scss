@@ -62,11 +62,13 @@ $component-name: ps-address-format-builder;
     border-color: var(--#{$prefix}form-invalid-border-color);
   }
 
-  &__visual-body &__help {
+  &__visual-body &__help,
+  &__raw &__help {
     margin: 0;
   }
 
-  &__visual-body {
+  &__visual-body,
+  &__raw {
     display: grid;
     gap: map-get($spacers, 2);
   }
@@ -352,10 +354,6 @@ $component-name: ps-address-format-builder;
     list-style: none;
   }
 
-  &__raw {
-    display: grid;
-  }
-
   // About as tall as the visual editor's lines, so switching does not jump
   &__template {
     min-block-size: $ps-address-format-builder-raw-min-height;
@@ -444,10 +442,9 @@ $component-name: ps-address-format-builder;
   }
 
   // The search, Bootstrap's small input group with the icon in its text addon, at the end of the tray's head row
+  // Stacked: a row of its own under the title, so it does not move as the title changes (mode, line chosen)
   &__search {
-    flex: 1 1 $ps-address-format-builder-search-basis;
-    max-inline-size: $ps-address-format-builder-search-max-width;
-    margin-inline-start: auto;
+    flex: 1 1 100%;
   }
 
   // The folder tabs and their panel, joined: the chosen tab's white bottom edge covers the tabs' line over the panel
@@ -585,6 +582,12 @@ $component-name: ps-address-format-builder;
   // Wide enough: the preview beside the toolbar and the lines, at an address card's width, its title level with the
   // mode tabs; the tray under both
   @container #{$component-name} (min-width: #{$ps-address-format-builder-wide-min-width}) {
+    &__search {
+      flex-basis: $ps-address-format-builder-search-basis;
+      max-inline-size: $ps-address-format-builder-search-max-width;
+      margin-inline-start: auto;
+    }
+
     &__body {
       grid-template-areas:
         "toolbar preview"

@@ -1,0 +1,32 @@
+{
+  "page": "state-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/1/edit",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "states": {
+    "total": 16,
+    "captured": 11,
+    "emulated": 4,
+    "missing": [
+      "permission-denied"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "Multistore header renders unstyled above the kit page head",
+      "where": "states/new and states/1/edit with multistore on, 1280 / 768 / 375; src/PrestaShopBundle/Resources/views/Admin/Component/Layout/Ui/toolbar.html.twig:10"
+    }
+  ],
+  "outOfScope": [
+    "Saving with ISO code empty gives an HTTP 500 on /new and edit: UniqueStateIsoCodeValidator.php:30 passes null to CountryStateByIsoCodeProvider::getStateIdByIsoCode(); skip null and empty values so NotBlank shows the field error. Also give iso_code's NotBlank the same message as Name.",
+    "UniqueStateIsoCode is built with the stored country, not the submitted one (StateType.php:64-70), so it never fires on /new and checks the wrong country when Country changes on edit.",
+    "On /new the default country (France) has no states, so Country silently falls back to Argentina and Zone to Africa; after a rejected Zone the select also shows its first option. A 'Choose a country' placeholder and keeping the submitted value would avoid wrong saves."
+  ]
+}

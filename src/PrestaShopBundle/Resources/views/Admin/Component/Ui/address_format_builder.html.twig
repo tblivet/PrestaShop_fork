@@ -90,7 +90,7 @@
 }) }}>
   <input type="hidden" id="{{ id }}" name="{{ name }}" value="{{ value }}" data-ps-ref="address-format-input">
 
-  {#- Result first, toolbox second: the mode tabs and Reset over the lines, the preview beside them, then the tray of
+  {#- Result first, toolbox second: the mode tabs over the editor (Reset under it, in both modes), the preview beside them, then the tray of
       fields to add across the width (one column when narrow, in that order) -#}
   <div class="ps-address-format-builder__body">
     <div class="ps-address-format-builder__toolbar">
@@ -148,6 +148,11 @@
           <label class="visually-hidden" for="{{ id }}_raw_template">{{ 'Raw template'|trans({}, 'Admin.International.Feature') }}</label>
 
           <textarea class="form-control ps-address-format-builder__template" id="{{ id }}_raw_template" rows="9" spellcheck="false" aria-describedby="{{ describedBy }}"{% if errorId %} aria-invalid="true"{% endif %} data-ps-ref="address-format-raw">{{ value }}</textarea>
+
+          {#- Reset in both modes, at the end of the row under the editor -#}
+          <twig:ui:Layout:Cluster justify="end" :wrap="false" class="ps-address-format-builder__add-row">
+            <twig:ui:Dropdown :label="'Reset'|trans({}, 'Admin.Actions')" variant="outline-secondary" size="sm" align="end" :items="resetItems" class="ps-address-format-builder__reset"/>
+          </twig:ui:Layout:Cluster>
 
           <p class="form-text ps-address-format-builder__help" id="{{ id }}_raw_help">{{ 'Edit the raw template directly. Each line maps to one address line; spaces join placeholders.'|trans({}, 'Admin.International.Feature') }}</p>
         </twig:ui:NavPane>

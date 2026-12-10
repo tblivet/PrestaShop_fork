@@ -193,7 +193,10 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render(['filter_data' => ['reference' => 'ZZZ'], 'records' => [], 'records_total' => 0, 'pagination' => ['offset' => 0, 'limit' => 50]]);
 
-        $this->assertStringContainsString('<div class="ps-empty-state ps-empty-state--sm ps-grid__no-match">', $html);
+        // As large as the empty state, with what to do and Clear filters filled
+        $this->assertStringContainsString('<div class="ps-empty-state ps-grid__no-match">', $html);
+        $this->assertStringContainsString('Try other filters, or clear them to see the whole list.', $html);
+        $this->assertMatchesRegularExpression('#<button class="btn btn-primary ps-button"[^>]*data-ps-action="grid-reset-filters"#', $html);
         $this->assertStringContainsString('0<span class="visually-hidden"> results</span>', $html);
         $this->assertStringNotContainsString('ps-grid__sort', $html);
         $this->assertStringContainsString('data-ps-action="grid-reset-filters" data-ps-data-url="/common/reset_search/order" data-ps-data-redirect="/sell/orders" data-ps-data-fragment="order_grid_results" data-ps-data-error="The filters could not be cleared. Try again."', $html);
@@ -216,17 +219,40 @@ class GridComponentTest extends KernelTestCase
         $html = $this->render(['records' => [], 'records_total' => 241, 'pagination' => ['offset' => 1000, 'limit' => 50]]);
 
         $this->assertStringContainsString('This page is empty', $html);
+        $this->assertStringContainsString('The list has fewer results than when this page was opened.', $html);
         $this->assertStringContainsString('href="?order%5Boffset%5D=200&amp;order%5Blimit%5D=50#order_grid_results"', $html);
         $this->assertStringNotContainsString('ps-grid__pager', $html);
         $this->assertStringNotContainsString('This page is empty', $this->render(boot: false));
     }
 
-    public function testCountriesHaveTheirOwnEmptyState(): void
+    /**
+     * @dataProvider locationsWithTheirOwnEmptyState
+     */
+    public function testLocationsHaveTheirOwnEmptyState(string $id, string $title, string $createPath): void
     {
-        $html = $this->render(['id' => 'country', 'is_empty_state' => true, 'records' => [], 'records_total' => 0, 'pagination' => ['offset' => 0, 'limit' => 50]]);
+        $nothingYet = ['id' => $id, 'is_empty_state' => true, 'records' => [], 'records_total' => 0, 'pagination' => ['offset' => 0, 'limit' => 50]];
+        $html = $this->render($nothingYet);
 
-        $this->assertStringContainsString('No countries yet', $html);
-        $this->assertMatchesRegularExpression('#<a class="btn btn-primary ps-button" href="[^"]*/improve/international/countries/new[^"]*"#', $html);
+        $this->assertStringContainsString($title, $html);
+        $this->assertMatchesRegularExpression('#<a class="btn btn-primary ps-button" href="[^"]*' . preg_quote($createPath, '#') . '[^"]*"#', $html);
+
+        // An employee who may not create one sees no button
+        self::ensureKernelShutdown();
+        self::bootKernel();
+        $refuseAll = $this->createMock(AuthorizationCheckerInterface::class);
+        $refuseAll->method('isGranted')->willReturn(false);
+        static::getContainer()->set('security.authorization_checker', $refuseAll);
+        $html = $this->render($nothingYet, boot: false);
+
+        $this->assertStringContainsString($title, $html);
+        $this->assertStringNotContainsString($createPath, $html);
+    }
+
+    public static function locationsWithTheirOwnEmptyState(): iterable
+    {
+        yield 'countries' => ['country', 'No countries yet', '/improve/international/countries/new'];
+        yield 'states' => ['state', 'No states yet', '/improve/international/states/new'];
+        yield 'zones' => ['zone', 'No zones yet', '/improve/international/zones/new'];
     }
 
     public function testAPagesEmptyBlockReplacesTheGridsOwnAndTheDefault(): void

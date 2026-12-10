@@ -548,18 +548,20 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
 
     if (state === 'list' && Math.floor(offset / limit) + 1 > pageCount) {
       noMatch = emptyState({
-        title: 'This page is empty', icon: 'last_page', size: 'sm', headingLevel: subLevel, class: 'ps-grid__no-match',
-        actions: [emptyStateButton({ label: 'Go to the last page', variant: 'outline-secondary', href: url(fixture, { offset: (Math.max(pageCount, 1) - 1) * limit, limit }) })],
+        title: 'This page is empty', icon: 'last_page', headingLevel: subLevel, class: 'ps-grid__no-match',
+        message: 'The list has fewer results than when this page was opened.',
+        actions: [emptyStateButton({ label: 'Go to the last page', href: url(fixture, { offset: (Math.max(pageCount, 1) - 1) * limit, limit }) })],
       }, { last_page: lastPage }).html;
     }
 
     if (state === 'no-match') {
       const actions = showReset ? [{ html: button({
-        label: 'Clear filters', variant: 'outline-secondary', icon: closeIcon, attributes: reset,
+        label: 'Clear filters', variant: 'primary', icon: closeIcon, attributes: reset,
       }), twig: '' }] : [];
 
       noMatch = emptyState({
-        title: 'No results match these filters', icon: 'search_off', size: 'sm', headingLevel: subLevel, actions, class: 'ps-grid__no-match',
+        title: 'No results match these filters', icon: 'search_off', headingLevel: subLevel, actions, class: 'ps-grid__no-match',
+        message: 'Try other filters, or clear them to see the whole list.',
       }, { search_off: searchOff }).html;
     } else {
       const previewColumn = fixture.columns.find((column) => column.options.preview)?.id;
