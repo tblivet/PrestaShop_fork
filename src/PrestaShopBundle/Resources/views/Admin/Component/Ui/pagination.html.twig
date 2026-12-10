@@ -27,7 +27,7 @@
                 %current% is -#}
             {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': last}, 'Admin.Global')|split('%field%', 2) -%}
             <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" pattern="[0-9]*" name="page" value="{{ current }}" autocomplete="off">{{ around[1] ?? '' }}</label>
-            <twig:ui:Button type="submit" variant="outline-secondary" size="sm">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            <twig:ui:Button type="submit" variant="secondary" size="sm">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
           </form>
         {%- else -%}
           <span class="ps-pagination__position" aria-current="page">{{ 'Page %current% of %total%'|trans({'%current%': current, '%total%': last}, 'Admin.Global') }}</span>

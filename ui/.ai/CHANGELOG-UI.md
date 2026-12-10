@@ -1449,7 +1449,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - Kit form theme: a text field the server requires (a `NotBlank`) is checked empty on submit, with the server's words: `RequiredMessageExtension` gives the view its translated `NotBlank` message (`required_message`), `text_widget` adds the client error slot only then (not in a TranslatableType). The generic client message is now "This field cannot be empty." (was "This field is required."), the one 48 core forms already send.
 - Kit form rows: a field's errors come right under it, then its help (was help then errors), and `aria-describedby` reads them in that order, as the client check already did; the address format builder's editors too.
 - `grid-filters.ts`: Enter on a grid's box (a row's selection, a status switch) does nothing; it sent the form's first submit button, the first bulk action (Countries: Enable selection, which enabled the checked rows). Enter in a filter field sends Filter also when Filter is over the table, not in the filter row (it sent the bulk action too).
-- `<twig:ui:Pagination>`: the arrow that leads nowhere is greyed out more clearly (`$pagination-disabled-color` `$gray-400`, was `$gray-600`; border `$gray-200`, was `$gray-300`), no `not-allowed` cursor.
+- `<twig:ui:Pagination>`: the arrow that leads nowhere is greyed out more clearly (`$pagination-disabled-color` `$gray-400`, was `$gray-600`; border `$gray-200`, was `$gray-300`), no `not-allowed` cursor. Its Go button is `secondary` (was `outline-secondary`).
 - `<twig:ui:PageHead>`: 1rem above the title on a phone (`$ps-page-head-padding-block-start-xs`), 1.5rem from `sm` up, as the content area's sides.
 
 **Strings**
