@@ -26,7 +26,8 @@ export default function initGridFilters(): void {
   });
   // Refresh list goes to the list's own URL on its results summary: the browser would only scroll there
   document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(selectors.gridRefresh) : null;
+    const link =
+      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(selectors.gridRefresh) : null;
 
     if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
       event.preventDefault();

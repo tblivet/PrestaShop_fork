@@ -32,7 +32,8 @@ const templateOf = (stack: Element, type: ToastType): HTMLTemplateElement | unde
 
 const handFocusOn = (toast: HTMLElement, stack: Element): void => {
   const next = [...stack.querySelectorAll<HTMLElement>(selectors.toastClose)].find((close) => !toast.contains(close));
-  const target = next ?? (focusBefore?.isConnected ? focusBefore : document.querySelector<HTMLElement>(selectors.mainContent));
+  const target =
+    next ?? (focusBefore?.isConnected ? focusBefore : document.querySelector<HTMLElement>(selectors.mainContent));
 
   target?.focus();
 };
@@ -44,12 +45,12 @@ export const showToast = ({ type = 'success', message }: ToastMessage): void => 
   // The same message shown already (switches flipped in a row): it stays the one toast, its time to hide starts again
   const same = stack
     ? [...stack.children].find(
-      (shown): shown is HTMLElement =>
-        shown instanceof HTMLElement &&
-        !shown.matches(selectors.toastTemplate) &&
-        shown.dataset.psDataType === type &&
-        shown.querySelector(selectors.toastMessage)?.textContent === message
-    )
+        (shown): shown is HTMLElement =>
+          shown instanceof HTMLElement &&
+          !shown.matches(selectors.toastTemplate) &&
+          shown.dataset.psDataType === type &&
+          shown.querySelector(selectors.toastMessage)?.textContent === message
+      )
     : undefined;
 
   if (same && Toast) {
