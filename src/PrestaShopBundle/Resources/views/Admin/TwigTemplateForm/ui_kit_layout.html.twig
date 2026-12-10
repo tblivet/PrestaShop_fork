@@ -18,14 +18,14 @@
 {%- endblock form_start -%}
 
 {# The empty message slot of a field's client check, linked by aria-describedby (id_client_error). Words from the field's
- # data-required-message and data-invalid-message attributes, the same as its server constraints, or generic ones #}
+ # data-required-message and data-invalid-message attributes, else its NotBlank message (required_message), or generic ones #}
 {%- block client_error_slot -%}
   <div
     class="invalid-feedback"
     id="{{ id }}_client_error"
     role="status"
     data-ps-target="client-error"
-    data-ps-data-required="{{ attr['data-required-message'] ?? 'This field is required.'|trans({}, 'Admin.Notifications.Error') }}"
+    data-ps-data-required="{{ attr['data-required-message'] ?? required_message ?? 'This field cannot be empty.'|trans({}, 'Admin.Notifications.Error') }}"
     data-ps-data-invalid="{{ attr['data-invalid-message'] ?? 'Invalid email address.'|trans({}, 'Admin.Notifications.Error') }}"
   ></div>
 {%- endblock client_error_slot -%}
@@ -213,6 +213,12 @@
 {# A text field named by its label, not by the "{id} input" aria-label the back office's global theme adds (it would
  # replace the label for screen readers); its suggestions (data_list) in a datalist #}
 {%- block text_widget -%}
+  {#- Checked empty on submit only where the server checks it (a NotBlank), with its words (RequiredMessageExtension).
+      Not a language of a TranslatableType: the message would go inside its input group -#}
+  {%- set clientCheck = required and required_message is not null and 'translatable' not in (form.parent.vars.block_prefixes ?? []) -%}
+  {%- if clientCheck -%}
+    {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_client_error')|trim}) -%}
+  {%- endif -%}
   {%- set suggestions = data_list ?? null -%}
   {%- if suggestions is not null -%}
     {%- set attr = attr|merge({list: id ~ '_datalist'}) -%}
@@ -222,6 +228,9 @@
     <datalist id="{{ id }}_datalist">
       {%- for suggestion in suggestions -%}<option value="{{ suggestion }}"></option>{%- endfor -%}
     </datalist>
+  {%- endif -%}
+  {%- if clientCheck -%}
+    {{- block('client_error_slot') -}}
   {%- endif -%}
 {%- endblock text_widget -%}
 

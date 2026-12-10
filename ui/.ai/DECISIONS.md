@@ -149,6 +149,7 @@ Why: a ring that matches its button, as Bootstrap does; the gap keeps it apart f
 ## 30. Kit forms report their own errors, never the browser's bubbles — 2026-11-05
 
 Every kit form has `novalidate` (the kit form theme's `form_start`). The kit checks what the browser would on submit (`ui/src/js/components/form-validation.js`: empty required field, malformed email; more as field types join the form theme), and writes a translated message into the field's client error slot, linked by `aria-describedby`, with `aria-invalid` on the field and focus on the first one to fix. The words come from the field's `data-required-message` and `data-invalid-message`; the server checks the same rules with the same words (`NotBlank`, `Email` messages).
+A text field is checked only when the server requires it (a `NotBlank` on the field), with that constraint's message, translated as the validator does (`RequiredMessageExtension`, `required_message`): one source for the words, and no client check the server would not make (Symfony fields are `required` by default, even when an empty value is accepted). Updated 2026-12-10.
 Why: the browser bubble is in the browser's language, not the page's, disappears on its own, cannot be read again, is cut off on phones, and looks unlike every other error of the kit. Left aside: keeping native validation and styling `:invalid` (still the browser's words and timing).
 
 ## 31. After a redirect, focus goes to the flash message — 2026-11-05
