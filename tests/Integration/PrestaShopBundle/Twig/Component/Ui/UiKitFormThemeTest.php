@@ -18,6 +18,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * The kit form theme (ui_kit_layout.html.twig): a form's rows are <twig:ui:FormRow>s, a SwitchType one Bootstrap switch
@@ -60,6 +61,21 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertStringContainsString('<div class="ps-form-row"><label class="form-label ps-form-row__label" for="options_name" id="options_name_label">Shop name <span class="ps-form-row__required" aria-hidden="true">Required</span></label><div class="ps-form-row__control"><input type="text"', $html);
         $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" class="form-control is-invalid" aria-invalid="true" aria-describedby="options_name_help options_name_error" />#', $html);
         $this->assertStringContainsString('<div id="options_name_help" class="form-text ps-form-row__help">Shown in emails.</div><div id="options_name_error" class="invalid-feedback ps-form-row__error"><span class="ps-form-row__message">This field is required.</span></div>', $html);
+    }
+
+    public function testATextFieldTheServerRequiresIsCheckedEmptyWithTheServerWords(): void
+    {
+        $html = $this->render($this->form(['name' => ''], [], [], [new NotBlank(['message' => 'This field cannot be empty.'])]));
+
+        $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" aria-describedby="options_name_client_error options_name_help" class="form-control" />#', $html);
+        $this->assertMatchesRegularExpression('#<div\s+class="invalid-feedback"\s+id="options_name_client_error"\s+role="status"\s+data-ps-target="client-error"\s+data-ps-data-required="This field cannot be empty."#', $html);
+    }
+
+    public function testATextFieldTheServerDoesNotRequireIsNotChecked(): void
+    {
+        $html = $this->render($this->form(['name' => '']));
+
+        $this->assertStringNotContainsString('options_name_client_error', $html);
     }
 
     public function testALabelIsEscapedOnce(): void
@@ -137,8 +153,9 @@ class UiKitFormThemeTest extends KernelTestCase
      * @param array<string, mixed> $data restrict: a switch, name: a required text field, country: a translatable one
      * @param array<string, mixed> $switchOptions
      * @param array<string, mixed> $translatableOptions
+     * @param list<\Symfony\Component\Validator\Constraint> $nameConstraints the name field's
      */
-    private function form(array $data, array $switchOptions = [], array $translatableOptions = []): FormInterface
+    private function form(array $data, array $switchOptions = [], array $translatableOptions = [], array $nameConstraints = []): FormInterface
     {
         self::bootKernel();
         $request = new Request();
@@ -152,7 +169,7 @@ class UiKitFormThemeTest extends KernelTestCase
             $builder->add('country', TranslatableType::class, $translatableOptions + ['label' => 'Country', 'type' => TextType::class]);
         }
         if (array_key_exists('name', $data)) {
-            $builder->add('name', TextType::class, ['label' => 'Shop name', 'help' => 'Shown in emails.']);
+            $builder->add('name', TextType::class, ['label' => 'Shop name', 'help' => 'Shown in emails.', 'constraints' => $nameConstraints]);
         }
 
         return $builder->getForm();
