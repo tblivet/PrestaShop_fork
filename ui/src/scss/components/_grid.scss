@@ -262,8 +262,11 @@ $component-name: ps-grid;
     color: var(--#{$prefix}secondary-color);
     vertical-align: top;
 
+    // No filter applied, the bare icon: centred on the first line of fields (form-control-sm), as Clear filters is
     > .ps-icon {
       --ps-icon-size: #{$ps-grid-control-size};
+      display: block;
+      margin-block: calc((#{$input-font-size-sm * $input-line-height + $input-padding-y-sm * 2} + 2 * #{$input-border-width} - #{$ps-grid-control-size}) / 2);
     }
   }
 

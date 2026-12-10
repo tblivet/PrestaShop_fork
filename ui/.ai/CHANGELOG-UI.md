@@ -1445,6 +1445,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - `grid-position.ts`: back to a list through the browser history while a move was being sent, the page reloads (it stayed locked, Move up and Move down doing nothing).
 - HelpPanel: Escape from inside the documentation frame is documented as a limit (DECISIONS #60).
 - Tests: the Zones and States empty states, with and without the create right, beside Countries'.
+- `<twig:ui:Grid>`: with no filter applied, the filter row's icon is centred on the first line of fields, as Clear filters is (it sat at the top of the cell since the label went to `vertical-align: top`).
 - `<twig:ui:PageHead>`: 1rem above the title on a phone (`$ps-page-head-padding-block-start-xs`), 1.5rem from `sm` up, as the content area's sides.
 
 **Strings**
