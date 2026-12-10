@@ -625,6 +625,7 @@ class GridComponentTest extends KernelTestCase
         yield 'customers' => ['customer', 'No customer information available yet.', 'Add new customer'];
         yield 'discounts' => ['discount', 'No discount yet, create your first discount.', 'data-bs-target="#createDiscountModal"'];
         yield 'products' => ['product', 'Manage your products', 'Create new product'];
+        yield 'suppliers' => ['supplier', 'Keep in touch with your suppliers', 'Add new supplier'];
     }
 
     public function testAnEmployeeWhoMayOnlyReadSeesNoAction(): void
