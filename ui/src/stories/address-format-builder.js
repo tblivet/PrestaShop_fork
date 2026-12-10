@@ -105,7 +105,7 @@ export default function addressFormatBuilder({
   const errorId = errors.length > 0 ? `${id}_error` : null;
   const raw = mode === 'raw';
   const shown = PICKER_OBJECTS.filter((object) => object in objects);
-  const describedBy = `${id}_raw_help${errorId ? ` ${errorId}` : ''}`;
+  const describedBy = `${errorId ? `${errorId} ` : ''}${id}_raw_help`;
   const extraClass = `${errorId ? ' ps-address-format-builder--invalid' : ''}${attributes.class ? ` ${attributes.class}` : ''}`;
   const extra = Object.entries(attributes).filter(([attribute]) => attribute !== 'class').map(([attribute, text]) => ` ${attribute}="${escape(text)}"`).join('');
   // As json_encode(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) in Twig; sample data always an object
@@ -197,7 +197,7 @@ export default function addressFormatBuilder({
     <div class="ps-address-format-builder__toolbar">
       ${modes}
     </div>
-    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="${id}_lines_title" aria-describedby="${id}_lines_help${errorId ? ` ${errorId}` : ''}">
+    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="${id}_lines_title" aria-describedby="${errorId ? `${errorId} ` : ''}${id}_lines_help">
       <p class="visually-hidden" id="${id}_lines_title">Lines</p>
       ${errorBlock}
       <div class="tab-content ps-address-format-builder__editor">

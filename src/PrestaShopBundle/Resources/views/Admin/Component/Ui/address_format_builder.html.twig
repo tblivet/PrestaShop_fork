@@ -9,7 +9,7 @@
 
 {#- The field's errors, over the editor: both editors are described by them and marked invalid -#}
 {%- set errorId = errors is not empty ? id ~ '_error' : null -%}
-{%- set describedBy = (id ~ '_raw_help' ~ (errorId ? ' ' ~ errorId))|trim -%}
+{%- set describedBy = ((errorId ? errorId ~ ' ') ~ id ~ '_raw_help')|trim -%}
 {%- set raw = mode == 'raw' -%}
 
 {#- The footer's sentence around its [link]…[/link] part, which <twig:ui:Link external> renders -#}
@@ -98,7 +98,7 @@
     </div>
 
     {#- The lines, named for screen readers; how they move is said once for the group, under Add line -#}
-    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="{{ id }}_lines_title" aria-describedby="{{ (id ~ '_lines_help' ~ (errorId ? ' ' ~ errorId))|trim }}">
+    <div class="ps-address-format-builder__lines-block" role="group" aria-labelledby="{{ id }}_lines_title" aria-describedby="{{ ((errorId ? errorId ~ ' ') ~ id ~ '_lines_help')|trim }}">
       <p class="visually-hidden" id="{{ id }}_lines_title">{{ 'Lines'|trans({}, 'Admin.International.Feature') }}</p>
 
       {#- As the form theme's field errors (ui_kit_layout.html.twig, form_errors), first in the editor's column -#}
