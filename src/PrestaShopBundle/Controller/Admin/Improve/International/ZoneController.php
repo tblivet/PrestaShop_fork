@@ -109,7 +109,7 @@ class ZoneController extends PrestaShopAdminController
             $handleResult = $zoneFormHandler->handle($zoneForm);
 
             if (null !== $handleResult->getIdentifiableObjectId()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_zones_index');
             }
@@ -152,7 +152,7 @@ class ZoneController extends PrestaShopAdminController
             $result = $formHandler->handleFor($zoneId, $zoneForm);
 
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_zones_index');
             }
@@ -192,7 +192,7 @@ class ZoneController extends PrestaShopAdminController
     {
         try {
             $this->dispatchCommand(new DeleteZoneCommand($zoneId));
-            $this->addFlash('success', $this->trans('Successful deletion', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful deletion.', [], 'Admin.Notifications.Success'));
         } catch (ZoneException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
 
@@ -298,9 +298,9 @@ class ZoneController extends PrestaShopAdminController
     {
         return [
             CannotEditZoneException::class => $this->trans(
-                'An error occurred while editing the zone.',
+                'An error occurred while attempting to save.',
                 [],
-                'Admin.International.Notification'
+                'Admin.Notifications.Error'
             ),
             MissingZoneRequiredFieldsException::class => $this->trans(
                 'The %s field is required.',
