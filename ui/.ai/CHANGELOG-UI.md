@@ -1436,6 +1436,10 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 
 - `.ps-grid__filter-label` (Clear filters at the start of the filter row) sits at the top of its cell like the fields, no longer in the middle of a row made two lines tall by a range filter (a min/max or date range).
 
+## Page layout: bare content — 2026-12-11
+
+- New: `layoutBare` (true) for a page that lays itself out (a module's app): the page head as on every page, then the page's content edge to edge, with no padding around it and no gap between its blocks (`.ps-layout__container--bare`; the content area's padding goes, the page head keeps its sides). It wins over `layoutFluid`. Storybook: Playground/Layout/Page, Bare. Example: the Wall of Fame (ps_distributionapiclient) passes `'layoutBare' => true` from its controller, a change for the module's own repository.
+
 ## Locations: final review fixes — 2026-12-10
 
 - Address format builder: a click or tap on a line's handle chooses the line, as Enter and Space did (a pointer click did nothing: VoiceOver, TalkBack, voice control); a drag still moves it. With the raw template, pressing a field of the tray keeps the focus in the text, so the click inserts it at the caret (it was lost on the redraw at blur). Reset is in both modes: a second Reset menu under the raw template, at the end of its row (`.ps-address-format-builder__add-row` in a new `__raw-body` inside the `__raw` pane, which takes the same grid and gap as `__visual-body`: on the pane itself, Bootstrap's `.tab-content > .active { display: block }` won and Reset touched the text). Stacked, the tray's search takes its own row under the title (it moved as the title changed); side by side as before.

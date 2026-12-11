@@ -127,8 +127,9 @@
   {% endif %}
 {% endblock %}
 {% if ui_kit %}
-  {# Centred, or the full width: a page with a grid takes it unless it sets layoutFluid (_layout.scss) #}
-  {% set containerModifier = layoutFluid is defined ? (layoutFluid ? ' ps-layout__container--fluid' : ' ps-layout__container--contained') : '' %}
+  {# Centred, or the full width: a page with a grid takes it unless it sets layoutFluid; or bare (layoutBare): the page
+     head, then the page's own content with no room around it (_layout.scss) #}
+  {% set containerModifier = layoutBare|default(false) ? ' ps-layout__container--bare' : (layoutFluid is defined ? (layoutFluid ? ' ps-layout__container--fluid' : ' ps-layout__container--contained') : '') %}
   <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content"><div class="ps-layout__container{{ containerModifier }}">
 {% endif %}
 
