@@ -4,7 +4,7 @@
  */
 // The page shell every back office page shares: header, side menu and the content area, the page head
 // (<twig:ui:PageHead>) on top, across the whole area. Under it, a page with a grid takes the full width, the others are
-// centred (layoutFluid overrides it).
+// centred (layoutFluid overrides it). A page that lays itself out (a module's app) asks for it bare (layoutBare).
 import { playgroundMeta } from '../../playground.meta.js';
 import { boLayout } from '../bo-layout.js';
 import pageHead from '../../../stories/page-head';
@@ -50,6 +50,16 @@ export const Default = {
 
 export const FullWidth = {
   render: () => boLayout(placeholder, { head: dashboard, fluid: true }),
+};
+
+// layoutBare: the page head, then the page's own content edge to edge (no room around it, no gap between its blocks)
+const banner = '<div class="bg-dark text-white text-center p-5"><h2>Meet our community heroes</h2><p class="mb-0">A module page that lays itself out.</p></div>';
+
+export const Bare = {
+  render: () => boLayout(banner + '<div class="bg-body p-4"><p class="mb-0">The rest of the module page.</p></div>', {
+    head: pageHead({ title: 'Wall of Fame' }).html,
+    bare: true,
+  }),
 };
 
 // The page's introduction: it opens by itself until someone closes it (stored for the shop), then never again

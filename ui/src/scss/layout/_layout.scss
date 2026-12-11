@@ -100,10 +100,38 @@ $component-name: ps-layout;
         max-width: none;
       }
     }
+
+    // Bare (layoutBare): the page head, then the page's own content edge to edge, with no room around or between its
+    // blocks, for a page that lays itself out (a module's app). The page head keeps the content area's sides
+    &--bare {
+      gap: 0;
+
+      > :first-child:not(.ps-page-head) {
+        margin-block-start: 0;
+      }
+
+      .ps-page-head {
+        padding-inline: $ps-content-padding-inline-xs;
+      }
+
+      .#{$component-name}__page {
+        gap: 0;
+        max-width: none;
+      }
+    }
+  }
+
+  // The content area of a bare page leaves its sides and bottom to the page
+  &__content:has(> .#{$component-name}__container--bare) {
+    padding: 0;
   }
 
   @include media-breakpoint-up(sm) {
     &__content {
+      padding-inline: $ps-content-padding;
+    }
+
+    &__container--bare .ps-page-head {
       padding-inline: $ps-content-padding;
     }
   }
