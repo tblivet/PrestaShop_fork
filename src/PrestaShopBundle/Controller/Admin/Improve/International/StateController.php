@@ -163,7 +163,7 @@ class StateController extends PrestaShopAdminController
             $this->dispatchCommand(new DeleteStateCommand($stateId));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('Successful deletion.', [], 'Admin.Notifications.Success')
             );
         } catch (StateException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
@@ -205,7 +205,7 @@ class StateController extends PrestaShopAdminController
             $stateForm->handleRequest($request);
             $result = $formHandler->handleFor((int) $stateId, $stateForm);
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_states_index');
             }
@@ -246,7 +246,7 @@ class StateController extends PrestaShopAdminController
         try {
             $handlerResult = $formHandler->handle($stateForm);
             if ($handlerResult->isSubmitted() && $handlerResult->isValid()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_states_index');
             }
@@ -316,7 +316,7 @@ class StateController extends PrestaShopAdminController
             $this->dispatchCommand(new BulkDeleteStateCommand($stateIds));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('The selection has been successfully deleted.', [], 'Admin.Notifications.Success')
             );
         } catch (StateException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
@@ -400,7 +400,7 @@ class StateController extends PrestaShopAdminController
                 new BulkUpdateStateZoneCommand($data['state_ids'], (int) $data['new_zone_id'])
             );
 
-            $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
         } catch (StateException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
         } catch (Exception $e) {
@@ -460,7 +460,7 @@ class StateController extends PrestaShopAdminController
             ),
             StateConstraintException::class => [
                 StateConstraintException::INVALID_ID => $this->trans(
-                    'The object cannot be loaded (the identifier is missing or invalid)',
+                    'The object cannot be loaded (the identifier is missing or invalid).',
                     [],
                     'Admin.Notifications.Error'
                 ),
@@ -476,23 +476,23 @@ class StateController extends PrestaShopAdminController
                 'Admin.Notifications.Error'
             ),
             ZoneNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This zone does not exist.',
                 [],
                 'Admin.Notifications.Error'
             ),
             CountryNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This country does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             ZoneException::class => $this->trans(
-                'The object cannot be loaded (the identifier is missing or invalid)',
+                'The object cannot be loaded (the identifier is missing or invalid).',
                 [],
                 'Admin.Notifications.Error'
             ),
             CountryConstraintException::class => [
                 CountryConstraintException::INVALID_ID => $this->trans(
-                    'The object cannot be loaded (the identifier is missing or invalid)',
+                    'The object cannot be loaded (the identifier is missing or invalid).',
                     [],
                     'Admin.Notifications.Error'
                 ),
