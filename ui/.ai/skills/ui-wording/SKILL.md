@@ -23,6 +23,7 @@ Rewording is welcome on the rework (`ui/.ai/DECISIONS.md` #19): AI rewrites, the
 - **Consistent terms**: sign in (not log in), email address, back office, shop. When a term differs from the rest of the back office, list it in the plan rather than picking silently.
 - **Placeholders stay**: `%name%` parameters, `[1]…[/1]` markup, sprintf `%s` / `%d`. The translator has no plural forms: write one string per case ("every hour", "every %count% hours").
 - **Do not reveal** what a user should not learn (whether an account exists, why a login failed).
+- **Messages: one outcome, one string.** A flash, toast or notification (success or error) is a sentence that ends with a period. Two messages that report the same outcome use the same string on every page: "Successful update." after a form save and after an options save, not "Update successful" on one and "Successful update" on the other. A single item and a selection (bulk) may differ, but in parallel words on every page. Grep the catalogues (`translations/default/*.xlf`) for a variant that already exists and is translated before writing a new one.
 - **One string, one meaning**: do not reuse a key whose meaning differs; do not reword only to reuse an old key.
 
 ## Steps

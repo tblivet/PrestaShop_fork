@@ -197,7 +197,7 @@ const LENSES = [
   {
     key: 'ux',
     agentType: 'ui-ux-writer',
-    brief: 'UX and content, with extra attention to the rare states (throttles, expired links, config-gated warnings, required actions, success after a flow): is it obvious what to do, what went wrong and what to do next; error placement and timing; empty, loading and success feedback; destructive actions; field order and defaults; wording against the PrestaShop tone of voice (plain, active, the user\'s words, one verb per action, no blame).',
+    brief: 'UX and content, with extra attention to the rare states (throttles, expired links, config-gated warnings, required actions, success after a flow): is it obvious what to do, what went wrong and what to do next; error placement and timing; empty, loading and success feedback; destructive actions; field order and defaults; wording against the PrestaShop tone of voice (plain, active, the user\'s words, one verb per action, no blame); success and error messages (flashes, toasts, controller error mappings): each ends with a period, and one outcome gives one string on this page and its sibling pages, preferring a catalogue variant that is already translated.',
   },
   {
     key: 'a11y',

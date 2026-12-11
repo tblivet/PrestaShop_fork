@@ -12,6 +12,7 @@ Check:
 - plain, active words, the user's words not the code's, one verb per action, no blame in errors;
 - an error says what happened and what to do next; an empty state says what to do;
 - the same thing is named the same way everywhere (grep the translation catalogues and other templates for the term);
+- flashes, toasts and notifications: each ends with a period, and the same outcome gives the same string on every page and on sibling pages (list the controller's `addFlash`, `getErrorMessages()` and JSON messages; compare with the pages of the same section); propose the variant already in the catalogue;
 - announced text (`aria-label`, `visually-hidden`, live messages) is as clear as visible text and does not repeat it;
 - every string is translatable, in the right domain, with placeholders a translator can move;
 - long translations (German, French) still fit: point to the screenshot when they do not.
