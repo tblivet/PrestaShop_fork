@@ -44,7 +44,7 @@ $scenarios = [
     'long-names' => 'a customer and a product with maximum-length names, and a long shop name',
     'limited-employee' => 'an employee whose profile can only read Dashboard, Orders, Customers and Countries',
     'employee-language' => 'the first employee\'s back office language switched to --iso (default fr, must be installed)',
-    'multistore' => 'multistore on with a second shop (experimental: the shop has no copied data)',
+    'multistore' => 'multistore on with --count=N more shops (default 1; from 2, some in a second group; the shops have no copied data)',
 ];
 
 [$action, $scenario, $options] = parseArguments($argv);
@@ -258,27 +258,45 @@ function upMultistore(array &$state, callable $save, array $options): void
     $save();
 
     $mainShop = new Shop((int) Configuration::get('PS_SHOP_DEFAULT'));
-    $shop = new Shop();
-    $shop->name = 'UI seed shop';
-    $shop->id_shop_group = (int) $mainShop->id_shop_group;
-    $shop->id_category = (int) $mainShop->id_category;
-    $shop->theme_name = $mainShop->theme_name;
-    $shop->color = '#7a5af8';
-    $shop->active = true;
-    $shop->add();
-    created($state, Shop::class, (int) $shop->id, $save);
-
     $mainUrl = $mainShop->getUrls()[0] ?? null;
-    $url = new ShopUrl();
-    $url->id_shop = (int) $shop->id;
-    $url->domain = $mainUrl['domain'] ?? Tools::getHttpHost();
-    $url->domain_ssl = $mainUrl['domain_ssl'] ?? Tools::getHttpHost();
-    $url->physical_uri = $mainUrl['physical_uri'] ?? '/';
-    $url->virtual_uri = 'ui-seed/';
-    $url->main = true;
-    $url->active = true;
-    $url->add();
-    created($state, ShopUrl::class, (int) $url->id, $save);
+    $count = max(1, (int) ($options['count'] ?? 1));
+    $colors = ['#7a5af8', '#f79009', '#12b76a', '#ee46bc', '#2e90fa'];
+
+    // From two shops on, the last ones go in a second group, so the shop tree has groups to show
+    $groupId = (int) $mainShop->id_shop_group;
+    $otherGroupId = $groupId;
+    if ($count > 1) {
+        $group = new ShopGroup();
+        $group->name = 'UI seed group';
+        $group->color = '#344054';
+        $group->active = true;
+        $group->add();
+        created($state, ShopGroup::class, (int) $group->id, $save);
+        $otherGroupId = (int) $group->id;
+    }
+
+    for ($i = 1; $i <= $count; ++$i) {
+        $shop = new Shop();
+        $shop->name = $count > 1 ? 'UI seed shop ' . $i : 'UI seed shop';
+        $shop->id_shop_group = $i > intdiv($count + 1, 2) ? $otherGroupId : $groupId;
+        $shop->id_category = (int) $mainShop->id_category;
+        $shop->theme_name = $mainShop->theme_name;
+        $shop->color = $colors[($i - 1) % count($colors)];
+        $shop->active = true;
+        $shop->add();
+        created($state, Shop::class, (int) $shop->id, $save);
+
+        $url = new ShopUrl();
+        $url->id_shop = (int) $shop->id;
+        $url->domain = $mainUrl['domain'] ?? Tools::getHttpHost();
+        $url->domain_ssl = $mainUrl['domain_ssl'] ?? Tools::getHttpHost();
+        $url->physical_uri = $mainUrl['physical_uri'] ?? '/';
+        $url->virtual_uri = 'ui-seed-' . $i . '/';
+        $url->main = true;
+        $url->active = true;
+        $url->add();
+        created($state, ShopUrl::class, (int) $url->id, $save);
+    }
 }
 
 function undo(array $state): void
