@@ -1439,6 +1439,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 ## Page layout: bare content — 2026-12-11
 
 - New: `layoutBare` (true) for a page that lays itself out (a module's app): the page head as on every page, then the page's content edge to edge, with no padding around it and no gap between its blocks (`.ps-layout__container--bare`; the content area's padding goes, the page head keeps its sides). It wins over `layoutFluid`. Storybook: Playground/Layout/Page, Bare. Example: the Wall of Fame (ps_distributionapiclient) passes `'layoutBare' => true` from its controller, a change for the module's own repository.
+- `<twig:ui:Grid>` (in its card, not embedded): its room is a card section's, 1rem on a phone, 1.5rem from `sm` (was Bootstrap's 1rem at every width), its header's sides too, through the card's CSS variables (`--psk-card-spacer-x/-y`, `--psk-card-cap-padding-x`). A list and the settings card under it (Countries) line up.
 
 ## Locations: final review fixes — 2026-12-10
 
