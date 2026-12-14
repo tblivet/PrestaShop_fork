@@ -1504,3 +1504,16 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 
 **Behaviour**
 - The content area has no padding: the head's bands keep its sides themselves (`.75rem`, `1.5rem` from `sm`) and the container holds the room on top, on the sides and at the bottom. The bands are a plain background and border (the `ps-band` border-image mixin is gone). Bare pages (`layoutBare`) only drop the container's padding.
+
+## Page layout: one body under the head, no legacy wrappers — 2026-12-14
+
+`Layout/default_layout.html.twig`, `_layout.scss`, `playground/layout/bo-layout.js`. Decision: `DECISIONS.md` #62.
+
+**Markup**
+- `main.ps-layout__content` holds `.ps-layout__head`, then `.ps-layout__body` and the page's content straight in it. Removed on the kit: `.ps-layout__container` and `.ps-layout__page` (both are `.ps-layout__body` now), `div#main-div` and `div.content-div` (with its `-notoolbar` and `with-tabs` modifiers). Modifiers: `.ps-layout__body--fluid`, `--contained`, `--bare` (were `.ps-layout__container--*`).
+- `displayDashboardTop` is in the body with the page's blocks: centred like them (was: the container's full width).
+
+**Behaviour**
+- One gap of 2rem between every block of the body, the hook included (was: 1.5rem under the hook, 2rem between the page's blocks). The body is 75rem wide inside its padding, as before.
+
+**UI tests**: `#main-div` and `.content-div` are not in the ui-testing-library; a test that relied on them targets `#main-content` or `.ps-layout__body`.

@@ -34,7 +34,7 @@ export const boLayout = (content, { head = '', fluid = false, bare = false, mult
     <div class="ps-layout__header">${headerHtml}</div>
     <div class="ps-layout__sidebar">${withContext(sidebarHtml, multistore)}</div>
     <main id="main-content" class="ps-layout__content" tabindex="-1">
-      ${top}<div class="ps-layout__container${bare ? ' ps-layout__container--bare' : fluid ? ' ps-layout__container--fluid' : ''}"><div class="ps-layout__page">${content}</div></div>
+      ${top}<div class="ps-layout__body${bare ? ' ps-layout__body--bare' : fluid ? ' ps-layout__body--fluid' : ''}">${content}</div>
     </main>
   </div>
 `;

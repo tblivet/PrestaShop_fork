@@ -127,10 +127,10 @@
   {% endif %}
 {% endblock %}
 {% if ui_kit %}
-  {# The head (the multistore band and the page head) across the content area, then the page's container: centred, or
-     the full width (a page with a grid takes it unless it sets layoutFluid), or bare (layoutBare): the page's own
-     content with no room around it (_layout.scss) #}
-  {% set containerModifier = layoutBare|default(false) ? ' ps-layout__container--bare' : (layoutFluid is defined ? (layoutFluid ? ' ps-layout__container--fluid' : ' ps-layout__container--contained') : '') %}
+  {# The head (the multistore band and the page head) across the content area, then the page's body: centred, or the
+     full width (a page with a grid takes it unless it sets layoutFluid), or bare (layoutBare): the page's own content
+     with no room around it (_layout.scss) #}
+  {% set bodyModifier = layoutBare|default(false) ? ' ps-layout__body--bare' : (layoutFluid is defined ? (layoutFluid ? ' ps-layout__body--fluid' : ' ps-layout__body--contained') : '') %}
   <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content">
 {% endif %}
 
@@ -150,13 +150,14 @@
 {% endif %}
 
 {% if ui_kit %}
-  <div class="ps-layout__container{{ containerModifier }}">
+  {# No #main-div nor .content-div on the kit (DECISIONS.md #62) #}
+  <div class="ps-layout__body{{ bodyModifier }}">
   {%- if showContentHeader %}{{ renderhook('displayDashboardTop') }}{% endif -%}
-{% endif %}
-
+{% else %}
 <div id="main-div">
   <div
-    class="content-div{% if showContentHeader is same as(false) %} -notoolbar{% endif %}{% if ps.displayedWithTabs %} with-tabs{% endif %}{% if ui_kit %} ps-layout__page{% endif %}">
+    class="content-div{% if showContentHeader is same as(false) %} -notoolbar{% endif %}{% if ps.displayedWithTabs %} with-tabs{% endif %}">
+{% endif %}
     {% if ps.installDirExists %}
       <div class="alert alert-warning">
         {{ 'For security reasons, you must also delete the /install folder.'|trans({}, 'Admin.Login.Notification') }}
@@ -175,10 +176,10 @@
 
       {{ renderhook('displayAdminEndContent', {}) }}
     {% endif %}
+{% if ui_kit %}
   </div>
+  </main>
 </div>
-
-{% if ui_kit %}</div></main></div>
   {{ include('@PrestaShop/Admin/Component/Layout/Ui/quick_access_modals.html.twig') }}
   {# What scripts tell screen readers (announcer.ts), in the page from the start so it is announced #}
   <twig:ui:Announcer/>
@@ -187,6 +188,8 @@
   {# The one dialog every data-ps-confirm button or link asks through (confirm-dialog.ts) #}
   <twig:ui:ConfirmDialog/>
 {% else %}
+  </div>
+</div>
   <div class="mobile-layer"></div>
 {% endif %}
 

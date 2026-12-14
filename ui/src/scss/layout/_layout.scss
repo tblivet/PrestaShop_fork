@@ -50,7 +50,7 @@ $component-name: ps-layout;
     }
   }
 
-  // The head across its whole width, then the page's container, which fills the rest of the height
+  // The head across its whole width, then the page's body, which fills the rest of the height
   &__content {
     display: flex;
     flex-direction: column;
@@ -68,59 +68,46 @@ $component-name: ps-layout;
     flex-direction: column;
   }
 
-  // The page, centred (75rem) so a list and its edit page keep their content in place. The content area's room: on
+  // The page, centred (75rem inside its padding) so a list and its edit page keep their content in place. Its room on
   // top (under the page head, or at the top without it), on the sides and at the bottom. A flex column filling the
   // height, so pages can stretch content to fill the viewport yet still scroll once it overflows
-  &__container {
+  &__body {
+    --#{$component-name}-gutter: #{$ps-content-padding-inline-xs};
+
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    gap: $spacer * 1.5;
+    gap: $spacer * 2;
     width: 100%;
-    padding: $ps-content-padding $ps-content-padding-inline-xs;
+    max-width: calc(#{$ps-content-max-width} + 2 * var(--#{$component-name}-gutter));
+    padding: $ps-content-padding var(--#{$component-name}-gutter);
+    margin-inline: auto;
 
-    // The page's own blocks (KPIs, grid, forms): a little more space between them than under the page head, so each
-    // reads as its own
-    .#{$component-name}__page {
-      display: flex;
-      flex-direction: column;
-      gap: $spacer * 2;
-      width: 100%;
-      max-width: $ps-content-max-width;
-      margin-inline: auto;
-
-      // A box scripts fill later (#content-message-box) takes no gap while empty
-      > :empty {
-        display: none;
-      }
+    // A box scripts fill later (#content-message-box) takes no gap while empty
+    > :empty {
+      display: none;
     }
 
     // The full width: a page with a grid takes it (its wide table needs it), any page can ask for it (layoutFluid) or
     // keep the centred width (--contained). An embedded grid sits in a card of the page: it does not. .ps-grid-panel
     // while the old grids still render on kit pages
     &--fluid,
-    &:not(.#{$component-name}__container--contained):has(.ps-grid-panel, .ps-grid:not(.ps-grid--embedded)) {
-      .#{$component-name}__page {
-        max-width: none;
-      }
+    &:not(.#{$component-name}__body--contained):has(.ps-grid-panel, .ps-grid:not(.ps-grid--embedded)) {
+      max-width: none;
     }
 
     // Bare (layoutBare): the page's own content edge to edge, with no room around or between its blocks, for a page
     // that lays itself out (a module's app)
     &--bare {
       gap: 0;
+      max-width: none;
       padding: 0;
-
-      .#{$component-name}__page {
-        gap: 0;
-        max-width: none;
-      }
     }
   }
 
   @include media-breakpoint-up(sm) {
-    &__container:not(.#{$component-name}__container--bare) {
-      padding-inline: $ps-content-padding;
+    &__body {
+      --#{$component-name}-gutter: #{$ps-content-padding};
     }
   }
 }
