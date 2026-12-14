@@ -7,6 +7,10 @@
 {% form_theme generalForm '@PrestaShop/Admin/TwigTemplateForm/prestashop_ui_kit.html.twig' %}
 
 {% block content %}
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field -#}
+  {% if ui_kit and ui_kit_renders_form(generalForm) %}
+    {{ include('@PrestaShop/Admin/Configure/ShopParameters/Blocks/Ui/preferences_form.html.twig') }}
+  {% else %}
   {{ form_start(generalForm, {attr: {class: 'form', id: 'configuration_form'}}) }}
   {% block preferences_form_general %}
     <div class="card">
@@ -46,4 +50,5 @@
     </div>
   {% endblock %}
   {{ form_end(generalForm) }}
+  {% endif %}
 {% endblock %}

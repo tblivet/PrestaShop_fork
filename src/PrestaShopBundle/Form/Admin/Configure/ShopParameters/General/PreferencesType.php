@@ -96,7 +96,7 @@ class PreferencesType extends TranslatorAwareType
             $builder->add('enable_ssl', SwitchType::class, [
                 'label' => $this->trans('Enable SSL', 'Admin.Shopparameters.Feature'),
                 'help' => $this->trans(
-                    'Enables or disables SSL encryption (https://) for your shop. This is a security standard and you should always keep this option enabled, unless there is a specific technical issue.',
+                    'Encrypts the connection to your shop (https://). Keep it on, unless a technical issue prevents it.',
                     'Admin.Shopparameters.Help'
                 ),
             ]);
@@ -110,7 +110,7 @@ class PreferencesType extends TranslatorAwareType
                     'Admin.Shopparameters.Feature'
                 ),
                 'help' => $this->trans(
-                    'Enable or disable token in the Front Office to improve PrestaShop\'s security.',
+                    'Adds a token to front office actions, such as adding a product to the cart, so other sites cannot trigger them.',
                     'Admin.Shopparameters.Help'
                 ),
             ]);
@@ -122,7 +122,7 @@ class PreferencesType extends TranslatorAwareType
                         'Shop mode',
                         'Admin.Shopparameters.Feature'),
                     'help' => $this->trans(
-                        'Choose which features are enabled in your shop: B2C only, B2B only, or both.',
+                        'Which features your shop uses: B2C only, B2B only, or both.',
                         'Admin.Shopparameters.Help'
                     ),
                 ]);
@@ -135,21 +135,21 @@ class PreferencesType extends TranslatorAwareType
         $builder
             ->add('allow_html_iframes', SwitchType::class, [
                 'label' => $this->trans(
-                    'Allow iframes on HTML fields',
+                    'Allow iframes in rich text fields',
                     'Admin.Shopparameters.Feature'
                 ),
                 'help' => $this->trans(
-                    'Allows the use of iframes in rich text fields such as product descriptions. It is recommended to keep this option disabled unless you specifically need iframes for video embeds or other external content.',
+                    'Lets rich text fields, such as product descriptions, embed iframes for videos or other external content. Keep it off unless you need them.',
                     'Admin.Shopparameters.Help'
                 ),
             ])
             ->add('use_htmlpurifier', SwitchType::class, [
                 'label' => $this->trans(
-                    'Use HTMLPurifier Library',
+                    'Use HTMLPurifier library',
                     'Admin.Shopparameters.Feature'
                 ),
                 'help' => $this->trans(
-                    'Cleans the HTML content in rich text fields before saving. It is recommended to keep this option enabled to ensure safe and valid content is saved into the database.',
+                    'Cleans the HTML of rich text fields before saving, so only safe and valid content is stored. Keep it on.',
                     'Admin.Shopparameters.Help'
                 ),
             ])
@@ -166,7 +166,7 @@ class PreferencesType extends TranslatorAwareType
                     ],
                     'label' => $this->trans('Round mode', 'Admin.Shopparameters.Feature'),
                     'help' => $this->trans(
-                        'You can choose among 6 different ways of rounding prices. "Round up away from zero ..." is the recommended behavior.',
+                        'How a price is rounded when it has more decimals than its currency. The recommended mode suits most shops.',
                         'Admin.Shopparameters.Help'
                     ),
                 ])
@@ -179,7 +179,7 @@ class PreferencesType extends TranslatorAwareType
                 ],
                 'label' => $this->trans('Round type', 'Admin.Shopparameters.Feature'),
                 'help' => $this->trans(
-                    'You can choose when to round prices: either on each item, each line or the total (of an invoice, for example).',
+                    'When prices are rounded: on each item, on each line, or on the total of an order.',
                     'Admin.Shopparameters.Help'
                 ),
             ])
@@ -187,7 +187,7 @@ class PreferencesType extends TranslatorAwareType
                 'display_suppliers', SwitchType::class, [
                     'label' => $this->trans('Display suppliers', 'Admin.Shopparameters.Feature'),
                     'help' => $this->trans(
-                        'Enables or disables the suppliers listing in your shop. When disabled, suppliers are also removed from the sitemap and other related sections.',
+                        'Shows the list of suppliers in your shop. When off, they are also removed from the sitemap and related sections.',
                         'Admin.Shopparameters.Help'
                     ),
                 ])
@@ -195,7 +195,7 @@ class PreferencesType extends TranslatorAwareType
                 'display_manufacturers', SwitchType::class, [
                     'label' => $this->trans('Display brands', 'Admin.Shopparameters.Feature'),
                     'help' => $this->trans(
-                        'Enables or disables the brands listing in your shop. When disabled, brands are also removed from the sitemap and other related sections.',
+                        'Shows the list of brands in your shop. When off, they are also removed from the sitemap and related sections.',
                         'Admin.Shopparameters.Help'
                     ),
                 ])
@@ -203,7 +203,7 @@ class PreferencesType extends TranslatorAwareType
                 'display_best_sellers', SwitchType::class, [
                     'label' => $this->trans('Display best sellers', 'Admin.Shopparameters.Feature'),
                     'help' => $this->trans(
-                        'Enables or disables the best sellers page in your shop. When disabled, the page and related links are also removed from the sitemap and other sections.',
+                        'Shows the best sellers page in your shop. When off, the page and its links are also removed from the sitemap and related sections.',
                         'Admin.Shopparameters.Help'
                     ),
                 ])
@@ -212,7 +212,7 @@ class PreferencesType extends TranslatorAwareType
                 'disabled' => $this->isShopFeatureEnabled,
                 'label' => $this->trans('Enable Multistore', 'Admin.Shopparameters.Feature'),
                 'help' => $this->trans(
-                    'The multistore feature allows you to manage several front offices from a single back office. If this feature is enabled, a Multistore page is available in the Advanced Parameters menu.',
+                    'Once on, you manage your shops from Advanced Parameters > Multistore.',
                     'Admin.Shopparameters.Help'
                 ),
             ]);

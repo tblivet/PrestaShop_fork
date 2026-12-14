@@ -27,7 +27,7 @@ final class Form
 {
     /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
     public const FIELD_TYPES = [
-        'button', 'choice', 'configurable_country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'hidden',
+        'button', 'choice', 'configurable_country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'hidden',
         'integer', 'number', 'password', 'reset', 'submit', 'switch', 'text', 'translatable', 'zone_choice',
     ];
 
