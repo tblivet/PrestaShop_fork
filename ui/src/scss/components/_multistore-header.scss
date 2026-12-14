@@ -1,0 +1,247 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:MultistoreHeader> (Admin/Component/Ui/multistore_header.html.twig): the shop context the page edits, a band
+// joined above the page head, then the switcher, Bootstrap's offcanvas on the end side as the Help panel. The context's
+// colour is only a stripe on top of the band and a bordered swatch: text never sits on it, so any colour, a white one
+// or none stays readable
+$component-name: ps-multistore-header;
+
+.#{$component-name} {
+  --ps-multistore-stripe: var(--ps-multistore-color, var(--#{$prefix}border-color));
+
+  display: flex;
+  gap: map-get($spacers, 2) map-get($spacers, 3);
+  align-items: center;
+  justify-content: space-between;
+  // The stripe's room, then the same room as under it
+  padding-block: calc(#{$ps-multistore-stripe-width} + #{map-get($spacers, 2)}) map-get($spacers, 2);
+  font-size: $font-size-sm;
+  // The stripe on top, the white band, the line the page head's band continues under it
+  @include ps-band(
+    linear-gradient(
+      to bottom,
+      var(--ps-multistore-stripe) #{$ps-multistore-stripe-width},
+      var(--#{$prefix}body-bg) #{$ps-multistore-stripe-width},
+      var(--#{$prefix}body-bg) calc(100% - var(--#{$prefix}border-width)),
+      var(--#{$prefix}border-color-translucent) calc(100% - var(--#{$prefix}border-width))
+    )
+  );
+
+  // The context and its scope, side by side while they fit
+  &__summary {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 1) map-get($spacers, 3);
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__context {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__icon,
+  &__row-icon {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The kind keeps its word whole; a long name wraps instead
+  &__kind {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__name {
+    min-width: 0;
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}emphasis-color);
+  }
+
+  // A square, never round: the shape is the same for every context, only its colour says which. Its border keeps a
+  // white one visible; with no colour, a dashed outline. The height of the text's capitals, so it sits with the words
+  &__swatch {
+    flex-shrink: 0;
+    width: .75rem;
+    height: .75rem;
+    background-color: var(--ps-multistore-color);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+
+    &--none {
+      background-color: transparent;
+      border-style: dashed;
+    }
+  }
+
+  &__scope,
+  &__lock {
+    margin: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // Up to md, one line: the context and Change. The scope still describes Change (aria-describedby reads hidden
+  // text); View my shop is in the side menu
+  &__scope,
+  &__view-shop {
+    display: none;
+  }
+
+  &__lock {
+    display: flex;
+    gap: map-get($spacers, 1);
+    align-items: center;
+  }
+
+  &__lock-icon {
+    flex-shrink: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
+  }
+
+  // The switcher: the Help panel's width, the whole screen on a phone
+  &__panel {
+    --#{$prefix}offcanvas-width: 100%;
+  }
+
+  &__panel-title {
+    margin: 0;
+    font-size: $h5-font-size;
+    font-weight: $font-weight-semibold;
+  }
+
+  // Outside the scrolling body: the field stays on screen over a long list
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 1);
+    padding: 0 var(--#{$prefix}offcanvas-padding-x) map-get($spacers, 3);
+    border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+
+    .form-label {
+      margin: map-get($spacers, 2) 0 0;
+    }
+  }
+
+  &__intro,
+  &__count {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__list,
+  &__shops {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__shops {
+    margin-inline-start: map-get($spacers, 4);
+  }
+
+  &__group {
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  &__group-title {
+    margin: 0;
+    font-size: $font-size-base;
+    font-weight: $font-weight-normal;
+  }
+
+  &__entry,
+  &__group-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 1) map-get($spacers, 2);
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  &__link,
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    color: var(--#{$prefix}body-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &[aria-current="true"] {
+      font-weight: $font-weight-semibold;
+      color: var(--#{$prefix}emphasis-color);
+    }
+  }
+
+  &__label {
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__current {
+    flex-shrink: 0;
+    color: var(--#{$prefix}success-text-emphasis);
+  }
+
+  // Each row's own action, at its end
+  &__view {
+    margin-inline-start: auto;
+    font-size: $font-size-sm;
+  }
+
+  &__empty {
+    padding-block: map-get($spacers, 4);
+  }
+
+  // Easier to hit with a finger
+  @media (pointer: coarse) {
+    &__entry,
+    &__group-title {
+      min-height: 2.75rem;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__panel {
+      --#{$prefix}offcanvas-width: #{$ps-help-panel-width};
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    flex-wrap: wrap;
+
+    &__summary {
+      flex: 1 1 auto;
+    }
+
+    &__scope {
+      display: block;
+    }
+
+    &__view-shop {
+      display: inline-flex;
+    }
+  }
+}

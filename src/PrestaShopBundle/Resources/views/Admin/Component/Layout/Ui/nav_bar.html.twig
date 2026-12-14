@@ -2,6 +2,8 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
+{#- View my shop opens the context's shop (the default shop outside a shop context), the context's line above it -#}
 <twig:ui:SideMenu :sections="this.sections" shopUrl="{{ ps.baseUrl }}" version="{{ ps.version }}" class="d-print-none">
   {{- renderhook('displayAdminNavBarBeforeEnd') -}}
+  <twig:block name="context">{{ component('MultistoreHeader', {sideMenu: true}) }}</twig:block>
 </twig:ui:SideMenu>

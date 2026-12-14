@@ -71,7 +71,7 @@ $component-name: ps-layout;
     min-height: 100%;
 
     // A page without the page head (or the multistore header before it) gets the room on top the band would hold
-    > :first-child:not(.ps-page-head) {
+    > :first-child:not(.ps-page-head, .#{$component-name}__head) {
       margin-block-start: $ps-content-padding;
     }
 
@@ -106,11 +106,12 @@ $component-name: ps-layout;
     &--bare {
       gap: 0;
 
-      > :first-child:not(.ps-page-head) {
+      > :first-child:not(.ps-page-head, .#{$component-name}__head) {
         margin-block-start: 0;
       }
 
-      .ps-page-head {
+      .ps-page-head,
+      .ps-multistore-header {
         padding-inline: $ps-content-padding-inline-xs;
       }
 
@@ -119,6 +120,12 @@ $component-name: ps-layout;
         max-width: none;
       }
     }
+  }
+
+  // The multistore band and the page head under it, touching: one head, the page's gap under it
+  &__head {
+    display: flex;
+    flex-direction: column;
   }
 
   // The content area of a bare page leaves its sides and bottom to the page
@@ -131,7 +138,7 @@ $component-name: ps-layout;
       padding-inline: $ps-content-padding;
     }
 
-    &__container--bare .ps-page-head {
+    &__container--bare :is(.ps-page-head, .ps-multistore-header) {
       padding-inline: $ps-content-padding;
     }
   }

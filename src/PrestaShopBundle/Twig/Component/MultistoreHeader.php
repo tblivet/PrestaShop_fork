@@ -21,6 +21,9 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent(template: '@PrestaShop/Admin/Component/Layout/multistore_header.html.twig')]
 class MultistoreHeader extends AbstractMultistoreHeader
 {
+    /** On kit pages, only the context's line, for the side menu's footer */
+    public bool $sideMenu = false;
+
     public function __construct(
         protected readonly MenuBuilder $menuBuilder,
         protected readonly array $controllersLockedToAllShopContext,
@@ -41,14 +44,15 @@ class MultistoreHeader extends AbstractMultistoreHeader
         );
     }
 
-    public function mount(): void
+    public function mount(bool $sideMenu = false): void
     {
+        $this->sideMenu = $sideMenu;
         if (!$this->isMultistoreUsed()) {
             return;
         }
 
         parent::doMount();
-        if (!$this->isLockedToAllShopContext()) {
+        if (!$sideMenu && !$this->isLockedToAllShopContext()) {
             $this->groupList = array_filter(
                 $this->entityManager->getRepository(ShopGroup::class)->findBy(['active' => true]),
                 function (ShopGroup $shopGroup) {
