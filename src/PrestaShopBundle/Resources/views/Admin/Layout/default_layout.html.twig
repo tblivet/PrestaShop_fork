@@ -127,10 +127,11 @@
   {% endif %}
 {% endblock %}
 {% if ui_kit %}
-  {# Centred, or the full width: a page with a grid takes it unless it sets layoutFluid; or bare (layoutBare): the page
-     head, then the page's own content with no room around it (_layout.scss) #}
+  {# The head (the multistore band and the page head) across the content area, then the page's container: centred, or
+     the full width (a page with a grid takes it unless it sets layoutFluid), or bare (layoutBare): the page's own
+     content with no room around it (_layout.scss) #}
   {% set containerModifier = layoutBare|default(false) ? ' ps-layout__container--bare' : (layoutFluid is defined ? (layoutFluid ? ' ps-layout__container--fluid' : ' ps-layout__container--contained') : '') %}
-  <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content"><div class="ps-layout__container{{ containerModifier }}">
+  <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content">
 {% endif %}
 
 {# Page header toolbar #}
@@ -146,6 +147,11 @@
   } %}
     {% block pageTitle %}{{ block(outerBlocks.pageTitle) ?: parent() }}{% endblock %}
   {% endcomponent %}
+{% endif %}
+
+{% if ui_kit %}
+  <div class="ps-layout__container{{ containerModifier }}">
+  {%- if showContentHeader %}{{ renderhook('displayDashboardTop') }}{% endif -%}
 {% endif %}
 
 <div id="main-div">

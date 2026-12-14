@@ -10,10 +10,10 @@ import multistoreHeader, {
 import { withTwig } from '../twig-snippet';
 import { NONE, nullableSelect, withDefaults } from '../story-defaults';
 
-// Story chrome: the band in a content area's width, as on a page
+// Story chrome: the band in a content area, as on a page
 const inPage = (node) => ({
   ...node,
-  html: `<div class="bg-body-tertiary" style="padding-inline: 1.5rem; overflow: hidden">${node.html}</div>`,
+  html: `<div class="ps-layout__content"><div class="ps-layout__head">${node.html}</div></div>`,
   rendered: node.html,
 });
 

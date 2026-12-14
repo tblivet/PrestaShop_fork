@@ -20,7 +20,7 @@ const ATTRIBUTES = {
 };
 
 // Story chrome: the head sits in the content area of a page, its band reaching the area's edges
-const frame = (html) => `<div class="ps-layout__content"><div class="ps-layout__container ps-layout__container--fluid">${html}</div></div>`;
+const frame = (html) => `<div class="ps-layout__content"><div class="ps-layout__head">${html}</div></div>`;
 const framed = (node) => ({ ...node, html: frame(node.html), rendered: node.html });
 
 export default {

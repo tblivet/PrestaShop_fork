@@ -6,7 +6,8 @@
    sub-pages, the name of their group, so it does not change from one to the other) and its icon (layoutIcon), the
    sibling sub-pages of the menu, the toolbar buttons (layoutHeaderToolbarBtn, then the modules' from
    actionGetAdminToolbarButtons) and Help. displayDashboardToolbarTopMenu is not rendered: its HTML could not go in the
-   phone menu. No breadcrumb: the side menu says where the page is (DECISIONS.md #40) #}
+   phone menu. No breadcrumb: the side menu says where the page is (DECISIONS.md #40). displayDashboardTop opens the
+   page's container, under it (default_layout.html.twig) #}
 {#- With multistore, the shop context's band joined above it: one head, the page's gap under it -#}
 <div class="ps-layout__head">
   {{ component('MultistoreHeader') }}
@@ -20,5 +21,3 @@
     :help="this.kitHelp"
   />
 </div>
-
-{{ renderhook('displayDashboardTop') }}

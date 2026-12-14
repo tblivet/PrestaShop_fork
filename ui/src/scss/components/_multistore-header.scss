@@ -16,19 +16,13 @@ $component-name: ps-multistore-header;
   gap: map-get($spacers, 2) map-get($spacers, 3);
   align-items: center;
   justify-content: space-between;
-  // The stripe's room, then the same room as under it
-  padding-block: calc(#{$ps-multistore-stripe-width} + #{map-get($spacers, 2)}) map-get($spacers, 2);
+  // The content area's sides, as the page head under it
+  padding: map-get($spacers, 2) $ps-content-padding-inline-xs;
   font-size: $font-size-sm;
-  // The stripe on top, the white band, the line the page head's band continues under it
-  @include ps-band(
-    linear-gradient(
-      to bottom,
-      var(--ps-multistore-stripe) #{$ps-multistore-stripe-width},
-      var(--#{$prefix}body-bg) #{$ps-multistore-stripe-width},
-      var(--#{$prefix}body-bg) calc(100% - var(--#{$prefix}border-width)),
-      var(--#{$prefix}border-color-translucent) calc(100% - var(--#{$prefix}border-width))
-    )
-  );
+  // The stripe on top, the white band, a light line between it and the page head
+  background-color: var(--#{$prefix}body-bg);
+  border-block-start: $ps-multistore-stripe-width solid var(--ps-multistore-stripe);
+  border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
 
   // The context and its scope, side by side while they fit
   &__summary {
@@ -224,6 +218,8 @@ $component-name: ps-multistore-header;
   }
 
   @include media-breakpoint-up(sm) {
+    padding-inline: $ps-content-padding;
+
     &__panel {
       --#{$prefix}offcanvas-width: #{$ps-help-panel-width};
     }

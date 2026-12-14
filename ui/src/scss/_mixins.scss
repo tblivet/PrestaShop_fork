@@ -52,9 +52,3 @@
     box-shadow: $ps-header-focus-ring;
   }
 }
-
-// A band across the content area's width wherever the element is (the page head, the multistore context): $image is
-// painted out to both sides as a border image, which takes no room; the content area's edges clip it
-@mixin ps-band($image) {
-  border-image: $image fill 0 / 0 / 0 100vmax;
-}

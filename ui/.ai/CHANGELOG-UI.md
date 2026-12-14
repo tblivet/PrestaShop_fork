@@ -1494,3 +1494,13 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - Below `md` the band is one line, the context and Change: the scope sentence (still Change's description) and View my shop (in the side menu) show from `md`.
 
 **Strings** (Admin.Navigation.Header, new): "Shop context", "All shops", "Shop group", "Shop", "Changes apply to all shops.", "Changes apply to every shop in this group.", "Changes apply to this shop only.", "This page applies to all shops: its settings are the same in every shop.", "You can only work in this group.", "You can only work in this shop.", "Set a color", "Set a color for %name%", "Change", "Change shop context" (the button's name and the switcher's title), "The page reloads for the shop or group you choose.", "Filter by shop or group name", "%shown% of %total% shown", "%total% shops and groups", "No shop or group matches your search.", "Clear search", "%name%, shop group", "View my shop (opens in a new tab)", "View %name% (opens in a new tab)", "Configure the URL of %name%", "Select shops (opens in a new tab)", "No URL", "Select shops". Names that add words to a visible label are whole `aria-label`s with a placeholder, not a hidden fragment of a sentence. "View my store" → "View my shop" in the bar; "Select stores" → "Select shops"; "All stores" → "All shops" on kit pages.
+
+## Page layout: the head outside the page's container — 2026-12-14
+
+`Layout/default_layout.html.twig`, `Layout/Ui/toolbar.html.twig`, `_layout.scss`, `_page-head.scss`, `_multistore-header.scss`.
+
+**Markup**
+- `main.ps-layout__content` holds `.ps-layout__head` (the multistore band and the page head), then `.ps-layout__container` (was: the head inside the container). `displayDashboardTop` now opens the container, under the head (was: after the page head, in the toolbar's output).
+
+**Behaviour**
+- The content area has no padding: the head's bands keep its sides themselves (`.75rem`, `1.5rem` from `sm`) and the container holds the room on top, on the sides and at the bottom. The bands are a plain background and border (the `ps-band` border-image mixin is gone). Bare pages (`layoutBare`) only drop the container's padding.
