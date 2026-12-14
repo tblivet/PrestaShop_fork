@@ -563,4 +563,14 @@ $component-name: ps-grid;
     font-family: $font-family-monospace;
     font-size: $font-size-sm;
   }
+
+  // The card's room is a card section's (_card-section.scss), so a list and the settings card under it line up:
+  // Bootstrap's 1rem on a phone, 1.5rem from sm, its header's sides too (its title over the body's content)
+  @include media-breakpoint-up(sm) {
+    &.card {
+      --#{$prefix}card-spacer-y: #{$ps-card-section-padding};
+      --#{$prefix}card-spacer-x: #{$ps-card-section-padding};
+      --#{$prefix}card-cap-padding-x: #{$ps-card-section-padding};
+    }
+  }
 }
