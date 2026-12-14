@@ -339,3 +339,13 @@ With multistore on, `<twig:ui:MultistoreHeader>` names the context in words ("Sh
 Why: the old bar wrote white text on the shop's colour (unreadable on a light one), hid its switcher behind an unlabelled arrow, and said "store" where the kit says "shop". Not sticky: it would compete with the grid's bulk bar and the card sections' sticky intros; the side menu's line keeps the context on screen at a long form's Save from `lg`, and below `lg` the band is at the top. Design and the three proposals it came from: the `ui-component-design` run of 2026-12-14 (accessibility first, 23.5/30).
 
 Left aside: fast keys in the switcher (Enter on the first match), a warning before switching with unsaved changes, `<twig:ui:MultistoreField>` (the per-field checkbox), the PHP defects of the old header (the colour link's missing return, the search ignoring permissions).
+
+## 62. The page body: one element, no `#main-div` nor `.content-div` — 2026-12-14
+
+On a kit page, `main.ps-layout__content` holds `.ps-layout__head` then `.ps-layout__body`, which carries the room around the page, its centred width (or `--fluid`, `--bare`) and the gap between its blocks. The page's content sits straight in it. The old theme's `div#main-div > div.content-div` are not rendered on the kit, even as empty hooks.
+
+Why: three nested wrappers (container, `#main-div`, page) did the work of one, and their names did not say which did what. The rework is the moment to make the shell clean rather than keep markup only for code that reaches into it.
+
+Known to break, for a module that targets these wrappers on a kit page (`PS_UI_KIT=1`): ps_accounts inserts its notifications in `#main-div .content-div` (`views/js/notifications.js`, falls back to `#main #content`: nothing is shown); ps_themecusto renders its own `.content-div` and gets none of the old theme's styles for it. Point modules to `#main-content` (the `main` element) or to the `displayDashboardTop` / `displayAdminAfterHeader` hooks.
+
+Left aside: a compatibility shim; a module-facing note in the developer documentation when the kit ships.
