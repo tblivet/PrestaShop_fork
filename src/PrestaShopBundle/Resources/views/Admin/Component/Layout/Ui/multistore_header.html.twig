@@ -14,7 +14,7 @@
   {%- set color = this.contextColor ?: null -%}
 
   {%- if this.sideMenu is defined and this.sideMenu -%}
-    <twig:ui:MultistoreHeader :context="context" :name="name" :color="color" sideMenu/>
+    <twig:ui:MultistoreHeader :context="context" :name="name" :color="color" :viewUrl="ps.baseUrl" sideMenu/>
   {%- else -%}
     {%- set groups = [] -%}
     {%- for group in this.groupList|sort((a, b) => a.name|lower <=> b.name|lower) -%}
@@ -69,7 +69,6 @@
       :name="name"
       :color="color"
       :colorUrl="colorUrl"
-      :viewUrl="context == 'shop' ? this.link.getBaseLink(this.contextShopId) : null"
       :lock="lock"
       :allShopsUrl="allShopsUrl"
       :allShopsCurrent="context == 'all'"

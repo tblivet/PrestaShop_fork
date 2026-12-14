@@ -39,7 +39,7 @@ final class MultistoreHeader
     /** No colour yet and the employee may set one: Set a color */
     public ?string $colorUrl = null;
 
-    /** Shop context: View my shop */
+    /** With sideMenu: the shop its View my shop link opens */
     public ?string $viewUrl = null;
 
     /** null, page or access: why the context cannot change */

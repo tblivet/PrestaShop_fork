@@ -189,6 +189,7 @@ export default {
   multistoreEntry: '[data-ps-ref="multistore-entry"]',
   multistoreEmpty: '[data-ps-ref="multistore-empty"]',
   multistoreSwitch: '[data-ps-action~="multistore-switch"]',
+  multistoreCurrent: '[data-ps-target="multistore-current"]',
   quickAccessErrorMessage: '[data-ps-ref="quick-access-error-message"]',
   quickAccessRemove: '[data-ps-ref="quick-access-remove"]',
   quickAccessRemoveMessage: '[data-ps-ref="quick-access-remove-message"]',

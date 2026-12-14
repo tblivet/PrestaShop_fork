@@ -5,8 +5,8 @@
 
 // <twig:ui:MultistoreHeader> (Admin/Component/Ui/multistore_header.html.twig): the shop context the page edits, a band
 // joined above the page head, then the switcher, Bootstrap's offcanvas on the end side as the Help panel. The context's
-// colour is only a stripe on top of the band and a bordered swatch: text never sits on it, so any colour, a white one
-// or none stays readable
+// colour is a stripe on top of the band and the context's icon (its lightness capped), never behind text, so any
+// colour, a white one or none stays readable
 $component-name: ps-multistore-header;
 
 .#{$component-name} {
@@ -25,6 +25,8 @@ $component-name: ps-multistore-header;
   border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
 
   // The context and its scope, side by side while they fit
+  // At least the height of Change (a small button, as tall as a small field), so the band keeps its height on a page
+  // without the switcher (a lock)
   &__summary {
     display: flex;
     flex: 1 1 0;
@@ -32,14 +34,17 @@ $component-name: ps-multistore-header;
     gap: map-get($spacers, 1) map-get($spacers, 3);
     align-items: center;
     min-width: 0;
+    min-height: $input-height-sm;
   }
 
+  // One line height for the context and its sentence, so their words and icons share one centre
   &__context {
     display: flex;
     gap: map-get($spacers, 2);
     align-items: center;
     min-width: 0;
     margin: 0;
+    line-height: 1;
     overflow-wrap: anywhere;
   }
 
@@ -47,6 +52,13 @@ $component-name: ps-multistore-header;
   &__row-icon {
     flex-shrink: 0;
     color: var(--#{$prefix}secondary-color);
+  }
+
+  // The band's and the switcher's icons in the shop's or group's colour, its lightness capped so a light one (white, yellow) stays visible
+  // on the band: 3:1 at least (WCAG 1.4.11), hue and chroma kept. Grey in a browser without relative colours
+  &__icon--color,
+  &__row-icon--color {
+    color: oklch(from var(--ps-multistore-color) min(l, #{$ps-multistore-icon-max-lightness}) c h);
   }
 
   // The kind keeps its word whole; a long name wraps instead
@@ -61,38 +73,24 @@ $component-name: ps-multistore-header;
     color: var(--#{$prefix}emphasis-color);
   }
 
-  // A square, never round: the shape is the same for every context, only its colour says which. Its border keeps a
-  // white one visible; with no colour, a dashed outline. The height of the text's capitals, so it sits with the words
-  &__swatch {
-    flex-shrink: 0;
-    width: .75rem;
-    height: .75rem;
-    background-color: var(--ps-multistore-color);
-    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
-
-    &--none {
-      background-color: transparent;
-      border-style: dashed;
-    }
-  }
-
   &__scope,
   &__lock {
     margin: 0;
+    line-height: 1;
     color: var(--#{$prefix}secondary-color);
   }
 
   // Up to md, one line: the context and Change. The scope still describes Change (aria-describedby reads hidden
-  // text); View my shop is in the side menu
-  &__scope,
-  &__view-shop {
+  // text)
+  &__scope {
     display: none;
   }
 
+  // A sentence that wraps keeps its padlock on its first line
   &__lock {
     display: flex;
     gap: map-get($spacers, 1);
-    align-items: center;
+    align-items: flex-start;
   }
 
   &__lock-icon {
@@ -159,8 +157,11 @@ $component-name: ps-multistore-header;
     font-weight: $font-weight-normal;
   }
 
+  // The rows' icons on the edge of the title and the filter; the current one's mark sits before it, in the panel's
+  // padding (or the shops' indent)
   &__entry,
   &__group-title {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: map-get($spacers, 1) map-get($spacers, 2);
@@ -184,19 +185,35 @@ $component-name: ps-multistore-header;
       text-decoration: underline;
     }
 
-    &[aria-current="true"] {
+  }
+
+  &__label {
+    display: inline-flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    color: var(--#{$prefix}secondary-color);
+
+    &--current {
       font-weight: $font-weight-semibold;
       color: var(--#{$prefix}emphasis-color);
     }
   }
 
-  &__label {
-    color: var(--#{$prefix}secondary-color);
-  }
-
-  &__current {
-    flex-shrink: 0;
-    color: var(--#{$prefix}success-text-emphasis);
+  // The current row: the mark of the side menu's and the card sections' headings (ps-heading-mark), and a Current badge
+  // that says it
+  &__entry--current,
+  &__group-title--current {
+    &::before {
+      position: absolute;
+      inset-block-start: 50%;
+      // ps-heading-mark's gap (.5rem) between the mark (.25rem) and the row
+      inset-inline-start: -.75rem;
+      width: .25rem;
+      height: .625rem;
+      content: "";
+      background-color: var(--#{$prefix}oceanblue-500);
+      translate: 0 -50%;
+    }
   }
 
   // Each row's own action, at its end
@@ -234,10 +251,6 @@ $component-name: ps-multistore-header;
 
     &__scope {
       display: block;
-    }
-
-    &__view-shop {
-      display: inline-flex;
     }
   }
 }

@@ -70,17 +70,16 @@
       label's words, so a long label (Italian, German) keeps the whole row -#}
   {%- if shopUrl or version -%}
     <div class="ps-side-menu__footer">
-      {#- The shop context with multistore (<twig:ui:MultistoreHeader sideMenu>), above View my shop -#}
-      {%- block context %}{% endblock -%}
-
-      {%- if shopUrl -%}
-        <a class="ps-side-menu__link" href="{{ shopUrl }}" target="_blank" rel="noopener noreferrer">
-          <twig:ui:Icon name="storefront" size="lg" class="ps-side-menu__icon"/>
-          <span class="ps-side-menu__label">
-            {{- 'View my shop'|trans({}, 'Admin.Navigation.Header') -}}
-            <span class="visually-hidden"> {{ '(opens in a new tab)'|trans({}, 'Admin.Global') }}</span><twig:ui:Icon name="open_in_new" size="sm" class="ps-side-menu__external"/></span>
-        </a>
-      {%- endif -%}
+      {#- View my shop; with multistore, <twig:ui:MultistoreHeader sideMenu> puts the shop context in its place -#}
+      {%- block shop -%}
+        {%- if shopUrl -%}
+          <a class="ps-side-menu__link" href="{{ shopUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'View my shop (opens in a new tab)'|trans({}, 'Admin.Navigation.Header') }}">
+            <twig:ui:Icon name="storefront" size="lg" class="ps-side-menu__icon"/>
+            <span class="ps-side-menu__label">{{ 'View my shop'|trans({}, 'Admin.Navigation.Header') }}</span>
+            <twig:ui:Icon name="open_in_new" size="sm" class="ps-side-menu__external"/>
+          </a>
+        {%- endif -%}
+      {%- endblock -%}
 
       {%- if version -%}
         <p class="ps-side-menu__version">PrestaShop <twig:ui:Badge variant="oceanblue">{{ version }}</twig:ui:Badge></p>

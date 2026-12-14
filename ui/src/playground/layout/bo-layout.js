@@ -19,9 +19,8 @@ const withContext = (sidebar, multistore) => {
   }
   const viewUrl = multistore.viewUrl ?? '#';
 
-  return sidebar
-    .replace('<div class="ps-side-menu__footer">', `<div class="ps-side-menu__footer">${sideMenuContext(multistore)}`)
-    .replace(/(<div class="ps-side-menu__footer">[\s\S]*?<a class="ps-side-menu__link" href=")#(")/, `$1${viewUrl}$2`);
+  // The footer's View my shop link gives its place to the context (sideMenu)
+  return sidebar.replace(/(<div class="ps-side-menu__footer">)\s*<a class="ps-side-menu__link"[\s\S]*?<\/a>/, `$1${sideMenuContext({ ...multistore, viewUrl })}`);
 };
 
 export const boLayout = (content, { head = '', fluid = false, bare = false, multistore = null } = {}) => {

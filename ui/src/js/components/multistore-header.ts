@@ -112,7 +112,7 @@ export default function initMultistoreHeader(): void {
     if (!panel) {
       return;
     }
-    panel.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+    panel.querySelector<HTMLElement>(selectors.multistoreCurrent)?.scrollIntoView({ block: 'nearest' });
     panel.querySelector<HTMLInputElement>(selectors.multistoreFilter)?.focus();
   });
 
