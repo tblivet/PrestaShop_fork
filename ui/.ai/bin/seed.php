@@ -44,7 +44,7 @@ $scenarios = [
     'long-names' => 'a customer and a product with maximum-length names, and a long shop name',
     'limited-employee' => 'an employee whose profile can only read Dashboard, Orders, Customers and Countries',
     'employee-language' => 'the first employee\'s back office language switched to --iso (default fr, must be installed)',
-    'multistore' => 'multistore on with --count=N more shops (default 1; from 2, some in a second group; the shops have no copied data)',
+    'multistore' => 'multistore on with --count=N more shops (default 1; from 2, some in a second group; each gets the default shop\'s data: countries, carriers, products, modules...)',
 ];
 
 [$action, $scenario, $options] = parseArguments($argv);
@@ -285,6 +285,7 @@ function upMultistore(array &$state, callable $save, array $options): void
         $shop->active = true;
         $shop->add();
         created($state, Shop::class, (int) $shop->id, $save);
+        copyMainShopData($shop, (int) $mainShop->id);
 
         $url = new ShopUrl();
         $url->id_shop = (int) $shop->id;
@@ -297,6 +298,19 @@ function upMultistore(array &$state, callable $save, array $options): void
         $url->add();
         created($state, ShopUrl::class, (int) $url->id, $save);
     }
+}
+
+/**
+ * The default shop's data in a new shop, as "Import data" on the shop creation page: every association table
+ * (countries, carriers, products, modules, CMS...). Shop::delete() removes it with the shop.
+ */
+function copyMainShopData(Shop $shop, int $mainShopId): void
+{
+    // Every table by name: without a list, copyShopData() copies the currencies only. It counts the posted category
+    // tree when it copies products: none from the command line
+    $_POST['categoryBox'] = [];
+    $shop->copyShopData($mainShopId, array_fill_keys(array_keys(Shop::getAssoTables()), true));
+    unset($_POST['categoryBox']);
 }
 
 function undo(array $state): void
