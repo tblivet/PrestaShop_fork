@@ -50,30 +50,34 @@ $component-name: ps-layout;
     }
   }
 
+  // The head across its whole width, then the page's container, which fills the rest of the height
   &__content {
+    display: flex;
+    flex-direction: column;
     grid-area: content;
     min-width: 0;
-    // No room on top: the page head's band starts there and holds it (components/_page-head.scss)
-    padding: 0 $ps-content-padding-inline-xs $ps-content-padding;
     overflow-y: auto;
     background-color: var(--#{$prefix}primary-50);
   }
 
-  // The page head across the whole content area, the page under it centred (75rem) so a list and its edit page keep
-  // their title and actions in place. Full-height flex column so pages can stretch content to fill the viewport yet
-  // still scroll once it overflows.
+  // The multistore band and the page head under it, touching: each band keeps the content area's sides itself
+  // (_page-head.scss, _multistore-header.scss)
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+  }
+
+  // The page, centred (75rem) so a list and its edit page keep their content in place. The content area's room: on
+  // top (under the page head, or at the top without it), on the sides and at the bottom. A flex column filling the
+  // height, so pages can stretch content to fill the viewport yet still scroll once it overflows
   &__container {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    // Between the page head and the page
     gap: $spacer * 1.5;
     width: 100%;
-    min-height: 100%;
-
-    // A page without the page head (or the multistore header before it) gets the room on top the band would hold
-    > :first-child:not(.ps-page-head, .#{$component-name}__head) {
-      margin-block-start: $ps-content-padding;
-    }
+    padding: $ps-content-padding $ps-content-padding-inline-xs;
 
     // The page's own blocks (KPIs, grid, forms): a little more space between them than under the page head, so each
     // reads as its own
@@ -101,19 +105,11 @@ $component-name: ps-layout;
       }
     }
 
-    // Bare (layoutBare): the page head, then the page's own content edge to edge, with no room around or between its
-    // blocks, for a page that lays itself out (a module's app). The page head keeps the content area's sides
+    // Bare (layoutBare): the page's own content edge to edge, with no room around or between its blocks, for a page
+    // that lays itself out (a module's app)
     &--bare {
       gap: 0;
-
-      > :first-child:not(.ps-page-head, .#{$component-name}__head) {
-        margin-block-start: 0;
-      }
-
-      .ps-page-head,
-      .ps-multistore-header {
-        padding-inline: $ps-content-padding-inline-xs;
-      }
+      padding: 0;
 
       .#{$component-name}__page {
         gap: 0;
@@ -122,23 +118,8 @@ $component-name: ps-layout;
     }
   }
 
-  // The multistore band and the page head under it, touching: one head, the page's gap under it
-  &__head {
-    display: flex;
-    flex-direction: column;
-  }
-
-  // The content area of a bare page leaves its sides and bottom to the page
-  &__content:has(> .#{$component-name}__container--bare) {
-    padding: 0;
-  }
-
   @include media-breakpoint-up(sm) {
-    &__content {
-      padding-inline: $ps-content-padding;
-    }
-
-    &__container--bare :is(.ps-page-head, .ps-multistore-header) {
+    &__container:not(.#{$component-name}__container--bare) {
       padding-inline: $ps-content-padding;
     }
   }

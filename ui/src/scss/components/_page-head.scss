@@ -8,8 +8,8 @@
 // come before the actions in the markup, so the keyboard reaches them first; order places them under the row. When the
 // title and the actions do not fit side by side, the actions go under the title instead of squeezing it.
 //
-// The band covers the content area's width wherever the page's container is: its background and its bottom line are
-// a border image pushed out to both sides (it paints, but takes no room); the content area's edges clip it.
+// The band covers the content area's width: the layout's head sits outside the page's container (_layout.scss), so the
+// band keeps the content area's sides itself.
 $component-name: ps-page-head;
 
 .#{$component-name} {
@@ -18,18 +18,13 @@ $component-name: ps-page-head;
   gap: map-get($spacers, 2) map-get($spacers, 3);
   align-items: center;
   justify-content: space-between;
-  // The same room above and under the title; with sub-pages, they close the band instead. The layout leaves the top of
-  // its content area to it (_layout.scss), so the band starts at the top. Less room on a phone, as the content area's
-  // sides
+  // The same room above and under the title; with sub-pages, they close the band instead. Less room on a phone, as the
+  // content area's sides
   padding-block: $ps-page-head-padding-block-xs;
-  // The band and its bottom line, painted out to both sides (border-image-outset takes no room)
-  @include ps-band(
-    linear-gradient(
-      to top,
-      var(--#{$prefix}border-color) var(--#{$prefix}border-width),
-      var(--#{$prefix}body-bg) var(--#{$prefix}border-width)
-    )
-  );
+  // The content area's sides: the band covers its whole width (the layout's head, _layout.scss)
+  padding-inline: $ps-content-padding-inline-xs;
+  background-color: var(--#{$prefix}body-bg);
+  border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
 
   // At least the room of a short title: narrower, the actions wrap under it. As tall as a small button, so a head
   // without actions is as tall as one with them and its title sits at the same place
@@ -108,6 +103,7 @@ $component-name: ps-page-head;
 
   @include media-breakpoint-up(sm) {
     padding-block-start: $ps-content-padding;
+    padding-inline: $ps-content-padding;
 
     &:not(.#{$component-name}--with-pages) {
       padding-block-end: $ps-content-padding;
