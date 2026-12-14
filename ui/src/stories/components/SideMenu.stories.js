@@ -102,8 +102,8 @@ const footer = (shopUrl, version) => {
     return '';
   }
   const shop = shopUrl
-    ? `<a class="ps-side-menu__link" href="${shopUrl}" target="_blank" rel="noopener noreferrer">${uiIcon(storefront, { size: 'lg', class: 'ps-side-menu__icon' })}`
-      + `<span class="ps-side-menu__label">View my shop<span class="visually-hidden"> (opens in a new tab)</span>${uiIcon(openInNew, { size: 'sm', class: 'ps-side-menu__external' })}</span></a>`
+    ? `<a class="ps-side-menu__link" href="${shopUrl}" target="_blank" rel="noopener noreferrer" aria-label="View my shop (opens in a new tab)">${uiIcon(storefront, { size: 'lg', class: 'ps-side-menu__icon' })}`
+      + `<span class="ps-side-menu__label">View my shop</span>${uiIcon(openInNew, { size: 'sm', class: 'ps-side-menu__external' })}</a>`
     : '';
   const versionHtml = version ? `<p class="ps-side-menu__version">PrestaShop <span class="badge ps-badge ps-badge--oceanblue">${version}</span></p>` : '';
 

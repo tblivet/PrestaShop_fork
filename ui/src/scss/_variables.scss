@@ -541,6 +541,8 @@ $ps-card-section-padding-xs: 1rem; // on a phone, the sections stacked
 $ps-help-panel-width: 28rem;
 // The multistore band's top stripe, in the context's colour
 $ps-multistore-stripe-width: .25rem;
+// OKLCH lightness cap of the band's coloured icon: about 4:1 on white
+$ps-multistore-icon-max-lightness: .6;
 
 // <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
 $ps-form-row-control-max-width: 40rem;

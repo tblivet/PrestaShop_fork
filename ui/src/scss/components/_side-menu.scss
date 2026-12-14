@@ -56,44 +56,40 @@ $component-name: ps-side-menu;
   }
 
   // The shop context, above View my shop (<twig:ui:MultistoreHeader>'s words): a plain line, so the context stays on
-  // screen on a long page, at the height of its Save; the band's Change switches it
+  // screen on a long page, at the height of its Save; the band's Change switches it. The box of the link under it
+  // (padding, size, gap), so the two rows keep one rhythm and one centre
   &__context {
     display: flex;
-    gap: map-get($spacers, 2);
+    gap: .5rem;
     align-items: center;
     align-self: stretch;
     justify-content: center;
+    padding: $nav-link-padding-y $nav-link-padding-x;
     margin: 0;
-    font-size: $font-size-sm;
+    font-size: .875rem;
     text-align: center;
-
-    .ps-multistore-header__swatch {
-      width: .75rem;
-      height: .75rem;
-    }
-  }
-
-  &__context-text {
-    min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  // Its link keeps the menu's full-width row, its content centred
+  // Its link keeps the menu's full-width row, its icon, label and new tab icon side by side, centred
   &__footer &__link {
+    align-items: center;
     justify-content: center;
     text-align: center;
+  }
+
+  &__footer &__icon {
+    margin-block: 0;
   }
 
   &__footer &__label {
     flex-grow: 0;
+    align-self: auto;
   }
 
-  // Says the link opens another tab: after the label's last word, wrapping with it
+  // Says the link opens another tab, after its label
   &__external {
-    display: inline-block;
-    margin-inline-start: map-get($spacers, 1);
     color: var(--#{$prefix}secondary-color);
-    vertical-align: middle;
   }
 
   // Information, not a status: quiet text, not a badge
@@ -169,12 +165,16 @@ $component-name: ps-side-menu;
     padding-inline-start: var(--#{$prefix}side-menu-sublink-inset);
   }
 
+  // Centred on the first line of the label. The new tab icon is inline in the label: .ps-icon centres it on the words,
+  // and a block margin there would make the line taller
   &__icon,
-  &__chevron,
+  &__chevron {
+    flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+  }
+
   &__external {
     flex-shrink: 0;
-    // Centred on the first line of the label
-    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
   }
 
   // The badge sits on the label's first line, text on text

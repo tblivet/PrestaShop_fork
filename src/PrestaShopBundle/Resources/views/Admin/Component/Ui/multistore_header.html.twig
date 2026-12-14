@@ -8,36 +8,56 @@
 {%- set domain = 'Admin.Navigation.Header' -%}
 {%- set kinds = {all: 'All shops'|trans({}, domain), group: 'Shop group'|trans({}, domain), shop: 'Shop'|trans({}, domain)} -%}
 
-{%- macro swatch(color) -%}
-  <span class="ps-multistore-header__swatch{{ color ? '' : ' ps-multistore-header__swatch--none' }}"{% if color %} style="--ps-multistore-color: {{ color }}"{% endif %} aria-hidden="true"></span>
+{#- A shop's or group's icon in its colour (_multistore-header.scss), in place of the words "Shop" and "Shop group" -#}
+{%- macro rowIcon(name, color) -%}
+  {{- component('ui:Icon', {name: name, class: 'ps-multistore-header__row-icon' ~ (color ? ' ps-multistore-header__row-icon--color')}|merge(color ? {style: '--ps-multistore-color: ' ~ color} : {})) -}}
 {%- endmacro -%}
 
-{%- set label -%}
-  <span class="ps-multistore-header__kind">{{ kinds[context] }}</span>
-  {%- if context != 'all' %} <span class="ps-multistore-header__name">{{ name }}</span>{% endif -%}
+{#- The context in the band and in the side menu: its icon in its colour, darkened as needed to stay visible
+    (_multistore-header.scss), says "Shop" or "Shop group", the name follows -#}
+{%- set contextLine -%}
+  <twig:ui:Icon :name="{all: 'apps', group: 'stacks', shop: 'storefront'}[context]" size="lg" :label="context != 'all' ? kinds[context] : null" class="ps-multistore-header__icon{{ context != 'all' and color ? ' ps-multistore-header__icon--color' }}"/>
+  {%- if context == 'all' -%}
+    <span class="ps-multistore-header__kind">{{ kinds.all }}</span>
+  {%- else -%}
+    <span class="ps-multistore-header__name">{{ name }}</span>
+  {%- endif -%}
+{%- endset -%}
+{%- set rootStyle = context != 'all' and color ? {style: '--ps-multistore-color: ' ~ color} : {} -%}
+{%- set current -%}
+  <twig:ui:Badge variant="oceanblue">{{ 'Current'|trans({}, domain) }}</twig:ui:Badge>
 {%- endset -%}
 
 {%- if sideMenu -%}
-  <p class="ps-side-menu__context">
-    {%- if context != 'all' %}{{ _self.swatch(color) }}{% endif -%}
-    <span class="ps-side-menu__context-text">{{ label }}</span>
-  </p>
+  {#- The side menu's footer: in a shop context one link, the shop's icon and name, which opens it; otherwise the
+      context's line, then View my shop (the default shop) -#}
+  {%- if context == 'shop' and viewUrl -%}
+    <a class="ps-side-menu__link" href="{{ viewUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'View %name% (opens in a new tab)'|trans({'%name%': name}, domain) }}"{% if rootStyle.style is defined %} style="{{ rootStyle.style }}"{% endif %}>
+      <twig:ui:Icon name="storefront" size="lg" class="ps-side-menu__icon{{ color ? ' ps-multistore-header__icon--color' }}"/>
+      <span class="ps-side-menu__label ps-multistore-header__name">{{ name }}</span>
+      <twig:ui:Icon name="open_in_new" size="sm" class="ps-side-menu__external"/>
+    </a>
+  {%- else -%}
+    <p class="ps-side-menu__context"{% if rootStyle.style is defined %} style="{{ rootStyle.style }}"{% endif %}>{{ contextLine }}</p>
+    {%- if viewUrl -%}
+      <a class="ps-side-menu__link" href="{{ viewUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'View my shop (opens in a new tab)'|trans({}, domain) }}">
+        <twig:ui:Icon name="storefront" size="lg" class="ps-side-menu__icon"/>
+        <span class="ps-side-menu__label">{{ 'View my shop'|trans({}, domain) }}</span>
+        <twig:ui:Icon name="open_in_new" size="sm" class="ps-side-menu__external"/>
+      </a>
+    {%- endif -%}
+  {%- endif -%}
 {%- else -%}
   {%- set id = 'ps-multistore-switcher' -%}
-  {%- set icons = {all: 'apps', group: 'stacks', shop: 'storefront'} -%}
-  {%- set rootStyle = context != 'all' and color ? {style: '--ps-multistore-color: ' ~ color} : {} -%}
 
   <section{{ attributes.defaults({class: 'ps-multistore-header ps-multistore-header--' ~ context ~ (lock ? ' ps-multistore-header--locked'), 'aria-label': 'Shop context'|trans({}, domain)}|merge(rootStyle)|merge({'data-ps-ref': 'multistore-header'})) }}>
     <div class="ps-multistore-header__summary">
-      <p class="ps-multistore-header__context">
-        {%- if context != 'all' %}{{ _self.swatch(color) }}{% endif -%}
-        <twig:ui:Icon :name="icons[context]" class="ps-multistore-header__icon"/>
-        {{- label -}}
-      </p>
+      <p class="ps-multistore-header__context">{{ contextLine }}</p>
 
       {%- if lock -%}
         <p class="ps-multistore-header__lock">
           <twig:ui:Icon name="lock" class="ps-multistore-header__lock-icon"/>
+          <span class="ps-multistore-header__lock-text">
           {%- if lock == 'page' -%}
             {{ 'This page applies to all shops: its settings are the same in every shop.'|trans({}, domain) }}
           {%- elseif context == 'group' -%}
@@ -45,6 +65,7 @@
           {%- else -%}
             {{ 'You can only work in this shop.'|trans({}, domain) }}
           {%- endif -%}
+          </span>
         </p>
       {%- else -%}
         <p class="ps-multistore-header__scope" id="ps-multistore-header-scope">
@@ -66,18 +87,11 @@
       {%- endif -%}
     </div>
 
-    {#- More actions before View my shop: the product page's Select stores -#}
+    {#- More actions before Change: the product page's Select shops. View my shop is in the side menu (sideMenu) -#}
     {%- set extraActions -%}{%- block actions %}{% endblock -%}{%- endset -%}
-    {%- if viewUrl or not lock or extraActions|trim is not empty -%}
+    {%- if not lock or extraActions|trim is not empty -%}
       <div class="ps-multistore-header__actions">
         {{- extraActions -}}
-
-        {%- if viewUrl -%}
-          <a class="icon-link icon-link-hover ps-multistore-header__view-shop" href="{{ viewUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'View my shop (opens in a new tab)'|trans({}, domain) }}">
-            {{- 'View my shop'|trans({}, domain) -}}
-            <twig:ui:Icon name="open_in_new" size="lg"/>
-          </a>
-        {%- endif -%}
 
         {%- if not lock -%}
           <twig:ui:Button variant="secondary" size="sm" icon="swap_horiz" :aria-label="'Change shop context'|trans({}, domain)" data-bs-toggle="offcanvas" data-bs-target="#{{ id }}" aria-controls="{{ id }}" aria-haspopup="dialog" aria-describedby="ps-multistore-header-scope">
@@ -105,37 +119,44 @@
       <nav class="offcanvas-body ps-multistore-header__body" aria-labelledby="{{ id }}-title" data-ps-target="multistore-list">
         <ul class="ps-multistore-header__list">
           {%- if allShopsUrl -%}
-            <li class="ps-multistore-header__entry" data-ps-ref="multistore-entry" data-ps-data-name="{{ kinds.all|lower }}">
-              <a class="ps-multistore-header__link" href="{{ allShopsUrl }}"{% if allShopsCurrent %} aria-current="true"{% endif %} data-ps-action="multistore-switch">
-                <twig:ui:Icon name="apps" class="ps-multistore-header__row-icon"/>
-                {{- kinds.all -}}
-              </a>
-              {%- if allShopsCurrent %}<twig:ui:Icon name="check" class="ps-multistore-header__current"/>{% endif -%}
+            {#- The current row is not a link (it would reload the same context): its badge says it -#}
+            <li class="ps-multistore-header__entry{{ allShopsCurrent ? ' ps-multistore-header__entry--current' }}" data-ps-ref="multistore-entry" data-ps-data-name="{{ kinds.all|lower }}"{% if allShopsCurrent %} data-ps-target="multistore-current"{% endif %}>
+              {%- if allShopsCurrent -%}
+                <span class="ps-multistore-header__label ps-multistore-header__label--current">
+                  <twig:ui:Icon name="apps" class="ps-multistore-header__row-icon"/>
+                  {{- kinds.all -}}
+                </span>
+                {{- current -}}
+              {%- else -%}
+                <a class="ps-multistore-header__link" href="{{ allShopsUrl }}" data-ps-action="multistore-switch">
+                  <twig:ui:Icon name="apps" class="ps-multistore-header__row-icon"/>
+                  {{- kinds.all -}}
+                </a>
+              {%- endif -%}
             </li>
           {%- endif -%}
 
           {%- for group in groups -%}
             <li class="ps-multistore-header__group" data-ps-ref="multistore-group" data-ps-data-name="{{ group.name|lower }}">
-              <h3 class="ps-multistore-header__group-title" id="{{ id }}-g{{ loop.index }}">
-                {{- _self.swatch(group.color) -}}
-                <twig:ui:Icon name="stacks" class="ps-multistore-header__row-icon"/>
-                {%- if group.url -%}
-                  <a class="ps-multistore-header__link" href="{{ group.url }}" aria-label="{{ '%name%, shop group'|trans({'%name%': group.name}, domain) }}"{% if group.current %} aria-current="true"{% endif %} data-ps-action="multistore-switch">{{ group.name }}</a>
+              <h3 class="ps-multistore-header__group-title{{ group.current ? ' ps-multistore-header__group-title--current' }}" id="{{ id }}-g{{ loop.index }}"{% if group.current %} data-ps-target="multistore-current"{% endif %}>
+                {{- _self.rowIcon('stacks', group.color) -}}
+                {%- if group.url and not group.current -%}
+                  <a class="ps-multistore-header__link" href="{{ group.url }}" aria-label="{{ '%name%, shop group'|trans({'%name%': group.name}, domain) }}" data-ps-action="multistore-switch">{{ group.name }}</a>
                 {%- else -%}
-                  <span class="ps-multistore-header__label">{{ group.name }}</span>
+                  <span class="ps-multistore-header__label{{ group.current ? ' ps-multistore-header__label--current' }}">{{ group.name }}</span>
                 {%- endif -%}
-                {%- if group.current %}<twig:ui:Icon name="check" class="ps-multistore-header__current"/>{% endif -%}
+                {%- if group.current %}{{ current }}{% endif -%}
               </h3>
               <ul class="ps-multistore-header__shops" aria-labelledby="{{ id }}-g{{ loop.index }}">
                 {%- for shop in group.shops -%}
-                  <li class="ps-multistore-header__entry" data-ps-ref="multistore-entry" data-ps-data-name="{{ shop.name|lower }}">
-                    {{- _self.swatch(shop.color) -}}
-                    {%- if shop.url -%}
-                      <a class="ps-multistore-header__link" href="{{ shop.url }}"{% if shop.current %} aria-current="true"{% endif %} data-ps-action="multistore-switch">{{ shop.name }}</a>
+                  <li class="ps-multistore-header__entry{{ shop.current ? ' ps-multistore-header__entry--current' }}" data-ps-ref="multistore-entry" data-ps-data-name="{{ shop.name|lower }}"{% if shop.current %} data-ps-target="multistore-current"{% endif %}>
+                    {{- _self.rowIcon('storefront', shop.color) -}}
+                    {%- if shop.url and not shop.current -%}
+                      <a class="ps-multistore-header__link" href="{{ shop.url }}" data-ps-action="multistore-switch">{{ shop.name }}</a>
                     {%- else -%}
-                      <span class="ps-multistore-header__label">{{ shop.name }}</span>
+                      <span class="ps-multistore-header__label{{ shop.current ? ' ps-multistore-header__label--current' }}">{{ shop.name }}</span>
                     {%- endif -%}
-                    {%- if shop.current %}<twig:ui:Icon name="check" class="ps-multistore-header__current"/>{% endif -%}
+                    {%- if shop.current %}{{ current }}{% endif -%}
                     {%- if not shop.active %}<twig:ui:Badge variant="secondary">{{ 'Inactive'|trans({}, 'Admin.Global') }}</twig:ui:Badge>{% endif -%}
                     {%- if not shop.url %}<twig:ui:Badge variant="warning">{{ 'No URL'|trans({}, domain) }}</twig:ui:Badge>{% endif -%}
                     {%- if shop.viewUrl -%}

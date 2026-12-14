@@ -7,7 +7,6 @@
 // above the page head, the switcher in an offcanvas on the end side.
 import add from '../../icons/material-symbols/add-link.svg?raw';
 import apps from '../../icons/material-symbols/apps.svg?raw';
-import check from '../../icons/material-symbols/check.svg?raw';
 import lock from '../../icons/material-symbols/lock.svg?raw';
 import openInNew from '../../icons/material-symbols/open-in-new.svg?raw';
 import palette from '../../icons/material-symbols/palette.svg?raw';
@@ -42,8 +41,8 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quo
 const validColor = (color) => (color && HEX.test(color) ? color : null);
 const colorStyle = (color) => (validColor(color) ? ` style="--ps-multistore-color: ${validColor(color)}"` : '');
 
-const KIND = { all: 'All shops', group: 'Shop group', shop: 'Shop' };
 const ICON = { all: apps, group: stacks, shop: storefront };
+const KIND = { all: 'All shops', group: 'Shop group', shop: 'Shop' };
 const SCOPE = {
   all: 'Changes apply to all shops.',
   group: 'Changes apply to every shop in this group.',
@@ -54,18 +53,31 @@ const LOCK = {
   access: { group: 'You can only work in this group.', shop: 'You can only work in this shop.' },
 };
 
-const swatch = (color, extra = '') => `<span class="ps-multistore-header__swatch${validColor(color) ? '' : ' ps-multistore-header__swatch--none'}${extra}"${colorStyle(color)} aria-hidden="true"></span>`;
+const CURRENT = '<span class="badge ps-badge ps-badge--oceanblue">Current</span>';
 
-// What the band and the side menu reminder both say: one source, so the two never differ
-export const contextLabel = ({ context, name = '' }) => (context === 'all'
+// A shop's or group's icon in its colour, in place of the words "Shop" and "Shop group" (rowIcon in the template)
+const rowIcon = (svg, color) => uiIcon(svg, {
+  class: `ps-multistore-header__row-icon${validColor(color) ? ' ps-multistore-header__row-icon--color' : ''}`,
+  ...(validColor(color) ? { style: `--ps-multistore-color: ${validColor(color)}` } : {}),
+});
+
+// The context in the band and in the side menu (contextLine in the template): one source, so the two never differ
+const contextLine = ({ context, name = '', color = null }) => uiIcon(ICON[context], {
+  size: 'lg',
+  label: context === 'all' ? null : KIND[context],
+  class: `ps-multistore-header__icon${context !== 'all' && validColor(color) ? ' ps-multistore-header__icon--color' : ''}`,
+}) + (context === 'all'
   ? `<span class="ps-multistore-header__kind">${KIND.all}</span>`
-  : `<span class="ps-multistore-header__kind">${KIND[context]}</span> <span class="ps-multistore-header__name">${escape(name)}</span>`);
+  : `<span class="ps-multistore-header__name">${escape(name)}</span>`);
+
+// The current row is not a link (it would reload the same context): its badge says it
+const currentAttrs = (current, block) => (current ? [` ${block}--current`, ' data-ps-target="multistore-current"'] : ['', '']);
 
 const shopRow = (shop) => {
-  const current = shop.current ? ' aria-current="true"' : '';
-  const label = shop.url
-    ? `<a class="ps-multistore-header__link" href="${shop.url}"${current} data-ps-action="multistore-switch">${escape(shop.name)}</a>`
-    : `<span class="ps-multistore-header__label">${escape(shop.name)}</span>`;
+  const [modifier, target] = currentAttrs(shop.current, 'ps-multistore-header__entry');
+  const label = shop.url && !shop.current
+    ? `<a class="ps-multistore-header__link" href="${shop.url}" data-ps-action="multistore-switch">${escape(shop.name)}</a>`
+    : `<span class="ps-multistore-header__label${shop.current ? ' ps-multistore-header__label--current' : ''}">${escape(shop.name)}</span>`;
   const badges = (shop.active === false ? '<span class="badge ps-badge ps-badge--secondary">Inactive</span>' : '')
     + (shop.url ? '' : '<span class="badge ps-badge ps-badge--warning">No URL</span>');
   const view = shop.viewUrl
@@ -75,27 +87,31 @@ const shopRow = (shop) => {
     ? `<a class="icon-link ps-multistore-header__view" href="${shop.setupUrl}" aria-label="Configure the URL of ${escape(shop.name)}">${uiIcon(add, { size: 'lg' })}Configure URL</a>`
     : '';
 
-  return `<li class="ps-multistore-header__entry" data-ps-ref="multistore-entry" data-ps-data-name="${escape(shop.name.toLowerCase())}">`
-    + `${swatch(shop.color)}${label}${shop.current ? uiIcon(check, { class: 'ps-multistore-header__current' }) : ''}${badges}${view}${setup}</li>`;
+  return `<li class="ps-multistore-header__entry${modifier}" data-ps-ref="multistore-entry" data-ps-data-name="${escape(shop.name.toLowerCase())}"${target}>`
+    + `${rowIcon(storefront, shop.color)}${label}${shop.current ? CURRENT : ''}${badges}${view}${setup}</li>`;
 };
 
 const groupBlock = (group, index) => {
-  const current = group.current ? ' aria-current="true"' : '';
-  const title = group.url
-    ? `<a class="ps-multistore-header__link" href="${group.url}" aria-label="${escape(group.name)}, shop group"${current} data-ps-action="multistore-switch">${escape(group.name)}</a>`
-    : `<span class="ps-multistore-header__label">${escape(group.name)}</span>`;
+  const [modifier, target] = currentAttrs(group.current, 'ps-multistore-header__group-title');
+  const title = group.url && !group.current
+    ? `<a class="ps-multistore-header__link" href="${group.url}" aria-label="${escape(group.name)}, shop group" data-ps-action="multistore-switch">${escape(group.name)}</a>`
+    : `<span class="ps-multistore-header__label${group.current ? ' ps-multistore-header__label--current' : ''}">${escape(group.name)}</span>`;
 
   return `<li class="ps-multistore-header__group" data-ps-ref="multistore-group" data-ps-data-name="${escape(group.name.toLowerCase())}">`
-    + `<h3 class="ps-multistore-header__group-title" id="${ID}-g${index + 1}">${swatch(group.color)}${uiIcon(stacks, { class: 'ps-multistore-header__row-icon' })}${title}${group.current ? uiIcon(check, { class: 'ps-multistore-header__current' }) : ''}</h3>`
+    + `<h3 class="ps-multistore-header__group-title${modifier}" id="${ID}-g${index + 1}"${target}>${rowIcon(stacks, group.color)}${title}${group.current ? CURRENT : ''}</h3>`
     + `<ul class="ps-multistore-header__shops" aria-labelledby="${ID}-g${index + 1}">${group.shops.map(shopRow).join('')}</ul></li>`;
 };
 
 const panel = ({ allShopsUrl, allShopsCurrent, groups }) => {
   const total = (allShopsUrl ? 1 : 0) + groups.reduce((n, group) => n + (group.url ? 1 : 0) + group.shops.filter((shop) => shop.url).length, 0);
+  const [modifier, target] = currentAttrs(allShopsCurrent, 'ps-multistore-header__entry');
+  const allIcon = uiIcon(apps, { class: 'ps-multistore-header__row-icon' });
   const all = allShopsUrl
-    ? `<li class="ps-multistore-header__entry" data-ps-ref="multistore-entry" data-ps-data-name="all shops">`
-      + `<a class="ps-multistore-header__link" href="${allShopsUrl}"${allShopsCurrent ? ' aria-current="true"' : ''} data-ps-action="multistore-switch">${uiIcon(apps, { class: 'ps-multistore-header__row-icon' })}All shops</a>`
-      + `${allShopsCurrent ? uiIcon(check, { class: 'ps-multistore-header__current' }) : ''}</li>`
+    ? `<li class="ps-multistore-header__entry${modifier}" data-ps-ref="multistore-entry" data-ps-data-name="all shops"${target}>`
+      + (allShopsCurrent
+        ? `<span class="ps-multistore-header__label ps-multistore-header__label--current">${allIcon}All shops</span>${CURRENT}`
+        : `<a class="ps-multistore-header__link" href="${allShopsUrl}" data-ps-action="multistore-switch">${allIcon}All shops</a>`)
+      + '</li>'
     : '';
 
   return `<div class="offcanvas offcanvas-end ps-multistore-header__panel" id="${ID}" tabindex="-1" aria-labelledby="${ID}-title" aria-describedby="${ID}-intro" data-ps-ref="multistore-switcher">`
@@ -120,13 +136,10 @@ const panel = ({ allShopsUrl, allShopsCurrent, groups }) => {
 
 export default function multistoreHeader(props) {
   const p = { ...MULTISTORE_HEADER_DEFAULTS, ...props };
-  const { context, name, color, colorUrl, viewUrl, lock: locked } = p;
+  const { context, name, color, colorUrl, lock: locked } = p;
   const modifiers = [`ps-multistore-header--${context}`, locked && 'ps-multistore-header--locked'].filter(Boolean).join(' ');
   const setColor = colorUrl && !validColor(color) && context !== 'all'
     ? `<a class="icon-link ps-multistore-header__set-color" href="${colorUrl}" aria-label="Set a color for ${escape(name)}">${uiIcon(palette, { size: 'lg' })}Set a color</a>`
-    : '';
-  const view = viewUrl
-    ? `<a class="icon-link icon-link-hover ps-multistore-header__view-shop" href="${viewUrl}" target="_blank" rel="noopener noreferrer" aria-label="View my shop (opens in a new tab)">View my shop${uiIcon(openInNew, { size: 'lg' })}</a>`
     : '';
   const change = locked
     ? ''
@@ -134,13 +147,13 @@ export default function multistoreHeader(props) {
       + `${uiIcon(swapHoriz, { size: 'lg' })}<span class="ps-button__label">Change</span></button>`;
   const lockText = locked === 'page' ? LOCK.page : (locked === 'access' ? LOCK.access[context] ?? LOCK.access.shop : null);
   const scope = lockText
-    ? `<p class="ps-multistore-header__lock">${uiIcon(lock, { class: 'ps-multistore-header__lock-icon' })}${lockText}</p>`
+    ? `<p class="ps-multistore-header__lock">${uiIcon(lock, { class: 'ps-multistore-header__lock-icon' })}<span class="ps-multistore-header__lock-text">${lockText}</span></p>`
     : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${SCOPE[context]}</p>`;
-  const actions = view || change ? `<div class="ps-multistore-header__actions">${view}${change}</div>` : '';
+  const actions = change ? `<div class="ps-multistore-header__actions">${change}</div>` : '';
 
   const html = `<section class="ps-multistore-header ${modifiers}" aria-label="Shop context"${colorStyle(context === 'all' ? null : color)} data-ps-ref="multistore-header">`
     + '<div class="ps-multistore-header__summary">'
-    + `<p class="ps-multistore-header__context">${context === 'all' ? '' : swatch(color)}${uiIcon(ICON[context], { class: 'ps-multistore-header__icon' })}${contextLabel(p)}</p>`
+    + `<p class="ps-multistore-header__context">${contextLine(p)}</p>`
     + `${scope}${setColor}</div>${actions}</section>`
     + (locked ? '' : panel(p));
 
@@ -149,14 +162,27 @@ export default function multistoreHeader(props) {
   return { html, twig: twigCall('ui:MultistoreHeader', twigProps, MULTISTORE_HEADER_DEFAULTS) };
 }
 
-// The side menu's reminder (from lg up, where the menu stays on screen): a plain line, the band's words, above View my
-// shop, which opens the context's shop; the band's Change switches
-export const sideMenuContext = ({ context, name = '', color = null }) => `<p class="ps-side-menu__context">${context === 'all' ? '' : swatch(color)}`
-  + `<span class="ps-side-menu__context-text">${contextLabel({ context, name })}</span></p>`;
+// The side menu's footer in place of View my shop (from lg up, where the menu stays on screen): in a shop context one
+// link, the shop's icon and name, which opens it; otherwise the band's context line, then View my shop
+export const sideMenuContext = ({ context, name = '', color = null, viewUrl = null }) => {
+  const style = colorStyle(context === 'all' ? null : color);
+  const external = uiIcon(openInNew, { size: 'sm', class: 'ps-side-menu__external' });
+  if (context === 'shop' && viewUrl) {
+    return `<a class="ps-side-menu__link" href="${viewUrl}" target="_blank" rel="noopener noreferrer" aria-label="View ${escape(name)} (opens in a new tab)"${style}>`
+      + uiIcon(storefront, { size: 'lg', class: `ps-side-menu__icon${validColor(color) ? ' ps-multistore-header__icon--color' : ''}` })
+      + `<span class="ps-side-menu__label ps-multistore-header__name">${escape(name)}</span>${external}</a>`;
+  }
+
+  return `<p class="ps-side-menu__context"${style}>${contextLine({ context, name, color })}</p>`
+    + (viewUrl
+      ? `<a class="ps-side-menu__link" href="${viewUrl}" target="_blank" rel="noopener noreferrer" aria-label="View my shop (opens in a new tab)">`
+        + `${uiIcon(storefront, { size: 'lg', class: 'ps-side-menu__icon' })}<span class="ps-side-menu__label">View my shop</span>${external}</a>`
+      : '');
+};
 
 export const sideMenuContextNode = (props) => ({
   html: sideMenuContext(props),
-  twig: twigCall('ui:MultistoreHeader', { context: props.context, name: props.name, color: props.color, sideMenu: true }, MULTISTORE_HEADER_DEFAULTS),
+  twig: twigCall('ui:MultistoreHeader', { context: props.context, name: props.name, color: props.color, viewUrl: props.viewUrl, sideMenu: true }, MULTISTORE_HEADER_DEFAULTS),
 });
 
 // The seeded shops (php ui/.ai/bin/seed.php up multistore --count=3): PrestaShop and two in Default, one in its own group
