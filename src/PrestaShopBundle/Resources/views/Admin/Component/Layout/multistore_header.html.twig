@@ -3,7 +3,10 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% block multistore_header %}
-  {% if this.isMultistoreUsed and app.request is not null %}
+  {#- On kit pages: <twig:ui:MultistoreHeader>, fed from this component's data (sideMenu: its line in the side menu) -#}
+  {% if ui_kit %}
+    {{- include('@PrestaShop/Admin/Component/Layout/Ui/multistore_header.html.twig') -}}
+  {% elseif this.isMultistoreUsed and app.request is not null %}
     <div
       id="header-multishop"
       class="header-multishop{% if this.isAllShopContext %} header-multishop-allshops{% elseif this.contextColor is empty %} header-multishop-default{% endif %}{% if this.isTitleDark %} header-multishop-dark{% else %} header-multishop-bright{% endif %}"

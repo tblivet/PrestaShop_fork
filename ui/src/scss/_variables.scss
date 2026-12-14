@@ -539,6 +539,8 @@ $ps-card-section-padding-xs: 1rem; // on a phone, the sections stacked
 
 // <twig:ui:HelpPanel>: the documentation beside the page, a column wide enough to read it (the whole screen on a phone)
 $ps-help-panel-width: 28rem;
+// The multistore band's top stripe, in the context's colour
+$ps-multistore-stripe-width: .25rem;
 
 // <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
 $ps-form-row-control-max-width: 40rem;

@@ -9,6 +9,7 @@ import { playgroundMeta } from '../../playground.meta.js';
 import { boLayout } from '../bo-layout.js';
 import pageHead from '../../../stories/page-head';
 import showcaseModal from '../../../stories/showcase-modal';
+import { SEED_GROUPS } from '../../../stories/multistore-header';
 
 export default {
   title: 'Playground/Layout/Page',
@@ -100,4 +101,29 @@ export const ContactsListing = {
 export const SettingsCentred = {
   render: () => page(pageHead({ title: 'Product Settings', help: HELP }).html,
     '<div class="card"><div class="card-body"><h2 class="h5">General</h2><p>Settings form goes here.</p></div></div>'),
+};
+
+// Multistore on, in a shop's context: the band above the page head names it, the side menu repeats it above View my
+// shop (from lg), so it is still on screen at the long form's Save once the band has scrolled away
+const longSettings = `<div class="card"><div class="card-body">${Array.from({ length: 14 }, (_, index) => `<div class="mb-4"><label class="form-label" for="setting-${index}">Setting ${index + 1}</label><input class="form-control" id="setting-${index}" value="Value"></div>`).join('')}</div><div class="card-footer text-end"><button class="btn btn-primary ps-button" type="button">Save</button></div></div>`;
+
+export const Multistore = {
+  render: () => boLayout(longSettings, {
+    head: pageHead({ title: 'Order settings', help: HELP }).html,
+    multistore: {
+      context: 'shop',
+      name: 'UI seed shop 1',
+      color: '#7a5af8',
+      viewUrl: 'http://localhost:8001/ui-seed-1/',
+      allShopsUrl: '?setShopContext=',
+      groups: SEED_GROUPS({ current: 's-17' }),
+    },
+  }),
+};
+
+export const MultistoreAllShopsLocked = {
+  render: () => boLayout(placeholder, {
+    head: pageHead({ title: 'Languages', help: HELP }).html,
+    multistore: { context: 'all', lock: 'page' },
+  }),
 };

@@ -70,6 +70,9 @@
       label's words, so a long label (Italian, German) keeps the whole row -#}
   {%- if shopUrl or version -%}
     <div class="ps-side-menu__footer">
+      {#- The shop context with multistore (<twig:ui:MultistoreHeader sideMenu>), above View my shop -#}
+      {%- block context %}{% endblock -%}
+
       {%- if shopUrl -%}
         <a class="ps-side-menu__link" href="{{ shopUrl }}" target="_blank" rel="noopener noreferrer">
           <twig:ui:Icon name="storefront" size="lg" class="ps-side-menu__icon"/>
