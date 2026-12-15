@@ -4,11 +4,21 @@
  */
 import '../src/scss/main.scss';
 import * as bootstrap from 'bootstrap';
+import initDropdownInsideClick from '../src/js/components/dropdown-inside-click';
+import initDropdownReturnFocus from '../src/js/components/dropdown-return-focus';
+import initDropdownTopLayer from '../src/js/components/dropdown-top-layer';
+import initAlertDismissFocus from '../src/js/components/alert-dismiss-focus';
+import initAnnouncer from '../src/js/components/announcer';
+import initBusyButtons from '../src/js/components/busy-button';
+import initConfirmDialog from '../src/js/components/confirm-dialog';
+import initModalReturnFocus from '../src/js/components/modal-return-focus';
+import initTooltips from '../src/js/components/tooltips';
 import { addons } from '@storybook/preview-api';
 import { Controls, Description, Primary, Stories, Subtitle, Title } from '@storybook/blocks';
 import { createElement, Fragment } from 'react';
 import { format } from 'prettier/standalone';
 import * as htmlPlugin from 'prettier/plugins/html';
+import announcer from '../src/stories/announcer';
 
 const SNIPPET_RENDERED = 'storybook/docs/snippet-rendered';
 
@@ -16,7 +26,17 @@ const SNIPPET_RENDERED = 'storybook/docs/snippet-rendered';
 window.bootstrap = bootstrap;
 
 // The page's live region, outside the story root so it stays across stories, as the kit layouts place it
+document.body.insertAdjacentHTML('beforeend', announcer().html);
+initAnnouncer();
 // The page's toasts, as the kit layouts place them
+initAlertDismissFocus();
+initBusyButtons();
+initModalReturnFocus();
+initConfirmDialog(bootstrap.Modal, bootstrap.Dropdown);
+initDropdownTopLayer(bootstrap.Dropdown);
+initDropdownInsideClick();
+initDropdownReturnFocus();
+initTooltips(bootstrap.Tooltip);
 
 // Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
 // while open, as in the back office, and back to its place once closed.

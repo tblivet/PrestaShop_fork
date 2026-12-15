@@ -63,21 +63,36 @@
 // ── PHASE 5: Your component overrides (appended after Bootstrap styles) ───────
 @import 'reboot';
 @import 'components/accordion';
+@import 'components/alert';
+@import 'components/badge';
 @import 'components/breadcrumb';
+@import 'components/button-group';
+@import 'components/buttons';
 @import 'components/carousel';
+@import 'components/close';
+@import 'components/confirm-dialog';
+@import 'components/dropdown';
+@import 'components/dropdown-menu';
 @import 'components/icon';
+@import 'components/icon-button';
 @import 'components/list-group';
+@import 'components/modal';
+@import 'components/nav';
 @import 'components/progress';
+@import 'components/spinners';
 @import 'components/tooltip';
 @import 'components/popover';
+@import 'components/icon-link';
 @import 'components/type';
 @import 'forms/floating-labels';
+@import 'forms/form-check';
 @import 'forms/form-control';
 @import 'forms/form-range';
 @import 'forms/form-text';
 @import 'forms/input-group';
 @import 'forms/labels';
 // After forms/form-check: a check with its label hidden drops the switch's top margin
+@import 'components/check';
 
 // ── PHASE 6: New/custom components not in Bootstrap ───────────────────────────
 @import 'custom';

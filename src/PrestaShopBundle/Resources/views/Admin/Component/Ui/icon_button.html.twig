@@ -1,0 +1,16 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{%- set props = {variant: variant, size: size, icon: icon, loading: loading, disabled: disabled, 'aria-label': label} -%}
+{%- set props = props|merge(href is null ? {type: type, busyLabel: busyLabel} : {href: href}) -%}
+
+{#- The tooltip shows the name the button already has: tooltips.ts keeps screen readers from reading it twice -#}
+{%- if tooltip -%}
+  {%- set props = props|merge({'data-bs-toggle': 'tooltip', 'data-bs-title': label}) -%}
+  {%- if tooltipPlacement != 'top' -%}
+    {%- set props = props|merge({'data-bs-placement': {start: 'left', end: 'right'}[tooltipPlacement] ?? tooltipPlacement}) -%}
+  {%- endif -%}
+{%- endif -%}
+
+<twig:ui:Button {{ ...props }} {{ ...attributes.defaults({class: 'ps-icon-button'}).all() }}/>
