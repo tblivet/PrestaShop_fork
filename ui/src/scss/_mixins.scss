@@ -1,0 +1,61 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Kit mixins, shared by several components
+
+// A shop's or group's icon in its colour (--ps-multistore-color, set by its markup), its lightness capped so a light one
+// stays visible on white: 3:1 at least (WCAG 1.4.11), hue and chroma kept. $property: color, or a component's colour
+// variable (a dropdown item's icon)
+@mixin ps-multistore-colored-icon($property: color) {
+  #{$property}: oklch(from var(--ps-multistore-color) min(l, #{$ps-multistore-icon-max-lightness}) c h);
+}
+
+// The brand blue mark that starts a group heading (side menu sections, notification kinds), centred on the capitals:
+// it sits on the baseline, then moves down half of what it is taller than them
+@mixin ps-heading-mark($color: var(--#{$prefix}oceanblue-500)) {
+  display: flex;
+  gap: .5rem;
+  // The mark's bottom edge is its baseline: it sits on the text baseline
+  align-items: baseline;
+
+  &::before {
+    flex-shrink: 0;
+    width: .25rem;
+    height: .625rem;
+    content: "";
+    background-color: $color;
+    translate: 0 calc((.625rem - 1cap) / 2);
+  }
+}
+
+// A square icon button of the dark header bar (the menu and search toggles): like a Bootstrap button, hover lightens,
+// pressed lightens more, keyboard focus adds the ring
+@mixin ps-header-bar-button() {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: rgba(var(--#{$prefix}white-rgb), .85);
+  background: none;
+  border: 0;
+  @include border-radius(var(--#{$prefix}border-radius));
+
+  &:hover {
+    color: var(--#{$prefix}white);
+    background-color: rgba(var(--#{$prefix}white-rgb), .1);
+  }
+
+  &:active {
+    color: var(--#{$prefix}white);
+    background-color: rgba(var(--#{$prefix}white-rgb), .2);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: $ps-header-focus-ring;
+  }
+}

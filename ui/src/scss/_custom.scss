@@ -1,0 +1,67 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Custom components and utilities not part of Bootstrap
+// Bootstrap variables and mixins are available here.
+
+// ── Global design tokens ──────────────────────────────────────────────────────
+:root {
+  --#{$prefix}transition-duration: #{$transition-duration};
+  --#{$prefix}transition-easing: #{$transition-easing};
+  --#{$prefix}font-weight-lighter: #{$font-weight-lighter};
+  --#{$prefix}font-weight-light: #{$font-weight-light};
+  --#{$prefix}font-weight-normal: #{$font-weight-normal};
+  --#{$prefix}font-weight-medium: #{$font-weight-medium};
+  --#{$prefix}font-weight-semibold: #{$font-weight-semibold};
+  --#{$prefix}font-weight-bold: #{$font-weight-bold};
+  --#{$prefix}font-weight-bolder: #{$font-weight-bolder};
+  @each $key, $value in $primaries {
+    --#{$prefix}#{$key}: #{$value};
+  }
+  @each $key, $value in $secondaries {
+    --#{$prefix}#{$key}: #{$value};
+  }
+  // Every palette of $palette-scales (_maps.scss), 50 to 900: one added there gets its variables too
+  @each $name, $scale in $palette-scales {
+    @each $key, $value in $scale {
+      --#{$prefix}#{$key}: #{$value};
+    }
+  }
+  @each $name, $value in $palette-bg-subtle {
+    --#{$prefix}#{$name}-bg-subtle: #{$value};
+  }
+}
+
+// .bg-{color} / .text-{color} / .border-{color} — base alias for -500
+// .bg-{color}-{step} / .text-{color}-{step} / .border-{color}-{step} — full scale 50–900
+@each $color-name, $scale in $palette-scales {
+  .bg-#{$color-name} {
+    background-color: var(--#{$prefix}#{$color-name}-500) if($enable-important-utilities, !important, null);
+  }
+  .text-#{$color-name} {
+    color: var(--#{$prefix}#{$color-name}-500) if($enable-important-utilities, !important, null);
+  }
+  .border-#{$color-name} {
+    border-color: var(--#{$prefix}#{$color-name}-500) if($enable-important-utilities, !important, null);
+  }
+
+  @each $key, $value in $scale {
+    .bg-#{$key} {
+      background-color: var(--#{$prefix}#{$key}) if($enable-important-utilities, !important, null);
+    }
+    .text-#{$key} {
+      color: var(--#{$prefix}#{$key}) if($enable-important-utilities, !important, null);
+    }
+    .border-#{$key} {
+      border-color: var(--#{$prefix}#{$key}) if($enable-important-utilities, !important, null);
+    }
+  }
+}
+
+// .bg-{color}-subtle for non-theme palette colors
+@each $name, $value in $palette-bg-subtle {
+  .bg-#{$name}-subtle {
+    background-color: var(--#{$prefix}#{$name}-bg-subtle) if($enable-important-utilities, !important, null);
+  }
+}
