@@ -1,0 +1,38 @@
+{
+  "page": "zone-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/zones/1/edit",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "states": {
+    "total": 15,
+    "captured": 12,
+    "emulated": 1,
+    "missing": [
+      "employee-limited-shops",
+      "long-translations"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 1,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "A shop name without spaces runs past the card and is cut off at 375",
+      "where": "long-shop-and-group-names at 375px. ui/src/scss/forms/_shop-tree.scss:58-66 and the kit check label"
+    },
+    {
+      "severity": "minor",
+      "title": "Title icon is centred on the middle line of a wrapped title",
+      "where": "Edit zone with a long name at 375 (and 768). ui/src/scss/components/_page-head.scss:35"
+    }
+  ],
+  "outOfScope": [
+    "Saving with no shop ticked silently falls back to the context shops (ShopChoiceTreeType default_empty_data runs before NotBlank): 'Successful update.' and existing associations dropped. Reject the empty selection so the error shows under the tree (WCAG 3.3.1).",
+    "ZoneType sets required=false on shop_association despite its NotBlank constraint, so the legend never shows 'Required' (WCAG 3.3.2).",
+    "Shops hidden from a restricted employee are not posted: check on the server that saving does not drop their zone associations (not verified, the state was skipped)."
+  ]
+}

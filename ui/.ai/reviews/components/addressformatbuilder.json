@@ -1,0 +1,37 @@
+{
+  "component": "AddressFormatBuilder",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-components/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 28,
+    "captured": 28,
+    "skipped": [
+      "interact-touch (reduced motion)",
+      "interact-remove-all-lines (zero lines)",
+      "interact-line-chosen / Escape release"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 2,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "A long server error with no space runs out of the editor column",
+      "where": "ui/src/scss/components/_address-format-builder.scss:51-53 (&__error); error-unbroken-word at 375 and 768"
+    },
+    {
+      "severity": "major",
+      "title": "Narrow story says the search goes under the tray title, but it sits beside it, and drops indented only when the title is long",
+      "where": "ui/src/stories/components/AddressFormatBuilder.stories.js:132 (Narrow description); _address-format-builder.scss:447-451 (&__search)"
+    }
+  ]
+}

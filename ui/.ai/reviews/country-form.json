@@ -1,0 +1,31 @@
+{
+  "page": "country-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/8/edit",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "states": {
+    "total": 19,
+    "captured": 14,
+    "emulated": 5,
+    "missing": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "French back office: the 'Shop association' legend can never be translated on the country form",
+      "where": "Country edit and /countries/new, Shops section, every width, FR. src/PrestaShopBundle/Resources/views/Admin/TwigTemplateForm/ui_kit_layout.html.twig:396"
+    }
+  ],
+  "outOfScope": [
+    "Unticked shops are never saved: Save shows 'Successful update.', but ps_country_shop still holds 1,32,33,34 and the reopened tree is fully ticked (ObjectModel::update adds _shop rows, never deletes them; an empty list falls back to the context shops). EditCountryHandler should replace the association and refuse an empty list with a field error under the tree.",
+    "An inactive shop is listed with no marker, yet /countries/new leaves it unticked, so its group opens mixed for no visible reason. ShopTreeChoiceProvider could pass 'active' so the tree reuses the '%name% (inactive)' string of MultistoreShops.",
+    "/countries/new in a single-shop context ticks every active shop of that shop's group, not only the context shop (form_data_provider.yml:228). Check that this default is intended."
+  ],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}
