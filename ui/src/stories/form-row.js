@@ -47,10 +47,14 @@ export default function formRow({
   label = null, inputId = null, required = false, content = '', ...attributes
 }) {
   const body = typeof content === 'string' ? markup(content) : content;
-  const { class: extraClass, ...rest } = attributes;
+  const { class: givenClass, ...rest } = attributes;
+  // As the form theme does: a switch's row says so, for its help's indent (forms/_form-row.scss)
+  const extraClass = body.html.includes('form-switch') && !String(givenClass ?? '').includes('ps-form-row--switch')
+    ? ['ps-form-row--switch', givenClass].filter(Boolean).join(' ')
+    : givenClass;
   const classes = ['ps-form-row', extraClass].filter(Boolean).join(' ');
   const extra = Object.entries(rest).map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
-  const requiredHtml = required ? ' <span class="ps-form-row__required" aria-hidden="true">Required</span>' : '';
+  const requiredHtml = required ? ' <span class="form-text ps-form-row__required" aria-hidden="true">Required</span>' : '';
   const labelHtml = label !== null && label !== ''
     ? `<label class="form-label ps-form-row__label" for="${inputId}" id="${inputId}_label">${escape(label)}${requiredHtml}</label>`
     : '';

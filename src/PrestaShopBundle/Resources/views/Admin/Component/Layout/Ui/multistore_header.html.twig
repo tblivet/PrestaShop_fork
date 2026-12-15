@@ -14,9 +14,12 @@
   {%- set color = this.contextColor ?: null -%}
 
   {%- if this.sideMenu is defined and this.sideMenu -%}
-    <twig:ui:MultistoreHeader :context="context" :name="name" :color="color" :viewUrl="ps.baseUrl" sideMenu/>
+    {#- An inactive shop's front office sends its visitors to the default shop: nothing of it to view -#}
+    <twig:ui:MultistoreHeader :context="context" :name="name" :color="color" :viewUrl="context == 'shop' and not this.contextShopActive ? null : ps.baseUrl" sideMenu/>
   {%- else -%}
     {%- set groups = [] -%}
+    {#- An inactive shop has no View: its front office sends visitors to the default shop, and the back office has no
+        switch to turn it back on (removed from the shop form), so its badge only says why -#}
     {%- for group in this.groupList|sort((a, b) => a.name|lower <=> b.name|lower) -%}
       {%- set shops = [] -%}
       {%- for shop in group.shops.toArray()|filter(shop => not shop.deleted)|sort((a, b) => a.name|lower <=> b.name|lower) -%}
@@ -26,7 +29,7 @@
           url: shop.hasMainUrl() ? multistore_shop_url(shop) : null,
           current: context == 'shop' and this.contextShopId == shop.id,
           active: shop.active,
-          viewUrl: shop.hasMainUrl() ? this.link.getBaseLink(shop.id) : null,
+          viewUrl: shop.active and shop.hasMainUrl() ? this.link.getBaseLink(shop.id) : null,
           setupUrl: shop.hasMainUrl() ? null : getAdminLink('AdminShopUrl', true, {shop_id: shop.id, addshop_url: 1}),
         }]) -%}
       {%- endfor -%}
@@ -45,15 +48,19 @@
     {%- for group in groups -%}
       {%- set targets = targets + ((group.url and not group.current) ? 1 : 0) + group.shops|filter(shop => shop.url and not shop.current)|length -%}
     {%- endfor -%}
-    {%- set lockedToAllShops = this.lockedToAllShopContext is defined and this.lockedToAllShopContext -%}
-    {%- set lock = lockedToAllShops ? 'page' : (targets == 0 ? 'access' : null) -%}
+    {#- A page locked to All shops, or one that edits what every shop shares (multistoreShared, a state): the same lock,
+        "Changes on this page apply to all shops." -#}
+    {%- set lockedToAllShops = (this.lockedToAllShopContext is defined and this.lockedToAllShopContext) or (this.sharedPage is defined and this.sharedPage) -%}
+    {#- Nothing else to switch to wins: no Change then, its sentence says why -#}
+    {%- set lock = targets == 0 ? 'access' : (lockedToAllShops ? 'page' : null) -%}
 
-    {#- No colour yet: a link to set one, for an employee who may -#}
+    {#- No colour yet: a link to set one, for an employee who may. A shop has no menu entry of its own: it is edited under
+        Multistore, the AdminShopGroup tab, whose rights cover it -#}
     {%- set colorUrl = null -%}
-    {%- if not lock and not color -%}
-      {%- if context == 'shop' and is_granted('update', 'AdminShop') -%}
+    {%- if not lock and not color and is_granted('update', 'AdminShopGroup') -%}
+      {%- if context == 'shop' -%}
         {%- set colorUrl = getAdminLink('AdminShop', true, {shop_id: this.contextShopId, updateshop: true}) -%}
-      {%- elseif context == 'group' and is_granted('update', 'AdminShopGroup') -%}
+      {%- elseif context == 'group' -%}
         {%- set colorUrl = getAdminLink('AdminShopGroup', true, {id_shop_group: this.contextShopGroupId, updateshop_group: true}) -%}
       {%- endif -%}
     {%- endif -%}
@@ -70,6 +77,7 @@
       :color="color"
       :colorUrl="colorUrl"
       :lock="lock"
+      :staysOnAllShops="this.lockedToAllShopContext is defined and this.lockedToAllShopContext"
       :allShopsUrl="allShopsUrl"
       :allShopsCurrent="context == 'all'"
       :groups="groups"

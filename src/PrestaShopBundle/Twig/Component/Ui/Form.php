@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace PrestaShopBundle\Twig\Component\Ui;
 
+use PrestaShopBundle\Service\Form\MultistoreCheckboxEnabler;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -28,11 +29,11 @@ final class Form
     /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
     public const FIELD_TYPES = [
         'button', 'choice', 'configurable_country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'hidden',
-        'integer', 'number', 'password', 'reset', 'submit', 'switch', 'text', 'translatable', 'zone_choice',
+        'integer', 'number', 'password', 'reset', 'shop_choice_tree', 'submit', 'switch', 'text', 'translatable', 'zone_choice',
     ];
 
     /** Row options the kit rows do not show yet: a form using one keeps its old markup */
-    public const ROW_VARS_NOT_RENDERED = ['alert_message', 'external_link', 'multistore_dropdown'];
+    public const ROW_VARS_NOT_RENDERED = ['alert_message', 'external_link'];
 
     public FormView $form;
 
@@ -60,8 +61,8 @@ final class Form
     }
 
     /**
-     * Whether the kit renders every field of the form: a known type, none of the multistore controls (their scripts are
-     * not on kit pages yet) and no row option the kit rows do not show. $pageTypes: the types the page's own form theme
+     * Whether the kit renders every field of the form: a known type, no multistore control but a setting's
+     * multistore_<field> box (its row renders it, <twig:ui:MultistoreField>) and no row option the kit rows do not show. $pageTypes: the types the page's own form theme
      * renders for the kit (a country's address format)
      *
      * @param string[] $pageTypes
@@ -71,7 +72,10 @@ final class Form
         foreach ($form->children as $name => $child) {
             $prefixes = $child->vars['block_prefixes'] ?? [];
             $type = $prefixes[count($prefixes) - 2] ?? null;
-            if (str_starts_with((string) $name, 'multistore_') || !in_array($type, [...self::FIELD_TYPES, ...$pageTypes], true)) {
+            if (self::isMultistoreSibling((string) $name, $type, $form)) {
+                continue;
+            }
+            if (str_starts_with((string) $name, MultistoreCheckboxEnabler::MULTISTORE_FIELD_PREFIX) || !in_array($type, [...self::FIELD_TYPES, ...$pageTypes], true)) {
                 return false;
             }
             foreach (self::ROW_VARS_NOT_RENDERED as $var) {
@@ -85,5 +89,13 @@ final class Form
         }
 
         return true;
+    }
+
+    /** A setting's multistore_<field> checkbox, next to its field: the field's kit row renders it */
+    private static function isMultistoreSibling(string $name, ?string $type, FormView $form): bool
+    {
+        $prefix = MultistoreCheckboxEnabler::MULTISTORE_FIELD_PREFIX;
+
+        return 'checkbox' === $type && str_starts_with($name, $prefix) && isset($form->children[substr($name, strlen($prefix))]);
     }
 }

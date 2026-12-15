@@ -16,8 +16,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 /**
  * The shop context a kit page edits, mirrors ui/src/stories/components/MultistoreHeader.stories.js: a band joined above
  * the page head that names the context in words (its colour only a stripe and a square, never behind text), then the
- * switcher, a Bootstrap offcanvas listing every group and its shops. A lock (page: its settings are the same in every
- * shop; access: nothing else to switch to) leaves no switcher and says why. Fed by the kit branch of
+ * switcher, a Bootstrap offcanvas listing every group and its shops. A lock says why the context does not matter (page:
+ * changes on the page apply to all shops; Change stays) or cannot change (access: nothing else to switch to, no switcher). Fed by the kit branch of
  * Layout/multistore_header.html.twig from the MultistoreHeader component's data; with sideMenu, only the context's line
  * for the side menu's footer.
  */
@@ -56,6 +56,9 @@ final class MultistoreHeader
     /** Only the context's line, for the side menu's footer */
     public bool $sideMenu = false;
 
+    /** The page forces All shops (controllers_all_shop_context): the switcher says it stays there, the choice goes on */
+    public bool $staysOnAllShops = false;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -73,6 +76,7 @@ final class MultistoreHeader
                 'allShopsCurrent' => false,
                 'groups' => [],
                 'sideMenu' => false,
+                'staysOnAllShops' => false,
             ])
             ->setAllowedValues('context', self::CONTEXTS)
             ->setAllowedTypes('name', 'string')
@@ -86,28 +90,32 @@ final class MultistoreHeader
             ->setAllowedTypes('groups', 'array')
             ->setNormalizer('groups', fn (Options $options, array $groups): array => array_map(self::group(...), array_values($groups)))
             ->setAllowedTypes('sideMenu', 'bool')
+            ->setAllowedTypes('staysOnAllShops', 'bool')
         ;
 
         return $resolver->resolve($data) + $data;
     }
 
+    /** Change and the switcher: always, unless the employee has nothing else to switch to (a page lock keeps them) */
     public function isSwitchable(): bool
     {
-        return null === $this->lock;
+        return 'access' !== $this->lock;
     }
 
-    /** The rows the switcher can go to, for its count before any filter */
+    /** The groups and shops the switcher lists ("%total% shops and groups"), the current one and those with no URL too, so
+     * the filter's count (multistore-header.ts) gives the same total */
     public function getRowCount(): int
     {
-        $count = null === $this->allShopsUrl ? 0 : 1;
+        $count = 0;
         foreach ($this->groups as $group) {
-            $count += (null === $group['url'] ? 0 : 1) + count(array_filter($group['shops'], fn (array $shop): bool => null !== $shop['url']));
+            $count += 1 + count($group['shops']);
         }
 
         return $count;
     }
 
-    private static function hex(?string $color): ?string
+    /** A #rgb or #rrggbb colour, anything else none: the band and the shops menu read colours the same way */
+    public static function hex(?string $color): ?string
     {
         return null !== $color && 1 === preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color) ? $color : null;
     }

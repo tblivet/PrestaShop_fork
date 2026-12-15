@@ -30,6 +30,7 @@ class MultistoreHeaderTest extends TestCase
             'allShopsCurrent' => false,
             'groups' => [],
             'sideMenu' => false,
+            'staysOnAllShops' => false,
         ], (new MultistoreHeader())->preMount(['context' => 'all']));
     }
 
@@ -96,7 +97,7 @@ class MultistoreHeaderTest extends TestCase
         yield 'groups not a list' => [['context' => 'all', 'groups' => 'Default']];
     }
 
-    public function testCountsTheRowsItCanGoTo(): void
+    public function testCountsTheGroupsAndShopsItLists(): void
     {
         $header = new MultistoreHeader();
         $header->allShopsUrl = '?';
@@ -107,8 +108,10 @@ class MultistoreHeaderTest extends TestCase
             ['name' => 'B', 'color' => null, 'url' => null, 'current' => false, 'shops' => [['url' => '?s-2']]],
         ];
 
-        $this->assertSame(4, $header->getRowCount());
+        $this->assertSame(5, $header->getRowCount(), 'every group and shop, with or without a URL; not All shops');
         $header->lock = 'page';
+        $this->assertTrue($header->isSwitchable(), 'a page shared by every shop keeps Change');
+        $header->lock = 'access';
         $this->assertFalse($header->isSwitchable());
     }
 }

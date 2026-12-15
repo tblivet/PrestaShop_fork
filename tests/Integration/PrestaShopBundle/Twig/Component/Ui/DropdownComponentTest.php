@@ -52,7 +52,7 @@ class DropdownComponentTest extends KernelTestCase
         $html = $this->render("<twig:ui:DropdownMenu :items=\"[{type: 'text', label: 'Pick one.'}, {type: 'heading', label: 'Search in'}, {label: 'Catalog', active: true, attr: {'data-ps-value': '1'}}, {type: 'divider'}, {label: 'Off', href: '/off', disabled: true}, {label: 'Docs', href: 'https://docs', external: true}]\"/>");
 
         $this->assertStringContainsString('<li><span class="dropdown-item-text">Pick one.</span></li>', $html);
-        $this->assertStringContainsString('<li><span class="dropdown-header">Search in</span></li>', $html);
+        $this->assertStringContainsString('<li><span class="dropdown-header ps-dropdown-menu__heading">Search in</span></li>', $html);
         $this->assertStringContainsString('<button type="button" class="dropdown-item ps-dropdown-menu__item" aria-current="true" data-ps-value="1">', $html);
         $this->assertStringContainsString('<li><hr class="dropdown-divider"></li>', $html);
         $this->assertStringContainsString('<a class="dropdown-item ps-dropdown-menu__item disabled" role="link" aria-disabled="true">', $html);

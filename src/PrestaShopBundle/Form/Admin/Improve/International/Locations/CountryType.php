@@ -150,6 +150,7 @@ class CountryType extends AbstractType
 
         if ($this->isMultistoreEnabled) {
             $builder->add('shop_association', ShopChoiceTreeType::class, [
+                'label' => $this->translator->trans('Shop association', [], 'Admin.Global'),
                 'required' => false,
             ]);
         }

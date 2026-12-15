@@ -10,6 +10,11 @@ $component-name: ps-dropdown-menu;
   width: max-content;
   max-width: min(20rem, calc(100vw - 2rem));
 
+  // A group heading wraps as the items do (Bootstrap keeps it on one line), so a long one is not cut at the menu's edge
+  &__heading {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 
   &__item {
     display: flex;
@@ -28,8 +33,9 @@ $component-name: ps-dropdown-menu;
     flex-shrink: 0;
     // Centred on the first line of the label
     margin-block: calc((1lh - var(--ps-icon-size)) / 2);
-    // Quieter than the label at rest; it takes the label color once the item is hovered, focused, chosen or disabled
-    color: var(--#{$prefix}tertiary-color);
+    // Quieter than the label at rest; it takes the label color once the item is hovered, focused, chosen or disabled.
+    // An item may give its own (a shop's colour, _multistore-shops.scss)
+    color: var(--ps-dropdown-menu-icon-color, var(--#{$prefix}tertiary-color));
   }
 
   &__item:is(:hover, :focus-visible, :active, [aria-current="true"], .disabled, :disabled) &__icon {

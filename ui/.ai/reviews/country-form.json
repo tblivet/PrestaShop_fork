@@ -1,44 +1,31 @@
 {
   "page": "country-form",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/8/edit",
-  "date": "2026-12-09",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
   "states": {
-    "total": 32,
-    "captured": 25,
+    "total": 19,
+    "captured": 14,
     "emulated": 5,
-    "missing": [
-      "permission-denied",
-      "french-translations"
-    ]
+    "missing": []
   },
   "findings": {
     "blocker": 0,
-    "major": 3,
+    "major": 1,
     "minor": 0,
     "suggestion": 0
   },
   "open": [
     {
       "severity": "major",
-      "title": "Multistore on: the old Country card shows unstyled inside the kit page",
-      "where": "multistore-fallback, 1280 / 768 / 375 (edit and create); Country/edit.html.twig:12-20"
-    },
-    {
-      "severity": "major",
-      "title": "The line handle says 'Add fields to line N' (a toggle button) but a click or tap on it does nothing",
-      "where": "Country edit and create, address format builder, every width; ui/src/js/components/address-format-builder.ts:786-790"
-    },
-    {
-      "severity": "major",
-      "title": "Raw template: a mouse click on a tray field inserts nothing",
-      "where": "Country edit/create, builder in Raw template mode, every width; address-format-builder.ts:1206-1212, 410-411, 805-820"
+      "title": "French back office: the 'Shop association' legend can never be translated on the country form",
+      "where": "Country edit and /countries/new, Shops section, every width, FR. src/PrestaShopBundle/Resources/views/Admin/TwigTemplateForm/ui_kit_layout.html.twig:396"
     }
   ],
   "outOfScope": [
-    "/countries/99999/edit renders the generic 'Oops' error page: CountryController::editAction (CountryController.php:163-185) should redirect to the list with 'This country does not exist.'.",
-    "Duplicate or empty ISO codes come back as a flash only, and empty ISO / Call prefix (both 'Required') get no field error: add NotBlank in CountryType and map CountryConstraintException onto iso_code so the field is marked (RGAA 11.10).",
-    "zip_code_format is required even while need_zip_code is off, so the disabled field still shows 'Required'; and the client parser reads 'a:b:c' as 'a:b' while AddressFormatChecker refuses it: align them."
+    "Unticked shops are never saved: Save shows 'Successful update.', but ps_country_shop still holds 1,32,33,34 and the reopened tree is fully ticked (ObjectModel::update adds _shop rows, never deletes them; an empty list falls back to the context shops). EditCountryHandler should replace the association and refuse an empty list with a field error under the tree.",
+    "An inactive shop is listed with no marker, yet /countries/new leaves it unticked, so its group opens mixed for no visible reason. ShopTreeChoiceProvider could pass 'active' so the tree reuses the '%name% (inactive)' string of MultistoreShops.",
+    "/countries/new in a single-shop context ticks every active shop of that shop's group, not only the context shop (form_data_provider.yml:228). Check that this default is intended."
   ],
   "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
 }

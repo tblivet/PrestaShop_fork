@@ -19,6 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 abstract class AbstractMultistoreHeader
 {
     protected string $contextColor = '';
+
+    protected bool $contextShopActive = true;
     protected string $contextName = '';
     protected array $groupList = [];
 
@@ -40,6 +42,7 @@ abstract class AbstractMultistoreHeader
             $shop = $this->entityManager->getRepository(Shop::class)->findOneBy(['id' => $this->shopContext->getShopConstraint()->getShopId()->getValue()]);
             $this->contextColor = $shop->getColor();
             $this->contextName = $shop->getName();
+            $this->contextShopActive = $shop->getActive();
         } elseif ($this->shopContext->getShopConstraint()->getShopGroupId()) {
             $shopGroup = $this->entityManager->getRepository(ShopGroup::class)->findOneBy(['id' => $this->shopContext->getShopConstraint()->getShopGroupId()->getValue()]);
             $this->contextColor = $shopGroup->getColor();
@@ -78,6 +81,12 @@ abstract class AbstractMultistoreHeader
     public function getContextColor(): string
     {
         return $this->contextColor;
+    }
+
+    /** An inactive shop's front office sends its visitors to the default shop: there is nothing of it to view */
+    public function isContextShopActive(): bool
+    {
+        return $this->contextShopActive;
     }
 
     public function isTitleDark(): bool

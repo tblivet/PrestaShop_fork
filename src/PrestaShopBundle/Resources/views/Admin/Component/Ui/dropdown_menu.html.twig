@@ -17,7 +17,7 @@
         {%- if 'divider' == item.type -%}
           <hr class="dropdown-divider">
         {%- elseif 'heading' == item.type -%}
-          <span class="dropdown-header">{{ item.label }}</span>
+          <span class="dropdown-header ps-dropdown-menu__heading">{{ item.label }}</span>
         {%- elseif 'text' == item.type -%}
           <span class="dropdown-item-text">{{ item.label }}</span>
         {%- else -%}

@@ -1,0 +1,15 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:MultistoreNotice>: what the page's changes apply to, its preset's words in a <twig:ui:Alert>. The markup
+    matches ui/src/stories/multistore-notice.js -#}
+  <twig:ui:Alert type="warning" {{ ...attributes }}>
+    <twig:ui:Layout:Stack gap="sm" align="start">
+    <p>{{ 'This page works on one shop at a time. Choose a shop to work on it.'|trans({}, 'Admin.Notifications.Warning') }}</p>
+    {#- Hidden until multistore-header.ts finds the band's switcher: an employee locked to one shop has none -#}
+    <twig:ui:Button variant="secondary" size="sm" data-bs-toggle="offcanvas" data-bs-target="#ps-multistore-switcher" aria-controls="ps-multistore-switcher" aria-haspopup="dialog" data-ps-ref="multistore-notice-switch" hidden>
+      {{- 'Choose a shop'|trans({}, 'Admin.Navigation.Header') -}}
+    </twig:ui:Button>
+    </twig:ui:Layout:Stack>
+  </twig:ui:Alert>

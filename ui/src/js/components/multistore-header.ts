@@ -15,6 +15,15 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/\p{M}
 export default function initMultistoreHeader(): void {
   let timer: number | undefined;
 
+  // <twig:ui:MultistoreNotice preset="single-shop-only">: "Choose a shop" opens the switcher, so only when the band has one
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector(selectors.multistoreSwitcher)) {
+      document.querySelectorAll<HTMLElement>(selectors.multistoreNoticeSwitch).forEach((button) => {
+        button.hidden = false;
+      });
+    }
+  });
+
   const filter = (panel: HTMLElement, announceIt: boolean): void => {
     const field = panel.querySelector<HTMLInputElement>(selectors.multistoreFilter);
     // Every word typed, in any order: "seed 3" finds "UI seed shop 3"
@@ -43,8 +52,14 @@ export default function initMultistoreHeader(): void {
     });
 
     const visible = (element: Element): boolean => !element.closest('[hidden]');
-    const total = panel.querySelectorAll(selectors.multistoreSwitch).length;
-    const shown = [...panel.querySelectorAll(selectors.multistoreSwitch)].filter(visible).length;
+    // The groups and their shops, as "%total% shops and groups" counts them on load (MultistoreHeader::getRowCount()):
+    // the current row and a shop with no URL count, All shops does not
+    const rows = [...panel.querySelectorAll<HTMLElement>(selectors.multistoreGroup)].flatMap((group) => [
+      group,
+      ...group.querySelectorAll<HTMLElement>(selectors.multistoreEntry),
+    ]);
+    const total = rows.length;
+    const shown = rows.filter(visible).length;
     const nothing = ![...panel.querySelectorAll(`${selectors.multistoreEntry}, ${selectors.multistoreGroup}`)].some(
       visible
     );

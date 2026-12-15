@@ -41,7 +41,7 @@ const manyGroups = [
     url: '?setShopContext=g-4',
     current: false,
     shops: [
-      { name: 'Outlet closed for the winter', color: '#98a2b3', url: '?setShopContext=s-50', current: false, active: false, viewUrl: '#' },
+      { name: 'Outlet closed for the winter', color: '#98a2b3', url: '?setShopContext=s-50', current: false, active: false, viewUrl: null },
       { name: 'Outlet new', color: null, url: null, current: false, setupUrl: '#set-up-url' },
     ],
   },
@@ -57,7 +57,7 @@ export default {
         component: [
           '**Twig usage**: the shop context the page edits, when multistore is on. The kit toolbar renders it above `<twig:ui:PageHead>` from the current context: a page does not call it itself.',
           '```twig\n<twig:ui:MultistoreHeader context="shop" name="UI seed shop 1" color="#7a5af8" allShopsUrl="…" :groups="groups"/>\n```',
-          '**Props**: `context` (required: `all`, `group`, `shop`), `name` (the group or shop), `color` (a hex color, anything else counts as none), `colorUrl` (no color yet and the employee may set one: "Set a color"), `viewUrl` (with `sideMenu`: the shop its View my shop link opens), `lock` (`page`: the page applies to all shops; `access`: nothing else to switch to; either one: no Change, no switcher), `allShopsUrl` and `allShopsCurrent` (the All shops row), `groups` (each `{name, color, url, current, shops}`, each shop `{name, color, url, current, active, viewUrl, setupUrl}`). `sideMenu` (the side menu\'s footer in place of View my shop: in a shop context the shop\'s link, otherwise the context\'s line then View my shop). Block `actions`: more actions before Change (the product page\'s Select shops).',
+          '**Props**: `context` (required: `all`, `group`, `shop`), `name` (the group or shop), `color` (a hex color, anything else counts as none), `colorUrl` (no color yet and the employee may set one: "Set a color"), `viewUrl` (with `sideMenu`: the shop its View my shop link opens), `lock` (`page`: changes on the page apply to all shops, Change stays; `access`: nothing else to switch to, no Change, no switcher), `allShopsUrl` and `allShopsCurrent` (the All shops row), `groups` (each `{name, color, url, current, shops}`, each shop `{name, color, url, current, active, viewUrl, setupUrl}`: `setupUrl` leads a shop with no URL to its URL settings). `staysOnAllShops` (the page forces All shops, as Languages: the switcher says the page stays there and the other pages open in the choice). `sideMenu` (the side menu\'s footer in place of View my shop: in a shop context the shop\'s link, otherwise the context\'s line then View my shop). Block `actions`: more actions before Change (the product page\'s Select shops).',
           '**Look**: a band joined above the page head: the context\'s icon (storefront, stacks; its accessible name says "Shop" or "Shop group") in its color, its lightness capped so a light one stays visible, then its name and the scope sentence. The color is also a stripe on top, never behind text. One action, Change. The side menu\'s footer shows the same line in place of View my shop (from `lg`, where the menu stays on screen); in a shop context, one link with the shop\'s name that opens it.',
           '**Behaviour**: Change opens the switcher, Bootstrap\'s offcanvas on the end side (as Help): a filter on every word of a name, then every group and its shops, sorted by name. A row is a link: the page reloads in that context. The current row is not a link: the headings\' mark and a Current badge say it.',
           '**Do**: let the toolbar render it on every kit page. **Don\'t**: a second one on a page; the color behind text.',
@@ -76,6 +76,7 @@ export default {
     allShopsCurrent: { control: 'boolean', description: 'All shops is the context' },
     groups: { control: 'object', description: 'The groups and their shops' },
     sideMenu: { control: 'boolean', description: 'Only the context\'s line, for the side menu\'s footer' },
+    staysOnAllShops: { control: 'boolean', description: 'The page forces All shops: the switcher says it stays there' },
   }, MULTISTORE_HEADER_DEFAULTS),
   args: {
     ...MULTISTORE_HEADER_DEFAULTS,
@@ -103,8 +104,8 @@ NoColor.args = { context: 'group', name: 'Default', color: null, viewUrl: null, 
 export const WhiteColor = withTwig(render, { docs: { description: { story: 'The square keeps its border, the text its colour.' } } });
 WhiteColor.args = { name: 'Snow', color: '#ffffff' };
 
-export const LockedPage = withTwig(render, { docs: { description: { story: 'A page whose settings are the same in every shop: no Change, a sentence says why.' } } });
-LockedPage.args = { context: 'all', name: '', color: null, viewUrl: null, lock: 'page' };
+export const LockedPage = withTwig(render, { docs: { description: { story: 'A page whose changes apply to all shops: a sentence says so; Change stays, for the next pages. A page that forces All shops (Languages, `staysOnAllShops`) says in the switcher that it stays there.' } } });
+LockedPage.args = { context: 'all', name: '', color: null, viewUrl: null, lock: 'page', staysOnAllShops: true };
 
 export const LockedAccess = withTwig(render, { docs: { description: { story: 'An employee who works in one shop only.' } } });
 LockedAccess.args = { lock: 'access' };
@@ -112,7 +113,7 @@ LockedAccess.args = { lock: 'access' };
 export const LongName = withTwig(render);
 LongName.args = { name: LONG, color: '#ee46bc' };
 
-export const ManyShops = withTwig(render, { docs: { description: { story: 'Inactive shops are listed with a badge; a shop with no URL cannot be chosen yet and leads to its URL settings.' } } });
+export const ManyShops = withTwig(render, { docs: { description: { story: 'Inactive shops are listed with a badge and no View link (their front office sends visitors to the default shop); a shop with no URL cannot be chosen yet and leads to its URL settings.' } } });
 ManyShops.args = { groups: manyGroups };
 
 // The switcher open, as Change opens it; not on the docs page, where it would cover it

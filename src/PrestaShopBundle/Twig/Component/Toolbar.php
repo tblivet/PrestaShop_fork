@@ -107,6 +107,12 @@ class Toolbar
     /** The kit page title's icon, a <twig:ui:Icon> name set by the page (layoutIcon) */
     public string $layoutIcon = '';
 
+    /**
+     * Set by a kit page that edits what every shop shares (a state): {% set multistoreShared = true %} at the top of its
+     * template. The multistore band then says the page applies to all shops, instead of offering a switch
+     */
+    public bool $multistoreShared = false;
+
     /** The class names of the page's menu entry and of the one it is under */
     protected ?string $tabClassName = null;
 
