@@ -1,0 +1,45 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Sign-in, password reset and required actions pages. The root sits on the page wrapper, with ps-page and ps-page--login
+$component-name: ps-login;
+
+.#{$component-name} {
+  padding: 2rem;
+
+  &__back {
+    &.icon-link-hover {
+      --#{$prefix}icon-link-transform: translate3d(-0.25em, 0, 0);
+    }
+  }
+
+  &__container {
+    width: 100%;
+    max-width: 30rem;
+    margin-block-start: 2rem;
+    margin-inline: auto;
+  }
+
+  &__card {
+    box-shadow: var(--#{$prefix}box-shadow);
+
+    &-body {
+      padding: 2rem;
+    }
+  }
+
+  // Spaced by the layouts around it (login_layout.html.twig, Login/Ui/*), like every block of these pages
+  &__title {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--#{$prefix}secondary-color);
+    text-align: center;
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__container {
+      margin-block-start: 4rem;
+    }
+  }
+}

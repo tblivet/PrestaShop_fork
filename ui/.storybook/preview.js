@@ -11,6 +11,7 @@ import initAlertDismissFocus from '../src/js/components/alert-dismiss-focus';
 import initAnnouncer from '../src/js/components/announcer';
 import initBusyButtons from '../src/js/components/busy-button';
 import initConfirmDialog from '../src/js/components/confirm-dialog';
+import initPasswordToggle from '../src/js/components/password-toggle';
 import initHeaderSearch from '../src/js/components/header-search';
 import initHelpPanel from '../src/js/components/help-panel';
 import initModalReturnFocus from '../src/js/components/modal-return-focus';
@@ -35,6 +36,7 @@ initAnnouncer();
 // The page's toasts, as the kit layouts place them
 initAlertDismissFocus();
 initBusyButtons();
+initPasswordToggle();
 initHeaderSearch();
 initHelpPanel();
 initQuickAccess(bootstrap.Modal);

@@ -8,6 +8,7 @@ import initAlertDismissFocus from './components/alert-dismiss-focus';
 import initAnnouncer from './components/announcer';
 import initBusyButtons from './components/busy-button';
 import initConfirmDialog from './components/confirm-dialog';
+import initPasswordToggle from './components/password-toggle';
 import initDropdownInsideClick from './components/dropdown-inside-click';
 import initDropdownReturnFocus from './components/dropdown-return-focus';
 import initDropdownTopLayer from './components/dropdown-top-layer';
@@ -30,6 +31,7 @@ window.bootstrap = bootstrap;
 
 registerJqueryPlugins(bootstrap);
 initAnnouncer();
+initPasswordToggle();
 initTranslatableFields();
 initFormValidation();
 initHeaderSearch();

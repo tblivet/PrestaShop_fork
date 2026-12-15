@@ -9,7 +9,7 @@
 
 <link rel="icon" type="image/x-icon" href="{{ this.imgDir }}favicon.ico" />
 <link rel="apple-touch-icon" href="{{ this.imgDir }}app_icon.png" />
-<title>{{ this.shopName }}</title>
+<title>{% if this.metaTitle %}{{ this.metaTitle }} • {% endif %}{{ this.shopName }}</title>
 
 {{ include('@AdminNewTheme/public/preload.html.twig') }}
 
@@ -31,11 +31,17 @@
   <script type="text/javascript" src="{{ js_uri }}"></script>
 {% endfor %}
 
-{% if ps.isRtlLanguage %}
-  <link rel="stylesheet" href="{{ asset('themes/new-theme/public/theme_rtl.css') }}" media="all">
-  <link rel="stylesheet" href="{{ asset('themes/new-theme/public/rtl.css') }}" media="all">
+{% if ui_kit %}
+  <link rel="stylesheet" href="{{ asset('css/ui.css', 'ui_kit') }}" media="all">
+  <script src="{{ asset('js/ui.js', 'ui_kit') }}"></script>
+  <script src="{{ asset('themes/new-theme/public/login_form_ui.bundle.js') }}"></script>
 {% else %}
-  <link rel="stylesheet" href="{{ asset('themes/new-theme/public/theme.css') }}" media="all">
+  {% if ps.isRtlLanguage %}
+    <link rel="stylesheet" href="{{ asset('themes/new-theme/public/theme_rtl.css') }}" media="all">
+    <link rel="stylesheet" href="{{ asset('themes/new-theme/public/rtl.css') }}" media="all">
+  {% else %}
+    <link rel="stylesheet" href="{{ asset('themes/new-theme/public/theme.css') }}" media="all">
+  {% endif %}
+  <link rel="stylesheet" href="{{ asset('themes/new-theme/public/login.css') }}" media="all">
+  <script src="{{ asset('themes/new-theme/public/login_form.bundle.js') }}"></script>
 {% endif %}
-<link rel="stylesheet" href="{{ asset('themes/new-theme/public/login.css') }}" media="all">
-<script src="{{ asset('themes/new-theme/public/login_form.bundle.js') }}"></script>
