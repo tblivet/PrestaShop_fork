@@ -9,7 +9,7 @@
   {%- if label is not null -%}
     <label class="form-label ps-form-row__label" for="{{ inputId }}" id="{{ inputId }}_label">
       {{- label -}}
-      {%- if required %} <span class="ps-form-row__required" aria-hidden="true">{{ 'Required'|trans({}, 'Admin.Global') }}</span>{% endif -%}
+      {%- if required %} <span class="form-text ps-form-row__required" aria-hidden="true">{{ 'Required'|trans({}, 'Admin.Global') }}</span>{% endif -%}
     </label>
   {%- endif -%}
   <div class="ps-form-row__control">

@@ -29,6 +29,7 @@ export const MULTISTORE_HEADER_DEFAULTS = {
   allShopsCurrent: false,
   groups: [],
   sideMenu: false,
+  staysOnAllShops: false,
 };
 
 export const MULTISTORE_CONTEXTS = ['all', 'group', 'shop'];
@@ -49,7 +50,7 @@ const SCOPE = {
   shop: 'Changes apply to this shop only.',
 };
 const LOCK = {
-  page: 'This page applies to all shops: its settings are the same in every shop.',
+  page: 'Changes on this page apply to all shops.',
   access: { group: 'You can only work in this group.', shop: 'You can only work in this shop.' },
 };
 
@@ -102,8 +103,8 @@ const groupBlock = (group, index) => {
     + `<ul class="ps-multistore-header__shops" aria-labelledby="${ID}-g${index + 1}">${group.shops.map(shopRow).join('')}</ul></li>`;
 };
 
-const panel = ({ allShopsUrl, allShopsCurrent, groups }) => {
-  const total = (allShopsUrl ? 1 : 0) + groups.reduce((n, group) => n + (group.url ? 1 : 0) + group.shops.filter((shop) => shop.url).length, 0);
+const panel = ({ allShopsUrl, allShopsCurrent, groups, staysOnAllShops }) => {
+  const total = groups.reduce((n, group) => n + 1 + group.shops.length, 0);
   const [modifier, target] = currentAttrs(allShopsCurrent, 'ps-multistore-header__entry');
   const allIcon = uiIcon(apps, { class: 'ps-multistore-header__row-icon' });
   const all = allShopsUrl
@@ -118,7 +119,7 @@ const panel = ({ allShopsUrl, allShopsCurrent, groups }) => {
     + `<div class="offcanvas-header ps-multistore-header__panel-header"><h2 class="offcanvas-title ps-multistore-header__panel-title" id="${ID}-title">Change shop context</h2>`
     + '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>'
     + '<div class="ps-multistore-header__filter" role="search">'
-    + `<p class="ps-multistore-header__intro" id="${ID}-intro">The page reloads for the shop or group you choose.</p>`
+    + `<p class="ps-multistore-header__intro" id="${ID}-intro">${staysOnAllShops ? 'This page stays on All shops. The other pages open in the shop or group you choose.' : 'The page reloads for the shop or group you choose.'}</p>`
     + `<label class="form-label" for="${ID}-filter">Filter by shop or group name</label>`
     + `<input type="search" class="form-control" id="${ID}-filter" autocomplete="off" aria-describedby="${ID}-count" data-ps-action="multistore-filter">`
     + `<p class="ps-multistore-header__count" id="${ID}-count" data-ps-target="multistore-count" data-ps-data-count="%shown% of %total% shown" data-ps-data-total="%total% shops and groups" data-ps-data-empty="No shop or group matches your search.">${total} shops and groups</p></div>`
@@ -141,13 +142,15 @@ export default function multistoreHeader(props) {
   const setColor = colorUrl && !validColor(color) && context !== 'all'
     ? `<a class="icon-link ps-multistore-header__set-color" href="${colorUrl}" aria-label="Set a color for ${escape(name)}">${uiIcon(palette, { size: 'lg' })}Set a color</a>`
     : '';
-  const change = locked
+  // Change and the switcher unless the employee has nothing else to switch to; a page lock keeps them
+  const switchable = locked !== 'access';
+  const change = !switchable
     ? ''
     : `<button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." aria-label="Change shop context" data-bs-toggle="offcanvas" data-bs-target="#${ID}" aria-controls="${ID}" aria-haspopup="dialog" aria-describedby="ps-multistore-header-scope">`
       + `${uiIcon(swapHoriz, { size: 'lg' })}<span class="ps-button__label">Change</span></button>`;
   const lockText = locked === 'page' ? LOCK.page : (locked === 'access' ? LOCK.access[context] ?? LOCK.access.shop : null);
   const scope = lockText
-    ? `<p class="ps-multistore-header__lock">${uiIcon(lock, { class: 'ps-multistore-header__lock-icon' })}<span class="ps-multistore-header__lock-text">${lockText}</span></p>`
+    ? `<p class="ps-multistore-header__lock"${switchable ? ' id="ps-multistore-header-scope"' : ''}>${uiIcon(lock, { size: 'lg', class: 'ps-multistore-header__lock-icon' })}<span class="ps-multistore-header__lock-text">${lockText}</span></p>`
     : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${SCOPE[context]}</p>`;
   const actions = change ? `<div class="ps-multistore-header__actions">${change}</div>` : '';
 
@@ -155,7 +158,7 @@ export default function multistoreHeader(props) {
     + '<div class="ps-multistore-header__summary">'
     + `<p class="ps-multistore-header__context">${contextLine(p)}</p>`
     + `${scope}${setColor}</div>${actions}</section>`
-    + (locked ? '' : panel(p));
+    + (switchable ? panel(p) : '');
 
   const twigProps = { context, ...Object.fromEntries(Object.entries(p).filter(([key]) => key !== 'context')) };
 

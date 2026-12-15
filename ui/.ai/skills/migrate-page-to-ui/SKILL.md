@@ -41,7 +41,7 @@ Bootstrap 4 → 5 changes to apply on the way:
 
 ## 4. Page JS
 
-Add `{page}_ui` in `admin-dev/themes/new-theme/.webpack/common.js` under the "only loaded while PS_UI_KIT is on" group, and note the replacement on the old entry. Replace jQuery plugin calls with `bootstrap.*` classes, and bind to `data-ps-*` hooks through a `*-map.ts`. A shared script that gets in the way is forked for the kit rather than made to serve both themes. Add the page's scripts to `uiKitFiles` in `admin-dev/themes/new-theme/.eslintrc.js` so the selector lint applies.
+Add `{page}_ui` in `admin-dev/themes/new-theme/.webpack/common.js` under the "only loaded while PS_UI_KIT is on" group, and note the replacement on the old entry. Replace jQuery plugin calls with `bootstrap.*` classes, and bind to `data-ps-*` hooks through a `*-map.ts`. A shared script that gets in the way is forked for the kit rather than made to serve both themes. Add the page's scripts to `uiKitFiles` in `admin-dev/themes/new-theme/.eslintrc.js` so the selector lint applies. A page with multistore settings drops `initComponents(['MultistoreConfigField'])` from its `_ui` entry: the kit theme's `<twig:ui:MultistoreField>` and its `multistore-field.ts` do it (DECISIONS.md #63).
 
 ## 5. Verify and record
 

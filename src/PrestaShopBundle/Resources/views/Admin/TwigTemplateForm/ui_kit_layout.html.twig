@@ -104,14 +104,51 @@
 
 {# A field's row: its label above it, then its errors, right under it, and its help (<twig:ui:FormRow>). A switch
  # carries its own label, beside it #}
+{#- A multistore setting in a shop or group context comes with its multistore_<field> checkbox (MultistoreCheckboxEnabler):
+ # the pair is one row, the box then the field in <twig:ui:MultistoreField>, which disables it until the context has
+ # its own value. The box alone prints nothing: its field's row did. multistore_dropdown is false in a shop context #}
 {%- block form_row -%}
-  {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
-  {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
-  <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" {{ ...rowAttr }}>
-    {{- form_widget(form) -}}
-    {{- form_errors(form) -}}
-    {{- form_help(form) -}}
-  </twig:ui:FormRow>
+  {%- set siblings = form.parent ? form.parent.children : {} -%}
+  {%- if not (name starts with multistore_field_prefix and siblings[name|slice(multistore_field_prefix|length)] is defined) -%}
+    {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
+    {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
+    {#- A switch's help starts under its label's text, wherever the switch sits in the row -#}
+    {%- if 'switch' in block_prefixes -%}
+      {%- set rowAttr = rowAttr|merge({class: ('ps-form-row--switch ' ~ (rowAttr.class ?? ''))|trim}) -%}
+    {%- endif -%}
+    {%- set override = siblings[multistore_field_prefix ~ name] ?? null -%}
+    {#- Worked out here: inside a component's content, block() reads the component's template -#}
+    {%- if override -%}
+      {%- set fieldLabel = label is same as(false) ? name|humanize : block('field_label_text')|trim -%}
+      {%- set multistoreContext = multistore_dropdown is same as(false) ? 'shop' : 'group' -%}
+      {#- Not disabled itself (MultistoreCheckboxEnabler's attr): its fieldset is, until the box is ticked -#}
+      {%- set widgetAttr = attr|merge({disabled: false, 'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_multistore_hint')|trim}) -%}
+    {%- endif -%}
+    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" {{ ...rowAttr }}>
+      {%- if override -%}
+        <twig:ui:MultistoreField
+          :id="override.vars.id"
+          :name="override.vars.full_name"
+          :checked="override.vars.checked"
+          :fieldId="id"
+          :fieldLabel="fieldLabel"
+          :context="multistoreContext"
+        >
+          {{- form_widget(form, {attr: widgetAttr}) -}}
+        </twig:ui:MultistoreField>
+        {{- form_errors(form) -}}
+        {{- form_errors(override) -}}
+        {%- do override.setRendered() -%}
+      {%- else -%}
+        {{- form_widget(form) -}}
+        {{- form_errors(form) -}}
+      {%- endif -%}
+      {{- form_help(form) -}}
+      {#- In a group or All shops context, the shops with their own value (<twig:ui:MultistoreShops>, rendered by
+          MultistoreConfigurationDropdownRenderer); empty when none has one -#}
+      {{- multistore_dropdown ? multistore_dropdown|raw -}}
+    </twig:ui:FormRow>
+  {%- endif -%}
 {%- endblock form_row -%}
 
 {# Bootstrap's form-text, linked to its field by described_by #}
@@ -329,3 +366,48 @@
 {%- block number_min_max_filter_widget -%}
   {{- block('integer_min_max_filter_widget') -}}
 {%- endblock number_min_max_filter_widget -%}
+
+{# A ShopChoiceTreeType (shop association): <twig:ui:ShopTree>, the shops by group, posting full_name[] for each ticked
+ # one as the old tree. Without multistore its row is d-none (ShopChoiceTreeType): kept hidden, so the context shops are
+ # still posted. The type forces its own form_theme, whose generic blocks would win: its errors and help are named here #}
+{%- block shop_choice_tree_row -%}
+  {%- if 'd-none' in (row_attr.class ?? '')|split(' ') -%}
+    <div hidden>{{- form_widget(form) -}}</div>
+  {%- else -%}
+    <twig:ui:FormRow>
+      {{- form_widget(form) -}}
+      {{- form_errors(form) -}}
+      {{- form_help(form) -}}
+    </twig:ui:FormRow>
+  {%- endif -%}
+{%- endblock shop_choice_tree_row -%}
+
+{%- block shop_choice_tree_widget -%}
+  {%- set selected = selected_values|map(value => value ~ '') -%}
+  {%- set disabledIds = disabled_values|map(value => value ~ '') -%}
+  {%- set groups = [] -%}
+  {%- for node in choices_tree -%}
+    {%- set shops = [] -%}
+    {%- for shop in node[choice_children] ?? [] -%}
+      {%- set shopId = shop[choice_value] ~ '' -%}
+      {%- set shops = shops|merge([{id: shopId, name: shop[choice_label], checked: shopId in selected, disabled: disabled or shopId in disabledIds}]) -%}
+    {%- endfor -%}
+    {%- set groups = groups|merge([{name: node[choice_label], shops: shops}]) -%}
+  {%- endfor -%}
+  <twig:ui:ShopTree
+    :id="id"
+    :name="full_name ~ '[]'"
+    :legend="label is same as(false) ? name|humanize : block('field_label_text')|trim"
+    :required="required"
+    :describedBy="block('described_by')|trim ?: null"
+    :groups="groups"
+  />
+{%- endblock shop_choice_tree_widget -%}
+
+{%- block shop_choice_tree_errors -%}
+  {{- block('form_errors') -}}
+{%- endblock shop_choice_tree_errors -%}
+
+{%- block shop_choice_tree_help -%}
+  {{- block('form_help') -}}
+{%- endblock shop_choice_tree_help -%}

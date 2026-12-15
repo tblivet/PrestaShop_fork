@@ -58,7 +58,7 @@ $component-name: ps-multistore-header;
   // on the band: 3:1 at least (WCAG 1.4.11), hue and chroma kept. Grey in a browser without relative colours
   &__icon--color,
   &__row-icon--color {
-    color: oklch(from var(--ps-multistore-color) min(l, #{$ps-multistore-icon-max-lightness}) c h);
+    @include ps-multistore-colored-icon();
   }
 
   // The kind keeps its word whole; a long name wraps instead
@@ -80,21 +80,16 @@ $component-name: ps-multistore-header;
     color: var(--#{$prefix}secondary-color);
   }
 
-  // Up to md, one line: the context and Change. The scope still describes Change (aria-describedby reads hidden
-  // text)
-  &__scope {
-    display: none;
-  }
-
-  // A sentence that wraps keeps its padlock on its first line
+  // The padlock as the context's icon (its size, its gap); a sentence that wraps keeps it on its first line
   &__lock {
     display: flex;
-    gap: map-get($spacers, 1);
+    gap: map-get($spacers, 2);
     align-items: flex-start;
   }
 
   &__lock-icon {
     flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
   }
 
   &__actions {
@@ -247,10 +242,6 @@ $component-name: ps-multistore-header;
 
     &__summary {
       flex: 1 1 auto;
-    }
-
-    &__scope {
-      display: block;
     }
   }
 }

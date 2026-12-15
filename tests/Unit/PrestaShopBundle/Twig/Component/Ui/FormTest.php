@@ -48,7 +48,8 @@ class FormTest extends TestCase
         $this->assertTrue(Form::renders(self::form(['name' => 'translatable', 'zone' => 'choice', 'call_prefix' => 'integer'])));
         $this->assertTrue(Form::renders(self::form(['id_country' => 'configurable_country_choice', 'id_zone' => 'zone_choice'])));
         $this->assertTrue(Form::renders(self::form(['shop_mode' => 'enum'])));
-        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shops' => 'shop_choice_tree'])));
+        $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', 'shops' => 'shop_choice_tree'])));
+        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shop' => 'shop_selector'])));
     }
 
     public function testRendersTheTypesThePageThemes(): void
@@ -59,9 +60,17 @@ class FormTest extends TestCase
         $this->assertTrue(Form::renders($form, ['address_format_builder']));
     }
 
+    public function testRendersASettingWithItsMultistoreBox(): void
+    {
+        $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', 'multistore_restrict' => 'checkbox'])));
+    }
+
     public function testKeepsTheOldMarkupForMultistoreControlsAndRowOptionsItDoesNotShow(): void
     {
-        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'multistore_restrict' => 'checkbox'])));
+        $this->assertFalse(Form::renders(self::form(['multistore_restrict' => 'checkbox'])), 'a multistore box without its setting');
+        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'modify_all_shops_restrict' => 'checkbox'])));
+        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'restrict_is_restricted_to_shop' => 'checkbox'])));
+        $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'newsletter' => 'checkbox'])), 'a stray checkbox');
 
         $withAlert = self::form(['restrict' => 'switch']);
         $withAlert->children['restrict']->vars['alert_message'] = ['Careful'];
@@ -69,7 +78,7 @@ class FormTest extends TestCase
 
         $inShops = self::form(['restrict' => 'switch']);
         $inShops->children['restrict']->vars['multistore_dropdown'] = '<div>…</div>';
-        $this->assertFalse(Form::renders($inShops));
+        $this->assertTrue(Form::renders($inShops), 'the shops with their own value: the kit row prints them');
     }
 
     /**

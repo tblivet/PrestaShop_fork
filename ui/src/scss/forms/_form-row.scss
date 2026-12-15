@@ -8,11 +8,10 @@
 $component-name: ps-form-row;
 
 .#{$component-name} {
+  // "Required" after the label: Bootstrap's .form-text gives its size and colour, the label's weight is taken back
   &__required {
     margin-inline-start: map-get($spacers, 1);
-    font-size: $form-text-font-size;
     font-weight: $font-weight-normal;
-    color: var(--#{$prefix}secondary-color);
   }
 
   // A component around the rows may lift the limit (--ps-form-row-control-max-width: none, a card's section)
@@ -43,7 +42,14 @@ $component-name: ps-form-row;
     padding-inline-start: divide($form-check-padding-start, divide($form-text-font-size, 1em));
   }
 
-  .form-switch + &__help {
+  // What saving does not change for the other shops (<twig:ui:MultistoreShops>), set apart from the field and its help
+  &__control > .ps-multistore-shops {
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  // A switch's row (the form theme's modifier): its help under the label's text, also when the switch is in
+  // <twig:ui:MultistoreField>
+  &--switch &__help {
     padding-inline-start: divide($form-switch-padding-start, divide($form-text-font-size, 1em));
   }
 }

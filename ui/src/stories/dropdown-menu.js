@@ -16,7 +16,7 @@ const item = (entry, icons) => {
   }
 
   if (type === 'heading') {
-    return `<li><span class="dropdown-header">${entry.label}</span></li>`;
+    return `<li><span class="dropdown-header ps-dropdown-menu__heading">${entry.label}</span></li>`;
   }
 
   if (type === 'text') {

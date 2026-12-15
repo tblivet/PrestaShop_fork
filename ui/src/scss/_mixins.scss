@@ -4,6 +4,13 @@
  */
 // Kit mixins, shared by several components
 
+// A shop's or group's icon in its colour (--ps-multistore-color, set by its markup), its lightness capped so a light one
+// stays visible on white: 3:1 at least (WCAG 1.4.11), hue and chroma kept. $property: color, or a component's colour
+// variable (a dropdown item's icon)
+@mixin ps-multistore-colored-icon($property: color) {
+  #{$property}: oklch(from var(--ps-multistore-color) min(l, #{$ps-multistore-icon-max-lightness}) c h);
+}
+
 // The brand blue mark that starts a group heading (side menu sections, notification kinds), centred on the capitals:
 // it sits on the baseline, then moves down half of what it is taller than them
 @mixin ps-heading-mark($color: var(--#{$prefix}oceanblue-500)) {

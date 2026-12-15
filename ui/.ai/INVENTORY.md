@@ -20,7 +20,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | F8 | - [ ] | `money_widget`, `currency_money_widget`, `price_reduction_widget`, `amount_currency_widget` | `ui:InputGroup` | Currency and percent units |
 | F9 | - [ ] | `choice_tree_widget`, `choice_tree_item_widget`, `material_choice_tree_widget`, `material_choice_tree_item_*` | `ui:ChoiceTree` | Category trees |
 | F10 | - [ ] | `material_choice_table_widget`, `material_multiple_choice_table_widget` | `ui:ChoiceTable` | |
-| F11 | - [ ] | `form_modify_all_shops`, `shop_restriction_checkbox_widget`, `shop_selector_widget`, `shop_option_*` | `ui:MultistoreField` | Multistore checkboxes and selector |
+| F11 | - [x] | `form_modify_all_shops`, `shop_restriction_checkbox_widget`, `shop_selector_widget`, `shop_option_*` | `ui:MultistoreField` | Multistore checkboxes and selector. Done 2026-12-14 for a setting's `multistore_<field>` box (with `ui:MultistoreShops`, `ui:ShopTree`, `ui:MultistoreNotice`); left: `modify_all_shops_*` (Product), `*_is_restricted_to_shop` (Design > Theme), `shop_selector_*` (DECISIONS.md #63) |
 | F12 | - [ ] | `date_widget`, `time_widget`, `datetime_widget`, `birthday_widget`, `date_picker_widget`, `date_range_widget` | `ui:DatePicker` (new) | |
 | F13 | - [ ] | `file_widget`, `image_preview_widget`, `image_with_preview_widget`, `avatar_url_row` | `ui:FileUpload` | With preview |
 | F14 | - [ ] | `button_widget`, `icon_button_widget`, `button_collection_widget`, `submittable_input_widget`, `submittable_input_button_widget` | `ui:Button`, `ui:IconButton`, `ui:Layout:Cluster` | |
@@ -94,7 +94,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 42 | - [ ] | [`<twig:ui:Progress>`](#42-twiguiprogress) | feedback | 6 | 3 | S | - | no |
 | 43 | - [ ] | [`<twig:ui:Collapse>`](#43-twiguicollapse) | content | 12 | 3 | S | `<twig:ui:Button>`, `<twig:ui:Icon>` | no |
 | 44 | - [ ] | [`<twig:ui:Avatar>`](#44-twiguiavatar) | content | 6 | 4 | S | `<twig:ui:Icon>` | no |
-| 45 | - [ ] | [`<twig:ui:MultistoreField>`](#45-twiguimultistorefield) | form | 25 | 2 | S | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Check>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Dropdown>` | no |
+| 45 | - [x] | [`<twig:ui:MultistoreField>`](#45-twiguimultistorefield) | form | 25 | 2 | S | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Check>`, `<twig:ui:Alert> (extend)`, `<twig:ui:Dropdown>` | no |
 | 46 | - [ ] | [`data-ps-toggle (conditional field group behaviour)`](#46-data-ps-toggle-conditional-field-group-behaviour) | form | 20 | 2 | S | `<twig:ui:FormRow> + ui_kit_layout form theme` | no |
 | 47 | - [x] | [`<twig:ui:ShowcaseCard>`](#47-twiguishowcasecard) | content | 9 | 1 | S | `<twig:ui:IconButton>`, `<twig:ui:Link>`, `<twig:ui:Card>` | no |
 | 48 | - [ ] | [`<twig:ui:CollectionEditor>`](#48-twiguicollectioneditor) | form | 6 | 1 | M | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:IconButton>`, `<twig:ui:EmptyState>`, `<twig:ui:Button>` | no |

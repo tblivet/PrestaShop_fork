@@ -44,7 +44,8 @@ $scenarios = [
     'long-names' => 'a customer and a product with maximum-length names, and a long shop name',
     'limited-employee' => 'an employee whose profile can only read Dashboard, Orders, Customers and Countries',
     'employee-language' => 'the first employee\'s back office language switched to --iso (default fr, must be installed)',
-    'multistore' => 'multistore on with --count=N more shops (default 1; from 2, some in a second group; each gets the default shop\'s data: countries, carriers, products, modules...)',
+    'multistore' => 'multistore on with --count=N more shops (default 1; from 2, some in a second group; each gets the default shop\'s data: countries, carriers, products, modules...); --edge: from 3 shops, the last one is inactive and the one before has no URL',
+    'multistore-overrides' => 'the last --count=N shops of the multistore scenario (default 2) get their own value of "Only offer countries your carriers deliver to" (needs multistore up)',
 ];
 
 [$action, $scenario, $options] = parseArguments($argv);
@@ -105,8 +106,8 @@ function parseArguments(array $argv): array
     $options = [];
     $positional = [];
     foreach (array_slice($argv, 1) as $argument) {
-        if (preg_match('/^--([a-z]+)=(.*)$/', $argument, $match)) {
-            $options[$match[1]] = $match[2];
+        if (preg_match('/^--([a-z]+)(?:=(.*))?$/', $argument, $match)) {
+            $options[$match[1]] = $match[2] ?? '1';
         } else {
             $positional[] = $argument;
         }
@@ -121,6 +122,18 @@ function setConfiguration(array &$state, string $key, $value): void
     $current = Configuration::getGlobalValue($key);
     $state['configuration'][$key] = $current === false ? null : $current;
     Configuration::updateGlobalValue($key, $value);
+}
+
+// The menu entry's previous status is kept for the undo
+function setTabActive(array &$state, string $className, bool $active): void
+{
+    $tab = new Tab((int) Tab::getIdFromClassName($className));
+    if (!Validate::isLoadedObject($tab)) {
+        return;
+    }
+    $state['tabs'][$className] = (bool) $tab->active;
+    $tab->active = $active;
+    $tab->update();
 }
 
 function created(array &$state, string $class, int $id, callable $save): void
@@ -255,12 +268,16 @@ function upEmployeeLanguage(array &$state, callable $save, array $options): void
 function upMultistore(array &$state, callable $save, array $options): void
 {
     setConfiguration($state, 'PS_MULTISHOP_FEATURE_ACTIVE', 1);
+    // As Preferences does when it turns multistore on: Advanced Parameters > Multistore shows in the menu
+    setTabActive($state, 'AdminShopGroup', true);
     $save();
 
     $mainShop = new Shop((int) Configuration::get('PS_SHOP_DEFAULT'));
     $mainUrl = $mainShop->getUrls()[0] ?? null;
     $count = max(1, (int) ($options['count'] ?? 1));
     $colors = ['#7a5af8', '#f79009', '#12b76a', '#ee46bc', '#2e90fa'];
+    // The labels a shop gets when it cannot be opened: "(inactive)", "(no URL)"
+    $edge = isset($options['edge']) && $count >= 3;
 
     // From two shops on, the last ones go in a second group, so the shop tree has groups to show
     $groupId = (int) $mainShop->id_shop_group;
@@ -282,10 +299,13 @@ function upMultistore(array &$state, callable $save, array $options): void
         $shop->id_category = (int) $mainShop->id_category;
         $shop->theme_name = $mainShop->theme_name;
         $shop->color = $colors[($i - 1) % count($colors)];
-        $shop->active = true;
+        $shop->active = !($edge && $i === $count);
         $shop->add();
         created($state, Shop::class, (int) $shop->id, $save);
         copyMainShopData($shop, (int) $mainShop->id);
+        if ($edge && $i === $count - 1) {
+            continue;
+        }
 
         $url = new ShopUrl();
         $url->id_shop = (int) $shop->id;
@@ -313,6 +333,29 @@ function copyMainShopData(Shop $shop, int $mainShopId): void
     unset($_POST['categoryBox']);
 }
 
+// The last shops (two by default) with their own value of a setting, for "N shops keep their own value" under it in a group or All shops context.
+// Their rows go in shopConfiguration, which undo() deletes
+function upMultistoreOverrides(array &$state, callable $save, array $options): void
+{
+    global $stateDir;
+    $multistore = is_file($stateDir . '/multistore.json') ? json_decode((string) file_get_contents($stateDir . '/multistore.json'), true) : null;
+    $shopIds = array_column(array_filter($multistore['created'] ?? [], fn (array $row): bool => $row['class'] === Shop::class), 'id');
+    if (count($shopIds) < 2) {
+        fwrite(STDERR, "Run first: php ui/.ai/bin/seed.php up multistore --count=3\n");
+        exit(1);
+    }
+
+    $key = 'PS_RESTRICT_DELIVERED_COUNTRIES';
+    $value = (int) !Configuration::getGlobalValue($key);
+    $count = max(1, (int) ($options['count'] ?? 2));
+    foreach (array_slice($shopIds, -$count) as $shopId) {
+        $shop = new Shop((int) $shopId);
+        Configuration::updateValue($key, $value, false, (int) $shop->id_shop_group, (int) $shop->id);
+        $state['shopConfiguration'][] = ['key' => $key, 'shop' => (int) $shop->id];
+        $save();
+    }
+}
+
 function undo(array $state): void
 {
     // Last created first, so dependants go before what they depend on
@@ -330,6 +373,18 @@ function undo(array $state): void
         $employee = new Employee((int) $state['employee']['id']);
         $employee->id_lang = (int) $state['employee']['id_lang'];
         $employee->update();
+    }
+
+    foreach ($state['shopConfiguration'] ?? [] as ['key' => $key, 'shop' => $shopId]) {
+        Db::getInstance()->delete('configuration', 'name = \'' . pSQL($key) . '\' AND id_shop = ' . (int) $shopId);
+    }
+
+    foreach ($state['tabs'] ?? [] as $className => $active) {
+        $tab = new Tab((int) Tab::getIdFromClassName($className));
+        if (Validate::isLoadedObject($tab)) {
+            $tab->active = $active;
+            $tab->update();
+        }
     }
 
     foreach ($state['configuration'] ?? [] as $key => $value) {

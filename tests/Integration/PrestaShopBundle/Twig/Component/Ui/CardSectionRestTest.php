@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
+use PrestaShopBundle\Form\Admin\Type\ShopChoiceTreeType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -45,8 +46,47 @@ class CardSectionRestTest extends KernelTestCase
         $this->assertStringNotContainsString('ps-card-section', $this->render([]));
     }
 
+    public function testTheShopAssociationGetsASectionOfItsOwnAsAShopTree(): void
+    {
+        $html = $this->render(['shop_association' => [ShopChoiceTreeType::class, [
+            'row_attr' => [],
+            'required' => false,
+            'data' => [17],
+            'disabled_values' => [18],
+            'choices_tree' => [
+                ['name' => 'Default', 'id_shop' => null, 'children' => [['name' => 'UI seed shop 1', 'id_shop' => 17], ['name' => 'UI seed shop 2', 'id_shop' => '18']]],
+                ['name' => 'No shop', 'id_shop' => null, 'children' => []],
+            ],
+        ]]]);
+
+        $this->assertMatchesRegularExpression('#<section class="ps-card-section"[^>]* id="country-more-shops">#', $html);
+        $this->assertStringContainsString('<fieldset class="ps-shop-tree" id="country_shop_association" data-ps-ref="shop-tree">', $html);
+        $this->assertMatchesRegularExpression('#<legend class="form-label ps-shop-tree__legend">\s*<svg[^>]*ps-shop-tree__legend-icon[^>]*>.*?</svg>Shop association</legend>#s', $html);
+        $this->assertStringContainsString('aria-label="All shops in Default"', $html);
+        $this->assertStringContainsString('<span class="form-text ps-shop-tree__count" data-ps-ref="shop-tree-count" aria-hidden="true">1/2</span>', $html);
+        $this->assertMatchesRegularExpression('#id="country_shop_association_17" name="country\[shop_association\]\[\]" value="17" checked data-ps-ref="shop-tree-shop">#', $html);
+        $this->assertMatchesRegularExpression('#id="country_shop_association_18" name="country\[shop_association\]\[\]" value="18" disabled data-ps-ref="shop-tree-shop">#', $html);
+        $this->assertSame(1, substr_count($html, 'ps-shop-tree__group"'), 'a group without shops is left out');
+        $this->assertStringNotContainsString('md-checkbox', $html);
+        $this->assertStringNotContainsString('form-group', $html);
+        $this->assertStringNotContainsString('Other settings', $html);
+    }
+
+    public function testWithoutMultistoreTheShopAssociationIsHiddenButStillPosted(): void
+    {
+        $html = $this->render(['shop_association' => [ShopChoiceTreeType::class, [
+            'row_attr' => ['class' => 'd-none'],
+            'data' => [1],
+            'choices_tree' => [['name' => 'Default', 'id_shop' => null, 'children' => [['name' => 'PrestaShop', 'id_shop' => 1]]]],
+        ]]]);
+
+        $this->assertStringNotContainsString('ps-card-section', $html);
+        $this->assertMatchesRegularExpression('#^<div hidden><fieldset class="ps-shop-tree"#', trim($html));
+        $this->assertStringContainsString('value="1" checked', $html);
+    }
+
     /**
-     * @param array<string, class-string> $moduleFields
+     * @param array<string, class-string|array{class-string, array<string, mixed>}> $moduleFields
      */
     private function render(array $moduleFields): string
     {
@@ -57,7 +97,8 @@ class CardSectionRestTest extends KernelTestCase
         $builder = static::getContainer()->get('form.factory')->createNamedBuilder('country', FormType::class, null, ['csrf_protection' => true]);
         $builder->add('name', TextType::class, ['label' => 'Country']);
         foreach ($moduleFields as $name => $type) {
-            $builder->add($name, $type);
+            [$class, $options] = is_array($type) ? $type : [$type, []];
+            $builder->add($name, $class, $options);
         }
         // The page places its own fields, then the rest
         $template = "{% form_theme form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' %}{% do form.name.setRendered() %}"

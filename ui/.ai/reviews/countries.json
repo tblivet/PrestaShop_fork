@@ -1,33 +1,40 @@
 {
   "page": "countries",
-  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/",
-  "date": "2026-12-09",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
   "states": {
-    "total": 35,
-    "captured": 21,
-    "emulated": 6,
+    "total": 24,
+    "captured": 18,
+    "emulated": 3,
     "missing": [
-      "error-flash-default-country",
-      "error-flash-several",
-      "demo-mode",
-      "limited-employee-page",
-      "limited-employee-sql-modal",
-      "multistore-old-options-markup",
-      "empty-no-countries",
-      "long-translations-fr"
+      "read-only-employee",
+      "save-demo-mode",
+      "french-back-office"
     ]
   },
   "findings": {
     "blocker": 0,
-    "major": 0,
+    "major": 2,
     "minor": 0,
     "suggestion": 0
   },
-  "open": [],
+  "open": [
+    {
+      "severity": "major",
+      "title": "Unticking the box leaves the disabled switch showing the edited value, not the shared one",
+      "where": "Shop context (s-32), tick, switch on, untick; 375, 768 and 1280. ui/src/js/components/multistore-field.ts:32"
+    },
+    {
+      "severity": "major",
+      "title": "A long group heading in the 'Own value in N shops' menu is cut at the menu's edge",
+      "where": "All shops, 'Own value in 3 shops' menu open, 375px (menu-edge-cases). ui/src/scss/components/_dropdown-menu.scss:11,18"
+    }
+  ],
   "outOfScope": [
-    "CountryController::saveOptionsAction (CountryController.php:94-107) redirects with no flash when the options form is invalid (expired token): the save fails silently for everyone, screen reader users included. Add an error flash.",
-    "The page's success flashes name the same outcome three ways ('Update successful', 'Successful update', 'The status has been successfully updated.') and 'Failed to update country status.' gives no next step: one controller-side wording pass."
+    "Every Save on the Country options card returns 405: the kit form posts _method=PATCH, but admin_countries_save_options (routing/admin/improve/international/country.yml) allows only POST. Nobody can save the card, so the save, demo-mode and invalid-token states could not be reviewed. Make the form method and the route agree.",
+    "CountryController::saveOptionsAction still redirects with no flash when the form is invalid (expired token), so the save fails silently, for screen reader users too. Add an error flash such as 'Your changes were not saved. Try again.' (carried over from 2026-12-09).",
+    "In All shops, a group's own value counts every shop of that group in 'Own value in N shops' (CustomizedConfigurationChecker), so the menu lists shops that have no value of their own. Count and list the group itself instead."
   ],
   "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\"). The 2026-12-02 capture of this page failed (no session): re-review it."
 }

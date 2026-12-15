@@ -190,6 +190,19 @@ export default {
   multistoreEmpty: '[data-ps-ref="multistore-empty"]',
   multistoreSwitch: '[data-ps-action~="multistore-switch"]',
   multistoreCurrent: '[data-ps-target="multistore-current"]',
+  // <twig:ui:MultistoreField> (multistore-field.ts)
+  multistoreField: '[data-ps-ref="multistore-field"]',
+  multistoreOverride: '[data-ps-action~="multistore-override"]',
+  multistoreFieldHint: '[data-ps-ref="multistore-field-hint"]',
+  multistoreFieldControl: '[data-ps-ref="multistore-field-control"]',
+  // The fields a fieldset holds
+  formControls: 'input, select, textarea',
+  multistoreNoticeSwitch: '[data-ps-ref="multistore-notice-switch"]',
+  // <twig:ui:ShopTree> (shop-tree.ts)
+  shopTreeGroup: '[data-ps-ref="shop-tree-group"]',
+  shopTreeAll: '[data-ps-action~="shop-tree-all"]',
+  shopTreeShop: '[data-ps-ref~="shop-tree-shop"]',
+  shopTreeCount: '[data-ps-ref~="shop-tree-count"]',
   quickAccessErrorMessage: '[data-ps-ref="quick-access-error-message"]',
   quickAccessRemove: '[data-ps-ref="quick-access-remove"]',
   quickAccessRemoveMessage: '[data-ps-ref="quick-access-remove-message"]',

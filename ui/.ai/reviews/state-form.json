@@ -1,15 +1,13 @@
 {
   "page": "state-form",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/1/edit",
-  "date": "2026-12-09",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
   "states": {
-    "total": 16,
-    "captured": 11,
-    "emulated": 4,
-    "missing": [
-      "permission-denied"
-    ]
+    "total": 8,
+    "captured": 5,
+    "emulated": 3,
+    "missing": []
   },
   "findings": {
     "blocker": 0,
@@ -20,13 +18,12 @@
   "open": [
     {
       "severity": "major",
-      "title": "Multistore header renders unstyled above the kit page head",
-      "where": "states/new and states/1/edit with multistore on, 1280 / 768 / 375; src/PrestaShopBundle/Resources/views/Admin/Component/Layout/Ui/toolbar.html.twig:10"
+      "title": "In a shop or group context, the band and the notice say opposite things about scope",
+      "where": "/states/1/edit and /states/new in a shop or group context, 1280 and 768. Component/Ui/multistore_header.html.twig:77, Component/Ui/multistore_notice.html.twig:9"
     }
   ],
   "outOfScope": [
-    "Saving with ISO code empty gives an HTTP 500 on /new and edit: UniqueStateIsoCodeValidator.php:30 passes null to CountryStateByIsoCodeProvider::getStateIdByIsoCode(); skip null and empty values so NotBlank shows the field error. Also give iso_code's NotBlank the same message as Name.",
-    "UniqueStateIsoCode is built with the stored country, not the submitted one (StateType.php:64-70), so it never fires on /new and checks the wrong country when Country changes on edit.",
-    "On /new the default country (France) has no states, so Country silently falls back to Argentina and Zone to Africa; after a rejected Zone the select also shows its first option. A 'Choose a country' placeholder and keeping the submitted value would avoid wrong saves."
+    "StateController still passes the old multistoreInfoTip ('only available in the all stores context') to add and edit (StateController.php:256-261). The kit ignores it; drop the variable once the old theme no longer needs it.",
+    "The band's 'this shop only' scope comes from the shop context alone. Controllers of shared entities (State, Zone, Country) could declare that they are shared, for example through controllers_all_shop_context or a new flag, so the band gets the right scope without a template variable."
   ]
 }

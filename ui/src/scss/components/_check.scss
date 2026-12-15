@@ -13,6 +13,11 @@ $component-name: ps-check;
   // Bootstrap's form-check spaces itself under; a component never places itself (DECISIONS.md #24)
   margin-block-end: 0;
 
+  // A long word with no space (a shop name like a domain) breaks instead of running past its box
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
   &--label-hidden {
     position: relative;
     display: inline-flex;

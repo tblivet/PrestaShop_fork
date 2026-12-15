@@ -55,11 +55,12 @@
       <p class="ps-multistore-header__context">{{ contextLine }}</p>
 
       {%- if lock -%}
-        <p class="ps-multistore-header__lock">
-          <twig:ui:Icon name="lock" class="ps-multistore-header__lock-icon"/>
+        {#- A page lock still has Change: its sentence describes it, as the scope sentence does -#}
+        <p class="ps-multistore-header__lock"{% if this.switchable %} id="ps-multistore-header-scope"{% endif %}>
+          <twig:ui:Icon name="lock" size="lg" class="ps-multistore-header__lock-icon"/>
           <span class="ps-multistore-header__lock-text">
           {%- if lock == 'page' -%}
-            {{ 'This page applies to all shops: its settings are the same in every shop.'|trans({}, domain) }}
+            {{ 'Changes on this page apply to all shops.'|trans({}, domain) }}
           {%- elseif context == 'group' -%}
             {{ 'You can only work in this group.'|trans({}, domain) }}
           {%- else -%}
@@ -89,11 +90,11 @@
 
     {#- More actions before Change: the product page's Select shops. View my shop is in the side menu (sideMenu) -#}
     {%- set extraActions -%}{%- block actions %}{% endblock -%}{%- endset -%}
-    {%- if not lock or extraActions|trim is not empty -%}
+    {%- if this.switchable or extraActions|trim is not empty -%}
       <div class="ps-multistore-header__actions">
         {{- extraActions -}}
 
-        {%- if not lock -%}
+        {%- if this.switchable -%}
           <twig:ui:Button variant="secondary" size="sm" icon="swap_horiz" :aria-label="'Change shop context'|trans({}, domain)" data-bs-toggle="offcanvas" data-bs-target="#{{ id }}" aria-controls="{{ id }}" aria-haspopup="dialog" aria-describedby="ps-multistore-header-scope">
             {{- 'Change'|trans({}, domain) -}}
           </twig:ui:Button>
@@ -102,14 +103,18 @@
     {%- endif -%}
   </section>
 
-  {%- if not lock -%}
+  {%- if this.switchable -%}
     <div class="offcanvas offcanvas-end ps-multistore-header__panel" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-describedby="{{ id }}-intro" data-ps-ref="multistore-switcher">
       <div class="offcanvas-header ps-multistore-header__panel-header">
         <h2 class="offcanvas-title ps-multistore-header__panel-title" id="{{ id }}-title">{{ 'Change shop context'|trans({}, domain) }}</h2>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ 'Close'|trans({}, 'Admin.Actions') }}"></button>
       </div>
       <div class="ps-multistore-header__filter" role="search">
-        <p class="ps-multistore-header__intro" id="{{ id }}-intro">{{ 'The page reloads for the shop or group you choose.'|trans({}, domain) }}</p>
+        <p class="ps-multistore-header__intro" id="{{ id }}-intro">
+          {{- staysOnAllShops
+            ? 'This page stays on All shops. The other pages open in the shop or group you choose.'|trans({}, domain)
+            : 'The page reloads for the shop or group you choose.'|trans({}, domain) -}}
+        </p>
         <label class="form-label" for="{{ id }}-filter">{{ 'Filter by shop or group name'|trans({}, domain) }}</label>
         <input type="search" class="form-control" id="{{ id }}-filter" autocomplete="off" aria-describedby="{{ id }}-count" data-ps-action="multistore-filter">
         <p class="ps-multistore-header__count" id="{{ id }}-count" data-ps-target="multistore-count" data-ps-data-count="{{ '%shown% of %total% shown'|trans({}, domain) }}" data-ps-data-total="{{ '%total% shops and groups'|trans({}, domain) }}" data-ps-data-empty="{{ 'No shop or group matches your search.'|trans({}, domain) }}">
