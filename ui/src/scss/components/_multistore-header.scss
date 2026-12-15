@@ -1,0 +1,247 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:MultistoreHeader> (Admin/Component/Ui/multistore_header.html.twig): the shop context the page edits, a band
+// joined above the page head, then the switcher, Bootstrap's offcanvas on the end side as the Help panel. The context's
+// colour is a stripe on top of the band and the context's icon (its lightness capped), never behind text, so any
+// colour, a white one or none stays readable
+$component-name: ps-multistore-header;
+
+.#{$component-name} {
+  --ps-multistore-stripe: var(--ps-multistore-color, var(--#{$prefix}border-color));
+
+  display: flex;
+  gap: map-get($spacers, 2) map-get($spacers, 3);
+  align-items: center;
+  justify-content: space-between;
+  // The content area's sides, as the page head under it
+  padding: map-get($spacers, 2) $ps-content-padding-inline-xs;
+  font-size: $font-size-sm;
+  // The stripe on top, the white band, a light line between it and the page head
+  background-color: var(--#{$prefix}body-bg);
+  border-block-start: $ps-multistore-stripe-width solid var(--ps-multistore-stripe);
+  border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
+
+  // The context and its scope, side by side while they fit
+  // At least the height of Change (a small button, as tall as a small field), so the band keeps its height on a page
+  // without the switcher (a lock)
+  &__summary {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 1) map-get($spacers, 3);
+    align-items: center;
+    min-width: 0;
+    min-height: $input-height-sm;
+  }
+
+  // One line height for the context and its sentence, so their words and icons share one centre
+  &__context {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  &__icon,
+  &__row-icon {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The band's and the switcher's icons in the shop's or group's colour, its lightness capped so a light one (white, yellow) stays visible
+  // on the band: 3:1 at least (WCAG 1.4.11), hue and chroma kept. Grey in a browser without relative colours
+  &__icon--color,
+  &__row-icon--color {
+    @include ps-multistore-colored-icon();
+  }
+
+  // The kind keeps its word whole; a long name wraps instead
+  &__kind {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__name {
+    min-width: 0;
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}emphasis-color);
+  }
+
+  &__scope,
+  &__lock {
+    margin: 0;
+    line-height: 1;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The padlock as the context's icon (its size, its gap); a sentence that wraps keeps it on its first line
+  &__lock {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: flex-start;
+  }
+
+  &__lock-icon {
+    flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
+  }
+
+  // The switcher: the Help panel's width, the whole screen on a phone
+  &__panel {
+    --#{$prefix}offcanvas-width: 100%;
+  }
+
+  &__panel-title {
+    margin: 0;
+    font-size: $h5-font-size;
+    font-weight: $font-weight-semibold;
+  }
+
+  // Outside the scrolling body: the field stays on screen over a long list
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 1);
+    padding: 0 var(--#{$prefix}offcanvas-padding-x) map-get($spacers, 3);
+    border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+
+    .form-label {
+      margin: map-get($spacers, 2) 0 0;
+    }
+  }
+
+  &__intro,
+  &__count {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__list,
+  &__shops {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__shops {
+    margin-inline-start: map-get($spacers, 4);
+  }
+
+  &__group {
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  &__group-title {
+    margin: 0;
+    font-size: $font-size-base;
+    font-weight: $font-weight-normal;
+  }
+
+  // The rows' icons on the edge of the title and the filter; the current one's mark sits before it, in the panel's
+  // padding (or the shops' indent)
+  &__entry,
+  &__group-title {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 1) map-get($spacers, 2);
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  &__link,
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    color: var(--#{$prefix}body-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+  }
+
+  &__label {
+    display: inline-flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    color: var(--#{$prefix}secondary-color);
+
+    &--current {
+      font-weight: $font-weight-semibold;
+      color: var(--#{$prefix}emphasis-color);
+    }
+  }
+
+  // The current row: the mark of the side menu's and the card sections' headings (ps-heading-mark), and a Current badge
+  // that says it
+  &__entry--current,
+  &__group-title--current {
+    &::before {
+      position: absolute;
+      inset-block-start: 50%;
+      // ps-heading-mark's gap (.5rem) between the mark (.25rem) and the row
+      inset-inline-start: -.75rem;
+      width: .25rem;
+      height: .625rem;
+      content: "";
+      background-color: var(--#{$prefix}oceanblue-500);
+      translate: 0 -50%;
+    }
+  }
+
+  // Each row's own action, at its end
+  &__view {
+    margin-inline-start: auto;
+    font-size: $font-size-sm;
+  }
+
+  &__empty {
+    padding-block: map-get($spacers, 4);
+  }
+
+  // Easier to hit with a finger
+  @media (pointer: coarse) {
+    &__entry,
+    &__group-title {
+      min-height: 2.75rem;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    padding-inline: $ps-content-padding;
+
+    &__panel {
+      --#{$prefix}offcanvas-width: #{$ps-help-panel-width};
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    flex-wrap: wrap;
+
+    &__summary {
+      flex: 1 1 auto;
+    }
+  }
+}

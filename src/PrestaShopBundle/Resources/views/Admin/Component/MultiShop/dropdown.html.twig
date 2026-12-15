@@ -3,6 +3,23 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% block multistore_dropdown %}
+  {% if ui_kit %}
+    {#- On the kit: only the shops that override the setting, in <twig:ui:MultistoreShops> -#}
+    {%- set groups = [] -%}
+    {%- for group in groupList -%}
+      {%- set shops = [] -%}
+      {%- for shop in group.shops|filter(shop => not shop.deleted and shopCustomizationChecker.isConfigurationCustomizedForThisShop(configurationKey, shop, isGroupShopContext)) -%}
+        {%- set shops = shops|merge([{
+          name: shop.name,
+          color: shop.color ?: null,
+          url: shop.hasMainUrl() ? multistore_shop_url(shop) : null,
+          active: shop.active,
+        }]) -%}
+      {%- endfor -%}
+      {%- set groups = groups|merge([{name: group.name, shops: shops}]) -%}
+    {%- endfor -%}
+    <twig:ui:MultistoreShops :groups="groups"/>
+  {% else %}
   <div class="btn-group multistore-dropdown js-multistore-dropdown">
     <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton4" data-toggle="dropdown" data-flip="false" aria-haspopup="true" aria-expanded="false">
       <i class="material-icons">storefront</i>
@@ -41,4 +58,5 @@
       </div>
     </div>
   </div>
+  {% endif %}
 {% endblock %}

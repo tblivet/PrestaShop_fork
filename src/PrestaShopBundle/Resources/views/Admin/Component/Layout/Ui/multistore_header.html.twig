@@ -1,0 +1,100 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The kit branch of Layout/multistore_header.html.twig: <twig:ui:MultistoreHeader> fed from the MultistoreHeader
+    component's data (this), or MultistoreProductHeader's on the product page: no All shops row, groups as plain labels,
+    only the product's shops, and Select shops. Deleted shops are left out, rows sorted by name. A page locked to all
+    shops, or an employee with nothing else to switch to, gets the lock and no switcher. With this.sideMenu, only the
+    context's line, for the side menu -#}
+{%- if this.isMultistoreUsed -%}
+  {%- set product = this.productId is defined -%}
+  {%- set context = this.contextShopId ? 'shop' : (this.contextShopGroupId ? 'group' : 'all') -%}
+  {%- set name = context == 'all' ? '' : this.contextName -%}
+  {%- set color = this.contextColor ?: null -%}
+
+  {%- if this.sideMenu is defined and this.sideMenu -%}
+    {#- An inactive shop's front office sends its visitors to the default shop: nothing of it to view -#}
+    <twig:ui:MultistoreHeader :context="context" :name="name" :color="color" :viewUrl="context == 'shop' and not this.contextShopActive ? null : ps.baseUrl" sideMenu/>
+  {%- else -%}
+    {%- set groups = [] -%}
+    {#- An inactive shop has no View: its front office sends visitors to the default shop, and the back office has no
+        switch to turn it back on (removed from the shop form), so its badge only says why -#}
+    {%- for group in this.groupList|sort((a, b) => a.name|lower <=> b.name|lower) -%}
+      {%- set shops = [] -%}
+      {%- for shop in group.shops.toArray()|filter(shop => not shop.deleted)|sort((a, b) => a.name|lower <=> b.name|lower) -%}
+        {%- set shops = shops|merge([{
+          name: shop.name,
+          color: shop.color ?: null,
+          url: shop.hasMainUrl() ? multistore_shop_url(shop) : null,
+          current: context == 'shop' and this.contextShopId == shop.id,
+          active: shop.active,
+          viewUrl: shop.active and shop.hasMainUrl() ? this.link.getBaseLink(shop.id) : null,
+          setupUrl: shop.hasMainUrl() ? null : getAdminLink('AdminShopUrl', true, {shop_id: shop.id, addshop_url: 1}),
+        }]) -%}
+      {%- endfor -%}
+      {%- set groups = groups|merge([{
+        name: group.name,
+        color: group.color ?: null,
+        url: product ? null : multistore_group_url(group),
+        current: context == 'group' and this.contextShopGroupId == group.id,
+        shops: shops,
+      }]) -%}
+    {%- endfor -%}
+
+    {%- set allShopsUrl = this.allShopsAllowed and not product ? multistore_url() : null -%}
+    {#- Somewhere else to go: All shops, a group or a shop that is not the context -#}
+    {%- set targets = (allShopsUrl and context != 'all') ? 1 : 0 -%}
+    {%- for group in groups -%}
+      {%- set targets = targets + ((group.url and not group.current) ? 1 : 0) + group.shops|filter(shop => shop.url and not shop.current)|length -%}
+    {%- endfor -%}
+    {#- A page locked to All shops, or one that edits what every shop shares (multistoreShared, a state): the same lock,
+        "Changes on this page apply to all shops." -#}
+    {%- set lockedToAllShops = (this.lockedToAllShopContext is defined and this.lockedToAllShopContext) or (this.sharedPage is defined and this.sharedPage) -%}
+    {#- Nothing else to switch to wins: no Change then, its sentence says why -#}
+    {%- set lock = targets == 0 ? 'access' : (lockedToAllShops ? 'page' : null) -%}
+
+    {#- No colour yet: a link to set one, for an employee who may. A shop has no menu entry of its own: it is edited under
+        Multistore, the AdminShopGroup tab, whose rights cover it -#}
+    {%- set colorUrl = null -%}
+    {%- if not lock and not color and is_granted('update', 'AdminShopGroup') -%}
+      {%- if context == 'shop' -%}
+        {%- set colorUrl = getAdminLink('AdminShop', true, {shop_id: this.contextShopId, updateshop: true}) -%}
+      {%- elseif context == 'group' -%}
+        {%- set colorUrl = getAdminLink('AdminShopGroup', true, {id_shop_group: this.contextShopGroupId, updateshop_group: true}) -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {#- In the actions block, this is the kit component: the product's link is built here -#}
+    {%- set selectShopsUrl = product ? url('admin_products_select_shops', {productId: this.productId}) : null -%}
+
+    {#- The old header's id, class and data, which scripts and modules read (multistore-config-field.ts) -#}
+    {%- set legacy = this.contextShopId ? {'data-shop-id': this.contextShopId} : (this.contextShopGroupId ? {'data-group-id': this.contextShopGroupId} : {'data-all-shops': '1'}) -%}
+
+    <twig:ui:MultistoreHeader
+      :context="context"
+      :name="name"
+      :color="color"
+      :colorUrl="colorUrl"
+      :lock="lock"
+      :staysOnAllShops="this.lockedToAllShopContext is defined and this.lockedToAllShopContext"
+      :sharedExceptMarked="this.sharedExceptMarked is defined and this.sharedExceptMarked"
+      :allShopsUrl="allShopsUrl"
+      :allShopsCurrent="context == 'all'"
+      :groups="groups"
+      id="header-multishop"
+      class="header-multishop"
+      data-checkbox-notification="{{ 'To apply specific settings to a store or a group of stores, select the parameter to modify, make your changes and save.'|trans({}, 'Admin.Navigation.Header') ~ ' ' }}"
+      {{ ...legacy }}
+    >
+      <twig:block name="actions">
+        {%- if selectShopsUrl -%}
+          <a class="icon-link icon-link-hover" href="{{ selectShopsUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Select shops (opens in a new tab)'|trans({}, 'Admin.Navigation.Header') }}">
+            {{- 'Select shops'|trans({}, 'Admin.Navigation.Header') -}}
+            <twig:ui:Icon name="open_in_new" size="lg"/>
+          </a>
+        {%- endif -%}
+      </twig:block>
+    </twig:ui:MultistoreHeader>
+  {%- endif -%}
+{%- endif -%}
