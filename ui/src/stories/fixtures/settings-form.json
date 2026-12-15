@@ -1,0 +1,19 @@
+{
+  "variable": "optionsForm",
+  "kind": "form",
+  "name": "country-options",
+  "fields": [
+    {
+      "name": "restrict_country_to_delivery",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Only offer countries your carriers deliver to",
+        "help": "Customers see only countries covered by an active carrier in their address and at checkout."
+      }
+    }
+  ],
+  "data": {
+    "restrict_country_to_delivery": false
+  }
+}
