@@ -1,0 +1,42 @@
+{
+  "page": "states",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final/index.html",
+  "states": {
+    "total": 34,
+    "captured": 22,
+    "emulated": 7,
+    "missing": [
+      "demo-mode-refused",
+      "read-only-employee",
+      "no-delete-right",
+      "french-translations",
+      "multistore-header"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 2,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "Invalid filter error: focus and scroll go to the grid heading, so the error flash is off screen",
+      "where": "invalid-id-filter-flash, 1280 / 768 / 375; ui/src/js/components/load-focus.ts:79-88"
+    },
+    {
+      "severity": "major",
+      "title": "A long unbroken word pushes a flash alert past the viewport on a phone",
+      "where": "bulk-delete-refused-raw-error, 375; ui/src/scss/components/_flash-messages.scss:10-13 and _alert.scss:26"
+    }
+  ],
+  "outOfScope": [
+    "StateController::getErrorMessages() maps only DeleteStateException::FAILED_DELETE, so a refused bulk delete shows the raw class name 'DeleteStateException code 2'; and a refused single delete should say the state is used by an address (StateController.php:499-505, classes/State.php:136-152).",
+    "Change zone with an invalid form reads a missing 'new_zone_id' key (StateController.php:399, php.log warnings) and shows a generic error: handle the invalid form first.",
+    "deleteBulkAction has no #[DemoRestricted], so bulk delete still deletes in demo mode while single delete and switches are refused (StateController.php:310)."
+  ],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

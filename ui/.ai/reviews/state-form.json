@@ -1,0 +1,29 @@
+{
+  "page": "state-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/1/edit",
+  "date": "2026-12-14",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "states": {
+    "total": 8,
+    "captured": 5,
+    "emulated": 3,
+    "missing": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "In a shop or group context, the band and the notice say opposite things about scope",
+      "where": "/states/1/edit and /states/new in a shop or group context, 1280 and 768. Component/Ui/multistore_header.html.twig:77, Component/Ui/multistore_notice.html.twig:9"
+    }
+  ],
+  "outOfScope": [
+    "StateController still passes the old multistoreInfoTip ('only available in the all stores context') to add and edit (StateController.php:256-261). The kit ignores it; drop the variable once the old theme no longer needs it.",
+    "The band's 'this shop only' scope comes from the shop context alone. Controllers of shared entities (State, Zone, Country) could declare that they are shared, for example through controllers_all_shop_context or a new flag, so the band gets the right scope without a template variable."
+  ]
+}

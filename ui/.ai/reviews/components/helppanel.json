@@ -1,0 +1,48 @@
+{
+  "component": "HelpPanel",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-components/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 7,
+    "captured": 7,
+    "skipped": [
+      "default-phone@768,1280",
+      "over-the-page-phone@768,1280",
+      "over-the-page slide-in transition mid-frame",
+      "over-the-page closed at 768/375"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 3,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "Escape does not close the panel once focus is in the documentation frame",
+      "where": "help_panel.html.twig:24; HelpPanel.stories.js:41; over-the-page at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Title resets a margin Bootstrap already removes",
+      "where": "ui/src/scss/components/_help-panel.scss:20 (&__title { margin: 0 })"
+    },
+    {
+      "severity": "minor",
+      "title": "Default story's frame ignores the url control",
+      "where": "ui/src/stories/components/HelpPanel.stories.js:20 (Default story)"
+    },
+    {
+      "severity": "minor",
+      "title": "The id control breaks Over The Page: Help no longer opens the panel",
+      "where": "ui/src/stories/components/HelpPanel.stories.js:27 (withHelpButton); components-helppanel--over-the-page, all widths"
+    }
+  ]
+}
