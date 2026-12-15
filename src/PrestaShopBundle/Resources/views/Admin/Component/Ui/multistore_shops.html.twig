@@ -16,7 +16,7 @@
           {%- set label = this.label(shop) -%}
           {%- if shop.url -%}
             {#- Trimmed: the link's template ends with a line break, which would put a space before the comma -#}
-            {%- set link -%}<twig:ui:Link :href="shop.url" class="ps-multistore-shops__shop">{{ label }}</twig:ui:Link>{%- endset -%}
+            {%- set link -%}<twig:ui:Link :href="shop.url">{{ label }}</twig:ui:Link>{%- endset -%}
             {{- link|trim|raw -}}
           {%- else -%}
             {{ label }}

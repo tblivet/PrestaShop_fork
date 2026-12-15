@@ -24,8 +24,11 @@ class MultistoreHeader extends AbstractMultistoreHeader
     /** On kit pages, only the context's line, for the side menu's footer */
     public bool $sideMenu = false;
 
-    /** On kit pages, the page edits what every shop shares (a state): the band says so instead of offering a switch */
+    /** On kit pages, the page edits what every shop shares (a state): the band's lock says so, Change stays */
     public bool $sharedPage = false;
+
+    /** On kit pages, the page edits what every shop shares but for a few settings marked for this shop (a country) */
+    public bool $sharedExceptMarked = false;
 
     public function __construct(
         protected readonly MenuBuilder $menuBuilder,
@@ -47,10 +50,11 @@ class MultistoreHeader extends AbstractMultistoreHeader
         );
     }
 
-    public function mount(bool $sideMenu = false, bool $sharedPage = false): void
+    public function mount(bool $sideMenu = false, bool $sharedPage = false, bool $sharedExceptMarked = false): void
     {
         $this->sideMenu = $sideMenu;
         $this->sharedPage = $sharedPage;
+        $this->sharedExceptMarked = $sharedExceptMarked;
         if (!$this->isMultistoreUsed()) {
             return;
         }

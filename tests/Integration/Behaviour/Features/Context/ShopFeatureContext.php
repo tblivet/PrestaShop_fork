@@ -146,6 +146,16 @@ class ShopFeatureContext extends AbstractDomainFeatureContext
     }
 
     /**
+     * @Given shop group :reference is disabled
+     */
+    public function disableShopGroup(string $reference): void
+    {
+        $shopGroup = new ShopGroup((int) $this->getSharedStorage()->get($reference));
+        $shopGroup->active = false;
+        $shopGroup->update();
+    }
+
+    /**
      * @Given /^I copy "(.+)" shop data from "(.+)" to "(.+)"$/
      *
      * @param string $what

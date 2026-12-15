@@ -77,12 +77,12 @@ export const Sections = withTwig(() => card({
 }), fixed('layout="sections": the body holds CardSections reaching its edges, the action bar lined up with their fields.'));
 
 const settingRow = (label, help, id) => `<div class="form-check ps-check form-switch"><input class="form-check-input ps-check__input" type="checkbox" role="switch" id="${id}"><label class="form-check-label ps-check__label" for="${id}">${label}</label></div><div class="form-text ps-form-row__help">${help}</div>`;
-const oneSetting = `<div class="ps-form-row">${settingRow('Only offer countries your carriers deliver to', 'Customers see only countries covered by an active carrier in their address and at checkout.', 'outside-restrict')}</div>`;
+const oneSetting = `<div class="ps-form-row ps-form-row--switch">${settingRow('Only offer countries your carriers deliver to', 'Customers see only countries covered by an active carrier in their address and at checkout.', 'outside-restrict')}</div>`;
 const threeSettings = `<div class="ps-stack">${[
   ['Allow guest checkout', 'Customers can order without creating an account.', 'outside-guest'],
   ['Ask for a phone number', 'At least one phone number in every address.', 'outside-phone'],
   ['Show the terms at checkout', 'Customers tick a box to accept them before they pay.', 'outside-terms'],
-].map(([label, help, id]) => `<div class="ps-form-row">${settingRow(label, help, id)}</div>`).join('')}</div>`;
+].map(([label, help, id]) => `<div class="ps-form-row ps-form-row--switch">${settingRow(label, help, id)}</div>`).join('')}</div>`;
 
 export const Outside = withTwig(() => card({
   id: 'country-options', title: 'Country options', layout: 'outside', content: oneSetting, footer: save,

@@ -94,8 +94,9 @@ const skipSpaces = (src, i) => {
   return j;
 };
 
-// Domain literal as the argument number `position` (0-based) after the opening paren at `open`
-const readDomain = (src, open, position) => {
+// Domain literal as the argument number `position` (0-based) after the opening paren at `open`; in a template, a
+// variable set to a literal in the same file (`{% set domain = 'Admin.Global' %}`) too
+const readDomain = (src, open, position, variables = {}) => {
   let i = open + 1;
 
   for (let n = 0; n < position; n += 1) {
@@ -105,7 +106,10 @@ const readDomain = (src, open, position) => {
   }
   i = skipSpaces(src, i);
 
-  return src[i] === '\'' || src[i] === '"' ? readString(src, i)[0] : null;
+  if (src[i] === '\'' || src[i] === '"') return readString(src, i)[0];
+  const variable = /^[A-Za-z_]\w*/.exec(src.slice(i))?.[0];
+
+  return variable && variables[variable] !== undefined ? variables[variable] : null;
 };
 
 const extract = (file) => {
@@ -125,9 +129,12 @@ const extract = (file) => {
     }
   } else {
     // 'message'|trans({params}, 'Domain')
+    const variables = Object.fromEntries(
+      [...src.matchAll(/\{%-?\s*set\s+(\w+)\s*=\s*(['"])([\w.]+)\2\s*-?%\}/g)].map(([, name, , value]) => [name, value]),
+    );
     for (const match of src.matchAll(/(['"])((?:\\.|(?!\1).)*)\1\s*\|\s*trans\s*\(/g)) {
       const open = match.index + match[0].length - 1;
-      const domain = readDomain(src, open, 1);
+      const domain = readDomain(src, open, 1, variables);
       if (domain) found.push({message: readString(src, match.index)[0], domain, file});
     }
   }

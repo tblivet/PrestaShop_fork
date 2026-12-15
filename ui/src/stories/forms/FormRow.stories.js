@@ -18,7 +18,7 @@ export default {
       description: {
         component: [
           '**Twig usage**: none in a page with a Symfony form: the kit theme renders every `form_row(field)` and `form_widget(form)` with it (`ui_kit_layout.html.twig`). A hand-built row: `<twig:ui:FormRow label="{{ \'Shop name\'|trans({}, \'Admin.Global\') }}" inputId="shop_name" required>{{ field, help, errors }}</twig:ui:FormRow>`. Bootstrap\'s form layout: the label above its field, then the errors, right under it, and the help.',
-          '**Props**: `label` (default none: translated; none when the field carries its own label, a switch or a check), `inputId` (default none, required with a label: the field\'s id the label is for), `required` (default `false`: "Required" after the label, in words; the field\'s own `required` attribute tells screen readers). Content: the field, its errors (`invalid-feedback`, `id="{field id}_error"`) then its help (`form-text`, `id="{field id}_help"`), both linked to the field by `aria-describedby`, errors first. Other attributes go on the row (`row_attr`).',
+          '**Props**: `label` (default none: translated; none when the field carries its own label, a switch or a check), `inputId` (default none, required with a label: the field\'s id the label is for), `required` (default `false`: "Required" after the label, in words; the field\'s own `required` attribute tells screen readers), `switch` (default `false`: the field is a switch, its help starts under the switch\'s label; the kit theme sets it for a `SwitchType`, a hand-built row around a switch passes it). Content: the field, its errors (`invalid-feedback`, `id="{field id}_error"`) then its help (`form-text`, `id="{field id}_help"`), both linked to the field by `aria-describedby`, errors first. Other attributes go on the row (`row_attr`).',
           '**Layout**: one column on every screen, the field no wider than `$ps-form-row-control-max-width` (40rem) so a line stays readable; rows are spaced by the stack that holds them. A switch (PrestaShop\'s `SwitchType`): its label beside it, its help under it; a hidden off value before it posts "0" when it is off, as the old Yes/No radios did.',
           '**Do**: a label that names the value ("Shop name"), help that says what the setting changes, errors that say how to fix. **Don\'t**: a placeholder instead of a label, an asterisk alone for required, help that repeats the label.',
           '**States**: a text field with help, required, with an error, a switch with help, a long label.',
@@ -30,6 +30,7 @@ export default {
     label: nullableSelect(['Shop name', 'Nom de la boutique telle qu\'elle apparaît dans les e-mails et sur les factures'], 'Translated; none when the field carries its own label'),
     inputId: { control: 'text', description: 'The field\'s id, that the label is for' },
     required: { control: 'boolean', description: 'Says it in words after the label' },
+    switch: { control: 'boolean', description: 'The field is a switch: its help starts under the switch\'s label' },
   }, FORM_ROW_DEFAULTS),
   args: { ...FORM_ROW_DEFAULTS, label: 'Shop name', inputId: 'shop_name' },
 };
@@ -55,6 +56,7 @@ export const WithError = withTwig(() => formRow({
 }), fixed('The error under the help, both linked to the field; the field marked invalid.'));
 
 export const Switch = withTwig(() => formRow({
+  switch: true,
   content: switchControl({
     id: 'country-options_restrict_country_to_delivery',
     name: 'country-options[restrict_country_to_delivery]',

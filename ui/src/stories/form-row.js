@@ -8,7 +8,7 @@ import check from './check';
 import { markup, twigCall } from './twig-snippet';
 
 // FormRow.php defaults
-export const FORM_ROW_DEFAULTS = { label: null, inputId: null, required: false };
+export const FORM_ROW_DEFAULTS = { label: null, inputId: null, required: false, switch: false };
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -44,15 +44,11 @@ export const switchControl = ({
  *   node or HTML)
  */
 export default function formRow({
-  label = null, inputId = null, required = false, content = '', ...attributes
+  label = null, inputId = null, required = false, switch: isSwitch = false, content = '', ...attributes
 }) {
   const body = typeof content === 'string' ? markup(content) : content;
-  const { class: givenClass, ...rest } = attributes;
-  // As the form theme does: a switch's row says so, for its help's indent (forms/_form-row.scss)
-  const extraClass = body.html.includes('form-switch') && !String(givenClass ?? '').includes('ps-form-row--switch')
-    ? ['ps-form-row--switch', givenClass].filter(Boolean).join(' ')
-    : givenClass;
-  const classes = ['ps-form-row', extraClass].filter(Boolean).join(' ');
+  const { class: extraClass, ...rest } = attributes;
+  const classes = ['ps-form-row', isSwitch && 'ps-form-row--switch', extraClass].filter(Boolean).join(' ');
   const extra = Object.entries(rest).map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
   const requiredHtml = required ? ' <span class="form-text ps-form-row__required" aria-hidden="true">Required</span>' : '';
   const labelHtml = label !== null && label !== ''
@@ -62,7 +58,7 @@ export default function formRow({
   return {
     html: `<div class="${classes}"${extra}>${labelHtml}<div class="ps-form-row__control">${body.html}</div></div>`,
     twig: twigCall('ui:FormRow', {
-      label: label === '' ? null : label, inputId, required, class: extraClass, ...rest,
+      label: label === '' ? null : label, inputId, required, switch: isSwitch, class: extraClass, ...rest,
     }, FORM_ROW_DEFAULTS, [body]),
   };
 }

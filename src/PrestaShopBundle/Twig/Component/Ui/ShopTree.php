@@ -34,9 +34,6 @@ final class ShopTree
 
     public bool $required = false;
 
-    /** The id of the errors under the tree */
-    public ?string $describedBy = null;
-
     /** @var list<array{name: string, shops: list<array{id: int, name: string, checked: bool, disabled: bool}>}> */
     public array $groups;
 
@@ -47,9 +44,8 @@ final class ShopTree
         $resolver
             ->setIgnoreUndefined()
             ->setRequired(['id', 'name', 'legend', 'groups'])
-            ->setDefaults(['required' => false, 'describedBy' => null])
+            ->setDefaults(['required' => false])
             ->setAllowedTypes('required', 'bool')
-            ->setAllowedTypes('describedBy', ['null', 'string'])
             ->setAllowedTypes('groups', 'array')
             ->setNormalizer('groups', fn (Options $options, array $groups): array => array_values(array_filter(
                 array_map(self::group(...), $groups),

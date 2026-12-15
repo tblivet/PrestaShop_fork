@@ -69,10 +69,16 @@ export default function initMultistoreFields(): void {
         : null;
     const field = box?.closest<HTMLElement>(selectors.multistoreField);
 
-    if (!box || !field || !sync(box)) {
+    const state = box && field ? sync(box) : null;
+
+    if (!box || !field || !state) {
       return;
     }
-    const message = box.checked ? field.dataset.psDataOwnAnnouncement : field.dataset.psDataRevertAnnouncement;
+    // Unticked: the hint it now shows, so the announcement and the visible words are one string
+    const hint = [...field.querySelectorAll<HTMLElement>(selectors.multistoreFieldHint)].find(
+      (element) => element.dataset.psDataState === state
+    );
+    const message = box.checked ? field.dataset.psDataOwnAnnouncement : hint?.textContent;
 
     if (message) {
       announce(message);

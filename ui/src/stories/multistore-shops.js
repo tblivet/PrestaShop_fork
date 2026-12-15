@@ -43,10 +43,6 @@ const items = (groups) => groups.flatMap((group) => [
   }),
 ]);
 
-/**
- * @param {object} props as in Twig: groups, each {name, shops: [{name, color, url, active}]}, the shops that override
- *   the setting
- */
 // MultistoreShops::INLINE_MAX: past it, their count and a menu
 const INLINE_MAX = 3;
 
@@ -68,7 +64,7 @@ export default function multistoreShops({ groups }) {
     const links = shops.map((shop) => {
       const label = labelOf(shop);
 
-      return shop.url ? `<a href="${shop.url}" class="ps-multistore-shops__shop">${label}</a>` : label;
+      return shop.url ? `<a href="${shop.url}">${label}</a>` : label;
     }).join(', ');
     body = `<p class="ps-multistore-shops__text">Saving does not change this setting for: ${links}</p>`;
   } else {

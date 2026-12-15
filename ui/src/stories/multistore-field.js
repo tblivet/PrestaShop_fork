@@ -17,14 +17,14 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quo
 const WORDS = {
   shop: {
     label: 'Use a different value for this shop',
-    inherited: 'This shop uses the shared value of its group or All shops.',
+    inherited: 'This shop uses the value shared by its group or by all shops.',
     own: 'This shop has its own value.',
     reverting: 'This shop goes back to the shared value when you save.',
     ownAnnouncement: 'You can now change this setting for this shop.',
   },
   group: {
     label: 'Use a different value for this group',
-    inherited: 'This group uses the shared value of All shops.',
+    inherited: 'This group uses the value shared by all shops.',
     own: 'This group has its own value.',
     reverting: 'This group goes back to the shared value when you save.',
     ownAnnouncement: 'You can now change this setting for this group.',
@@ -63,7 +63,7 @@ export default function multistoreField({
 
   return {
     html: `<div class="ps-multistore-field" data-ps-ref="multistore-field" data-ps-state="${state}" data-ps-data-initial="${state}"`
-      + ` data-ps-data-own-announcement="${words.ownAnnouncement}" data-ps-data-revert-announcement="This setting goes back to the shared value when you save."${extra}>`
+      + ` data-ps-data-own-announcement="${words.ownAnnouncement}"${extra}>`
       + `<div class="ps-multistore-field__toggle">${box.html}<p class="form-text ps-multistore-field__hint" id="${hintId}">${hints}</p></div>`
       + `<fieldset class="ps-multistore-field__control" id="${controlId}" data-ps-ref="multistore-field-control"${checked ? '' : ' disabled'}>${content.html}</fieldset></div>`,
     twig: twigCall('ui:MultistoreField', {

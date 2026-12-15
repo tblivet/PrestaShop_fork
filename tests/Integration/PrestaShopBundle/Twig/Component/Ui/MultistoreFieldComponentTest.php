@@ -34,7 +34,7 @@ class MultistoreFieldComponentTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#<label class="form-check-label ps-check__label" for="f_multistore_name">Use a different value for this shop</label>#', $html);
         $this->assertMatchesRegularExpression('#<fieldset class="ps-multistore-field__control" id="f_name_multistore_control" data-ps-ref="multistore-field-control" disabled><input id="f_name"></fieldset>#', $html);
         $this->assertStringContainsString('data-ps-state="inherited"', $html);
-        $this->assertStringContainsString('<span data-ps-ref="multistore-field-hint" data-ps-data-state="inherited">This shop uses the shared value of its group or All shops.</span>', $html);
+        $this->assertStringContainsString('<span data-ps-ref="multistore-field-hint" data-ps-data-state="inherited">This shop uses the value shared by its group or by all shops.</span>', $html);
         $this->assertStringContainsString('data-ps-data-state="own" hidden>', $html);
     }
 

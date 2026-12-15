@@ -18,6 +18,7 @@ const DEFAULTS = { route: null, routeParams: [] };
 // What the kit theme's form_widget(form) gives: the rows in a stack; read-only, in a disabled fieldset
 const rows = (readOnly) => {
   const html = fixture.fields.map((field) => formRow({
+    switch: true,
     content: switchControl({
       id: `${fixture.name}_${field.name}`,
       name: `${fixture.name}[${field.name}]`,

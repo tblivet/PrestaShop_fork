@@ -109,9 +109,15 @@ class Toolbar
 
     /**
      * Set by a kit page that edits what every shop shares (a state): {% set multistoreShared = true %} at the top of its
-     * template. The multistore band then says the page applies to all shops, instead of offering a switch
+     * template. The multistore band's lock then says the page applies to all shops; Change stays
      */
     public bool $multistoreShared = false;
+
+    /**
+     * Set by a kit page that edits what every shop shares but for a few settings marked for this shop (a country: its
+     * shops, the options): {% set multistoreSharedExceptMarked = true %}. The band's scope sentence says so
+     */
+    public bool $multistoreSharedExceptMarked = false;
 
     /** The class names of the page's menu entry and of the one it is under */
     protected ?string $tabClassName = null;

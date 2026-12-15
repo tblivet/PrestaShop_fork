@@ -30,6 +30,7 @@ export const MULTISTORE_HEADER_DEFAULTS = {
   groups: [],
   sideMenu: false,
   staysOnAllShops: false,
+  sharedExceptMarked: false,
 };
 
 export const MULTISTORE_CONTEXTS = ['all', 'group', 'shop'];
@@ -48,6 +49,12 @@ const SCOPE = {
   all: 'Changes apply to all shops.',
   group: 'Changes apply to every shop in this group.',
   shop: 'Changes apply to this shop only.',
+};
+
+// sharedExceptMarked: what every shop shares, but for the settings marked for this shop or group (a country)
+const SHARED_EXCEPT_MARKED = {
+  group: 'Changes on this page apply to all shops, except the settings marked for this group.',
+  shop: 'Changes on this page apply to all shops, except the settings marked for this shop.',
 };
 const LOCK = {
   page: 'Changes on this page apply to all shops.',
@@ -151,7 +158,7 @@ export default function multistoreHeader(props) {
   const lockText = locked === 'page' ? LOCK.page : (locked === 'access' ? LOCK.access[context] ?? LOCK.access.shop : null);
   const scope = lockText
     ? `<p class="ps-multistore-header__lock"${switchable ? ' id="ps-multistore-header-scope"' : ''}>${uiIcon(lock, { size: 'lg', class: 'ps-multistore-header__lock-icon' })}<span class="ps-multistore-header__lock-text">${lockText}</span></p>`
-    : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${SCOPE[context]}</p>`;
+    : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${p.sharedExceptMarked && context !== 'all' ? SHARED_EXCEPT_MARKED[context] : SCOPE[context]}</p>`;
   const actions = change ? `<div class="ps-multistore-header__actions">${change}</div>` : '';
 
   const html = `<section class="ps-multistore-header ${modifiers}" aria-label="Shop context"${colorStyle(context === 'all' ? null : color)} data-ps-ref="multistore-header">`

@@ -72,6 +72,8 @@
         <p class="ps-multistore-header__scope" id="ps-multistore-header-scope">
           {%- if context == 'all' -%}
             {{ 'Changes apply to all shops.'|trans({}, domain) }}
+          {%- elseif sharedExceptMarked -%}
+            {{ (context == 'group' ? 'Changes on this page apply to all shops, except the settings marked for this group.' : 'Changes on this page apply to all shops, except the settings marked for this shop.')|trans({}, domain) }}
           {%- elseif context == 'group' -%}
             {{ 'Changes apply to every shop in this group.'|trans({}, domain) }}
           {%- else -%}

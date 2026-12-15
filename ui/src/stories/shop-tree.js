@@ -10,16 +10,16 @@ import uiIcon from './ui-icon';
 import { twigCall } from './twig-snippet';
 
 // ShopTree.php defaults; id, name, legend and groups are required
-export const SHOP_TREE_DEFAULTS = { required: false, describedBy: null };
+export const SHOP_TREE_DEFAULTS = { required: false };
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * @param {object} props as in Twig: id, name, legend, required, describedBy, groups (each {name, shops: [{id, name,
- *   checked, disabled}]}); other attributes go on the root fieldset
+ * @param {object} props as in Twig: id, name, legend, required, groups (each {name, shops: [{id, name, checked,
+ *   disabled}]}); other attributes (aria-describedby) go on the root fieldset
  */
 export default function shopTree({
-  id, name, legend, required = false, describedBy = null, groups, ...attributes
+  id, name, legend, required = false, groups, ...attributes
 }) {
   const shown = groups.filter((group) => group.shops.length > 0);
   const extra = Object.entries(attributes).map(([attribute, value]) => ` ${attribute}="${escape(value)}"`).join('');
@@ -29,7 +29,7 @@ export default function shopTree({
     const ticked = enabled.filter((shop) => shop.checked).length;
     // Folded unless part of it is ticked
     const open = ticked > 0 && ticked < enabled.length;
-    const toggle = `<button class="btn btn-link btn-sm ps-button ps-icon-button ps-shop-tree__toggle" type="button" data-ps-data-busy-label="Loading..." aria-label="Shops of ${escape(group.name)}"`
+    const toggle = `<button class="btn btn-link btn-sm ps-button ps-icon-button ps-shop-tree__toggle" type="button" data-ps-data-busy-label="Loading..." aria-label="Shops in ${escape(group.name)}"`
       + ` data-bs-toggle="collapse" data-bs-target="#${groupId}_shops" aria-controls="${groupId}_shops" aria-expanded="${open}">${uiIcon(keyboardArrowDown, { size: 'lg' })}</button>`;
     const all = check({
       id: groupId,
@@ -52,10 +52,10 @@ export default function shopTree({
   const requiredHtml = required ? ' <span class="form-text ps-shop-tree__required">Required</span>' : '';
 
   return {
-    html: `<fieldset class="ps-shop-tree" id="${id}" data-ps-ref="shop-tree"${describedBy ? ` aria-describedby="${describedBy}"` : ''}${extra}>`
+    html: `<fieldset class="ps-shop-tree" id="${id}" data-ps-ref="shop-tree"${extra}>`
       + `<legend class="form-label ps-shop-tree__legend">${uiIcon(storefront, { class: 'ps-shop-tree__legend-icon' })}${escape(legend)}${requiredHtml}</legend>${groupsHtml}</fieldset>`,
     twig: twigCall('ui:ShopTree', {
-      id, name, legend, required, describedBy, groups, ...attributes,
+      id, name, legend, required, groups, ...attributes,
     }, SHOP_TREE_DEFAULTS),
   };
 }

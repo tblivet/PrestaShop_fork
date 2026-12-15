@@ -62,8 +62,8 @@ final class Form
 
     /**
      * Whether the kit renders every field of the form: a known type, no multistore control but a setting's
-     * multistore_<field> box (its row renders it, <twig:ui:MultistoreField>) and no row option the kit rows do not show. $pageTypes: the types the page's own form theme
-     * renders for the kit (a country's address format)
+     * multistore_<field> box (its row renders it, <twig:ui:MultistoreField>) and no row option the kit rows do not
+     * show. $pageTypes: the types the page's own form theme renders for the kit (a country's address format)
      *
      * @param string[] $pageTypes
      */

@@ -104,9 +104,13 @@ class EditCountryHandler extends AbstractObjectModelHandler implements EditCount
 
         $this->countryRepository->update($country);
 
-        // id_shop_list only writes the ticked shops: the unticked ones would keep the country
+        // id_shop_list only writes the ticked shops: the unticked ones would keep the country. The shops the tree does
+        // not list (a disabled group) were not unticked: they keep it
         if (null !== $command->getShopAssociation()) {
-            $this->associateWithShops($country, $command->getShopAssociation());
+            $this->associateWithShops($country, array_values(array_unique([
+                ...array_map('intval', $command->getShopAssociation()),
+                ...$this->countryRepository->getShopIdsOutsideActiveGroups($command->getCountryId()),
+            ])));
         }
 
         if (null !== $addressFormat) {

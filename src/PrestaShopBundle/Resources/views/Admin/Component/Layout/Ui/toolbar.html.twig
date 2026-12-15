@@ -10,7 +10,7 @@
    page's container, under it (default_layout.html.twig) #}
 {#- With multistore, the shop context's band joined above it: one head, the page's gap under it -#}
 <div class="ps-layout__head">
-  {{ component('MultistoreHeader', {sharedPage: this.multistoreShared}) }}
+  {{ component('MultistoreHeader', {sharedPage: this.multistoreShared, sharedExceptMarked: this.multistoreSharedExceptMarked}) }}
 
   <twig:ui:PageHead
     :title="this.kitTitle"

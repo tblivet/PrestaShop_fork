@@ -112,10 +112,6 @@
   {%- if not (name starts with multistore_field_prefix and siblings[name|slice(multistore_field_prefix|length)] is defined) -%}
     {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
     {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
-    {#- A switch's help starts under its label's text, wherever the switch sits in the row -#}
-    {%- if 'switch' in block_prefixes -%}
-      {%- set rowAttr = rowAttr|merge({class: ('ps-form-row--switch ' ~ (rowAttr.class ?? ''))|trim}) -%}
-    {%- endif -%}
     {%- set override = siblings[multistore_field_prefix ~ name] ?? null -%}
     {#- Worked out here: inside a component's content, block() reads the component's template -#}
     {%- if override -%}
@@ -124,7 +120,7 @@
       {#- Not disabled itself (MultistoreCheckboxEnabler's attr): its fieldset is, until the box is ticked -#}
       {%- set widgetAttr = attr|merge({disabled: false, 'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_multistore_hint')|trim}) -%}
     {%- endif -%}
-    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" {{ ...rowAttr }}>
+    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" :switch="'switch' in block_prefixes" {{ ...rowAttr }}>
       {%- if override -%}
         <twig:ui:MultistoreField
           :id="override.vars.id"
@@ -394,13 +390,14 @@
     {%- endfor -%}
     {%- set groups = groups|merge([{name: node[choice_label], shops: shops}]) -%}
   {%- endfor -%}
+  {%- set describedBy = block('described_by')|trim -%}
   <twig:ui:ShopTree
     :id="id"
     :name="full_name ~ '[]'"
     :legend="label is same as(false) ? name|humanize : block('field_label_text')|trim"
     :required="required"
-    :describedBy="block('described_by')|trim ?: null"
     :groups="groups"
+    {{ ...(describedBy is not empty ? {'aria-describedby': describedBy} : {}) }}
   />
 {%- endblock shop_choice_tree_widget -%}
 

@@ -4,6 +4,9 @@
  #}
 
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A country or zone is shared by every shop, but for its shops and the options marked for this shop: the kit's
+    multistore band says so (DECISIONS.md #63) -#}
+{% set multistoreSharedExceptMarked = true %}
 
 {% set layoutTitle = 'Edit: %value%'|trans({'%value%': countryName}, 'Admin.Actions') %}
 

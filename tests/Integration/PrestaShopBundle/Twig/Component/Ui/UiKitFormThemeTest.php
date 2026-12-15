@@ -163,6 +163,17 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertStringContainsString('data-ps-ref="multistore-field-control"><input type="hidden"', $html);
     }
 
+    // A field rendered without its kit row leaves its box to form_rest, which prints it with the default checkbox_row:
+    // not the kit's look, but posted, so saving keeps the shop's value
+    public function testABoxWhoseFieldWasRenderedWithoutItsRowIsStillPosted(): void
+    {
+        $view = $this->multistoreForm(true, false)->createView();
+        $template = "{% form_theme form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' %}{{ form_widget(form.restrict) }}{{ form_rest(form) }}";
+        $html = static::getContainer()->get('twig')->createTemplate($template)->render(['form' => $view]);
+
+        $this->assertSame(1, substr_count($html, 'name="options[multistore_restrict]"'), 'not posted, the box would delete the shop\'s value on save');
+    }
+
     /**
      * A setting as MultistoreCheckboxEnabler leaves it: disabled until the context has its own value, its
      * multistore_<field> box after it; a group context has a multistore_dropdown (empty: no shop overrides it)
