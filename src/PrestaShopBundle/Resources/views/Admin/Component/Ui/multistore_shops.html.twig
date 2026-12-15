@@ -1,0 +1,32 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:MultistoreShops>: the shops that override a setting, under its field: what saving does not change, with the
+    shops as links to their context (a menu past MultistoreShops::INLINE_MAX). The markup matches
+    ui/src/stories/multistore-shops.js -#}
+{%- set count = this.count -%}
+{%- if count > 0 -%}
+  <div class="form-text ps-multistore-shops">
+    <twig:ui:Icon name="info" size="lg" class="ps-multistore-shops__icon"/>
+    {%- if this.inline -%}
+      <p class="ps-multistore-shops__text">
+        {{- 'Saving does not change this setting for:'|trans({}, 'Admin.Global') ~ ' ' -}}
+        {%- for shop in this.shops -%}
+          {%- set label = this.label(shop) -%}
+          {%- if shop.url -%}
+            {#- Trimmed: the link's template ends with a line break, which would put a space before the comma -#}
+            {%- set link -%}<twig:ui:Link :href="shop.url">{{ label }}</twig:ui:Link>{%- endset -%}
+            {{- link|trim|raw -}}
+          {%- else -%}
+            {{ label }}
+          {%- endif -%}
+          {{- not loop.last ? ', ' -}}
+        {%- endfor -%}
+      </p>
+    {%- else -%}
+      <p class="ps-multistore-shops__text">{{ 'Saving does not change this setting for %count% shops.'|trans({'%count%': count}, 'Admin.Global') }}</p>
+      <twig:ui:Dropdown variant="link" size="sm" :label="'Show the shops'|trans({}, 'Admin.Global')" :items="this.items" class="ps-multistore-shops__menu"/>
+    {%- endif -%}
+  </div>
+{%- endif -%}

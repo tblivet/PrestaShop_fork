@@ -11,6 +11,7 @@ namespace PrestaShop\PrestaShop\Adapter\Country\CommandHandler;
 use AddressFormat;
 use Cache;
 use PrestaShop\PrestaShop\Adapter\Country\Repository\CountryRepository;
+use PrestaShop\PrestaShop\Adapter\Domain\AbstractObjectModelHandler;
 use PrestaShop\PrestaShop\Adapter\Zone\Repository\ZoneRepository;
 use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsCommandHandler;
 use PrestaShop\PrestaShop\Core\Domain\Country\AddressFormat\AddressFormatCheckerInterface;
@@ -25,7 +26,7 @@ use PrestaShop\PrestaShop\Core\Domain\Zone\ValueObject\ZoneId;
  * Handles update of country and address format
  */
 #[AsCommandHandler]
-class EditCountryHandler implements EditCountryHandlerInterface
+class EditCountryHandler extends AbstractObjectModelHandler implements EditCountryHandlerInterface
 {
     public function __construct(
         private readonly CountryRepository $countryRepository,
@@ -102,6 +103,15 @@ class EditCountryHandler implements EditCountryHandlerInterface
         }
 
         $this->countryRepository->update($country);
+
+        // id_shop_list only writes the ticked shops: the unticked ones would keep the country. The shops the tree does
+        // not list (a disabled group) were not unticked: they keep it
+        if (null !== $command->getShopAssociation()) {
+            $this->associateWithShops($country, array_values(array_unique([
+                ...array_map('intval', $command->getShopAssociation()),
+                ...$this->countryRepository->getShopIdsOutsideActiveGroups($command->getCountryId()),
+            ])));
+        }
 
         if (null !== $addressFormat) {
             $this->saveAddressFormat($command->getCountryId()->getValue(), $addressFormat);
