@@ -1,0 +1,27 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Override Bootstrap breadcrumb — https://getbootstrap.com/docs/5.3/components/breadcrumb/
+
+// ── Breadcrumb ────────────────────────────────────────────────────────────────
+
+// The divider is an SVG chevron ($breadcrumb-divider), centred on the text; it points the other way in right-to-left
+// pages, which Bootstrap's left-to-right build does not do
+.breadcrumb {
+  &-item {
+    & + & {
+      display: flex;
+      align-items: center;
+
+      &::before {
+        float: none;
+        line-height: 1;
+
+        @at-root [dir='rtl'] & {
+          content: var(--#{$prefix}breadcrumb-divider, escape-svg($breadcrumb-divider-flipped));
+        }
+      }
+    }
+  }
+}
