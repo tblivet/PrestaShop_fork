@@ -11,9 +11,11 @@ import initConfirmDialog from './components/confirm-dialog';
 import initDropdownInsideClick from './components/dropdown-inside-click';
 import initDropdownReturnFocus from './components/dropdown-return-focus';
 import initDropdownTopLayer from './components/dropdown-top-layer';
+import initFormValidation from './components/form-validation';
 import initModalReturnFocus from './components/modal-return-focus';
 import initSubmitOnce from './components/submit-once';
 import initTooltips from './components/tooltips';
+import initTranslatableFields from './components/translatable-field';
 import registerJqueryPlugins from './compat/jquery-plugins';
 
 // Single Bootstrap instance shared with the back-office bundles.
@@ -21,6 +23,8 @@ window.bootstrap = bootstrap;
 
 registerJqueryPlugins(bootstrap);
 initAnnouncer();
+initTranslatableFields();
+initFormValidation();
 initModalReturnFocus();
 initConfirmDialog(bootstrap.Modal, bootstrap.Dropdown);
 initDropdownTopLayer(bootstrap.Dropdown);

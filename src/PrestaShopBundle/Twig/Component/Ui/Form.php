@@ -1,0 +1,101 @@
+<?php
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace PrestaShopBundle\Twig\Component\Ui;
+
+use PrestaShopBundle\Service\Form\MultistoreCheckboxEnabler;
+use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
+use Symfony\UX\TwigComponent\Attribute\PreMount;
+
+/**
+ * A kit page's form, mirrors ui/src/stories/forms/Form.stories.js: the <form> of a Symfony form view in the kit theme
+ * (ui_kit_layout.html.twig), sent once (submit-once) to a route or, without one, to the page's own URL (an add or edit
+ * page), its fields checked by the kit (validate):
+ * <twig:ui:Form :form="countryOptionsForm" route="admin_countries_save_options"><twig:ui:Card layout="sections">
+ *   <twig:ui:CardSection …>{{ form_widget(countryOptionsForm) }}</twig:ui:CardSection>…
+ * The token and any field not rendered come at its end. A page renders a form this way only when renders() says the
+ * kit has a block for each of its fields (ui_kit_renders_form()); otherwise it keeps its old markup.
+ */
+#[AsTwigComponent('ui:Form', template: '@PrestaShop/Admin/Component/Ui/form.html.twig')]
+final class Form
+{
+    /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
+    public const FIELD_TYPES = [
+        'button', 'choice', 'configurable_country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'hidden',
+        'integer', 'number', 'password', 'reset', 'shop_choice_tree', 'submit', 'switch', 'text', 'translatable', 'zone_choice',
+    ];
+
+    /** Row options the kit rows do not show yet: a form using one keeps its old markup */
+    public const ROW_VARS_NOT_RENDERED = ['alert_message', 'external_link'];
+
+    public FormView $form;
+
+    /** The route the form is sent to; none: the page's own URL */
+    public ?string $route = null;
+
+    /** @var array<string, mixed> */
+    public array $routeParams = [];
+
+    #[PreMount]
+    public function preMount(array $data): array
+    {
+        $resolver = new OptionsResolver();
+        $resolver
+            ->setIgnoreUndefined()
+            ->setRequired('form')
+            ->setDefaults(['route' => null, 'routeParams' => []])
+            ->setAllowedTypes('form', FormView::class)
+            ->setAllowedTypes('route', ['null', 'string'])
+            ->setAllowedValues('route', fn (?string $route): bool => null === $route || '' !== trim($route))
+            ->setAllowedTypes('routeParams', 'array')
+        ;
+
+        return $resolver->resolve($data) + $data;
+    }
+
+    /**
+     * Whether the kit renders every field of the form: a known type, no multistore control but a setting's
+     * multistore_<field> box (its row renders it, <twig:ui:MultistoreField>) and no row option the kit rows do not
+     * show. $pageTypes: the types the page's own form theme renders for the kit (a country's address format)
+     *
+     * @param string[] $pageTypes
+     */
+    public static function renders(FormView $form, array $pageTypes = []): bool
+    {
+        foreach ($form->children as $name => $child) {
+            $prefixes = $child->vars['block_prefixes'] ?? [];
+            $type = $prefixes[count($prefixes) - 2] ?? null;
+            if (self::isMultistoreSibling((string) $name, $type, $form)) {
+                continue;
+            }
+            if (str_starts_with((string) $name, MultistoreCheckboxEnabler::MULTISTORE_FIELD_PREFIX) || !in_array($type, [...self::FIELD_TYPES, ...$pageTypes], true)) {
+                return false;
+            }
+            foreach (self::ROW_VARS_NOT_RENDERED as $var) {
+                if (!empty($child->vars[$var])) {
+                    return false;
+                }
+            }
+            if (!self::renders($child, $pageTypes)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** A setting's multistore_<field> checkbox, next to its field: the field's kit row renders it */
+    private static function isMultistoreSibling(string $name, ?string $type, FormView $form): bool
+    {
+        $prefix = MultistoreCheckboxEnabler::MULTISTORE_FIELD_PREFIX;
+
+        return 'checkbox' === $type && str_starts_with($name, $prefix) && isset($form->children[substr($name, strlen($prefix))]);
+    }
+}

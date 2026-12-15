@@ -1,0 +1,18 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Bootstrap's form layout: the label above its field, then the errors and the help the content block holds. Required
+    is said in words, after the label; the field's required attribute tells screen readers, so the word is hidden from
+    them -#}
+<div{{ attributes.defaults({class: 'ps-form-row' ~ (switch ? ' ps-form-row--switch')}) }}>
+  {%- if label is not null -%}
+    <label class="form-label ps-form-row__label" for="{{ inputId }}" id="{{ inputId }}_label">
+      {{- label -}}
+      {%- if required %} <span class="form-text ps-form-row__required" aria-hidden="true">{{ 'Required'|trans({}, 'Admin.Global') }}</span>{% endif -%}
+    </label>
+  {%- endif -%}
+  <div class="ps-form-row__control">
+    {%- block content %}{% endblock -%}
+  </div>
+</div>
