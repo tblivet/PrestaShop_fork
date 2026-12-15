@@ -31,6 +31,7 @@ class MultistoreHeaderTest extends TestCase
             'groups' => [],
             'sideMenu' => false,
             'staysOnAllShops' => false,
+            'sharedExceptMarked' => false,
         ], (new MultistoreHeader())->preMount(['context' => 'all']));
     }
 

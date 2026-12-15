@@ -9,14 +9,14 @@
 {%- set words = context == 'shop' ? {
   label: 'Use a different value for this shop'|trans({}, domain),
   name: 'Use a different value for this shop: %setting%'|trans({'%setting%': fieldLabel}, domain),
-  inherited: 'This shop uses the shared value of its group or All shops.'|trans({}, domain),
+  inherited: 'This shop uses the value shared by its group or by all shops.'|trans({}, domain),
   own: 'This shop has its own value.'|trans({}, domain),
   reverting: 'This shop goes back to the shared value when you save.'|trans({}, domain),
   ownAnnouncement: 'You can now change this setting for this shop.'|trans({}, domain),
 } : {
   label: 'Use a different value for this group'|trans({}, domain),
   name: 'Use a different value for this group: %setting%'|trans({'%setting%': fieldLabel}, domain),
-  inherited: 'This group uses the shared value of All shops.'|trans({}, domain),
+  inherited: 'This group uses the value shared by all shops.'|trans({}, domain),
   own: 'This group has its own value.'|trans({}, domain),
   reverting: 'This group goes back to the shared value when you save.'|trans({}, domain),
   ownAnnouncement: 'You can now change this setting for this group.'|trans({}, domain),
@@ -29,7 +29,6 @@
   'data-ps-state': state,
   'data-ps-data-initial': state,
   'data-ps-data-own-announcement': words.ownAnnouncement,
-  'data-ps-data-revert-announcement': 'This setting goes back to the shared value when you save.'|trans({}, domain),
 }) }}>
   {#- The box, its hint as its second line (where the value comes from), then the field it unlocks -#}
   <div class="ps-multistore-field__toggle">

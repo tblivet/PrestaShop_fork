@@ -26,7 +26,7 @@ export default {
       description: {
         component: [
           '**Twig usage**: rendered under a multistore setting in a group or All shops context, by the kit branch of `Component/MultiShop/dropdown.html.twig` (MultistoreConfigurationDropdownRenderer): a page does not call it. `<twig:ui:MultistoreShops :groups="[{name: \'Default\', shops: [{name: \'UI seed shop 2\', color: \'#f79009\', url: \'…\', active: true}]}]"/>`.',
-          '**Props**: `groups` (required: each `{name, shops}`, each shop `{name, color, url, active}`: the shops that override the setting; a group with none is left out). Groups and shops are sorted by name; a colour that is not hex counts as none.',
+          '**Props**: `groups` (required: each `{name, shops}`, each shop `{name, color, url, active}`: the shops that override the setting, `color` and `url` default none, `active` defaults `true`; a group with none is left out; an empty URL counts as none). Groups and shops are sorted by name; a colour that is not hex counts as none.',
           '**Look**: a quiet line under the setting\'s help, set apart from it, an info icon first: "Saving does not change this setting for: UI seed shop 2, UI seed shop 3", each shop a link to its context (a shop without a URL says so and is text, an inactive one says so). Past 3 shops, their count and "Show the shops", a `<twig:ui:Dropdown>` listing them by group, each shop\'s icon in its colour. Nothing renders when no shop has its own value.',
           '**Do**: let the kit theme place it under the setting. **Don\'t**: list every shop: only the ones with their own value; a button that reads like a filter.',
         ].join('\n\n'),
@@ -45,10 +45,17 @@ export const OneShop = withTwig(() => multistoreShops({ groups: [SEED[0]] }), fi
 
 export const ManyShops = withTwig(() => room(multistoreShops({
   groups: [
-    { name: 'Europe', shops: ['Berlin', 'Lisboa', 'Madrid', 'Paris'].map((city, index) => ({ name: `Shop ${city}`, color: ['#ee46bc', '#12b76a', '#f79009', '#2e90fa'][index], url: `?setShopContext=s-${30 + index}`, active: true })) },
+    {
+      name: 'Europe',
+      shops: [
+        ...['Berlin', 'Lisboa', 'Madrid', 'Paris'].map((city, index) => ({ name: `Shop ${city}`, color: ['#ee46bc', '#12b76a', '#f79009', '#2e90fa'][index], url: `?setShopContext=s-${30 + index}`, active: true })),
+        { name: 'Shop Wien', color: null, url: null, active: false },
+        { name: 'Boutique éphémère du marché de Noël de Strasbourg', color: '#7a5af8', url: '?setShopContext=s-40', active: true },
+      ],
+    },
     SEED[1],
   ],
-})), fixed('More than 3 shops: their count, and "Show the shops" lists them by group.'));
+})), fixed('More than 3 shops: their count, and "Show the shops" lists them by group; a shop that cannot be opened is text ("(inactive, no URL)"), a long name wraps.'));
 
 export const EdgeCases = withTwig(() => (multistoreShops({
   groups: [
@@ -62,6 +69,6 @@ export const EdgeCases = withTwig(() => (multistoreShops({
     },
     { name: 'Empty group', shops: [] },
   ],
-})), fixed('An inactive shop ("(inactive)"), a shop without a URL ("(no URL)", text: its context cannot be opened), a group with no shop (left out).'));
+})), fixed('An inactive shop ("(inactive)"), a shop without a URL ("(no URL)", text: its context cannot be opened), a group with no shop (left out). Both at once ("(inactive, no URL)"): ManyShops.'));
 
 export const NoShop = withTwig(() => multistoreShops({ groups: [{ name: 'Default', shops: [] }] }), fixed('No shop has its own value: nothing renders.'));

@@ -59,7 +59,7 @@ export default {
       description: {
         component: [
           '**Twig usage**: `<button type="button" class="…" data-bs-toggle="dropdown" aria-expanded="false">…</button><twig:ui:DropdownMenu :items="[…]"/>`, both inside an element with `class="dropdown"`. The menu of a trigger that is not a button: a header link, an avatar. For a button that opens a menu, use `<twig:ui:Dropdown>`, which renders this menu.',
-          '**Props**: `items` (default none: a list of items. An item is `{label, href, icon, active, disabled, external, attr}`: with `href` a link, without a button (its action through `attr`, e.g. `{\'data-ps-action\': \'delete\'}`); `{type: \'submit\', label, attr: {form, formaction, name, value}}` a button that sends the form named by `attr.form` (required), from wherever the menu is, with `data-ps-confirm` in `attr` to ask first; `{type: \'divider\'}` a line; `{type: \'heading\', label}` a title over the next items; `{type: \'text\', label}` a line of plain text. `icon` is a [Material Symbols](https://fonts.google.com/icons) name, `active` marks the chosen item (`aria-current`), `disabled` turns it off (a link loses its `href`), `external` opens a link in a new tab and says so), `align` (`start`, `end`; default `start`: the side the menu lines up with, `end` for a trigger at the end of a row). Content, without `items`: any markup the menu holds (a form, text), in a `<div>` with room around it; give the trigger `data-bs-auto-close="outside"` when it holds a form, or a click in a field closes it. Other attributes (`id`, `data-ps-*`) go on the `<ul>` or the `<div>`.',
+          '**Props**: `items` (default none: a list of items. An item is `{label, href, icon, active, disabled, external, attr}`: with `href` a link, without a button (its action through `attr`, e.g. `{\'data-ps-action\': \'delete\'}`); `{type: \'submit\', label, attr: {form, formaction, name, value}}` a button that sends the form named by `attr.form` (required), from wherever the menu is, with `data-ps-confirm` in `attr` to ask first; `{type: \'divider\'}` a line; `{type: \'heading\', label}` a title over the next items; `{type: \'text\', label}` a line of plain text. `icon` is a [Material Symbols](https://fonts.google.com/icons) name, `active` marks the chosen item (`aria-current`), `disabled` turns it off (a link loses its `href`), `external` opens a link in a new tab and says so), `align` (`start`, `end`; default `start`: the side the menu lines up with, `end` for a trigger at the end of a row). Content, without `items`: any markup the menu holds (a form, text), in a `<div>` with room around it; give the trigger `data-bs-auto-close="outside"` when it holds a form, or a click in a field closes it. Other attributes (`id`, `data-ps-*`) go on the `<ul>` or the `<div>`. An item\'s `attr.style` may set `--ps-dropdown-menu-icon-color` to colour its icon (a shop\'s colour in MultistoreShops).',
           '**Do**: secondary actions of one thing, most used first and the destructive one last after a divider; links to go somewhere, buttons to act; `active` for a menu that picks one value (a search scope). Content for what items cannot say: a short form (filters, a setting), text. **Don\'t**: the main action of a page (keep it a visible button), a menu with one item, a long form (use a modal or a page), `items` and content together (the content is not shown).',
           '**States**: actions with icons, every item kind (heading, text, active, disabled, external), submit items, long labels, aligned to the end, a form as content.',
         ].join('\n\n'),
@@ -90,11 +90,12 @@ export const ItemKinds = withTwig(() => framedNodes([menu({
 
 export const LongLabels = withTwig(() => framedNodes([menu({
   items: [
+    { type: 'heading', label: 'Bestellungen und Rechnungen aller Lieferanten exportieren' },
     { label: 'Bestellungen mit allen Rechnungen und Lieferscheinen exportieren', href: '#export', icon: 'download' },
     { label: 'Duplizieren', icon: 'content_copy' },
     { label: 'Produktdatenblattvorschauanzeige', href: '#preview', icon: 'visibility' },
   ],
-})], open), { docs: { description: { story: 'The menu is at most 20rem wide: long labels (here in German) wrap, a long word breaks, the icon stays on the first line.' } } });
+})], open), { docs: { description: { story: 'The menu is at most 20rem wide: long labels and headings (here in German) wrap, a long word breaks, the icon stays on the first line.' } } });
 
 export const AlignEnd = withTwig(() => framedNodes(
   [menu({ items: ACTIONS, align: 'end' })],

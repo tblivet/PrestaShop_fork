@@ -32,7 +32,7 @@ class MultistoreShopsComponentTest extends KernelTestCase
         )->render();
 
         $this->assertStringContainsString('<div class="form-text ps-multistore-shops">', $html);
-        $this->assertMatchesRegularExpression('#<p class="ps-multistore-shops__text">Saving does not change this setting for: <a href="/lyon" class="ps-multistore-shops__shop">Lyon \\(inactive\\)</a>, Nice \\(no URL\\), <a href="/paris" class="ps-multistore-shops__shop">Paris</a></p>#', $html);
+        $this->assertMatchesRegularExpression('#<p class="ps-multistore-shops__text">Saving does not change this setting for: <a href="/lyon">Lyon \\(inactive\\)</a>, Nice \\(no URL\\), <a href="/paris">Paris</a></p>#', $html);
         $this->assertStringNotContainsString('dropdown', $html);
     }
 

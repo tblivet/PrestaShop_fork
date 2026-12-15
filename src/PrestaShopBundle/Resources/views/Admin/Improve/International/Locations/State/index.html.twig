@@ -3,6 +3,8 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A state is shared by every shop (its status too): the kit's multistore band says so (DECISIONS.md #63) -#}
+{% set multistoreShared = true %}
 
 {% block content %}
   {#- With PS_UI_KIT on, the kit's modal for the grid's "Assign to a new zone" bulk action -#}

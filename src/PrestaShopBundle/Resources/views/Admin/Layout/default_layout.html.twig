@@ -145,6 +145,7 @@
     breadcrumbLinks: breadcrumbLinks|default([]),
     layoutIcon: layoutIcon|default(''),
     multistoreShared: multistoreShared|default(false),
+    multistoreSharedExceptMarked: multistoreSharedExceptMarked|default(false),
   } %}
     {% block pageTitle %}{{ block(outerBlocks.pageTitle) ?: parent() }}{% endblock %}
   {% endcomponent %}

@@ -16,8 +16,9 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 /**
- * "N shops keep their own value": the shops that override a setting, in a <twig:ui:Dropdown> under the setting's field, in a
- * group or All shops context; mirrors ui/src/stories/components/MultistoreShops.stories.js. Rendered by the kit branch
+ * The shops that keep their own value of a setting, under its field in a group or All shops context: "Saving does not
+ * change this setting for:" then the shops, or past INLINE_MAX their count and a <twig:ui:Dropdown> listing them by
+ * group; mirrors ui/src/stories/components/MultistoreShops.stories.js. Rendered by the kit branch
  * of Component/MultiShop/dropdown.html.twig (MultistoreConfigurationDropdownRenderer):
  * <twig:ui:MultistoreShops :groups="[{name: 'Default', shops: [{name: 'UI seed shop 2', color: '#f79009', url: '…', active: true}]}]"/>.
  * Groups and shops sorted by name; a shop with a URL is a link to its context, one without is text.
@@ -133,6 +134,8 @@ final class MultistoreShops
             ->setAllowedTypes('color', ['null', 'string'])
             ->setNormalizer('color', fn (Options $options, ?string $color): ?string => MultistoreHeader::hex($color))
             ->setAllowedTypes('url', ['null', 'string'])
+            // An empty URL is none: a link to nowhere would not say "(no URL)"
+            ->setNormalizer('url', fn (Options $options, ?string $url): ?string => '' === $url ? null : $url)
             ->setAllowedTypes('active', 'bool')
             ->resolve($shop);
     }

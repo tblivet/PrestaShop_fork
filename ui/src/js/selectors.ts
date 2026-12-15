@@ -197,7 +197,6 @@ export default {
   multistoreFieldControl: '[data-ps-ref="multistore-field-control"]',
   // The fields a fieldset holds
   formControls: 'input, select, textarea',
-  multistoreNoticeSwitch: '[data-ps-ref="multistore-notice-switch"]',
   // <twig:ui:ShopTree> (shop-tree.ts)
   shopTreeGroup: '[data-ps-ref="shop-tree-group"]',
   shopTreeAll: '[data-ps-action~="shop-tree-all"]',

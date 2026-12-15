@@ -64,7 +64,9 @@ export default function initFormValidation(): void {
 
       const invalid = Array.from(form.querySelectorAll<HTMLElement>(selectors.clientError))
         .map((slot) => ({ slot, field: form.querySelector<Field>(`[aria-describedby~="${slot.id}"]`) }))
-        .filter(({ slot, field }) => field && !check(field, slot))
+        // A disabled field (its own attribute or a disabled fieldset, a multistore setting left shared) is not posted,
+        // so the server does not check it either
+        .filter(({ slot, field }) => field && !field.matches(':disabled') && !check(field, slot))
         .map(({ field }) => field);
 
       if (invalid.length > 0) {

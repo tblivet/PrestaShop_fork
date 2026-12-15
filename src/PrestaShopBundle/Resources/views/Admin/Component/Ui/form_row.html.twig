@@ -5,7 +5,7 @@
 {#- Bootstrap's form layout: the label above its field, then the errors and the help the content block holds. Required
     is said in words, after the label; the field's required attribute tells screen readers, so the word is hidden from
     them -#}
-<div{{ attributes.defaults({class: 'ps-form-row'}) }}>
+<div{{ attributes.defaults({class: 'ps-form-row' ~ (switch ? ' ps-form-row--switch')}) }}>
   {%- if label is not null -%}
     <label class="form-label ps-form-row__label" for="{{ inputId }}" id="{{ inputId }}_label">
       {{- label -}}

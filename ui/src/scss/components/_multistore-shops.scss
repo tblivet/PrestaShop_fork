@@ -29,14 +29,14 @@ $component-name: ps-multistore-shops;
     overflow-wrap: anywhere;
   }
 
-  // "Show the shops" reads as a link of the sentence: its words' size and line, nothing above or below (.btn-sm sets
-  // its own padding on the button)
   // A flex box: the button is not set on a line of text, which would add a strut above it
   &__menu {
     display: flex;
     flex-shrink: 0;
   }
 
+  // "Show the shops" reads as a link of the sentence: its words' size and line, nothing above or below (.btn-sm sets
+  // its own padding on the button)
   &__menu .btn {
     --#{$prefix}btn-padding-y: 0;
     --#{$prefix}btn-font-size: 1em;

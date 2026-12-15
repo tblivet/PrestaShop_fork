@@ -35,3 +35,14 @@ Feature: Edit the shops of a country in multishop
       | shop_association | shop3 |
     Then no exception should have been thrown
     And country "shared_country" should be associated to shops "shop3"
+
+  Scenario: a shop of a disabled group, which the tree does not list, keeps the country
+    Given I add a shop group "hidden_group" with name "Hidden"
+    And I add a shop "shop4" with name "test_shop4" and color "green" for the group "hidden_group"
+    And I edit country "shared_country" with following properties:
+      | shop_association | shop3, shop4 |
+    And shop group "hidden_group" is disabled
+    When I edit country "shared_country" with following properties:
+      | shop_association | shop1 |
+    Then no exception should have been thrown
+    And country "shared_country" should be associated to shops "shop1, shop4"

@@ -19,7 +19,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 abstract class AbstractMultistoreHeader
 {
     protected string $contextColor = '';
-
     protected bool $contextShopActive = true;
     protected string $contextName = '';
     protected array $groupList = [];

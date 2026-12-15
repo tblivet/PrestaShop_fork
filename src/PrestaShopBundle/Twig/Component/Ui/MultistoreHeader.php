@@ -59,6 +59,10 @@ final class MultistoreHeader
     /** The page forces All shops (controllers_all_shop_context): the switcher says it stays there, the choice goes on */
     public bool $staysOnAllShops = false;
 
+    /** The page edits what every shop shares, but for a few settings marked for this shop (a country: its shops, the
+     * options): the scope sentence says so in a shop or group context */
+    public bool $sharedExceptMarked = false;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -77,6 +81,7 @@ final class MultistoreHeader
                 'groups' => [],
                 'sideMenu' => false,
                 'staysOnAllShops' => false,
+                'sharedExceptMarked' => false,
             ])
             ->setAllowedValues('context', self::CONTEXTS)
             ->setAllowedTypes('name', 'string')
@@ -91,6 +96,7 @@ final class MultistoreHeader
             ->setNormalizer('groups', fn (Options $options, array $groups): array => array_map(self::group(...), array_values($groups)))
             ->setAllowedTypes('sideMenu', 'bool')
             ->setAllowedTypes('staysOnAllShops', 'bool')
+            ->setAllowedTypes('sharedExceptMarked', 'bool')
         ;
 
         return $resolver->resolve($data) + $data;

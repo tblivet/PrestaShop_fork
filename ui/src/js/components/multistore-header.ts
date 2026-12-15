@@ -15,15 +15,6 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/\p{M}
 export default function initMultistoreHeader(): void {
   let timer: number | undefined;
 
-  // <twig:ui:MultistoreNotice preset="single-shop-only">: "Choose a shop" opens the switcher, so only when the band has one
-  document.addEventListener('DOMContentLoaded', () => {
-    if (document.querySelector(selectors.multistoreSwitcher)) {
-      document.querySelectorAll<HTMLElement>(selectors.multistoreNoticeSwitch).forEach((button) => {
-        button.hidden = false;
-      });
-    }
-  });
-
   const filter = (panel: HTMLElement, announceIt: boolean): void => {
     const field = panel.querySelector<HTMLInputElement>(selectors.multistoreFilter);
     // Every word typed, in any order: "seed 3" finds "UI seed shop 3"

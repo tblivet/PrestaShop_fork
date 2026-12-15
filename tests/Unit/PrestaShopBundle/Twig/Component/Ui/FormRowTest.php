@@ -17,7 +17,7 @@ class FormRowTest extends TestCase
 {
     public function testDefaults(): void
     {
-        $this->assertSame(['label' => null, 'inputId' => null, 'required' => false], (new FormRow())->preMount([]));
+        $this->assertSame(['label' => null, 'inputId' => null, 'required' => false, 'switch' => false], (new FormRow())->preMount([]));
     }
 
     public function testAnEmptyLabelIsNoLabel(): void
@@ -37,5 +37,12 @@ class FormRowTest extends TestCase
         $this->expectException(InvalidOptionsException::class);
 
         (new FormRow())->preMount(['label' => 'Shop name', 'inputId' => 'shop_name', 'required' => 'yes']);
+    }
+
+    public function testRejectsASwitchThatIsNotABoolean(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        (new FormRow())->preMount(['switch' => 'yes']);
     }
 }
