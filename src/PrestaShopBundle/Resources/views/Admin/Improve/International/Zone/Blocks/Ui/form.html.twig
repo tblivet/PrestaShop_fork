@@ -1,0 +1,26 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A zone's add or edit form on the kit (DECISIONS.md #54): one card under the page head, one described section (the
+    status first), Cancel and Save at the end of the card's action bar, an error of the whole form above the card. A
+    field placed in no section (one a module adds) comes last, under "Other settings" -#}
+<twig:ui:Form :form="zoneForm" id="zone-form">
+  <twig:ui:Layout:Stack>
+    {#- An error of the whole form, not of one field: above the card -#}
+    {{ form_errors(zoneForm) }}
+    <twig:ui:Card id="zone" layout="sections">
+      <twig:ui:CardSection id="zone-general" :title="'General'|trans({}, 'Admin.Global')" :description="'A zone groups countries and states, to set shipping costs and taxes by region.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(zoneForm.enabled) }}
+        {{ form_row(zoneForm.name) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: zoneForm, id: 'zone-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_zones_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>
