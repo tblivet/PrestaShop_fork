@@ -1,0 +1,113 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// Generic BO shell — full-width header row, sidebar column, scrollable content section
+$component-name: ps-layout;
+
+.#{$component-name} {
+  display: grid;
+  grid-template:
+    'header header' auto
+    'sidebar content' 1fr / auto 1fr;
+  height: 100vh;
+
+  &__header {
+    grid-area: header;
+  }
+
+  // The first Tab stop of a page (visually-hidden-focusable): shown over the header while focused
+  &__skip-link:focus {
+    position: fixed;
+    inset-block-start: map-get($spacers, 2);
+    inset-inline-start: map-get($spacers, 2);
+    z-index: $zindex-fixed + 1;
+  }
+
+  // Reached by the skip link: the focus moves to it without a ring, the page head's title comes next
+  &__content:focus {
+    outline: 0;
+  }
+
+  &__sidebar {
+    grid-area: sidebar;
+    min-height: 0;
+
+    // Below lg the sidebar is an offcanvas drawer: panel and backdrop start
+    // under the header, so the header stays visible and interactive
+    @include media-breakpoint-down(lg) {
+      .ps-side-menu {
+        inset-block-start: $ps-header-height;
+        height: auto;
+      }
+
+      // Bootstrap appends the offcanvas backdrop to the drawer's parent (this element)
+      .offcanvas-backdrop {
+        inset-block-start: $ps-header-height;
+        height: calc(100vh - #{$ps-header-height});
+      }
+    }
+  }
+
+  // The head across its whole width, then the page's body, which fills the rest of the height
+  &__content {
+    display: flex;
+    flex-direction: column;
+    grid-area: content;
+    min-width: 0;
+    overflow-y: auto;
+    background-color: var(--#{$prefix}primary-50);
+  }
+
+  // The multistore band and the page head under it, touching: each band keeps the content area's sides itself
+  // (_page-head.scss, _multistore-header.scss)
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+  }
+
+  // The page, centred (75rem inside its padding) so a list and its edit page keep their content in place. Its room on
+  // top (under the page head, or at the top without it), on the sides and at the bottom. A flex column filling the
+  // height, so pages can stretch content to fill the viewport yet still scroll once it overflows
+  &__body {
+    --#{$component-name}-gutter: #{$ps-content-padding-inline-xs};
+
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: $spacer * 2;
+    width: 100%;
+    max-width: calc(#{$ps-content-max-width} + 2 * var(--#{$component-name}-gutter));
+    padding: $ps-content-padding var(--#{$component-name}-gutter);
+    margin-inline: auto;
+
+    // A box scripts fill later (#content-message-box) takes no gap while empty
+    > :empty {
+      display: none;
+    }
+
+    // The full width: a page with a grid takes it (its wide table needs it), any page can ask for it (layoutFluid) or
+    // keep the centred width (--contained). An embedded grid sits in a card of the page: it does not. .ps-grid-panel
+    // while the old grids still render on kit pages
+    &--fluid,
+    &:not(.#{$component-name}__body--contained):has(.ps-grid-panel, .ps-grid:not(.ps-grid--embedded)) {
+      max-width: none;
+    }
+
+    // Bare (layoutBare): the page's own content edge to edge, with no room around or between its blocks, for a page
+    // that lays itself out (a module's app)
+    &--bare {
+      gap: 0;
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__body {
+      --#{$component-name}-gutter: #{$ps-content-padding};
+    }
+  }
+}

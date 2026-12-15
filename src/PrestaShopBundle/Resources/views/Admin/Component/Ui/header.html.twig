@@ -1,0 +1,23 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+<header{{ attributes.defaults({class: 'ps-header d-print-none'}) }}>
+  <button type="button" class="ps-header__menu-toggle" data-bs-toggle="offcanvas" data-bs-target="#{{ menuId }}" aria-controls="{{ menuId }}" aria-label="{{ 'Open the menu'|trans({}, 'Admin.Navigation.Header') }}">
+    <twig:ui:Icon name="menu" size="xl"/>
+  </button>
+
+  <a class="ps-header__brand" href="{{ homeUrl }}">
+    {#- The PrestaShop mark below sm, where the full logo leaves no room for the buttons -#}
+    <twig:ui:Icon name="brand:p-monogram" label="PrestaShop" size="xl" class="ps-header__monogram"/>
+    <img class="ps-header__logo" src="{{ logo }}" alt="PrestaShop" width="130" height="14">
+  </a>
+
+  {#- A <twig:ui:HeaderSearch> -#}
+  {%- block search %}{% endblock -%}
+
+  {#- Modules add their entries here: the old header's id, kept for them -#}
+  <div id="header_infos" class="ps-header__actions">
+    {%- block actions %}{% endblock -%}
+  </div>
+</header>

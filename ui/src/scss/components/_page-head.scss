@@ -1,0 +1,123 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:PageHead> (Admin/Component/Ui/page_head.html.twig), the top of every kit page: its title (and an optional
+// icon) and its actions on one row, the links to its sibling sub-pages on the bottom edge of a white band. The links
+// come before the actions in the markup, so the keyboard reaches them first; order places them under the row. When the
+// title and the actions do not fit side by side, the actions go under the title instead of squeezing it.
+//
+// The band covers the content area's width: the layout's head sits outside the page's container (_layout.scss), so the
+// band keeps the content area's sides itself.
+$component-name: ps-page-head;
+
+.#{$component-name} {
+  display: flex;
+  flex-wrap: wrap;
+  gap: map-get($spacers, 2) map-get($spacers, 3);
+  align-items: center;
+  justify-content: space-between;
+  // The same room above and under the title; with sub-pages, they close the band instead. Less room on a phone, as the
+  // content area's sides
+  padding-block: $ps-page-head-padding-block-xs;
+  // The content area's sides: the band covers its whole width (the layout's head, _layout.scss)
+  padding-inline: $ps-content-padding-inline-xs;
+  background-color: var(--#{$prefix}body-bg);
+  border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+
+  // At least the room of a short title: narrower, the actions wrap under it. As tall as a small button, so a head
+  // without actions is as tall as one with them and its title sits at the same place
+  &__title {
+    display: flex;
+    flex: 1 1 $ps-page-head-title-min-width;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    min-width: min(100%, #{$ps-page-head-title-min-width});
+    min-height: calc(#{$btn-font-size-sm * $btn-line-height + $btn-padding-y-sm * 2} + 2 * #{$btn-border-width});
+    margin-block-end: 0;
+    font-size: $h5-font-size;
+    font-weight: $font-weight-semibold;
+    // Only a word longer than the line breaks, and it does (anywhere: a flex item's text otherwise keeps the word's
+    // width and runs under the actions)
+    overflow-wrap: anywhere;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // The sub-pages: a line of their own on the band's bottom edge. Many of them scroll sideways (ps-scroll-fade
+  // fades the edge that hides more). The room around them, taken back by the margins, keeps a link's focus ring inside
+  // the scrolling box, which would cut it
+  &__pages {
+    flex-basis: 100%;
+    order: 1;
+    min-width: 0;
+    padding: $ps-page-head-focus-room $ps-page-head-focus-room 0;
+    margin: calc(-1 * #{$ps-page-head-focus-room}) calc(-1 * #{$ps-page-head-focus-room}) 0;
+
+    // <twig:ui:Nav size="sm" scroll>: small text, one row
+    .nav-link {
+      position: relative;
+
+      // Around the label, clear of the underline, as a button's ring stands off its edge
+      &:focus-visible {
+        box-shadow: none;
+
+        &::after {
+          position: absolute;
+          inset: .125rem calc(-1 * #{$ps-page-head-focus-room});
+          pointer-events: none;
+          content: "";
+          box-shadow: inset 0 0 0 $focus-ring-width $focus-ring-color;
+        }
+      }
+    }
+  }
+
+  // The sub-pages sit on the band's bottom edge
+  &--with-pages {
+    padding-block-end: 0;
+  }
+
+  @media print {
+    display: none;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  // Mobile first: on a phone every action, the main one first, is in the "More actions" menu, so the title keeps its
+  // row and the sub-pages stay right under it; from md up they are buttons and the menu goes
+  &__main-action,
+  &__extra {
+    display: none;
+  }
+
+  @include media-breakpoint-up(sm) {
+    padding-block-start: $ps-content-padding;
+    padding-inline: $ps-content-padding;
+
+    &:not(.#{$component-name}--with-pages) {
+      padding-block-end: $ps-content-padding;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    &__main-action,
+    &__extra {
+      display: inline;
+    }
+
+    &__more {
+      display: none;
+    }
+  }
+}
