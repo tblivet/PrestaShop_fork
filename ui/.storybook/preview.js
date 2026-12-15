@@ -14,6 +14,7 @@ import initConfirmDialog from '../src/js/components/confirm-dialog';
 import initPasswordToggle from '../src/js/components/password-toggle';
 import initHeaderSearch from '../src/js/components/header-search';
 import initHelpPanel from '../src/js/components/help-panel';
+import initKpis from '../src/js/components/kpi';
 import initModalReturnFocus from '../src/js/components/modal-return-focus';
 import initQuickAccess from '../src/js/components/quick-access';
 import initScrollFade from '../src/js/components/scroll-fade';
@@ -136,6 +137,7 @@ const preview = {
         // Bootstrap's tabs, so the arrow keys move between them from the start
         root.querySelectorAll('[data-bs-toggle="tab"], [data-bs-toggle="pill"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
         // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
+        initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
       });
 
