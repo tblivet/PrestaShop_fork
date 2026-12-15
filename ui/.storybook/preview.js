@@ -1,0 +1,141 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+import '../src/scss/main.scss';
+import * as bootstrap from 'bootstrap';
+import { addons } from '@storybook/preview-api';
+import { Controls, Description, Primary, Stories, Subtitle, Title } from '@storybook/blocks';
+import { createElement, Fragment } from 'react';
+import { format } from 'prettier/standalone';
+import * as htmlPlugin from 'prettier/plugins/html';
+
+const SNIPPET_RENDERED = 'storybook/docs/snippet-rendered';
+
+// As main.ts does in the back office: one Bootstrap the stories' play functions reach too
+window.bootstrap = bootstrap;
+
+// The page's live region, outside the story root so it stays across stories, as the kit layouts place it
+// The page's toasts, as the kit layouts place them
+
+// Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
+// while open, as in the back office, and back to its place once closed.
+document.addEventListener('show.bs.modal', ({ target }) => {
+  if (target.parentElement === document.body) {
+    return;
+  }
+  const placeholder = document.createComment('modal');
+
+  target.before(placeholder);
+  document.body.append(target);
+  target.addEventListener('hidden.bs.modal', () => placeholder.replaceWith(target), { once: true });
+});
+
+/** @type {import('@storybook/html').Preview} */
+const preview = {
+  tags: ['autodocs'],
+
+  globalTypes: {
+    // Only what the kit writes with logical properties flips (DECISIONS.md #4): ui.css is Bootstrap's left-to-right
+    // build, so its physical utilities (ms-*, dropdown-menu-end…) do not
+    direction: {
+      description: 'Reading direction of the page (dir on <html>)',
+      toolbar: {
+        icon: 'transfer',
+        title: 'Direction',
+        items: [
+          { value: 'ltr', title: 'Left to right', right: 'LTR' },
+          { value: 'rtl', title: 'Right to left', right: 'RTL' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+
+  initialGlobals: {
+    direction: 'ltr',
+  },
+
+  decorators: [
+    (story, context) => {
+      // Dispose existing Bootstrap instances before the story re-renders.
+      // Without this, Popper's resize listener fires on the stale instance after
+      // Storybook swaps the DOM, causing "Cannot read properties of undefined (reading 'x')".
+      const prevRoot = document.getElementById('storybook-root') ?? document.body;
+      prevRoot
+        .querySelectorAll('[data-bs-toggle="tooltip"]')
+        .forEach((node) => bootstrap.Tooltip.getInstance(node)?.dispose());
+      prevRoot
+        .querySelectorAll('[data-bs-toggle="popover"]')
+        .forEach((node) => bootstrap.Popover.getInstance(node)?.dispose());
+
+      document.documentElement.setAttribute('dir', context.globals.direction ?? 'ltr');
+
+      const result = story();
+      // The source panel shows what the component renders, without the story's frame (twig-snippet.js "rendered")
+      const parity = typeof context.parameters.twigParity === 'function' ? context.parameters.twigParity(context.args) : null;
+      const html = parity?.html ?? (typeof result === 'string' ? result : result.outerHTML);
+
+      // Format the rendered HTML and push it to the source panel; stories with a Twig call (parameters.twig, see
+      // src/stories/twig-snippet.js) show it under the HTML, for the current args.
+      const twig = typeof context.parameters.twig === 'function' ? context.parameters.twig(context.args) : '';
+      const emitSource = (htmlSource) => addons.getChannel().emit(SNIPPET_RENDERED, {
+        id: context.id,
+        // The docs source block matches a snippet to the story by its control values, before mapping ("none", not null)
+        args: context.unmappedArgs ?? context.args,
+        source: twig ? `${htmlSource}\n\n<!-- ---------- Twig ---------- -->\n\n${twig}` : htmlSource,
+      });
+
+      format(html.trim(), { parser: 'html', plugins: [htmlPlugin], printWidth: 80, tabWidth: 2 })
+        .then((formatted) => emitSource(formatted.trim()))
+        .catch(() => emitSource(html.trim()));
+
+      // Auto-init Bootstrap JS components (data-api fires on DOMContentLoaded
+      // which has already passed by the time Storybook injects story HTML).
+      // The whole document: on a docs page, the stories are not in #storybook-root
+      requestAnimationFrame(() => {
+        const root = document.body;
+        root
+          .querySelectorAll('[data-bs-toggle="tooltip"]')
+          .forEach((node) => bootstrap.Tooltip.getOrCreateInstance(node));
+        root
+          .querySelectorAll('[data-bs-toggle="popover"]')
+          .forEach((node) => bootstrap.Popover.getOrCreateInstance(node));
+        root.querySelectorAll('.toast:not(.hide)').forEach((node) => bootstrap.Toast.getOrCreateInstance(node));
+        root.querySelectorAll('.carousel').forEach((node) => bootstrap.Carousel.getOrCreateInstance(node));
+        // Bootstrap's tabs, so the arrow keys move between them from the start
+        root.querySelectorAll('[data-bs-toggle="tab"], [data-bs-toggle="pill"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
+        // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
+        // As main.ts on DOMContentLoaded: the address format builders draw their lines
+      });
+
+      // A story may return an element with its listeners (Content/Icons search): hand it back as it is
+      return result;
+    },
+  ],
+  parameters: {
+    backgrounds: { disable: true },
+    docs: {
+      source: { language: 'html' },
+      // Storybook's docs page, without the first story twice (at the top, then in the list): an id in it would clash
+      page: () => createElement(
+        Fragment,
+        null,
+        createElement(Title),
+        createElement(Subtitle),
+        createElement(Description),
+        createElement(Primary),
+        createElement(Controls),
+        createElement(Stories, { includePrimary: false }),
+      ),
+    },
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /date/i,
+      },
+    },
+  },
+};
+
+export default preview;
