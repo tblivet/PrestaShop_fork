@@ -37,6 +37,7 @@ use PrestaShopBundle\Form\Admin\Improve\International\Locations\ChangeCountriesZ
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use PrestaShopBundle\Security\Attribute\DemoRestricted;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -95,7 +96,7 @@ class CountryController extends PrestaShopAdminController
             $saveErrors = $countryOptionsFormHandler->save($form->getData());
 
             if (0 === count($saveErrors)) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_countries_index');
             }
@@ -128,7 +129,7 @@ class CountryController extends PrestaShopAdminController
             $handleResult = $countryFormHandler->handle($countryForm);
 
             if (null !== $handleResult->getIdentifiableObjectId()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_countries_index');
             }
@@ -176,7 +177,7 @@ class CountryController extends PrestaShopAdminController
             $result = $countryFormHandler->handleFor($countryId, $countryForm);
 
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_countries_index');
             }
@@ -217,17 +218,22 @@ class CountryController extends PrestaShopAdminController
 
     #[DemoRestricted(redirectRoute: 'admin_countries_index')]
     #[AdminSecurity("is_granted('update', request.get('_legacy_controller'))", redirectRoute: 'admin_countries_index')]
-    public function toggleStatusAction(int $countryId): RedirectResponse
+    public function toggleStatusAction(Request $request, int $countryId): RedirectResponse|JsonResponse
     {
         try {
             $this->dispatchCommand(new ToggleCountryStatusCommand($countryId));
-            $this->addFlash(
-                'success',
-                $this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success')
-            );
+            $status = true;
+            $message = $this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success');
         } catch (CountryException $e) {
-            $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
+            $status = false;
+            $message = $this->getErrorMessageForException($e, $this->getErrorMessages($e));
         }
+
+        // The kit's switch saves in place (grid-toggle.ts); a form posted without script reloads the list with a flash
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['status' => $status, 'message' => $message]);
+        }
+        $this->addFlash($status ? 'success' : 'error', $message);
 
         return $this->redirectToRoute('admin_countries_index');
     }
@@ -284,7 +290,7 @@ class CountryController extends PrestaShopAdminController
                 new BulkUpdateCountryZoneCommand($data['country_ids'], (int) $data['new_zone_id'])
             );
 
-            $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
         } catch (CountryException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
         } catch (Exception $e) {
@@ -353,9 +359,9 @@ class CountryController extends PrestaShopAdminController
         return [
             BulkCountryException::class => [
                 BulkCountryException::FAILED_BULK_UPDATE_STATUS => $this->trans(
-                    'An error occurred when updating the status for one or several countries.',
+                    'An error occurred while updating the status.',
                     [],
-                    'Admin.International.Feature'
+                    'Admin.Notifications.Error'
                 ),
                 BulkCountryException::FAILED_BULK_UPDATE_ZONE => $this->trans(
                     'An error occurred when updating the zone for one or several countries.',
@@ -363,9 +369,9 @@ class CountryController extends PrestaShopAdminController
                     'Admin.International.Feature'
                 ),
                 BulkCountryException::FAILED_BULK_DELETE => $this->trans(
-                    'An error occurred while deleting one or several countries.',
+                    'An error occurred while deleting this selection.',
                     [],
-                    'Admin.International.Feature'
+                    'Admin.Notifications.Error'
                 ),
             ],
             CountryException::class => $this->trans(
@@ -380,20 +386,20 @@ class CountryController extends PrestaShopAdminController
             ),
             CannotEditCountryException::class => [
                 CannotEditCountryException::FAILED_TO_UPDATE_COUNTRY => $this->trans(
-                    'Failed to update country.',
+                    'An error occurred while attempting to save.',
                     [],
-                    'Admin.International.Feature'
+                    'Admin.Notifications.Error'
                 ),
                 CannotEditCountryException::UNKNOWN_EXCEPTION => $this->trans(
-                    'Failed to update country. An unexpected error occurred.',
+                    'An unexpected error occurred.',
                     [],
-                    'Admin.International.Feature'
+                    'Admin.Notifications.Error'
                 ),
             ],
             CannotToggleCountryStatusException::class => $this->trans(
-                'Failed to update country status.',
+                'An error occurred while updating the status.',
                 [],
-                'Admin.International.Feature'
+                'Admin.Notifications.Error'
             ),
             CountryConstraintException::class => $this->trans(
                 'Country contains invalid field values.',
@@ -406,9 +412,9 @@ class CountryController extends PrestaShopAdminController
                 'Admin.International.Notification'
             ),
             DeleteCountryException::class => $this->trans(
-                'Country cannot be deleted.',
+                'An error occurred while deleting the object.',
                 [],
-                'Admin.International.Feature'
+                'Admin.Notifications.Error'
             ),
             CannotDeleteCountryException::class => [
                 CannotDeleteCountryException::DEFAULT_COUNTRY => $this->trans(
@@ -418,12 +424,12 @@ class CountryController extends PrestaShopAdminController
                 ),
             ],
             ZoneNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This zone does not exist.',
                 [],
                 'Admin.Notifications.Error'
             ),
             ZoneException::class => $this->trans(
-                'The object cannot be loaded (the identifier is missing or invalid)',
+                'The object cannot be loaded (the identifier is missing or invalid).',
                 [],
                 'Admin.Notifications.Error'
             ),

@@ -3,20 +3,36 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A country or zone is shared by every shop, but for its shops and the options marked for this shop: the kit's
+    multistore band says so (DECISIONS.md #63) -#}
+{% set multistoreSharedExceptMarked = true %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/change_countries_zone_modal.html.twig') }}
+  {#- With PS_UI_KIT on, the kit's modal for the grid's "Assign to a new zone" bulk action -#}
+  {% if ui_kit %}
+    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/Ui/change_countries_zone_modal.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/change_countries_zone_modal.html.twig') }}
+  {% endif %}
 
-  {{ include('@PrestaShop/Admin/Common/Grid/grid_panel.html.twig', {grid: countryGrid}) }}
+  {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: countryGrid}) }}
 
-  {{ form_start(countryOptionsForm, {attr: {class: 'form', id: 'configuration_country_options_form'}, action: path('admin_countries_save_options')}) }}
-    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/options.html.twig') }}
-  {{ form_end(countryOptionsForm) }}
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field (not yet in a multistore context) -#}
+  {% if ui_kit and ui_kit_renders_form(countryOptionsForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/Ui/options.html.twig') }}
+  {% else %}
+    {{ form_start(countryOptionsForm, {attr: {class: 'form', id: 'configuration_country_options_form'}, action: path('admin_countries_save_options')}) }}
+      {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/options.html.twig') }}
+    {{ form_end(countryOptionsForm) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/country.bundle.js') }}"></script>
-  <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {#- The old grid's scripts; the kit's grid has its own (ui.js) -#}
+  {% if not ui_kit %}
+    <script src="{{ asset('themes/new-theme/public/country.bundle.js') }}"></script>
+    <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {% endif %}
 {% endblock %}

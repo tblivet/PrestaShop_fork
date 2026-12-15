@@ -3,14 +3,19 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A zone is shared by every shop (its status too): the kit's multistore band says so (DECISIONS.md #63) -#}
+{% set multistoreShared = true %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Common/Grid/grid_panel.html.twig', {grid: zoneGrid}) }}
+  {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: zoneGrid}) }}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/zone.bundle.js') }}"></script>
-  <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {#- The old grid's scripts; the kit's grid has its own (ui.js) -#}
+  {% if not ui_kit %}
+    <script src="{{ asset('themes/new-theme/public/zone.bundle.js') }}"></script>
+    <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {% endif %}
 {% endblock %}
