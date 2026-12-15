@@ -12,7 +12,14 @@ import initDropdownInsideClick from './components/dropdown-inside-click';
 import initDropdownReturnFocus from './components/dropdown-return-focus';
 import initDropdownTopLayer from './components/dropdown-top-layer';
 import initFormValidation from './components/form-validation';
+import initHeaderSearch from './components/header-search';
+import initHelpPanel from './components/help-panel';
+import initNotifications from './components/notifications';
 import initModalReturnFocus from './components/modal-return-focus';
+import initQuickAccess from './components/quick-access';
+import initScrollFade from './components/scroll-fade';
+import initShowcaseModals from './components/showcase-modal';
+import focusOnLoad from './components/load-focus';
 import initSubmitOnce from './components/submit-once';
 import initTooltips from './components/tooltips';
 import initTranslatableFields from './components/translatable-field';
@@ -25,15 +32,22 @@ registerJqueryPlugins(bootstrap);
 initAnnouncer();
 initTranslatableFields();
 initFormValidation();
+initHeaderSearch();
+initHelpPanel();
+initQuickAccess(bootstrap.Modal);
 initModalReturnFocus();
 initConfirmDialog(bootstrap.Modal, bootstrap.Dropdown);
 initDropdownTopLayer(bootstrap.Dropdown);
 initDropdownInsideClick();
 initDropdownReturnFocus();
 // The bell is rendered after this script (in <head>)
+document.addEventListener('DOMContentLoaded', initNotifications);
 initBusyButtons();
 initSubmitOnce();
 initAlertDismissFocus();
 initTooltips(bootstrap.Tooltip);
 // The script loads in <head>: the boxes are not there yet
+document.addEventListener('DOMContentLoaded', initScrollFade);
+document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap.Modal));
 // The script loads in <head>: wait for the page
+document.addEventListener('DOMContentLoaded', focusOnLoad);

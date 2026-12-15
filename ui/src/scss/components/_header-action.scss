@@ -1,0 +1,107 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// An entry of the header (<twig:ui:HeaderAction>): a link or a button opening a menu, on the dark bar
+$component-name: ps-header-action;
+
+.#{$component-name} {
+  display: inline-flex;
+  gap: .375rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: .25rem .5rem;
+  font-size: .875rem;
+  color: rgba(var(--#{$prefix}white-rgb), .85);
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  @include border-radius(var(--#{$prefix}border-radius));
+
+  // Like a Bootstrap button: hover lightens, pressed or open lightens more, keyboard focus adds the ring
+  &:hover {
+    color: var(--#{$prefix}white);
+    background-color: rgba(var(--#{$prefix}white-rgb), .1);
+  }
+
+  &:active,
+  &[aria-expanded="true"] {
+    color: var(--#{$prefix}white);
+    background-color: rgba(var(--#{$prefix}white-rgb), .2);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: $ps-header-focus-ring;
+  }
+
+  &__icon,
+  &__arrow {
+    flex-shrink: 0;
+  }
+
+  // Below lg only the icon shows; the label stays the name for screen readers.
+  // Written desktop down: undoing visually-hidden from lg up would reset all its properties.
+  @include media-breakpoint-down(lg) {
+    &__label {
+      @include visually-hidden();
+    }
+
+    &__arrow {
+      display: none;
+    }
+  }
+
+  @include media-breakpoint-up(lg) {
+    &__label {
+      // A long name stays on one line, cut
+      max-width: 6rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // The icon alone at every width, in a square; the label is in the tooltip and stays the name for screen readers
+  &--icon-only {
+    aspect-ratio: 1;
+    padding: 0;
+  }
+
+  &--icon-only &__label {
+    @include visually-hidden();
+  }
+
+  // A state to notice (debug, maintenance): amber, dark text, the same size as the other entries
+  &--warning {
+    font-weight: var(--#{$prefix}font-weight-semibold);
+    color: var(--#{$prefix}dark);
+    background-color: var(--#{$prefix}amber-500);
+
+    &:hover {
+      color: var(--#{$prefix}dark);
+      background-color: var(--#{$prefix}amber-400);
+    }
+
+    &:active,
+    &[aria-expanded="true"] {
+      color: var(--#{$prefix}dark);
+      background-color: var(--#{$prefix}amber-300);
+    }
+  }
+}
+
+// Its tooltip (appended to <body>, named by data-bs-custom-class): an icon-only entry's label as a title, then its
+// description, read from the start like a paragraph
+.ps-header-action-tooltip {
+  .tooltip-inner {
+    text-align: start;
+  }
+
+  &__title {
+    display: block;
+    margin-block-end: .125rem;
+  }
+}
