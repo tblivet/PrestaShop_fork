@@ -1,0 +1,71 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Menu of <twig:ui:Dropdown> and <twig:ui:DropdownMenu>: Bootstrap's dropdown-menu, items with an icon and long labels
+$component-name: ps-dropdown-menu;
+
+.#{$component-name} {
+  // As wide as its longest label, not as the trigger's wrapper; past 20rem, labels wrap instead of leaving the screen
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+
+  // A group heading wraps as the items do (Bootstrap keeps it on one line), so a long one is not cut at the menu's edge
+  &__heading {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &__item {
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+    white-space: normal;
+
+    // The chosen value: aria-current, which scripts flip, styled like Bootstrap's .active
+    &[aria-current="true"] {
+      color: var(--#{$prefix}dropdown-link-active-color);
+      background-color: var(--#{$prefix}dropdown-link-active-bg);
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    // Centred on the first line of the label
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+    // Quieter than the label at rest; it takes the label color once the item is hovered, focused, chosen or disabled.
+    // An item may give its own (a shop's colour, _multistore-shops.scss)
+    color: var(--ps-dropdown-menu-icon-color, var(--#{$prefix}tertiary-color));
+  }
+
+  &__item:is(:hover, :focus-visible, :active, [aria-current="true"], .disabled, :disabled) &__icon {
+    color: inherit;
+  }
+
+  &__label {
+    min-width: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  // A text item (Bootstrap's dropdown-item-text) explains the item above it: smaller and quieter than the items
+  .dropdown-item-text {
+    font-size: .75rem;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // Any markup instead of items (a form, text): Bootstrap's own padding variables give it room, wide enough for a field
+  &--content {
+    --#{$prefix}dropdown-padding-x: #{$spacer};
+    --#{$prefix}dropdown-padding-y: #{$spacer};
+
+    min-width: 16rem;
+  }
+}
+
+// Any Bootstrap menu shown as a popover (the top layer, dropdown-top-layer.ts): the browser's own popover box undone,
+// Popper places it
+.dropdown-menu[popover] {
+  inset: auto;
+  overflow: visible;
+}

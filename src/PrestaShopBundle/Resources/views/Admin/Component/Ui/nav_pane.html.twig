@@ -1,0 +1,9 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- Bootstrap's tab pane, named by its tab (<twig:ui:Nav> makes the same ids); a pane with nothing to focus takes
+    tabindex="0" from the caller, so the keyboard reaches its content -#}
+<div{{ attributes.defaults({class: 'tab-pane' ~ (active ? ' active'), id: nav ~ '-' ~ name, role: 'tabpanel', 'aria-labelledby': nav ~ '-' ~ name ~ '-tab'}) }}>
+  {%- block content %}{% endblock -%}
+</div>
