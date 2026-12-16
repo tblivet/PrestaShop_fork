@@ -1,38 +1,32 @@
 {
   "page": "zone-form",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/zones/1/edit",
-  "date": "2026-12-14",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
   "states": {
-    "total": 15,
-    "captured": 12,
-    "emulated": 1,
+    "total": 20,
+    "captured": 15,
+    "emulated": 4,
     "missing": [
-      "employee-limited-shops",
-      "long-translations"
+      "no-permission"
     ]
   },
   "findings": {
     "blocker": 0,
-    "major": 1,
+    "major": 0,
     "minor": 1,
     "suggestion": 0
   },
   "open": [
     {
-      "severity": "major",
-      "title": "A shop name without spaces runs past the card and is cut off at 375",
-      "where": "long-shop-and-group-names at 375px. ui/src/scss/forms/_shop-tree.scss:58-66 and the kit check label"
-    },
-    {
       "severity": "minor",
       "title": "Title icon is centred on the middle line of a wrapped title",
-      "where": "Edit zone with a long name at 375 (and 768). ui/src/scss/components/_page-head.scss:35"
+      "where": "Edit zone with a 64-letter name at 375 and 768; ui/src/scss/components/_page-head.scss:35"
     }
   ],
   "outOfScope": [
-    "Saving with no shop ticked silently falls back to the context shops (ShopChoiceTreeType default_empty_data runs before NotBlank): 'Successful update.' and existing associations dropped. Reject the empty selection so the error shows under the tree (WCAG 3.3.1).",
-    "ZoneType sets required=false on shop_association despite its NotBlank constraint, so the legend never shows 'Required' (WCAG 3.3.2).",
-    "Shops hidden from a restricted employee are not posted: check on the server that saving does not drop their zone associations (not verified, the state was skipped)."
+    "Saving with no shop ticked silently falls back to every active context shop and shows 'Successful creation.', so the 'This field cannot be empty.' error under the tree never shows (WCAG 3.3.1). Reject the empty selection; shop_association is also required=false despite its NotBlank.",
+    "The Name field has no maxlength (64) and no client check for < > { }, so those errors only come after a round trip and quote the whole value.",
+    "New kit strings (band scope sentence, 'Change', section descriptions, 'Shops' title, switch help) are still English in the French back office (RGAA 8.7 / WCAG 3.1.2)."
   ]
 }
