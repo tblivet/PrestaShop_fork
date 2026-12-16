@@ -1,40 +1,29 @@
 {
   "page": "countries",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries",
-  "date": "2026-12-14",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
   "states": {
-    "total": 24,
-    "captured": 18,
-    "emulated": 3,
+    "total": 31,
+    "captured": 22,
+    "emulated": 6,
     "missing": [
       "read-only-employee",
-      "save-demo-mode",
+      "permission-denied-flash",
       "french-back-office"
     ]
   },
   "findings": {
     "blocker": 0,
-    "major": 2,
+    "major": 0,
     "minor": 0,
     "suggestion": 0
   },
-  "open": [
-    {
-      "severity": "major",
-      "title": "Unticking the box leaves the disabled switch showing the edited value, not the shared one",
-      "where": "Shop context (s-32), tick, switch on, untick; 375, 768 and 1280. ui/src/js/components/multistore-field.ts:32"
-    },
-    {
-      "severity": "major",
-      "title": "A long group heading in the 'Own value in N shops' menu is cut at the menu's edge",
-      "where": "All shops, 'Own value in 3 shops' menu open, 375px (menu-edge-cases). ui/src/scss/components/_dropdown-menu.scss:11,18"
-    }
-  ],
+  "open": [],
   "outOfScope": [
-    "Every Save on the Country options card returns 405: the kit form posts _method=PATCH, but admin_countries_save_options (routing/admin/improve/international/country.yml) allows only POST. Nobody can save the card, so the save, demo-mode and invalid-token states could not be reviewed. Make the form method and the route agree.",
-    "CountryController::saveOptionsAction still redirects with no flash when the form is invalid (expired token), so the save fails silently, for screen reader users too. Add an error flash such as 'Your changes were not saved. Try again.' (carried over from 2026-12-09).",
-    "In All shops, a group's own value counts every shop of that group in 'Own value in N shops' (CustomizedConfigurationChecker), so the menu lists shops that have no value of their own. Count and list the group itself instead."
+    "CountryController::saveOptionsAction redirects with no message when the form is invalid (expired token): the save fails silently, for screen reader users too. Add an error flash such as 'Your changes were not saved. Try again.'",
+    "ps_configuration holds PS_RESTRICT_DELIVERED_COUNTRIES override rows 517, 518, 519 (added 2026-12-15) that no seed created, raising the count to 7 shops. Remove them or add them to the multistore-overrides seed.",
+    "The side-menu footer of the shop with no URL (s-39) is a link to 'http://' with a new-tab icon; MultistoreHeader::$sideMenu should give it no link, as for the inactive shop."
   ],
-  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\"). The 2026-12-02 capture of this page failed (no session): re-review it."
+  "note": "The 2026-12-16 final pass found one major, fixed the same day: unticking a multistore box now shows the shared value (MultistoreCheckboxEnabler multistore_shared_value, <twig:ui:MultistoreField sharedValue>)."
 }

@@ -1,31 +1,27 @@
 {
   "page": "country-form",
   "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries/8/edit",
-  "date": "2026-12-14",
-  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/multistore-forms-review/index.html",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
   "states": {
-    "total": 19,
-    "captured": 14,
+    "total": 26,
+    "captured": 20,
     "emulated": 5,
-    "missing": []
+    "missing": [
+      "denied-limited-employee"
+    ]
   },
   "findings": {
     "blocker": 0,
-    "major": 1,
+    "major": 0,
     "minor": 0,
     "suggestion": 0
   },
-  "open": [
-    {
-      "severity": "major",
-      "title": "French back office: the 'Shop association' legend can never be translated on the country form",
-      "where": "Country edit and /countries/new, Shops section, every width, FR. src/PrestaShopBundle/Resources/views/Admin/TwigTemplateForm/ui_kit_layout.html.twig:396"
-    }
-  ],
+  "open": [],
   "outOfScope": [
-    "Unticked shops are never saved: Save shows 'Successful update.', but ps_country_shop still holds 1,32,33,34 and the reopened tree is fully ticked (ObjectModel::update adds _shop rows, never deletes them; an empty list falls back to the context shops). EditCountryHandler should replace the association and refuse an empty list with a field error under the tree.",
-    "An inactive shop is listed with no marker, yet /countries/new leaves it unticked, so its group opens mixed for no visible reason. ShopTreeChoiceProvider could pass 'active' so the tree reuses the '%name% (inactive)' string of MultistoreShops.",
-    "/countries/new in a single-shop context ticks every active shop of that shop's group, not only the context shop (form_data_provider.yml:228). Check that this default is intended."
+    "The 'Shop association' legend lags the employee language by one request ('Shop association' on the first French load, 'Boutiques associées' on the first English one): CountryType translates the label in buildForm with the previous request's locale (CountryType.php:152-155). Labels like 'ISO code' staying English in French point the same way.",
+    "An empty ISO code only gets the generic flash 'Country contains invalid field values.' and no field is marked (WCAG 3.3.1 / 3.3.3). A NotBlank on CountryType iso_code would put the error under the field.",
+    "With 'Require a Zip/Postal code' off, the ZIP format field is disabled but still labelled 'Required'."
   ],
   "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
 }
