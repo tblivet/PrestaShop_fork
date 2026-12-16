@@ -258,7 +258,7 @@
   {%- if suggestions is not null -%}
     {%- set attr = attr|merge({list: id ~ '_datalist'}) -%}
   {%- endif -%}
-  {{- block('form_widget_simple') -}}
+  {{- block('form_widget_with_unit') -}}
   {%- if suggestions is not null -%}
     <datalist id="{{ id }}_datalist">
       {%- for suggestion in suggestions -%}<option value="{{ suggestion }}"></option>{%- endfor -%}
@@ -268,6 +268,36 @@
     {{- block('client_error_slot') -}}
   {%- endif -%}
 {%- endblock text_widget -%}
+
+{# A field with a unit (the unit option, UnitTypeExtension: "%", "kg"…): Bootstrap's input group, the unit after the
+ # field (before it with prepend_unit), named in its description so a screen reader says it. Without a unit, the field
+ # alone. Its errors and client error stay under the group #}
+{%- block form_widget_with_unit -%}
+  {%- set unitText = unit ?? '' -%}
+  {%- if unitText is not same as('') -%}
+    {#- The unit first, as read beside the field, then what describes it already -#}
+    {%- set attr = attr|merge({'aria-describedby': (id ~ '_unit ' ~ (attr['aria-describedby'] ?? ''))|trim}) -%}
+    {%- set unitHtml -%}<span class="input-group-text" id="{{ id }}_unit">{{ unitText }}</span>{%- endset -%}
+    <div class="input-group">
+      {%- if prepend_unit ?? false -%}{{ unitHtml }}{%- endif -%}
+      {{- block('form_widget_simple') -}}
+      {%- if not (prepend_unit ?? false) -%}{{ unitHtml }}{%- endif -%}
+    </div>
+  {%- else -%}
+    {{- block('form_widget_simple') -}}
+  {%- endif -%}
+{%- endblock form_widget_with_unit -%}
+
+{# A number or an integer, with its unit when it has one #}
+{%- block number_widget -%}
+  {%- set type = type|default('text') -%}
+  {{- block('form_widget_with_unit') -}}
+{%- endblock number_widget -%}
+
+{%- block integer_widget -%}
+  {%- set type = type|default('number') -%}
+  {{- block('form_widget_with_unit') -}}
+{%- endblock integer_widget -%}
 
 {# A TranslatableType: one field per language in a Bootstrap input group, one shown (the first with an error, else the back
  # office language's), the others hidden, and a menu of the languages after them (<twig:ui:DropdownMenu>, none with one

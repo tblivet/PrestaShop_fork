@@ -1,0 +1,29 @@
+{
+  "page": "tax-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/taxes/33/edit",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/tax-form-review/index.html",
+  "states": {
+    "total": 24,
+    "captured": 15,
+    "emulated": 6,
+    "missing": [
+      "access-denied",
+      "long-names-seed",
+      "french-back-office"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "Name and Rate have no maxlength (32 and 6), so a user can type past the limit and only learns it from the server. Mapping the Length constraints to a maxlength attr in TaxType would stop the 'cannot be longer than' errors before they are sent, and on Rate would stop the Length and Type errors firing together.",
+    "Name is labelled Required but has no client check (translatable), so an empty name always costs a server round trip. A NotBlank-style client rule on the default-language input would catch it before the submit.",
+    "Rate validation could accept a decimal comma ('19,6') or add inputmode='decimal'."
+  ],
+  "note": "2026-12-16, after the review: flashes and rate errors worded as on Locations (periods, 'Enter a number, for example 19.6.', 'This tax does not exist.'), the unit first in aria-describedby, number field and error-under-unit tests and story, invalid field above its group's neighbours. Left as on Countries: the default language error of the name and the expired form message (core-wide)."
+}

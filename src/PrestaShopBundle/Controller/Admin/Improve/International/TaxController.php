@@ -128,7 +128,7 @@ class TaxController extends PrestaShopAdminController
             if (null !== $result->getIdentifiableObjectId()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful creation', [], 'Admin.Notifications.Success')
+                    $this->trans('Successful creation.', [], 'Admin.Notifications.Success')
                 );
 
                 return $this->redirectToRoute('admin_taxes_index');
@@ -184,7 +184,7 @@ class TaxController extends PrestaShopAdminController
             $result = $taxFormHandler->handleFor((int) $taxId, $taxForm);
 
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_taxes_index');
             }
@@ -229,7 +229,7 @@ class TaxController extends PrestaShopAdminController
             $this->dispatchCommand(new DeleteTaxCommand((int) $taxId));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('Successful deletion.', [], 'Admin.Notifications.Success')
             );
         } catch (TaxException) {
         }
@@ -335,7 +335,7 @@ class TaxController extends PrestaShopAdminController
             $this->dispatchCommand(new BulkDeleteTaxCommand($taxIds));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('The selection has been successfully deleted.', [], 'Admin.Notifications.Success')
             );
         } catch (TaxException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
@@ -353,9 +353,9 @@ class TaxController extends PrestaShopAdminController
     {
         return [
             TaxNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This tax does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             UpdateTaxException::class => [
                 UpdateTaxException::FAILED_BULK_UPDATE_STATUS => [
