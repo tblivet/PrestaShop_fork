@@ -1,0 +1,55 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The tax settings, a kit settings card (DECISIONS.md #54): two described sections, tax then ecotax, Save in the card's
+    action bar. "Display tax in the cart" is disabled while tax is off, the ecotax rule hidden while ecotax is off
+    (field-dependency.ts). An employee who may not save them reads the values, disabled, and the bar says why -#}
+{%- set canSave = is_route_granted('admin_taxes_save_options') -%}
+{%- set form = taxOptionsForm -%}
+{#- form_row() by field, so no ps_read_only (form_widget's): each section's rows are in the kit's fieldset, disabled when
+    read-only (DECISIONS.md #51), which disables everything in it, multistore boxes and dependent rows included -#}
+<twig:ui:Form :form="form" route="admin_taxes_save_options" id="tax-options-form">
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="tax-options"
+      :title="'Tax options'|trans({}, 'Admin.International.Feature')"
+      :description="'Whether prices include tax, and which address sets the tax rate.'|trans({}, 'Admin.International.Help')"
+    >
+      <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+      {{ form_row(form.enable_tax) }}
+      {{ form_row(form.display_tax_in_cart, {row_attr: {
+        'data-ps-ref': 'field-dependent',
+        'data-ps-data-controlled-by': form.enable_tax.vars.id,
+      }}) }}
+      {{ form_row(form.tax_address_type) }}
+      </twig:ui:Layout:Stack></fieldset>
+    </twig:ui:CardSection>
+    <twig:ui:CardSection
+      id="tax-options-ecotax"
+      :title="'Ecotax'|trans({}, 'Admin.International.Feature')"
+      :description="'A tax on products that must be recycled, added to their price.'|trans({}, 'Admin.International.Help')"
+    >
+      <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+      {{ form_row(form.use_eco_tax) }}
+      {#- Rendered hidden while ecotax is off, so it does not show then disappear -#}
+      {{ form_row(form.eco_tax_rule_group, {row_attr: {
+        'data-ps-ref': 'field-dependent',
+        'data-ps-data-controlled-by': form.use_eco_tax.vars.id,
+        'data-ps-data-effect': 'hide',
+      }|merge(form.use_eco_tax.vars.data ? {} : {hidden: 'hidden'})}) }}
+      </twig:ui:Layout:Stack></fieldset>
+    </twig:ui:CardSection>
+    {#- Any other visible field left (a module's) in a last section of the card -#}
+    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: form, id: 'tax-options-more'}) }}
+    <twig:block name="footer">
+      {%- if canSave -%}
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button type="submit" id="save-tax-options-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      {%- else -%}
+        <p class="ps-card__note">{{ 'You can view these settings but not change them.'|trans({}, 'Admin.Notifications.Info') }}</p>
+      {%- endif -%}
+    </twig:block>
+  </twig:ui:Card>
+</twig:ui:Form>
