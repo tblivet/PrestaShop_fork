@@ -41,6 +41,9 @@ final class MultistoreField
     /** The context already has its own value */
     public bool $checked = false;
 
+    /** The shared value, which the field shows again when the box is unticked; null keeps the value it opened with */
+    public ?string $sharedValue = null;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -48,9 +51,10 @@ final class MultistoreField
         $resolver
             ->setIgnoreUndefined()
             ->setRequired(['id', 'name', 'fieldId', 'fieldLabel', 'context'])
-            ->setDefaults(['checked' => false])
+            ->setDefaults(['checked' => false, 'sharedValue' => null])
             ->setAllowedValues('context', self::CONTEXTS)
             ->setAllowedTypes('checked', 'bool')
+            ->setAllowedTypes('sharedValue', ['null', 'string'])
         ;
         foreach (['id', 'name', 'fieldId', 'fieldLabel'] as $option) {
             $resolver

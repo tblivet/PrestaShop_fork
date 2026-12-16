@@ -29,7 +29,7 @@
   'data-ps-state': state,
   'data-ps-data-initial': state,
   'data-ps-data-own-announcement': words.ownAnnouncement,
-}) }}>
+}|merge(sharedValue is not null ? {'data-ps-data-shared': sharedValue} : {})) }}>
   {#- The box, its hint as its second line (where the value comes from), then the field it unlocks -#}
   <div class="ps-multistore-field__toggle">
     {#- Its name starts with what it shows, then says which setting (WCAG 2.5.3) -#}

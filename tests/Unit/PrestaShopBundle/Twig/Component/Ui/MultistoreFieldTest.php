@@ -20,7 +20,7 @@ class MultistoreFieldTest extends TestCase
 
     public function testDefaults(): void
     {
-        $this->assertEquals(self::PROPS + ['checked' => false], (new MultistoreField())->preMount(self::PROPS));
+        $this->assertEquals(self::PROPS + ['checked' => false, 'sharedValue' => null], (new MultistoreField())->preMount(self::PROPS));
     }
 
     public function testRequiresTheBoxAndItsField(): void
@@ -44,6 +44,7 @@ class MultistoreFieldTest extends TestCase
         yield 'an empty field label' => [['fieldLabel' => ' ']];
         yield 'an empty id' => [['id' => '']];
         yield 'a checked string' => [['checked' => '1']];
+        yield 'a shared value that is not a string' => [['sharedValue' => 1]];
     }
 
     public function testDerivesItsIdsAndItsStateFromTheField(): void

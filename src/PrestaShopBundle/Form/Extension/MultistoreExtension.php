@@ -33,7 +33,10 @@ class MultistoreExtension extends AbstractTypeExtension
     {
         parent::buildView($view, $form, $options);
 
-        $view->vars = array_replace($view->vars, ['multistore_dropdown' => $options['multistore_dropdown']]);
+        $view->vars = array_replace($view->vars, [
+            'multistore_dropdown' => $options['multistore_dropdown'],
+            'multistore_shared_value' => $options['multistore_shared_value'],
+        ]);
     }
 
     /**
@@ -47,7 +50,10 @@ class MultistoreExtension extends AbstractTypeExtension
             [
                 'multistore_dropdown' => false,
                 'multistore_configuration_key' => null,
+                // On a multistore_<field> box: the value its field gets back when the box is unticked
+                'multistore_shared_value' => null,
             ]
         );
+        $resolver->setAllowedTypes('multistore_shared_value', ['null', 'string']);
     }
 }

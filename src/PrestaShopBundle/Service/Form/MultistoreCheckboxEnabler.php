@@ -11,6 +11,7 @@ namespace PrestaShopBundle\Service\Form;
 use PrestaShop\PrestaShop\Adapter\Shop\Context;
 use PrestaShop\PrestaShop\Core\Context\ShopContext;
 use PrestaShop\PrestaShop\Core\Domain\Configuration\ShopConfigurationInterface;
+use PrestaShop\PrestaShop\Core\Domain\Shop\ValueObject\ShopConstraint;
 use PrestaShopBundle\Form\Extension\MultistoreConfigurationTypeExtension;
 use PrestaShopBundle\Form\FormCloner;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -96,6 +97,19 @@ class MultistoreCheckboxEnabler
     }
 
     /**
+     * The value the shop or group gets when it has none of its own: its group's, else all shops'
+     */
+    private function getSharedValue(string $configurationKey): ?string
+    {
+        $sharedConstraint = $this->shopContext->isSingleShopContext()
+            ? ShopConstraint::shopGroup($this->shopContext->getShopGroupId())
+            : ShopConstraint::allShops();
+        $value = $this->configuration->get($configurationKey, null, $sharedConstraint);
+
+        return is_scalar($value) ? (string) $value : null;
+    }
+
+    /**
      * Update current field with `disabled` attribute value and multistore dropdown
      *
      * @param FormInterface $form
@@ -133,6 +147,7 @@ class MultistoreCheckboxEnabler
             'required' => false,
             'data' => $isOverriddenInCurrentContext,
             'multistore_configuration_key' => $configurationKey,
+            'multistore_shared_value' => $this->getSharedValue($configurationKey),
             'label' => false,
             'attr' => [
                 'material_design' => true,
