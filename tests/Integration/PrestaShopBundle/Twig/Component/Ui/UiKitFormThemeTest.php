@@ -152,6 +152,7 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#<fieldset class="ps-multistore-field__control" id="options_restrict_multistore_control" data-ps-ref="multistore-field-control" disabled><input type="hidden" name="options\[restrict\]" value="0">#', $html);
         $this->assertMatchesRegularExpression('#id="options_restrict" role="switch" name="options\[restrict\]" value="1" checked aria-describedby="options_restrict_multistore_hint options_restrict_help">#', $html, 'the field itself is not disabled: its fieldset is');
         $this->assertSame(1, substr_count($html, 'name="options[multistore_restrict]"'), 'the box is printed once, in its field\'s row');
+        $this->assertStringContainsString('data-ps-data-shared="0"', $html, 'the value an unticked box shows, from the box\'s multistore_shared_value');
     }
 
     public function testAGroupSettingWithItsOwnValueHasItsFieldEnabled(): void
@@ -187,7 +188,7 @@ class UiKitFormThemeTest extends KernelTestCase
 
         return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, ['restrict' => true, 'multistore_restrict' => $own], ['csrf_protection' => false])
             ->add('restrict', SwitchType::class, ['required' => false, 'label' => 'Only offer countries your carriers deliver to', 'help' => 'Customers see only countries covered by an active carrier.', 'attr' => ['disabled' => !$own]] + ($group ? ['multistore_dropdown' => ''] : []))
-            ->add('multistore_restrict', CheckboxType::class, ['required' => false, 'label' => false, 'attr' => ['material_design' => true, 'class' => 'multistore-checkbox']])
+            ->add('multistore_restrict', CheckboxType::class, ['required' => false, 'label' => false, 'multistore_shared_value' => '0', 'attr' => ['material_design' => true, 'class' => 'multistore-checkbox']])
             ->getForm();
     }
 
