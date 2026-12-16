@@ -27,14 +27,15 @@ $component-name: ps-page-head;
   border-block-end: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
 
   // At least the room of a short title: narrower, the actions wrap under it. As tall as a small button, so a head
-  // without actions is as tall as one with them and its title sits at the same place
+  // without actions is as tall as one with them and its title sits at the same place: the room left by one line goes
+  // above and below it, so a wrapped title starts where a short one sits and its icon stays on the first line
   &__title {
     display: flex;
     flex: 1 1 $ps-page-head-title-min-width;
     gap: map-get($spacers, 2);
-    align-items: center;
+    align-items: flex-start;
     min-width: min(100%, #{$ps-page-head-title-min-width});
-    min-height: calc(#{$btn-font-size-sm * $btn-line-height + $btn-padding-y-sm * 2} + 2 * #{$btn-border-width});
+    padding-block: max(0px, calc((#{$btn-font-size-sm * $btn-line-height + $btn-padding-y-sm * 2} + 2 * #{$btn-border-width} - 1lh) / 2));
     margin-block-end: 0;
     font-size: $h5-font-size;
     font-weight: $font-weight-semibold;
@@ -43,8 +44,10 @@ $component-name: ps-page-head;
     overflow-wrap: anywhere;
   }
 
+  // Centred on the first line, not on the whole title
   &__icon {
     flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
     color: var(--#{$prefix}secondary-color);
   }
 
