@@ -8,7 +8,7 @@ import check from './check';
 import { twigCall } from './twig-snippet';
 
 // MultistoreField.php defaults; id, name, fieldId, fieldLabel and context are required
-export const MULTISTORE_FIELD_DEFAULTS = { checked: false };
+export const MULTISTORE_FIELD_DEFAULTS = { checked: false, sharedValue: null };
 
 export const MULTISTORE_FIELD_CONTEXTS = ['shop', 'group'];
 
@@ -35,11 +35,12 @@ const WORDS = {
 export const multistoreHintId = (fieldId) => `${fieldId}_multistore_hint`;
 
 /**
- * @param {object} props the props and attributes as in Twig: id, name, fieldId, fieldLabel, context, checked; content
+ * @param {object} props the props and attributes as in Twig: id, name, fieldId, fieldLabel, context, checked, sharedValue;
+ *   content
  *   the content block (the field, a {html, twig} node); other attributes go on the root
  */
 export default function multistoreField({
-  id, name, fieldId, fieldLabel, context, checked = false, content, ...attributes
+  id, name, fieldId, fieldLabel, context, checked = false, sharedValue = null, content, ...attributes
 }) {
   const words = WORDS[context];
   const state = checked ? 'own' : 'inherited';
@@ -63,11 +64,11 @@ export default function multistoreField({
 
   return {
     html: `<div class="ps-multistore-field" data-ps-ref="multistore-field" data-ps-state="${state}" data-ps-data-initial="${state}"`
-      + ` data-ps-data-own-announcement="${words.ownAnnouncement}"${extra}>`
+      + ` data-ps-data-own-announcement="${words.ownAnnouncement}"${sharedValue === null ? '' : ` data-ps-data-shared="${escape(sharedValue)}"`}${extra}>`
       + `<div class="ps-multistore-field__toggle">${box.html}<p class="form-text ps-multistore-field__hint" id="${hintId}">${hints}</p></div>`
       + `<fieldset class="ps-multistore-field__control" id="${controlId}" data-ps-ref="multistore-field-control"${checked ? '' : ' disabled'}>${content.html}</fieldset></div>`,
     twig: twigCall('ui:MultistoreField', {
-      id, name, fieldId, fieldLabel, context, checked, ...attributes,
+      id, name, fieldId, fieldLabel, context, checked, sharedValue, ...attributes,
     }, MULTISTORE_FIELD_DEFAULTS, [content]),
   };
 }

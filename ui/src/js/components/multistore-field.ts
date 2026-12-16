@@ -17,20 +17,24 @@ const stateOf = (box: HTMLInputElement, initial: State): State => {
   return initial === 'own' ? 'reverting' : 'inherited';
 };
 
-// Unticked, the field shows again what the page opened with, not what was typed: it is not posted, so a value typed
-// then left would read as applying when it does not
-const resetToLoaded = (control: HTMLFieldSetElement): void => {
+// Unticked, the field shows the value the shop or group gets on save: the shared one when the page gave it
+// (data-ps-data-shared), else what the page opened with. Never what was typed: it is not posted
+const resetToShared = (control: HTMLFieldSetElement, shared: string | undefined): void => {
   control
     .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selectors.formControls)
     .forEach((field) => {
       if (field instanceof HTMLSelectElement) {
-        [...field.options].forEach((option) => {
-          option.selected = option.defaultSelected;
+        const options = [...field.options];
+        const known = shared !== undefined && !field.multiple && options.some((option) => option.value === shared);
+
+        options.forEach((option) => {
+          option.selected = known ? option.value === shared : option.defaultSelected;
         });
       } else if (field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)) {
-        field.checked = field.defaultChecked;
+        // A switch posts 1 when on, and the shared value of an off one is 0 or empty
+        field.checked = shared === undefined ? field.defaultChecked : field.value === shared;
       } else if (!(field instanceof HTMLInputElement && field.type === 'hidden')) {
-        field.value = field.defaultValue;
+        field.value = shared ?? field.defaultValue;
       }
     });
 };
@@ -49,7 +53,7 @@ const sync = (box: HTMLInputElement): State | null => {
 
   control.disabled = !box.checked;
   if (!box.checked) {
-    resetToLoaded(control);
+    resetToShared(control, field.dataset.psDataShared);
   }
   field.dataset.psState = state;
   field.querySelectorAll<HTMLElement>(selectors.multistoreFieldHint).forEach((hint) => {
