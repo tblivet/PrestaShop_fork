@@ -71,7 +71,7 @@ class TaxOptionsType extends TranslatorAwareType
                 [
                     'label' => $this->trans('Enable tax', 'Admin.International.Feature'),
                     'help' => $this->trans(
-                        'Select whether or not to include tax on purchases.',
+                        'Add tax to the prices customers pay.',
                         'Admin.International.Help'
                     ),
                     'required' => false,
@@ -90,7 +90,7 @@ class TaxOptionsType extends TranslatorAwareType
                         'Admin.International.Feature'
                     ),
                     'help' => $this->trans(
-                        'Select whether or not to display tax on a distinct line in the cart.',
+                        'Show the tax on its own line in the cart. Available when tax is enabled.',
                         'Admin.International.Help'
                     ),
                     'empty_data' => false,
@@ -102,7 +102,7 @@ class TaxOptionsType extends TranslatorAwareType
                 ]
             )
             ->add('tax_address_type', ChoiceType::class, [
-                'label' => $this->trans('Based on', 'Admin.International.Feature'),
+                'label' => $this->trans('Address used for tax', 'Admin.International.Feature'),
                 'required' => false,
                 'placeholder' => false,
                 'choices' => $this->taxAddressTypeChoiceProvider->getChoices(),
@@ -112,16 +112,14 @@ class TaxOptionsType extends TranslatorAwareType
                 'label' => $this->trans('Use ecotax', 'Admin.International.Feature'),
                 'required' => false,
                 'help' => $this->trans(
-                    'If you disable the ecotax, the ecotax for all your products will be set to 0.',
+                    'Turning it off sets the ecotax of every product to 0.',
                     'Admin.International.Help'),
                 'multistore_configuration_key' => 'PS_USE_ECOTAX',
             ])
             ->add('eco_tax_rule_group', ChoiceType::class, [
-                'label' => $this->trans(
-                    'Ecotax',
-                    'Admin.International.Feature'),
+                'label' => $this->trans('Ecotax rule', 'Admin.International.Feature'),
                 'help' => $this->trans(
-                    'Define the ecotax (e.g. French ecotax: 20%).',
+                    'The tax rule used for the ecotax.',
                     'Admin.International.Help'),
                 'choices' => $this->taxRuleGroupChoiceProvider->getChoices(),
                 'multistore_configuration_key' => 'PS_ECOTAX_TAX_RULES_GROUP_ID',

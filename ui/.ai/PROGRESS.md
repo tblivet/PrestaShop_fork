@@ -214,6 +214,12 @@ Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.m
 
 None.
 
+### taxes — 2026-12-16
+
+Fixed on 2026-12-16 after the review: read-only rows in a disabled ps-form-fields fieldset per section (both majors), 'Successful update.' flash, Display tax help says it needs tax, Ecotax rule help without the example, long card section titles break. Accepted as on Countries (DECISIONS.md #54): a fallback old card on a kit page runs without its script. The review toggled TVA FR 20% (tax 1 archived, copy 33 created disabled); 33 re-enabled in the DB.
+
+None.
+
 ### zone-form — 2026-12-16
 
 - **minor** Title icon is centred on the middle line of a wrapped title (Edit zone with a 64-letter name at 375 and 768; ui/src/scss/components/_page-head.scss:35)

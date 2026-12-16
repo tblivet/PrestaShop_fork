@@ -32,6 +32,8 @@ $container-name: ps-card-sections;
     margin: 0;
     font-size: $h5-font-size;
     font-weight: $font-weight-semibold;
+    // A long translated word breaks instead of running out of the column
+    overflow-wrap: anywhere;
   }
 
   &__description {

@@ -111,7 +111,13 @@ final class TaxGridDefinitionFactory extends AbstractGridDefinitionFactory
                                 $this->buildDeleteAction(
                                     'admin_taxes_delete',
                                     'taxId',
-                                    'id_tax'
+                                    'id_tax',
+                                    'POST',
+                                    [],
+                                    [
+                                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                                        'modal_options' => ['title' => $this->trans('Delete this tax?', [], 'Admin.International.Feature')],
+                                    ]
                                 )
                             ),
                     ])
@@ -204,6 +210,7 @@ final class TaxGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_taxes_bulk_enable_status',
                     ])
@@ -211,12 +218,16 @@ final class TaxGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_taxes_bulk_disable_status',
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_taxes_bulk_delete')
+                $this->buildBulkDeleteAction('admin_taxes_bulk_delete', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected taxes?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

@@ -87,7 +87,7 @@ class TaxController extends PrestaShopAdminController
             $errors = $taxOptionsFormHandler->save($taxOptionsForm->getData());
 
             if (empty($errors)) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_taxes_index');
             }

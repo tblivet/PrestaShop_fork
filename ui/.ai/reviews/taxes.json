@@ -1,0 +1,30 @@
+{
+  "page": "taxes",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/taxes/",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/taxes-list-review/index.html",
+  "states": {
+    "total": 23,
+    "captured": 12,
+    "emulated": 7,
+    "missing": [
+      "save-denied-error-flash",
+      "no-read-access",
+      "employee-locked-to-shop",
+      "module-unsupported-field-fallback"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "Ecotax rule select: required with no empty choice, so when PS_ECOTAX_TAX_RULES_GROUP_ID is unset it shows the first option ('No tax') as if chosen, and a value nobody picked can be saved. Set required=false or add a placeholder in TaxOptionsType.",
+    "Saving in a shop context with Use ecotax ticked then switched off stored PS_USE_ECOTAX id_shop=35 = NULL instead of '0' (ecotax-rule-empty-list--1280-shop35-after-save.jpg). TaxOptionsConfiguration should cast the switch value.",
+    "TaxController: saveOptionsAction does not check isValid() (an expired token saves or redirects without a word, Countries checks it), and deleteAction catches TaxException without an error flash, so a failed delete reloads silently."
+  ],
+  "note": "Fixed on 2026-12-16 after the review: read-only rows in a disabled ps-form-fields fieldset per section (both majors), 'Successful update.' flash, Display tax help says it needs tax, Ecotax rule help without the example, long card section titles break. Accepted as on Countries (DECISIONS.md #54): a fallback old card on a kit page runs without its script. The review toggled TVA FR 20% (tax 1 archived, copy 33 created disabled); 33 re-enabled in the DB."
+}
