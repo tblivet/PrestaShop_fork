@@ -66,6 +66,20 @@ module.exports = {
     jquery: 'jQuery',
   },
   entry: {
+    // Bootstrap 4 + prestakit, only loaded while PS_UI_KIT is off.
+    // Delete this block with the toggle (tracker 4.2); the /ui replacement is noted on each line.
+    login: './scss/pages/login/login.scss', // -> /ui ui.css (scss/pages/_login.scss)
+    login_form: './js/pages/login', // -> login_form_ui
+    main: './js/theme', // -> /ui ui.js + main_ui
+    rtl: './scss/rtl.scss', // -> no /ui equivalent yet
+    theme: './scss/theme.scss', // -> /ui ui.css
+
+    // Only loaded while PS_UI_KIT is on: drop the _ui suffix once the block above is gone.
+    login_form_ui: './js/pages/login/login-page',
+    order_ui: './js/pages/order/order-list',
+    main_ui: './js/theme-ui',
+
+    // Pages and shared bundles, loaded in both modes
     address: './js/pages/address',
     alias_form: './js/pages/alias/form',
     administration: './js/pages/administration',
@@ -98,6 +112,7 @@ module.exports = {
     combination_form: './js/pages/product/combination/form',
     contacts: './js/pages/contacts',
     country: './js/pages/country',
+    country_address_format_builder: './js/pages/country/form/address-format-builder',
     country_form: './js/pages/country/form',
     create_product: './js/pages/product/create/create-product',
     create_product_default_theme: './scss/pages/product/create_product_default_theme.scss',
@@ -138,10 +153,7 @@ module.exports = {
     language: './js/pages/language',
     light_theme: './scss/light_theme.scss',
     localization: './js/pages/localization',
-    login: './scss/pages/login/login.scss',
-    login_form: './js/pages/login',
     logs: './js/pages/logs',
-    main: './js/theme',
     maintenance: './js/pages/maintenance',
     manufacturer: './js/pages/manufacturer',
     manufacturer_address_form: './js/pages/manufacturer/manufacturer_address_form',
@@ -153,7 +165,7 @@ module.exports = {
     monitoring: './js/pages/monitoring',
     multistore_dropdown: './js/components/multistore-dropdown',
     multistore_header: './js/components/multistore-header',
-    order: './js/pages/order',
+    order: './js/pages/order', // -> order_ui
     order_create: './js/pages/order/create',
     order_delivery: './js/pages/order/delivery',
     order_message: './js/pages/order_message',
@@ -179,7 +191,6 @@ module.exports = {
     product_shops: './js/pages/product/shop',
     profiles: './js/pages/profiles',
     reset_password: './js/pages/login/reset-password',
-    rtl: './scss/rtl.scss',
     search: './js/pages/search',
     search_engine: './js/pages/search-engine',
     search_preferences: './js/pages/search/preferences',
@@ -202,7 +213,6 @@ module.exports = {
     tax_rules_form: './js/pages/tax-rules/form',
     tax_rules_group: './js/pages/tax-rules-group',
     tax_rules_group_form: './js/pages/tax-rules-group/form',
-    theme: './scss/theme.scss',
     themes: './js/pages/themes',
     title: './js/pages/title',
     title_form: './js/pages/title/form',
