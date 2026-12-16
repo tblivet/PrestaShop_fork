@@ -16,7 +16,8 @@ $component-name: ps-page-head;
   display: flex;
   flex-wrap: wrap;
   gap: map-get($spacers, 2) map-get($spacers, 3);
-  align-items: center;
+  // The actions stay level with the first line of a wrapped title, as its icon; a one-line title is as tall as them
+  align-items: flex-start;
   justify-content: space-between;
   // The same room above and under the title; with sub-pages, they close the band instead. Less room on a phone, as the
   // content area's sides
