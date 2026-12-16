@@ -6,7 +6,6 @@
 // Dependencies
 
 // jQuery (js/jquery) and Bootstrap (the /ui kit) are loaded before this bundle
-import 'select2';
 import 'jquery-ui-dist/jquery-ui';
 import 'bootstrap-tokenfield';
 import 'eonasdan-bootstrap-datetimepicker';
