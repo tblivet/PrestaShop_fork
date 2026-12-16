@@ -168,6 +168,17 @@ class CountryControllerTest extends FormGridControllerTestCase
     }
 
     /**
+     * In a shop or group context the options form has multistore checkboxes and is sent with PATCH
+     */
+    public function testSaveOptionsAcceptsPatch(): void
+    {
+        $url = $this->router->generate('admin_countries_save_options');
+
+        $this->client->request('PATCH', $url);
+        $this->assertResponseRedirects($this->router->generate('admin_countries_index'));
+    }
+
+    /**
      * @depends testToggleStatus
      *
      * @param int $countryId

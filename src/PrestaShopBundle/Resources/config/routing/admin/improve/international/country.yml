@@ -56,7 +56,7 @@ admin_countries_delete:
 
 admin_countries_save_options:
   path: /options
-  methods: [ POST ]
+  methods: [ POST, PATCH ]
   defaults:
     _controller: 'PrestaShopBundle\Controller\Admin\Improve\International\CountryController::saveOptionsAction'
     _legacy_controller: AdminCountries
