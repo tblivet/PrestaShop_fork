@@ -23,7 +23,8 @@
 {%- set reorderField = this.reorderField -%}
 {%- set quickFilters = this.quickFilters -%}
 {%- set rowCount = grid.data.records|length -%}
-{%- set paginated = grid.data.records_total > 10 or grid.pagination.offset > 0 -%}
+{#- More rows than a page holds, or than the smallest page size (the rows per page menu then has a choice) -#}
+{%- set paginated = grid.data.records_total > min(this.limit, 10) or grid.pagination.offset > 0 -%}
 {%- set showName = grid.view_options.display_name ?? true -%}
 {%- set alignments = {end: 'end', right: 'end', center: 'center'} -%}
 {#- One row is not "all 1 rows" -#}

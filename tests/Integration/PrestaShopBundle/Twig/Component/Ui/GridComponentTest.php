@@ -294,6 +294,10 @@ class GridComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('<nav class="ps-pagination', $onePage);
 
         $this->assertStringNotContainsString('ps-grid__pager', $this->render(['records_total' => 3, 'pagination' => ['offset' => 0, 'limit' => 50]], boot: false));
+
+        // A page smaller than the smallest choice (?limit=5): the rows after it must still be reachable
+        $smallPage = $this->render(['records_total' => 8, 'records' => [], 'pagination' => ['offset' => 0, 'limit' => 5]], boot: false);
+        $this->assertStringContainsString('<nav class="ps-pagination', $smallPage);
     }
 
     public function testALinkCellAndAColumnTypeOfAModule(): void
