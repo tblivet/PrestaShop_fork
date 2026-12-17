@@ -359,3 +359,12 @@ Why: the old box had no name and no label, a disabled field did not say why, the
 Accepted: `.ps-shop-tree__toggle .ps-icon` turns the chevron from the tree's partial (an icon of `<twig:ui:IconButton>`), as the grid's sort icons do; an icon class prop on IconButton would remove both, later.
 
 Left aside: a notice for a page that works on one shop at a time (no kit page needs it yet; build it with its first page). `modify_all_shops_*` (Product), `*_is_restricted_to_shop` and its "Check / Uncheck all" (Design > Theme), ShopSelectorType: their forms keep the old markup (`Form::renders` rejects them). Shop colour, Current and inactive in the tree, filters for large networks, a summary bar or bulk override. The other form types' "Store association" labels (Zone's is now "Shop association").
+
+## 64. A grid's actions have icons and its rows open the edit page, set in its definition — 2026-12-17
+
+A page moved to the kit gives an icon to each of its grid's bulk actions and row actions, with `setIcon()` in its grid definition factory. The same action takes the same icon on every page: Enable selection `check_circle`, Disable selection `cancel`, Delete selection and Delete `delete`, Edit `edit`, View `visibility`; another action takes the closest Material Symbols name. The kit never makes one up (CHANGELOG-UI.md, Grid): an action left without an icon shows its label alone, next to others that have one.
+
+Its Edit row action also sets `'clickable_row' => true`, so a click on the row opens the edit page, as on Locations and Taxes.
+
+Why: Locations had them, Taxes went out without icons and Tax rules without a clickable row, and no check caught either. Setting them in the definition keeps the template generic and gives the old theme the same icons.
+

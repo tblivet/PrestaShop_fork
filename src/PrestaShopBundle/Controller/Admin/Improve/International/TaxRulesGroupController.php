@@ -462,7 +462,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
             $this->dispatchCommand(new DeleteTaxRulesGroupCommand($taxRulesGroupId));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('Successful deletion.', [], 'Admin.Notifications.Success')
             );
         } catch (Exception $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
@@ -574,7 +574,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
             $this->dispatchCommand(new BulkDeleteTaxRulesGroupCommand($taxRulesGroupIds));
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion', [], 'Admin.Notifications.Success')
+                $this->trans('The selection has been successfully deleted.', [], 'Admin.Notifications.Success')
             );
         } catch (Exception $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
@@ -646,9 +646,9 @@ class TaxRulesGroupController extends PrestaShopAdminController
                 'Admin.Notifications.Error'
             ),
             TaxRulesGroupNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This tax rules group does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             CannotUpdateTaxRulesGroupException::class => [
                 CannotUpdateTaxRulesGroupException::FAILED_TOGGLE_STATUS => $this->trans(
@@ -657,23 +657,15 @@ class TaxRulesGroupController extends PrestaShopAdminController
                     'Admin.Notifications.Error'
                 ),
             ],
-            CannotBulkDeleteTaxRulesGroupException::class => sprintf(
-                '%s: %s',
-                $this->trans(
-                    'An error occurred while deleting this selection.',
-                    [],
-                    'Admin.Notifications.Error'
-                ),
-                $e instanceof CannotBulkDeleteTaxRulesGroupException ? implode(', ', $e->getTaxRulesGroupsIds()) : ''
+            CannotBulkDeleteTaxRulesGroupException::class => $this->trans(
+                'An error occurred while deleting this selection.',
+                [],
+                'Admin.Notifications.Error'
             ),
-            CannotBulkUpdateTaxRulesGroupException::class => sprintf(
-                '%s: %s',
-                $this->trans(
-                    'An error occurred while updating the status.',
-                    [],
-                    'Admin.Notifications.Error'
-                ),
-                $e instanceof CannotBulkUpdateTaxRulesGroupException ? implode(', ', $e->getTaxRulesGroupsIds()) : ''
+            CannotBulkUpdateTaxRulesGroupException::class => $this->trans(
+                'An error occurred while updating the status.',
+                [],
+                'Admin.Notifications.Error'
             ),
             TaxRulesGroupConstraintException::class => [
                 TaxRulesGroupConstraintException::INVALID_ID => $this->trans(
