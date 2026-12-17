@@ -199,6 +199,15 @@ export default {
   formControls: 'input, select, textarea',
   // A form row that applies only while a switch or a checkbox is on (field-dependency.ts)
   fieldDependent: '[data-ps-ref="field-dependent"]',
+  // A form row whose select lists the choices of another field's value (dependent-choices.ts)
+  dependentChoices: '[data-ps-ref="dependent-choices"]',
+  dependentChoicesField: 'select',
+  dependentChoicesError: '[data-ps-ref="dependent-choices-error"]',
+  // The character count under a field (character-count.ts, the kit theme's character_count block)
+  characterCount: '[data-ps-ref="character-count"]',
+  characterCountShown: '[data-ps-target="character-count-shown"]',
+  characterCountLeft: '[data-ps-target="character-count-left"]',
+  characterCountCurrent: '[data-ps-target="character-count-current"]',
   // <twig:ui:ShopTree> (shop-tree.ts)
   shopTreeGroup: '[data-ps-ref="shop-tree-group"]',
   shopTreeAll: '[data-ps-action~="shop-tree-all"]',
