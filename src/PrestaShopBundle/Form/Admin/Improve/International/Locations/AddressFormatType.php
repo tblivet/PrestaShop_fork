@@ -94,7 +94,11 @@ class AddressFormatType extends AbstractType
                 'required_fields_url' => null,
                 'translations' => null,
                 'constraints' => [
-                    new NotBlank(),
+                    new NotBlank([
+                        'message' => $this->translator->trans(
+                            'This field cannot be empty.', [], 'Admin.Notifications.Error'
+                        ),
+                    ]),
                     new ValidAddressFormat(),
                 ],
             ])
