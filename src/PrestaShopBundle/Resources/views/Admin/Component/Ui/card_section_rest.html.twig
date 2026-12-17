@@ -1,0 +1,27 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The last sections of a form's card (<twig:ui:Card layout="sections">, DECISIONS.md #54): a Shops section for the shop
+    association (multistore), then the fields the page placed in no section (a module adds them), one under the other. Only the visible ones: the hidden fields and the token go
+    with form_end(), so a module that adds only a hidden field adds no empty section.
+    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: countryForm, id: 'country-more'}) }} -#}
+{%- set fields = form.children|filter(field => not field.rendered and 'hidden' not in field.vars.block_prefixes) -%}
+{#- The shops an entity is available in (shop association), in a section of their own; hidden without multistore -#}
+{%- for field in fields|filter(field => 'shop_choice_tree' in field.vars.block_prefixes) -%}
+  {%- if 'd-none' in (field.vars.row_attr.class ?? '')|split(' ') -%}
+    {{ form_row(field) }}
+  {%- else -%}
+    <twig:ui:CardSection :id="id ~ '-shops'" :title="'Shops'|trans({}, 'Admin.Global')" :description="'Choose the shops where this item is available.'|trans({}, 'Admin.Global')">
+      {{ form_row(field) }}
+    </twig:ui:CardSection>
+  {%- endif -%}
+{%- endfor -%}
+{%- set fields = fields|filter(field => 'shop_choice_tree' not in field.vars.block_prefixes) -%}
+{%- if fields is not empty -%}
+  <twig:ui:CardSection :id="id" :title="'Other settings'|trans({}, 'Admin.Global')" :description="'Settings added by your modules.'|trans({}, 'Admin.Global')">
+    {%- for field in fields -%}
+      {{ form_row(field) }}
+    {%- endfor -%}
+  </twig:ui:CardSection>
+{%- endif -%}

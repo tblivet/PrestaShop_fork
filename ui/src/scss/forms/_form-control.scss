@@ -50,6 +50,30 @@
   }
 }
 
+// A select the same way (Bootstrap's .form-select.is-invalid): the red edge, and the icon before its arrow
+.form-select[aria-invalid="true"] {
+  border-color: var(--#{$prefix}form-invalid-border-color);
+
+  @if $enable-validation-icons {
+    &:not([multiple]):not([size]),
+    &:not([multiple])[size="1"] {
+      --#{$prefix}form-select-bg-icon: #{escape-svg($form-feedback-icon-invalid)};
+      padding-inline-end: $form-select-feedback-icon-padding-end;
+      background-position: $form-select-bg-position, $form-select-feedback-icon-position;
+      background-size: $form-select-bg-size, $form-select-feedback-icon-size;
+    }
+  }
+
+  &:focus {
+    border-color: var(--#{$prefix}form-invalid-border-color);
+    box-shadow: 0 0 $input-btn-focus-blur $input-focus-width rgba(var(--#{$prefix}danger-rgb), $input-btn-focus-color-opacity);
+  }
+
+  ~ .invalid-feedback:not(:empty) {
+    display: block;
+  }
+}
+
 // The same when the field sits in an input group (a <twig:ui:PasswordField>) and the message follows the group
 .input-group:has(> .form-control[aria-invalid="true"]) ~ .invalid-feedback:not(:empty) {
   display: block;

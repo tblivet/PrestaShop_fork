@@ -1,0 +1,109 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Override Bootstrap card — https://getbootstrap.com/docs/5.3/components/card/
+
+$card-variants: (
+  'primary': $primary-50,
+  'green': $green-100,
+  'purple': $purple-100,
+  'amber': $amber-100,
+  'oceanblue': $oceanblue-100,
+);
+
+@each $color, $value in $card-variants {
+  .card-#{$color} {
+    --#{$prefix}card-color: var(--#{$prefix}body-color);
+    --#{$prefix}card-bg: #{$value};
+    --#{$prefix}card-border-color: #{$value};
+  }
+}
+
+// <twig:ui:Card> (Admin/Component/Ui/card.html.twig): Bootstrap's card as a section; its header holds the title, a
+// heading of the page, its description under it and the card's actions at its end; its footer is the card's action bar
+$component-name: ps-card;
+
+.#{$component-name} {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2);
+    align-items: center;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $ps-card-title-font-size;
+  }
+
+  &__description {
+    flex-basis: 100%;
+    order: 1;
+    max-width: $ps-form-row-control-max-width;
+    margin: 0;
+    font-size: $form-text-font-size;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__actions {
+    margin-inline-start: auto;
+  }
+
+  // The action bar: its buttons get as much room as the body's content
+  &__footer {
+    padding-block: $card-spacer-y;
+  }
+
+  // layout="sections": a card made of <twig:ui:CardSection>s (components/_card-section.scss). They reach the body's
+  // edges, each with its own padding, and the body is the container whose width places them side by side; the action
+  // bar's buttons line up with their fields. A container takes no width from its content: in a row (a Cluster) the card
+  // still takes the whole line rather than none
+  &--sections {
+    inline-size: 100%;
+
+    > .#{$component-name}__body {
+      container: ps-card-sections / inline-size;
+      padding: 0;
+    }
+
+    > .#{$component-name}__footer {
+      padding-inline: $ps-card-section-padding-xs;
+    }
+  }
+
+  // layout="outside" (a settings form): the title and its description above the card (body and footer), on the page
+  &--outside {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+
+    .#{$component-name}__header {
+      flex-direction: column;
+      gap: map-get($spacers, 1);
+      align-items: flex-start;
+    }
+
+    .#{$component-name}__description {
+      flex-basis: auto;
+      order: 0;
+    }
+
+    .#{$component-name}__actions {
+      margin-inline-start: 0;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    &--sections > .#{$component-name}__footer {
+      padding-inline: $ps-card-section-padding;
+    }
+  }
+}
+
+// A line of text in the footer instead of its buttons (a settings card the employee may only read)
+.#{$component-name}__note {
+  margin: 0;
+  font-size: $form-text-font-size;
+  color: var(--#{$prefix}secondary-color);
+}

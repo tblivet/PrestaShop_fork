@@ -1,0 +1,61 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:FormRow> (Admin/Component/Ui/form_row.html.twig): Bootstrap's label above its field; the field, its help and
+// its errors no wider than a readable line on a wide screen. Rows are spaced by the stack that holds them
+$component-name: ps-form-row;
+
+.#{$component-name} {
+  // "Required" after the label: Bootstrap's .form-text gives its size and colour, the label's weight is taken back
+  &__required {
+    margin-inline-start: map-get($spacers, 1);
+    font-weight: $font-weight-normal;
+  }
+
+  // A component around the rows may lift the limit (--ps-form-row-control-max-width: none, a card's section)
+  &__control {
+    max-width: var(--ps-form-row-control-max-width, #{$ps-form-row-control-max-width});
+  }
+
+  // A field that needs the whole width (a country's address format builder)
+  &--wide &__control {
+    max-width: none;
+  }
+
+  // The server's errors on the field (the form theme's form_errors): always shown, one message a line. Bootstrap shows
+  // an .invalid-feedback only after an .is-invalid field, which a translatable field's group is not
+  &__error,
+  &__message {
+    display: block;
+  }
+
+  // Bootstrap's form-text keeps its own top margin; the errors under it as under the field
+  &__help + .invalid-feedback {
+    margin-block-start: map-get($spacers, 1);
+  }
+
+  // Under a switch or a checkbox, its help starts under the label's text, not under the box (the box's padding, in the
+  // help's own smaller em)
+  .form-check + &__help {
+    padding-inline-start: divide($form-check-padding-start, divide($form-text-font-size, 1em));
+  }
+
+  // What saving does not change for the other shops (<twig:ui:MultistoreShops>), set apart from the field and its help
+  &__control > .ps-multistore-shops {
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  // A switch's row (the form theme's modifier): its help under the label's text, also when the switch is in
+  // <twig:ui:MultistoreField>
+  &--switch &__help {
+    padding-inline-start: divide($form-switch-padding-start, divide($form-text-font-size, 1em));
+  }
+}
+
+// An employee who may only read: Bootstrap dims a disabled check's label to half; it stays as readable as the other
+// fields' labels, the disabled box says it cannot change
+.ps-form-fields:disabled .ps-check__label {
+  opacity: 1;
+}
