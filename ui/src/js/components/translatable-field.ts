@@ -44,6 +44,9 @@ export default function initTranslatableFields(): void {
       });
     });
 
+    // For what follows the language shown (character-count.ts)
+    scope.dispatchEvent(new CustomEvent('ps:translatable-shown', { bubbles: true, detail: { locale } }));
+
     [...field.querySelectorAll<HTMLElement>(selectors.translatableInput)]
       .find((input) => input.dataset.psDataLocale === locale)
       ?.focus();

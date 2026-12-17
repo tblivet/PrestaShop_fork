@@ -26,13 +26,15 @@ class KitFormSectionsTest extends TestCase
     public static function provideForms(): iterable
     {
         // shop_association: only in a multistore context, where the pages keep their old form; tax_rules: the old form's
-        // list of rules, never built with the kit (a grid under the form lists them)
+        // list of rules, never built with the kit (a grid under the form lists them); tax_rules_group_id: hidden, posted
+        // with the form's end
         yield 'country' => ['Locations/CountryType.php', 'Country/Blocks/Ui/form.html.twig', 'countryForm', ['shop_association']];
         yield 'state' => ['Locations/StateType.php', 'Locations/State/Blocks/Ui/form.html.twig', 'stateForm', []];
         yield 'zone' => ['Locations/ZoneType.php', 'Zone/Blocks/Ui/form.html.twig', 'zoneForm', ['shop_association']];
         yield 'tax' => ['Tax/TaxType.php', 'Tax/Blocks/Ui/form.html.twig', 'taxForm', []];
         yield 'tax options' => ['Tax/TaxOptionsType.php', 'Tax/Blocks/Ui/options.html.twig', 'form', []];
         yield 'tax rules group' => ['Tax/TaxRulesGroupType.php', 'TaxRulesGroup/Blocks/Ui/form.html.twig', 'taxRulesGroupForm', ['shop_association', 'tax_rules']];
+        yield 'tax rule' => ['Tax/TaxRuleType.php', 'TaxRulesGroup/Blocks/Ui/tax_rule_form.html.twig', 'taxRuleForm', ['tax_rules_group_id']];
     }
 
     #[DataProvider('provideForms')]

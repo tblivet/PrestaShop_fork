@@ -46,7 +46,7 @@ class FormTest extends TestCase
     {
         $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', '_token' => 'csrf_token'])));
         $this->assertTrue(Form::renders(self::form(['name' => 'translatable', 'zone' => 'choice', 'call_prefix' => 'integer'])));
-        $this->assertTrue(Form::renders(self::form(['id_country' => 'configurable_country_choice', 'id_zone' => 'zone_choice'])));
+        $this->assertTrue(Form::renders(self::form(['id_country' => 'configurable_country_choice', 'country' => 'country_choice', 'id_zone' => 'zone_choice'])));
         $this->assertTrue(Form::renders(self::form(['shop_mode' => 'enum'])));
         $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', 'shops' => 'shop_choice_tree'])));
         $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shop' => 'shop_selector'])));

@@ -6,6 +6,9 @@
 import CountryStateSelector from './country-state-selector';
 
 document.addEventListener('DOMContentLoaded', () => {
+  // The rule's description counts the characters left
+  window.prestashop.component.initComponents(['TextWithLengthCounter']);
+
   try {
     new CountryStateSelector();
   } catch {
