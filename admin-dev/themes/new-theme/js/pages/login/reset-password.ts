@@ -8,51 +8,76 @@ import onReady from '@components/on-ready';
 import ChangePasswordHandler from '@components/change-password-handler';
 
 onReady(() => {
-  const passwordHandler = new ChangePasswordHandler(LoginFormMap.passwordStrengthFeedbackContainer);
-  passwordHandler.watchPasswordStrength($(LoginFormMap.resetNewPassword));
-  const submitButton = document.querySelector<HTMLInputElement>(LoginFormMap.resetSubmitButton);
+  const passwordInput = document.querySelector<HTMLInputElement>(LoginFormMap.resetNewPassword);
+  const confirmationInput = document.querySelector<HTMLInputElement>(LoginFormMap.resetNewPasswordConfirmation);
+  const mismatch = document.querySelector<HTMLElement>(LoginFormMap.resetPasswordMismatch);
+  const policyError = document.querySelector<HTMLElement>(LoginFormMap.resetPasswordPolicyError);
 
-  if (submitButton) {
-    submitButton.disabled = true;
+  if (!passwordInput || !confirmationInput) {
+    return;
   }
 
-  document.addEventListener('submit', (event) => {
-    const isValid = passwordHandler.isPasswordValid();
+  const passwordHandler = new ChangePasswordHandler(LoginFormMap.passwordStrengthFeedbackContainer);
+  passwordHandler.watchPasswordStrength([passwordInput]);
 
-    if (submitButton) {
-      submitButton.disabled = !isValid;
+  const passwordsMatch = (): boolean => passwordInput.value === confirmationInput.value;
+
+  // Says why a submit did nothing when the password does not meet the policy; the checklist below tells what is missing
+  const showPolicyError = (show: boolean): void => {
+    if (policyError) {
+      policyError.textContent = show ? policyError.dataset.psDataInvalid ?? '' : '';
     }
+  };
 
-    if (!isValid) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+  passwordInput.addEventListener('input', () => {
+    if (passwordHandler.isPasswordValid() || passwordInput.value === '') {
+      showPolicyError(false);
     }
   });
 
-  const resetPasswordInput = document.querySelector<HTMLInputElement>(LoginFormMap.resetNewPassword);
-  const resetPasswordConfirmationInput = document.querySelector<HTMLInputElement>(LoginFormMap.resetNewPasswordConfirmation);
-
-  [resetPasswordInput, resetPasswordConfirmationInput].forEach((input: HTMLInputElement|null) => {
-    if (input) {
-      input.addEventListener('keyup', () => {
-        const isValid = passwordHandler.isPasswordValid();
-        const passwordsMatch = resetPasswordInput?.value === resetPasswordConfirmationInput?.value;
-        const confirmFormText = resetPasswordConfirmationInput?.parentNode?.querySelector('.form-text');
-
-        if (confirmFormText) {
-          if (!passwordsMatch && resetPasswordInput?.value.length && resetPasswordConfirmationInput?.value.length) {
-            confirmFormText.textContent = resetPasswordConfirmationInput?.dataset.invalidPassword ?? '';
-            confirmFormText.classList.toggle('text-danger', !passwordsMatch);
-            confirmFormText.classList.remove('d-none');
-          } else {
-            confirmFormText.classList.add('d-none');
-          }
-        }
-
-        if (submitButton) {
-          submitButton.disabled = !isValid || !passwordsMatch;
-        }
-      });
+  // The message is written when shown, so the live region announces it
+  const showMismatch = (show: boolean): void => {
+    if (show) {
+      confirmationInput.setAttribute('aria-invalid', 'true');
+    } else {
+      confirmationInput.removeAttribute('aria-invalid');
     }
+
+    if (mismatch) {
+      mismatch.textContent = show ? confirmationInput.dataset.psDataMismatch ?? '' : '';
+    }
+  };
+
+  // Shown once the user leaves the field, not while they are still typing; cleared as soon as it is fixed
+  confirmationInput.addEventListener('blur', () => {
+    showMismatch(confirmationInput.value !== '' && !passwordsMatch());
+  });
+  [passwordInput, confirmationInput].forEach((input) => {
+    input.addEventListener('input', () => {
+      if (passwordsMatch() || confirmationInput.value === '') {
+        showMismatch(false);
+      }
+    });
+  });
+
+  // The button stays enabled: a blocked submit explains itself on the fields and moves focus to the first one to fix
+  passwordInput.form?.addEventListener('submit', (event) => {
+    const passwordValid = passwordHandler.isPasswordValid();
+    const match = passwordsMatch();
+
+    showMismatch(!match);
+    showPolicyError(!passwordValid);
+
+    if (passwordValid && match) {
+      return;
+    }
+
+    if (!passwordValid) {
+      passwordHandler.markInvalid(passwordInput);
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    (passwordValid ? confirmationInput : passwordInput).focus();
   });
 });

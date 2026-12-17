@@ -2,11 +2,12 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{% extends '@PrestaShop/Admin/Layout/login_layout.html.twig' %}
+{# With PS_UI_KIT on, Ui/required_actions.html.twig renders the page and the blocks below are not used #}
+{% extends ui_kit ? '@PrestaShop/Admin/Login/Ui/required_actions.html.twig' : '@PrestaShop/Admin/Layout/login_layout.html.twig' %}
 
 {% block content %}
   <div class="alert alert-warning d-print-none" role="alert">
-    <p>{{ 'For security reasons, you cannot connect to the back office until you have:'|trans({}, 'Admin.Login.Notification') }}</p>
+    <p>{{ 'For security reasons, do the following before you sign in:'|trans({}, 'Admin.Login.Notification') }}</p>
     <ul class="alert-text">
       {% for requiredAction in requiredActions %}
         <li>{{ requiredAction|raw_purified }}</li>

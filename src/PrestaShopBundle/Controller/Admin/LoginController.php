@@ -70,10 +70,11 @@ class LoginController extends PrestaShopAdminController
         $requestPasswordResetForm = $requestResetPasswordFormHandler->getForm();
 
         if ($authenticationUtils->getLastAuthenticationError() instanceof AuthenticationException) {
-            $this->addFlash('error', $this->trans('The employee does not exist, or the password provided is incorrect.', [], 'Admin.Login.Notification'));
+            $this->addFlash('error', $this->trans('The email address or password is incorrect.', [], 'Admin.Login.Notification'));
         }
 
-        return $this->renderLoginPage($loginForm, $requestPasswordResetForm, false);
+        // ?forgot_password=1 opens the forgot password panel, where the request flashes (sent, failed, expired link) lead
+        return $this->renderLoginPage($loginForm, $requestPasswordResetForm, $request->query->getBoolean('forgot_password'));
     }
 
     /**
@@ -127,30 +128,26 @@ class LoginController extends PrestaShopAdminController
                 $infoMessage = $errorMessage = null;
                 try {
                     $requestResetPasswordFormHandler->save($requestPasswordResetForm->getData());
-                    $infoMessage = $this->trans('Please, check your mailbox.', [], 'Admin.Login.Notification') . '<br/>' .
-                        $this->trans('If this email address has been registered in our store, you will receive a link to reset your password.', [], 'Admin.Login.Notification')
-                    ;
-                } catch (EmployeeNotFoundException|UserNotFoundException) {
-                    // If the email doesn't match a known employee we still display a generic success message to avoid any hacker using this
-                    // to find out the employee's emails via brute force.
+                    $infoMessage = $this->getPasswordResetRequestedMessage();
+                } catch (EmployeeNotFoundException|UserNotFoundException|PasswordResetTemporarilyBlockedException) {
+                    // An unknown email, or a known one asking again too soon, gets the same message as a sent link,
+                    // so nobody can find out which emails belong to an employee by trying them.
                     // UserNotFoundException is no longer thrown by EmployeePasswordResetter but is still caught for safety.
-                    $infoMessage = $this->trans('Please, check your mailbox.', [], 'Admin.Login.Notification') . '<br/>' .
-                        $this->trans('If this email address has been registered in our store, you will receive a link to reset your password.', [], 'Admin.Login.Notification')
-                    ;
-                } catch (PasswordResetTemporarilyBlockedException) {
-                    $validityDuration = (int) ($this->getConfiguration()->get('PS_PASSWD_TIME_BACK') ?: 360);
-                    $errorMessage = $this->trans('You can reset your password every %interval% minute(s) only. Please try again later.', ['%interval%' => $validityDuration], 'Admin.Login.Notification');
+                    $infoMessage = $this->getPasswordResetRequestedMessage();
                 } catch (Throwable) {
-                    $errorMessage = $this->trans('An error occurred while attempting to reset your password.', [], 'Admin.Login.Notification');
+                    $errorMessage = $this->trans('We couldn\'t send the reset link. Try again later.', [], 'Admin.Login.Notification');
                 }
 
                 if (!empty($infoMessage)) {
                     $this->addFlash('info', $infoMessage);
-                } elseif (!empty($errorMessage)) {
-                    $this->addFlash('error', $errorMessage);
+
+                    return $this->redirectToRoute('admin_login');
                 }
 
-                return $this->redirectToRoute('admin_login');
+                // Back on the panel, so trying again does not mean opening it again
+                $this->addFlash('error', (string) $errorMessage);
+
+                return $this->redirectToRoute('admin_login', ['forgot_password' => 1]);
             }
 
             return $this->renderLoginPage($loginForm, $requestPasswordResetForm, true);
@@ -173,14 +170,15 @@ class LoginController extends PrestaShopAdminController
                 $resetPasswordFormHandler->save(array_merge([
                     'resetToken' => $resetToken,
                 ], $resetPasswordForm->getData()));
-                $this->addFlash('success', $this->trans('The password has been changed successfully.', [], 'Admin.Login.Notification'));
+                $this->addFlash('success', $this->trans('Your password has been changed. You can now sign in.', [], 'Admin.Login.Notification'));
             } catch (InvalidResetPasswordTokenException) {
                 // Display generic error message with no details why it failed
-                $this->addFlash('error', $this->trans('Your password reset request expired. Please start again.', [], 'Admin.Login.Notification'));
+                $this->addFlash('error', $this->trans('Your reset link has expired. Request a new one.', [], 'Admin.Login.Notification'));
 
-                return $this->redirectToRoute('admin_login');
+                // On the panel where a new link is requested
+                return $this->redirectToRoute('admin_login', ['forgot_password' => 1]);
             } catch (Throwable) {
-                $this->addFlash('error', $this->trans('An error occurred while attempting to reset your password.', [], 'Admin.Login.Notification'));
+                $this->addFlash('error', $this->trans('We couldn\'t reset your password. Try again later.', [], 'Admin.Login.Notification'));
             }
 
             return $this->redirectToRoute('admin_login');
@@ -191,6 +189,33 @@ class LoginController extends PrestaShopAdminController
             'imgDir' => $this->shopContext->getBaseURI() . 'img/',
             'shopName' => $this->getConfiguration()->get('PS_SHOP_NAME'),
         ]);
+    }
+
+    private function getPasswordResetRequestedMessage(): string
+    {
+        return '<strong>' . $this->trans('Check your inbox.', [], 'Admin.Login.Notification') . '</strong><br/>'
+            . $this->trans('If an account exists for this email address, you\'ll receive a link to reset your password.', [], 'Admin.Login.Notification') . ' '
+            . $this->getPasswordResetIntervalMessage((int) ($this->getConfiguration()->get('PS_PASSWD_TIME_BACK') ?: 360));
+    }
+
+    /**
+     * One sentence per case, since the translator has no plural forms: PS_PASSWD_TIME_BACK is in minutes, 360 by default.
+     */
+    private function getPasswordResetIntervalMessage(int $minutes): string
+    {
+        if ($minutes === 60) {
+            return $this->trans('You can request a new link every hour.', [], 'Admin.Login.Notification');
+        }
+
+        if ($minutes > 60 && $minutes % 60 === 0) {
+            return $this->trans('You can request a new link every %count% hours.', ['%count%' => intdiv($minutes, 60)], 'Admin.Login.Notification');
+        }
+
+        if ($minutes === 1) {
+            return $this->trans('You can request a new link every minute.', [], 'Admin.Login.Notification');
+        }
+
+        return $this->trans('You can request a new link every %count% minutes.', ['%count%' => $minutes], 'Admin.Login.Notification');
     }
 
     protected function renderLoginPage(FormInterface $loginForm, FormInterface $requestPasswordResetForm, bool $showRequestPasswordResetForm): Response
@@ -211,7 +236,7 @@ class LoginController extends PrestaShopAdminController
 
         // If install folder is still present display a warning to remove it
         if (is_dir($this->projectDir . '/install')) {
-            $requiredActions[] = $this->trans('deleted the /install folder', [], 'Admin.Login.Notification');
+            $requiredActions[] = $this->trans('Delete the /install folder.', [], 'Admin.Login.Notification');
         }
 
         // If admin folder is still named admin
@@ -221,7 +246,7 @@ class LoginController extends PrestaShopAdminController
                 mt_rand(0, 999),
                 mb_strtolower((new PasswordGenerator(new OpenSSL()))->generatePassword(16)),
             );
-            $requiredActions[] = $this->trans('renamed the /admin folder (e.g. %s)', [$randomName], 'Admin.Login.Notification');
+            $requiredActions[] = $this->trans('Rename the /admin folder, for example to %s.', ['<code>' . $randomName . '</code>'], 'Admin.Login.Notification');
         }
 
         $sslEnabled = (bool) $this->getConfiguration()->get('PS_SSL_ENABLED');
@@ -253,12 +278,12 @@ class LoginController extends PrestaShopAdminController
                 $securedUrl .= $this->generateUrl('admin_login');
 
                 $requiredActions[] = $this->trans(
-                    'SSL is activated. Please connect using the following link to [1]log in to secure mode (https://)[/1]',
+                    'SSL is on: [1]sign in over a secure connection (https://)[/1].',
                     ['[1]' => '<a href="' . $securedUrl . '">', '[/1]' => '</a>'],
                     'Admin.Login.Notification'
                 );
             } else {
-                $warningActions[] = $this->trans('SSL is activated. However, your IP is allowed to enter unsecure mode for maintenance or local IP issues.', [], 'Admin.Login.Notification');
+                $warningActions[] = $this->trans('SSL is on, but your IP address is allowed to sign in without it, for maintenance or local access.', [], 'Admin.Login.Notification');
             }
         }
 
