@@ -1,0 +1,390 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A list page's grid (ui/.ai/designs/grid.md): a named section, the header (title and count), the toolbar (Search and
+    Clear filters), the results summary the links land on, the table with its sort links and filter row, the pages -#}
+{%- form_theme grid.filter_form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' -%}
+
+{%- set id = grid.id -%}
+{%- set state = this.state -%}
+{%- set captionId = id ~ '_grid_caption' -%}
+{%- set resultsId = id ~ '_grid_results' -%}
+{%- set formId = id ~ '_filter_form' -%}
+{%- set rowHeaderColumnId = this.rowHeaderColumnId -%}
+{%- set previewColumnId = this.previewColumnId -%}
+{%- set searchAndReset = this.searchAndReset -%}
+{#- The column whose filter cell holds Filter (the definition's search_and_reset, the actions column) -#}
+{%- set filterColumnId = searchAndReset ? grid.columns|map(c => c.id)|filter(c => searchAndReset.vars.name in (grid.column_filters[c] ?? []))|first : false -%}
+{%- set hasFilters = this.hasFilters -%}
+{%- set bulkItems = this.bulkItems -%}
+{%- set gridItems = this.gridItems -%}
+{%- set reorder = this.reorder -%}
+{%- set reorderField = this.reorderField -%}
+{%- set quickFilters = this.quickFilters -%}
+{%- set rowCount = grid.data.records|length -%}
+{#- More rows than a page holds, or than the smallest page size (the rows per page menu then has a choice) -#}
+{%- set paginated = grid.data.records_total > min(this.limit, 10) or grid.pagination.offset > 0 -%}
+{%- set showName = grid.view_options.display_name ?? true -%}
+{%- set alignments = {end: 'end', right: 'end', center: 'center'} -%}
+{#- One row is not "all 1 rows" -#}
+{%- set selectAllLabel = rowCount == 1 ? 'Select the only row on this page'|trans({}, 'Admin.Global') : 'Select all %count% rows on this page'|trans({'%count%': rowCount}, 'Admin.Global') -%}
+{%- set total = grid.data.records_total -%}
+{#- The count for screen readers: "1 result", "1234 results" -#}
+{%- set resultsWord = 1 == total ? 'result'|trans({}, 'Admin.Global') : 'results'|trans({}, 'Admin.Global') -%}
+
+{%- set before -%}{%- block before %}{% endblock -%}{%- endset -%}
+{%- set toolbar -%}{%- block toolbar %}{% endblock -%}{%- endset -%}
+{%- set empty -%}{%- block empty %}{% endblock -%}{%- endset -%}
+{%- set footer -%}{%- block footer %}{% endblock -%}{%- endset -%}
+
+{#- Clear filters: grid-filters.ts posts the reset and comes back to the results, or says it failed -#}
+{%- set clearFilters = searchAndReset and searchAndReset.vars.show_reset_button ? {
+  variant: 'link',
+  icon: 'close',
+  'data-ps-action': 'grid-reset-filters',
+  'data-ps-data-url': searchAndReset.vars.reset_url,
+  'data-ps-data-redirect': searchAndReset.vars.redirect_url,
+  'data-ps-data-fragment': resultsId,
+  'data-ps-data-error': 'The filters could not be cleared. Try again.'|trans({}, 'Admin.Notifications.Error'),
+} : null -%}
+{#- In the filter row: an icon button, its tooltip naming it; in the label cell when the first column has no filter -#}
+{%- set clearFiltersButton = clearFilters ? clearFilters|merge({variant: 'outline-primary', icon: 'filter_alt_off', label: 'Clear filters'|trans({}, 'Admin.Actions'), size: 'sm', tooltip: true}) : null -%}
+{%- set filterLabel = grid.columns is not empty and this.filtersFor((grid.columns|first).id) is empty -%}
+
+<section{{ attributes.defaults({
+  id: id ~ '_grid_panel',
+  class: 'ps-grid' ~ (embedded ? ' ps-grid--embedded' : ' card'),
+  'data-ps-ref': 'grid',
+  'data-ps-data-grid-id': id,
+  'aria-labelledby': resultsId,
+}) }}>
+  {#- The title names the section, with its count; embedded or display_name false, for screen readers only. Sorting,
+      pages and filters land on it (#{id}_grid_results, load-focus.ts). The header band holds the title and the list's
+      actions (export, refresh, SQL query): none without either -#}
+  {%- if embedded or (showName is same as(false) and gridItems is empty) -%}
+    <h{{ headingLevel }} id="{{ resultsId }}" class="visually-hidden" tabindex="-1" data-ps-ref="grid-results">{{ grid.name }}</h{{ headingLevel }}>
+  {%- else -%}
+    {#- With the title for screen readers only, the band holds only the list's actions: no tint, no line under it -#}
+    <header class="ps-grid__header card-header{{ showName is same as(false) ? ' ps-grid__header--actions-only' }}">
+      <h{{ headingLevel }} id="{{ resultsId }}" class="ps-grid__title{{ showName is same as(false) ? ' visually-hidden' }}" tabindex="-1" data-ps-ref="grid-results">
+        {{- grid.name }} <twig:ui:Badge variant="oceanblue" pill>{{ total }}<span class="visually-hidden"> {{ resultsWord }}</span></twig:ui:Badge>
+      </h{{ headingLevel }}>
+      {%- if gridItems is not empty -%}
+        {#- The toggle keeps the old grids' id -#}
+        <div class="dropdown ps-grid__list-actions">
+          <twig:ui:IconButton :id="id ~ '-grid-actions-button'" icon="settings" :label="'List actions'|trans({}, 'Admin.Global')" variant="link" data-bs-toggle="dropdown" aria-expanded="false"/>
+          <twig:ui:DropdownMenu align="end" :items="gridItems"/>
+        </div>
+      {%- endif -%}
+    </header>
+  {%- endif -%}
+
+  <div id="{{ id }}_grid" class="ps-grid__body{{ embedded ? '' : ' card-body' }}">
+    {{- renderhook('displayAdminGridTableBefore', this.hookParams) -}}
+    {{- before -}}
+
+    {%- if 'empty' == state -%}
+      {#- The page's empty block, else the grid's own (Grid/empty/{gridId}.html.twig, a module may add one), else the
+          default -#}
+      {%- set ownEmpty -%}
+        {%- if empty|trim is empty -%}
+          {{- include('@PrestaShop/Admin/Component/Ui/Grid/empty/' ~ id ~ '.html.twig', {grid: grid, headingLevel: headingLevel + 1}, ignore_missing = true) -}}
+        {%- endif -%}
+      {%- endset -%}
+      {%- if empty|trim is not empty -%}
+        {{- empty -}}
+      {%- elseif ownEmpty|trim is not empty -%}
+        {{- ownEmpty -}}
+      {%- else -%}
+        <twig:ui:EmptyState icon="inbox" :title="'No records found'|trans({}, 'Admin.Global')" :headingLevel="headingLevel + 1"/>
+      {%- endif -%}
+    {%- else -%}
+      {%- if ('list' == state and reorder) or toolbar|trim is not empty -%}
+        <div class="ps-grid__toolbar">
+          {{- toolbar -}}
+          {#- Rows move while the list is sorted by position: Rearrange sorts it so, Done goes back -#}
+          {%- if reorder and 'list' == state -%}
+            <twig:ui:Button variant="outline-secondary" :href="reorder.href" :icon="reorder.active ? 'check' : 'swap_vert'">
+              {{- reorder.active ? 'Done'|trans({}, 'Admin.Actions') : 'Rearrange'|trans({}, 'Admin.Actions') -}}
+            </twig:ui:Button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {#- Over the table: the quick filters, and Filter and Clear filters when no column of the filter row holds them -#}
+      {%- if quickFilters is not empty or (searchAndReset and not filterColumnId) -%}
+      <div class="ps-grid__results">
+        {%- if searchAndReset and not filterColumnId -%}
+          <twig:ui:Layout:Cluster class="ps-grid__search">
+            {#- Outside the form, named by it -#}
+            <twig:ui:Button type="submit" variant="outline-primary" icon="filter_alt" :form="formId" data-ps-action="grid-apply-filters">{{ 'Filter'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            {%- if clearFilters -%}
+              <twig:ui:Button {{ ...clearFilters }}>{{ 'Clear filters'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            {%- endif -%}
+          </twig:ui:Layout:Cluster>
+        {%- endif -%}
+        {#- A quick filter's choices submit the filter form, the pressed one is the current value. Its hidden field comes
+            first: the form sends the fields in document order, so the clicked button's value, later, wins -#}
+        {%- for quick in quickFilters -%}
+          {#- Named by the filter's label, else a generic one: never its field name, technical and in English -#}
+          <div class="ps-grid__quick-filters btn-group" role="group" aria-label="{{ quick.field.vars.label ?: 'Filter'|trans({}, 'Admin.Actions') }}">
+            <input type="hidden" form="{{ formId }}" name="{{ quick.name }}" value="{{ quick.value }}">
+            {%- for value, label in quick.choices -%}
+              {%- set pressed = value == quick.value -%}
+              {%- set choice = {type: 'submit', variant: 'outline-secondary', form: formId, name: quick.name, value: value, 'aria-pressed': pressed ? 'true' : 'false'} -%}
+              <twig:ui:Button {{ ...(pressed ? choice|merge({icon: 'check', class: 'active'}) : choice) }}>{{ label }}</twig:ui:Button>
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- endif -%}
+
+      {#- Sent once (submit-once.ts): Filter, a bulk action or a quick filter reloads the page, a second click before it would
+          send it again -#}
+      {{- form_start(grid.filter_form, {action: grid.filter_form.vars.action ~ '#' ~ resultsId, attr: {id: formId, class: 'ps-grid__form', 'data-ps-action': 'submit-once'}}) -}}
+      {%- if searchAndReset -%}{%- do searchAndReset.setRendered -%}{%- endif -%}
+      {%- if reorderField -%}{%- do reorderField.setRendered -%}{%- endif -%}
+      {%- for quick in quickFilters -%}{%- do quick.field.setRendered -%}{%- endfor -%}
+      {#- The table and, over its headings and filters while rows are checked, the bulk bar (grid-selection.ts): what
+          is checked and what to do with it, next to the checks. The headings stay in the table for screen readers -#}
+      <div class="ps-grid__table-area">
+      {%- if bulkItems is not empty and 'list' == state -%}
+        <div class="ps-grid__bulk" role="group" aria-label="{{ 'Selected rows'|trans({}, 'Admin.Global') }}" data-ps-ref="grid-bulk" hidden>
+          <twig:ui:Check
+            :label="selectAllLabel"
+            hideLabel
+            :id="id ~ '_grid_bulk_select_all'"
+            class="ps-grid__check"
+            data-ps-action="grid-select-all"
+            autocomplete="off"
+          />
+          <p class="ps-grid__selection" data-ps-ref="grid-selection-count" data-ps-data-none="{{ 'No rows selected'|trans({}, 'Admin.Global') }}" data-ps-data-some="{{ '%count% selected'|trans({}, 'Admin.Global') }}">{{ 'No rows selected'|trans({}, 'Admin.Global') }}</p>
+          <twig:ui:Dropdown :label="'Bulk actions'|trans({}, 'Admin.Global')" :items="bulkItems" variant="secondary" size="sm" data-ps-ref="grid-bulk-actions"/>
+          <twig:ui:Button variant="link" size="sm" icon="close" class="ps-grid__clear-selection" data-ps-action="grid-clear-selection">{{ 'Clear selection'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </div>
+      {%- endif -%}
+      <div class="ps-grid__scroll table-responsive ps-scroll-fade ps-scroll-fade--x" data-ps-action="scroll-fade" role="region" aria-label="{{ '%list% table'|trans({'%list%': grid.name}, 'Admin.Global') }}">
+        <table id="{{ id }}_grid_table" class="ps-grid__table table table-hover">
+          <caption id="{{ captionId }}" class="visually-hidden">{{ grid.name }}</caption>
+          <thead>
+            <tr class="ps-grid__headings">
+              {%- for column in grid.columns -%}
+                {%- set sort = 'list' == state ? this.sortState(column.id) : null -%}
+                {%- set align = alignments[column.options.alignment ?? ''] ?? null -%}
+                <th scope="col" id="{{ id }}_col_{{ column.id }}" class="ps-grid__heading{{ column.type in ['bulk_action', 'position_handle'] ? ' ps-grid__heading--select' }}{{ (column.options.width ?? null) in ['narrow', 'wide'] ? ' ps-grid__heading--width-' ~ column.options.width }}{{ align ? ' ps-grid__heading--' ~ align }}"{% if sort %} aria-sort="{{ sort }}"{% endif %}>
+                  {%- if 'position_handle' == column.type -%}
+                    <span class="visually-hidden">{{ 'Move'|trans({}, 'Admin.Actions') }}</span>
+                  {%- elseif 'bulk_action' == column.type -%}
+                    {#- Without a bulk action the employee may use, the column only holds Clear filters' cell -#}
+                    {%- if 'list' == state and this.hasBulkActions -%}
+                      <twig:ui:Check
+                        :label="selectAllLabel"
+                        hideLabel
+                        :id="id ~ '_grid_bulk_action_select_all'"
+                        class="ps-grid__check"
+                        data-ps-action="grid-select-all"
+                        autocomplete="off"
+                      />
+                    {%- endif -%}
+                  {%- elseif this.isSortable(column) -%}
+                    <a class="ps-grid__sort" href="{{ this.sortHref(column.id) }}">
+                      {{- column.name -}}
+                      <twig:ui:Icon :name="{ascending: 'arrow_upward', descending: 'arrow_downward'}[sort] ?? 'unfold_more'" class="ps-grid__sort-icon"/>
+                    </a>
+                  {%- else -%}
+                    {{ column.name }}
+                  {%- endif -%}
+                </th>
+              {%- endfor -%}
+            </tr>
+            {%- if hasFilters -%}
+              {#- Enter in one of its fields sends Filter (grid-filters.ts), not the bulk actions' or quick filters' submit
+                  buttons that come before it in the page -#}
+              <tr class="ps-grid__filters" data-ps-ref="grid-filter-row">
+                {%- for column in grid.columns -%}
+                  {%- if loop.first and filterLabel -%}
+                    {#- Names the row, with the icon Filter shows: the tie between the two. Filters applied, the icon is
+                        Clear filters -#}
+                    <th scope="row" class="ps-grid__filter-label">
+                      {%- if clearFiltersButton -%}
+                        <twig:ui:IconButton {{ ...clearFiltersButton }}/>
+                      {%- else -%}
+                        <twig:ui:Icon name="filter_alt"/>
+                      {%- endif -%}
+                      <span class="visually-hidden">{{ 'Filters'|trans({}, 'Admin.Global') }}</span>
+                    </th>
+                  {%- else -%}
+                  {#- Its column's width and alignment, so Filter stays at its place with or without rows -#}
+                  {%- set align = alignments[column.options.alignment ?? ''] ?? null -%}
+                  <td class="ps-grid__filter{{ (column.options.width ?? null) in ['narrow', 'wide'] ? ' ps-grid__filter--width-' ~ column.options.width }}{{ 'action' == column.type ? ' ps-grid__filter--action' }}{{ align ? ' ps-grid__filter--' ~ align }}">
+                    {%- if column.id == filterColumnId -%}
+                      {#- At the end of the fields it applies, after them for the keyboard. Its icon is the filter row's.
+                          Clear filters next to it when the row has no label cell -#}
+                      <div class="ps-grid__filter-actions">
+                        <twig:ui:Button type="submit" variant="outline-primary" size="sm" icon="filter_alt" :form="formId" data-ps-action="grid-apply-filters">{{ 'Filter'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+                        {%- if clearFiltersButton and not filterLabel -%}
+                          <twig:ui:IconButton {{ ...clearFiltersButton }}/>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                    {%- for filter in this.filtersFor(column.id) -%}
+                      {#- A range is a fieldset named by the column; a field gets its hidden label. Bootstrap's small fields -#}
+                      {%- if filter.vars.compound -%}
+                        {{- form_widget(filter, {label: column.name, small: true}) -}}
+                      {%- else -%}
+                        {%- set size = 'choice' in filter.vars.block_prefixes ? 'form-select-sm' : 'form-control-sm' -%}
+                        {{- form_label(filter, column.name, {label_attr: {class: 'visually-hidden'}}) -}}
+                        {#- size 1: a text field claims no width of its own, so the columns are as wide as their headings and
+                            values, the field filling its cell -#}
+                        {{- form_widget(filter, {attr: filter.vars.attr|merge({class: ((filter.vars.attr.class ?? '') ~ ' ' ~ size)|trim} + ('choice' in filter.vars.block_prefixes ? {} : {size: 1}))}) -}}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </td>
+                  {%- endif -%}
+                {%- endfor -%}
+              </tr>
+            {%- endif -%}
+          </thead>
+          <tbody>
+            {%- if 'list' == state -%}
+              {%- for record in grid.data.records -%}
+                {%- set rowIndex = loop.index -%}
+                {%- set rowHeaderId = id ~ '_grid_rowhead_' ~ rowIndex -%}
+                {#- A click on a clickable cell follows the row's link (grid-row-link.ts); the keyboard has the link itself -#}
+                {%- set rowLink = this.rowLink(record) -%}
+                <tr class="ps-grid__row"{% if rowLink %} data-ps-action="grid-row-link" data-ps-data-href="{{ rowLink }}"{% endif %}>
+                  {%- for column in grid.columns -%}
+                    {%- set isRowHeader = column.id == rowHeaderColumnId -%}
+                    {%- set tag = isRowHeader ? 'th' : 'td' -%}
+                    {%- set align = alignments[column.options.alignment ?? ''] ?? null -%}
+                    {#- A clickable cell follows the row's link; a toggle cell shows a spinner while its switch saves (grid-toggle.ts) -#}
+                    {%- set cellRefs = (rowLink and (column.options.clickable ?? false) ? ['grid-clickable-cell'] : [])|merge('toggle' == column.type ? ['grid-toggle-cell'] : []) -%}
+                    {#- With the preview toggle in it, the row's name is its value only: the cell names it -#}
+                    <{{ tag }}{% if isRowHeader %} scope="row"{% if column.id != previewColumnId %} id="{{ rowHeaderId }}"{% endif %}{% endif %} class="ps-grid__cell ps-grid__cell--{{ column.type|replace({'_': '-'}) }}{{ align ? ' ps-grid__cell--' ~ align }}{{ rowLink and (column.options.clickable ?? false) ? ' ps-grid__cell--clickable' }}"{% if cellRefs %} data-ps-ref="{{ cellRefs|join(' ') }}"{% endif %}>
+                      {{- include([
+                        '@PrestaShop/Admin/Component/Ui/Grid/cell/' ~ id ~ '_' ~ column.id ~ '_' ~ column.type ~ '.html.twig',
+                        '@PrestaShop/Admin/Component/Ui/Grid/cell/' ~ id ~ '_' ~ column.type ~ '.html.twig',
+                        '@PrestaShop/Admin/Component/Ui/Grid/cell/' ~ column.type ~ '.html.twig',
+                        '@PrestaShop/Admin/Component/Ui/Grid/cell/_fallback.html.twig',
+                      ], {record: record, column: column, grid: grid, rowHeaderId: rowHeaderId, rowIndex: rowIndex, component: this}) -}}
+                    </{{ tag }}>
+                  {%- endfor -%}
+                </tr>
+                {%- if previewColumnId -%}
+                  {#- Filled on the first open (grid-preview.ts) -#}
+                  <tr id="{{ id }}_grid_preview_{{ loop.index }}" class="ps-grid__preview" hidden data-ps-ref="grid-preview">
+                    <td colspan="{{ grid.columns|length }}"><div class="ps-grid__preview-content" data-ps-target="grid-preview-content"></div></td>
+                  </tr>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          </tbody>
+        </table>
+      </div>
+      </div>
+      {#- With a row's header, names its check: "Select 1024" -#}
+      <span id="{{ id }}_grid_select_label" hidden>{{ 'Select'|trans({}, 'Admin.Actions') }}</span>
+      {#- Under the table, not in it: a row of a table that scrolls sideways would put it out of sight on a phone -#}
+      {%- set lastPageUrl = this.lastPageUrl -%}
+      {%- if lastPageUrl -%}
+        <twig:ui:EmptyState class="ps-grid__no-match" icon="last_page" :title="'This page is empty'|trans({}, 'Admin.Global')" :headingLevel="headingLevel + 1">
+          {{ 'The list has fewer results than when this page was opened.'|trans({}, 'Admin.Global') }}
+          <twig:block name="actions">
+            <twig:ui:Button :href="lastPageUrl">{{ 'Go to the last page'|trans({}, 'Admin.Global') }}</twig:ui:Button>
+          </twig:block>
+        </twig:ui:EmptyState>
+      {%- endif -%}
+      {%- if 'no-match' == state -%}
+        {#- As large as the grid's empty state (nothing yet), with what to do -#}
+        {%- set clearFiltersHere = clearFilters ? clearFilters|merge({variant: 'primary'}) : null -%}
+        <twig:ui:EmptyState class="ps-grid__no-match" icon="search_off" :title="'No results match these filters'|trans({}, 'Admin.Global')" :headingLevel="headingLevel + 1">
+          {{ 'Try other filters, or clear them to see the whole list.'|trans({}, 'Admin.Global') }}
+          <twig:block name="actions">
+            {%- if clearFiltersHere -%}
+              <twig:ui:Button {{ ...clearFiltersHere }}>{{ 'Clear filters'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            {%- endif -%}
+          </twig:block>
+        </twig:ui:EmptyState>
+      {%- endif -%}
+      {{- form_end(grid.filter_form) -}}
+      {#- What a row's submit action, a choice and a move send (form, formaction, _method; positions[] from
+          grid-position.ts): outside the filter form, so its fields do not go -#}
+      <form id="{{ id }}_grid_action_form" method="post" hidden data-ps-ref="grid-action-form" data-ps-action="submit-once"></form>
+
+      {%- if 'list' == state and paginated and not lastPageUrl -%}
+        {#- Under the table, in the card: the rows shown at the start, the pages in the middle (Previous, a field to go
+            to a page, Next), the rows per page at the end; narrow, one under the other, centred. Read here: inside the
+            components below, this is theirs -#}
+        {%- set pageCount = this.pageCount -%}
+        {%- set pages = {current: this.currentPage, links: this.pageLinks, jumpUrl: this.jumpUrl, perPage: this.limit} -%}
+        {%- set limit = this.limit -%}
+        {%- set limitItems = this.limitItems -%}
+        {%- set rangeId = id ~ '_grid_range' -%}
+        <div class="ps-grid__pager">
+          <div class="ps-grid__pager-bar">
+            <p id="{{ rangeId }}" class="ps-grid__range">
+              {%- if pageCount > 1 -%}
+                {%- set range = this.range -%}
+                {{ '%from%–%to% of %total% results'|trans({'%from%': range[0], '%to%': range[1], '%total%': total}, 'Admin.Global') }}
+              {%- else -%}
+                {{ total }} {{ resultsWord }}
+              {%- endif -%}
+            </p>
+            <twig:ui:Pagination
+              class="ps-grid__pagination"
+              :current="pages.current"
+              :links="pages.links"
+              :label="'Pages of %list%'|trans({'%list%': grid.name}, 'Admin.Global')"
+              :jumpUrl="pages.jumpUrl"
+              :perPage="pages.perPage"
+              :aria-describedby="rangeId"
+            />
+            <twig:ui:Dropdown
+              class="ps-grid__per-page"
+              :label="'%limit% per page'|trans({'%limit%': limit}, 'Admin.Global')"
+              :items="limitItems"
+              variant="outline-secondary"
+              size="sm"
+              direction="up"
+              align="end"
+            />
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {{- renderhook('displayAdminGridTableAfter', this.hookParams) -}}
+  </div>
+
+  {%- if footer|trim is not empty -%}
+    <footer class="ps-grid__footer{{ embedded ? '' : ' card-footer' }}">
+      {{- footer -}}
+    </footer>
+  {%- endif -%}
+
+  {#- The list's query, shown and sent to the SQL Manager as a new request named after the list -#}
+  {%- if this.hasQueryModal -%}
+    {#- Set here: inside the modal, id and this are the modal's -#}
+    {%- set queryFormId = id ~ '_common_show_query_modal_form' -%}
+    {%- set queryFieldId = id ~ '_grid_query' -%}
+    {%- set canExportQuery = this.canExportQuery -%}
+    <twig:ui:Modal :id="id ~ '_grid_common_show_query_modal'" :title="'SQL query'|trans({}, 'Admin.Global')" size="lg">
+      <form id="{{ queryFormId }}" class="ps-grid__query" method="post" action="{{ path('admin_sql_requests_create') }}" data-ps-action="submit-once">
+        {#- The modal's title shows it: named for screen readers only -#}
+        <label class="visually-hidden" for="{{ queryFieldId }}">{{ 'SQL query'|trans({}, 'Admin.Global') }}</label>
+        <textarea class="form-control ps-grid__query-text" id="{{ queryFieldId }}" name="sql" rows="10" readonly>{{ grid.data.query }}</textarea>
+        <input type="hidden" name="name" value="{{ grid.name }}">
+      </form>
+      <twig:block name="footer">
+        {#- Without the right to add a request to the SQL Manager, the query is only shown -#}
+        {%- if canExportQuery -%}
+          <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" :form="queryFormId">{{ 'Export to SQL Manager'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {%- else -%}
+          <twig:ui:Button variant="outline-secondary" data-bs-dismiss="modal">{{ 'Close'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {%- endif -%}
+      </twig:block>
+    </twig:ui:Modal>
+  {%- endif -%}
+</section>

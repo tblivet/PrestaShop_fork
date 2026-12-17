@@ -70,6 +70,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'id_country',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -84,6 +85,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ISO code', [], 'Admin.International.Feature'))
                     ->setOptions([
                         'field' => 'iso_code',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -91,6 +93,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('Call prefix', [], 'Admin.International.Feature'))
                     ->setOptions([
                         'field' => 'call_prefix',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -219,7 +222,13 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
                 $this->buildDeleteAction(
                     'admin_countries_delete',
                     'countryId',
-                    'id_country'
+                    'id_country',
+                    'POST',
+                    [],
+                    [
+                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                        'modal_options' => ['title' => $this->trans('Delete this country?', [], 'Admin.International.Feature')],
+                    ]
                 )
             );
 
@@ -244,7 +253,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
             )
             ->add(
                 (new SimpleGridAction('common_export_sql_manager'))
-                    ->setName($this->trans('Export to SQL manager', [], 'Admin.Actions'))
+                    ->setName($this->trans('Export to SQL Manager', [], 'Admin.Actions'))
                     ->setIcon('storage')
             );
     }
@@ -258,6 +267,7 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_enable_status',
                     ])
@@ -265,20 +275,25 @@ final class CountryGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_disable_status',
                     ])
             )
             ->add(
                 (new ModalFormSubmitBulkAction('assign_zone'))
-                    ->setName($this->trans('Assign to a new zone', [], 'Admin.International.Feature'))
+                    ->setName($this->trans('Change zone', [], 'Admin.International.Feature'))
+                    ->setIcon('public')
                     ->setOptions([
                         'submit_route' => 'admin_countries_bulk_update_zone',
                         'modal_id' => 'changeCountriesZoneModal',
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_countries_bulk_delete')
+                $this->buildBulkDeleteAction('admin_countries_bulk_delete', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected countries?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

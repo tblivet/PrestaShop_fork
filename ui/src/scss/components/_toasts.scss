@@ -1,0 +1,60 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// <twig:ui:Toast> over Bootstrap's toast — https://getbootstrap.com/docs/5.3/components/toasts/
+// A line in the status colour on its start edge, the status icon in that colour (the type is never told by colour alone:
+// the icon says it), the message, the close button; the icon and the button centred on the message's first line
+$component-name: ps-toast;
+
+.#{$component-name} {
+  display: flex;
+  gap: map-get($spacers, 2);
+  align-items: flex-start;
+  padding: $toast-padding-y $toast-padding-x;
+
+  // The message's own padding is the toast's
+  .toast-body {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+  }
+
+  &__close {
+    flex-shrink: 0;
+    margin-block: calc((1lh - #{$btn-close-height} - 2 * #{$btn-close-padding-y}) / 2);
+  }
+
+  @each $type in (success, info, warning, danger) {
+    &--#{$type} {
+      border-inline-start: $ps-toast-status-line-width solid var(--#{$prefix}#{$type});
+    }
+
+    &--#{$type} &__icon {
+      color: var(--#{$prefix}#{$type});
+    }
+  }
+}
+
+// <twig:ui:ToastStack>: fixed at the bottom end of the screen, over the page, the newest last; on a phone, the screen's
+// width
+.#{$component-name}-stack {
+  position: fixed;
+  inset-block-end: $ps-toast-stack-offset;
+  inset-inline-end: $ps-toast-stack-offset;
+
+  @include media-breakpoint-down(sm) {
+    inset-inline-start: $ps-toast-stack-offset;
+    width: auto;
+
+    .toast {
+      width: 100%;
+    }
+  }
+}
