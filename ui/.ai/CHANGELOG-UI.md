@@ -711,7 +711,7 @@ Step 2b of the grid's build plan: the old grids had it (`paginator_jump_page`), 
 - The nav lays out the pages and the form in a row that wraps. In a narrow nav the field takes the place of "Page 12 of 25": Previous, Next, then "Page [12] of 25 Go".
 
 **Behaviour**
-- `pagination-jump.js`: on submit, goes to the page typed, kept between 1 and the last page; something that is not a number puts the current page back, sets `aria-invalid` until the next key and the page's Announcer says "Enter a page number from 1 to 25" (`data-ps-data-invalid-message`). Enter submits; nothing happens while typing.
+- `pagination-jump.js`: on submit, goes to the page typed, kept between 1 and the last page; something that is not a number puts the current page back, sets `aria-invalid` until the next key and the page's Announcer reads "Enter a page number from 1 to 25" (`data-ps-data-invalid-message`) at once, as an error (its alert region). Enter submits; nothing happens while typing.
 
 **Strings**
 - New (`Admin.Global`): "of %total%", "Enter a page number from 1 to %last%". Reused: "Page" (`Admin.Global`), "Go" (`Admin.Actions`).
@@ -1266,7 +1266,7 @@ The toggle actions of Discounts, Suppliers, Brands (Manufacturers), Employees, W
 - A bulk action sent from the keyboard: the focus goes to the Bulk actions button (busy), not to the page's start.
 - The same toast shown again (switches flipped in a row): one toast, its time to hide starts again.
 - Back to a list from the browser history: no row stays checked.
-- A long unbroken value in a grid cell breaks instead of widening the table; a long unbroken page title breaks instead of running under the actions (`overflow-wrap: anywhere`). The Zones grid's Zone column is `wide`.
+- A long unbroken value in a grid cell breaks only when it is longer than its column can be (`overflow-wrap: break-word`: the table scrolls sideways, and `anywhere` broke ordinary words mid-word); a long unbroken page title breaks instead of running under the actions (`overflow-wrap: anywhere`). The Zones grid's Zone column is `wide`.
 - An invalid select keeps Bootstrap's ! icon beside its arrow: the ↕ arrow is now `$form-select-indicator` (`forms/_form-select.scss` removed).
 - Checks, switches and pagination take their focus ring from `$ps-focus-ring-gap` and `$focus-ring-width` (no visible change).
 - Country form: the ZIP/Postal code format field is enabled and disabled by its attribute only (no `disabled` class); on the kit, the page script no longer starts the old `TranslatableInput` and `FormSubmitButton`.
@@ -1539,7 +1539,7 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 
 **Behaviour**
 - Ticking the box enables the field and announces "You can now change this setting for this shop."; unticking disables it again (nothing of it is posted), puts it back to the value the page opened with, and announces the hint it now shows. Back navigation keeps the fieldset in step with a restored box. The kit's client check skips a disabled field (a setting left shared is not posted).
-- A group's box ticks or unticks its shops (a disabled one stays), shows the mixed state when only part are ticked, and its count follows. Each group folds (`button.ps-shop-tree__toggle`, Bootstrap's collapse on `ul.collapse.ps-shop-tree__shops`, named "Shops in %group%"): open on load when part of it is ticked.
+- A group's box ticks or unticks its shops (a disabled one stays), shows the mixed state when only part are ticked, and its count follows. A long group name wraps in its label: the count and the fold button stay on its line. Each group folds (`button.ps-shop-tree__toggle`, Bootstrap's collapse on `ul.collapse.ps-shop-tree__shops`, named "Shops in %group%"): open on load when part of it is ticked.
 - Saving a country removes it from the shops unticked in its tree (`EditCountryHandler` calls `associateWithShops()`, as Zone); the shops of a disabled group, which the tree does not list, keep it (`CountryRepository::getShopIdsOutsideActiveGroups()`).
 - The State controller's `multistoreInfoTip` is no longer read on the kit.
 - `ui/.ai/bin/seed.php`: `up multistore --count=N --edge` (from 3 shops, the last one inactive and the one before without a URL; the Multistore menu entry turned on, as Preferences does), `up multistore-overrides --count=N` (the last N shops with their own "Only offer countries your carriers deliver to"). `missing-translations.mjs` reads a domain set in a variable of the same template.

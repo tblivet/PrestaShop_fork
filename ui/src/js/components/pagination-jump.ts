@@ -9,8 +9,7 @@ import { announce } from './announcer';
 // page, at the URL with {page}, or with {offset} for a list that pages by offset (data-ps-data-per-page rows a page).
 // Something that is not a number puts the current page back, marks the field invalid until the next key, shows what is
 // expected under it (data-ps-data-invalid-message, Bootstrap's invalid tooltip, the field described by it, aria-invalid
-// styled by the kit's forms) and the
-// page's Announcer says it.
+// styled by the kit's forms) and the page's Announcer reads it at once, as an error.
 export const jumpUrl = (template: string, page: number, perPage?: number | null): string =>
   template.replaceAll('{page}', String(page)).replaceAll('{offset}', String((page - 1) * (perPage ?? 1)));
 
@@ -76,7 +75,7 @@ export default function initPaginationJump(): void {
       input.value = input.defaultValue;
       setInvalid(input, true);
       input.select();
-      announce(form.dataset.psDataInvalidMessage ?? '');
+      announce(form.dataset.psDataInvalidMessage ?? '', { urgent: true });
 
       return;
     }

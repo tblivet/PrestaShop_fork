@@ -334,10 +334,10 @@ $component-name: ps-grid;
       text-align: center;
     }
 
-    // A value of one long word (a code, an e-mail, a name typed without spaces) breaks rather than widening its
-    // column and pushing the switches and menus out of sight
+    // A word breaks only when it is longer than its column can be: the table scrolls sideways, so a long code or
+    // e-mail address widens its column rather than ordinary words breaking mid-word (anywhere shrinks every column)
     &--data {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
 
