@@ -79,7 +79,6 @@ class ZoneType extends AbstractType
 
         if ($this->isMultistoreEnabled) {
             $builder->add('shop_association', ShopChoiceTreeType::class, [
-                'required' => false,
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->translator->trans(
