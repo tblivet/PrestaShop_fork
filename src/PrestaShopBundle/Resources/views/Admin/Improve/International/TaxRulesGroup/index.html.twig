@@ -3,6 +3,8 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- Every shop shares the tax rules groups (only their shop association differs): the kit's multistore band says changes apply to all shops, as on Zones -#}
+{% set multistoreShared = true %}
 
 {% block content %}
   {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxRulesGroupGrid}) }}
@@ -11,6 +13,9 @@
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/tax_rules_group.bundle.js') }}"></script>
-  <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {#- The old grid's scripts; the kit's grid has its own (ui.js) -#}
+  {% if not ui_kit %}
+    <script src="{{ asset('themes/new-theme/public/tax_rules_group.bundle.js') }}"></script>
+    <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {% endif %}
 {% endblock %}

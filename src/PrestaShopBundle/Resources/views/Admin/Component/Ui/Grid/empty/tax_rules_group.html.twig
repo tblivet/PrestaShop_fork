@@ -1,0 +1,14 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The Tax rules grid with no tax rules group at all -#}
+<twig:ui:EmptyState icon="percent" :title="'No tax rules yet'|trans({}, 'Admin.International.Feature')" :headingLevel="headingLevel">
+  {{ 'Group the tax rates of each country so a product gets the right tax wherever it ships.'|trans({}, 'Admin.International.Feature') }}
+  <twig:block name="actions">
+    {#- Only for an employee who may create one -#}
+    {%- if is_granted('create', 'AdminTaxRulesGroup') -%}
+      <twig:ui:Button icon="add" :href="path('admin_tax_rules_groups_create')">{{ 'Add new tax rules group'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+    {%- endif -%}
+  </twig:block>
+</twig:ui:EmptyState>
