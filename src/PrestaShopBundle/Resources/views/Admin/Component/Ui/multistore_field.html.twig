@@ -1,0 +1,47 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:MultistoreField>: the box that gives the shop or group its own value, the field in a fieldset it unlocks
+    (multistore-field.ts), then a hint saying where the value comes from. The markup matches
+    ui/src/stories/multistore-field.js -#}
+{%- set domain = 'Admin.Global' -%}
+{%- set words = context == 'shop' ? {
+  label: 'Use a different value for this shop'|trans({}, domain),
+  name: 'Use a different value for this shop: %setting%'|trans({'%setting%': fieldLabel}, domain),
+  inherited: 'This shop uses the value shared by its group or by all shops.'|trans({}, domain),
+  own: 'This shop has its own value.'|trans({}, domain),
+  reverting: 'This shop goes back to the shared value when you save.'|trans({}, domain),
+  ownAnnouncement: 'You can now change this setting for this shop.'|trans({}, domain),
+} : {
+  label: 'Use a different value for this group'|trans({}, domain),
+  name: 'Use a different value for this group: %setting%'|trans({'%setting%': fieldLabel}, domain),
+  inherited: 'This group uses the value shared by all shops.'|trans({}, domain),
+  own: 'This group has its own value.'|trans({}, domain),
+  reverting: 'This group goes back to the shared value when you save.'|trans({}, domain),
+  ownAnnouncement: 'You can now change this setting for this group.'|trans({}, domain),
+} -%}
+{%- set state = this.initialState -%}
+
+<div{{ attributes.defaults({
+  class: 'ps-multistore-field',
+  'data-ps-ref': 'multistore-field',
+  'data-ps-state': state,
+  'data-ps-data-initial': state,
+  'data-ps-data-own-announcement': words.ownAnnouncement,
+}|merge(sharedValue is not null ? {'data-ps-data-shared': sharedValue} : {})) }}>
+  {#- The box, its hint as its second line (where the value comes from), then the field it unlocks -#}
+  <div class="ps-multistore-field__toggle">
+    {#- Its name starts with what it shows, then says which setting (WCAG 2.5.3) -#}
+    <twig:ui:Check :id="id" :name="name" value="1" :checked="checked" :label="words.label" :aria-label="words.name" :aria-describedby="this.hintId" :aria-controls="this.controlId" data-ps-action="multistore-override"/>
+    <p class="form-text ps-multistore-field__hint" id="{{ this.hintId }}">
+      {%- for hint in ['inherited', 'own', 'reverting'] -%}
+        <span data-ps-ref="multistore-field-hint" data-ps-data-state="{{ hint }}"{% if hint != state %} hidden{% endif %}>{{ words[hint] }}</span>
+      {%- endfor -%}
+    </p>
+  </div>
+  {#- Disabled, the browser leaves every input of the field out of the post, a switch's hidden off value included -#}
+  <fieldset class="ps-multistore-field__control" id="{{ this.controlId }}" data-ps-ref="multistore-field-control"{% if not checked %} disabled{% endif %}>
+    {%- block content %}{% endblock -%}
+  </fieldset>
+</div>

@@ -88,6 +88,9 @@
 @import 'components/icon-button';
 @import 'components/list-group';
 @import 'components/modal';
+@import 'components/multistore-field';
+@import 'components/multistore-header';
+@import 'components/multistore-shops';
 @import 'components/nav';
 @import 'components/navbar';
 @import 'components/notifications';
@@ -118,6 +121,7 @@
 @import 'forms/form-text';
 @import 'forms/input-group';
 @import 'forms/labels';
+@import 'forms/shop-tree';
 // After forms/form-check: a check with its label hidden drops the switch's top margin
 @import 'components/check';
 

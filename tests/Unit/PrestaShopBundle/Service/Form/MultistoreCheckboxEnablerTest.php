@@ -83,6 +83,29 @@ class MultistoreCheckboxEnablerTest extends TypeTestCase
         $multistoreFirstFieldCheckboxOptions = $form->get(MultistoreCheckboxEnabler::MULTISTORE_FIELD_PREFIX . 'first_field')->getConfig()->getOptions();
         $this->assertEquals('TEST_CONFIGURATION_KEY', $multistoreFirstFieldCheckboxOptions['multistore_configuration_key']);
         $this->assertArrayHasKey('multistore_dropdown', $multistoreFirstFieldCheckboxOptions);
+        $this->assertSame('1', $multistoreFirstFieldCheckboxOptions['multistore_shared_value']);
+    }
+
+    public function testTheSharedValueOfAShopIsItsGroupsAndOfAGroupAllShops(): void
+    {
+        $configuration = $this->createMock(ShopConfiguration::class);
+        $configuration->method('has')->willReturn(false);
+        $configuration->method('get')->willReturnCallback(
+            fn (string $key, $default, ShopConstraint $constraint) => $constraint->forAllShops() ? 'all' : 'group ' . $constraint->getShopGroupId()->getValue()
+        );
+
+        $shopContext = $this->createMock(ShopContext::class);
+        $shopContext->method('isMultiShopUsed')->willReturn(true);
+        $shopContext->method('isSingleShopContext')->willReturn(true);
+        $shopContext->method('getShopGroupId')->willReturn(3);
+        $shopContext->method('getShopConstraint')->willReturn(ShopConstraint::shop(5));
+        $form = $this->getFormToTest();
+        (new MultistoreCheckboxEnabler($configuration, $shopContext, new FormCloner(), $this->createMultistoreConfigurationDropdownRendererMock()))->addMultistoreElements($form);
+        $this->assertSame('group 3', $form->get('multistore_first_field')->getConfig()->getOption('multistore_shared_value'));
+
+        $form = $this->getFormToTest();
+        (new MultistoreCheckboxEnabler($configuration, $this->mockShopContext(), new FormCloner(), $this->createMultistoreConfigurationDropdownRendererMock()))->addMultistoreElements($form);
+        $this->assertSame('all', $form->get('multistore_first_field')->getConfig()->getOption('multistore_shared_value'));
     }
 
     /**
