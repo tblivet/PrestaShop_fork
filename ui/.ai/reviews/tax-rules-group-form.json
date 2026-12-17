@@ -1,0 +1,23 @@
+{
+  "page": "tax-rules-group-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/tax_rules_groups/1/edit",
+  "date": "2026-12-17",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/tax-rules-group-form-review/index.html",
+  "states": {
+    "total": 34,
+    "captured": 24,
+    "emulated": 8,
+    "missing": [
+      "limited-rights-employee",
+      "french-back-office"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 3,
+    "suggestion": 2
+  },
+  "open": [],
+  "outOfScope": []
+}
