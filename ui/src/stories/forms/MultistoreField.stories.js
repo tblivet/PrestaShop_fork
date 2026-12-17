@@ -81,7 +81,7 @@ export default {
 
 export const Default = withTwig((args) => build(args));
 
-export const OwnValue = withTwig(() => build({ context: 'shop', checked: true, sharedValue: '0', fieldId: 'country_options_own' }), fixed('The shop already has its own value (on), the shared one is off: the field is enabled. Untick the box: the field is disabled again, shows the shared value (off) and the hint says the shop goes back to it when you save.'));
+export const OwnValue = withTwig(() => build({ context: 'shop', checked: true, sharedValue: '0', fieldId: 'country_options_own' }), fixed('The shop already has its own value (on), the shared one is off: the field is enabled. Untick the box: the field is disabled again, shows the shared value (off) and the hint says the shop goes back to it when you save. Tick it again: the shop\'s own value (on) comes back.'));
 
 export const Group = withTwig(() => framedNodes([
   build({ context: 'group', checked: false, fieldId: 'country_options_group_inherited' }),
