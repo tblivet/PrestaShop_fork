@@ -1,0 +1,105 @@
+{
+  "component": "Toast",
+  "date": "2026-11-27",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/grid-review-3/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 11,
+    "captured": 11,
+    "skipped": [
+      "docs"
+    ]
+  },
+  "findings": {
+    "blocker": 1,
+    "major": 5,
+    "minor": 9,
+    "suggestion": 1
+  },
+  "open": [
+    {
+      "severity": "blocker",
+      "title": "Closing a toast with the keyboard drops focus to <body>",
+      "where": "ui/src/js/components/toast.ts:41 (hidden.bs.toast -> toast.remove()); story components-toast--in-the-page, 1280"
+    },
+    {
+      "severity": "major",
+      "title": "Two blocks in one partial, and the stack's phone rule written desktop-first",
+      "where": "ui/src/scss/components/_toasts.scss:45-60"
+    },
+    {
+      "severity": "major",
+      "title": "Warning toast: status line and icon in var(--bs-warning) (#ffa000), about 2:1 on white",
+      "where": "ui/src/scss/components/_toasts.scss:34-42 (ps-toast--warning), stories components-toast--all-types and components-toast--long-message"
+    },
+    {
+      "severity": "major",
+      "title": "Tests don't cover autohide=false on a non-danger toast or the type checks on autohide and delay",
+      "where": "/Users/tBlivet/Sites/GitHub/PrestaShop_fork/tests/Unit/PrestaShopBundle/Twig/Component/Ui/ToastTest.php:23"
+    },
+    {
+      "severity": "major",
+      "title": "On the docs page, In The Page's toasts land inside the Stack story's box, not at the bottom of the screen",
+      "where": "components-toast--docs, 'In The Page' buttons with the 'Stack' story rendered below (ui/src/stories/components/Toast.stories.js Stack story + ui/.storybook/preview.js:46)"
+    },
+    {
+      "severity": "major",
+      "title": "A pile of danger toasts covers the phone screen and the oldest leave the viewport",
+      "where": "ui/src/scss/components/_toasts.scss:47-60 (.ps-toast-stack); in-the-page-mobile, 375"
+    },
+    {
+      "severity": "minor",
+      "title": "The message is styled through Bootstrap's `.toast-body`, not its BEM element",
+      "where": "ui/src/scss/components/_toasts.scss:16-22"
+    },
+    {
+      "severity": "minor",
+      "title": "An unknown type sent through `ps:toast` silently shows nothing",
+      "where": "ui/src/js/components/toast.ts:50-53, 24-27"
+    },
+    {
+      "severity": "minor",
+      "title": "An empty message makes an empty danger toast that never hides",
+      "where": "ui/src/js/components/toast.ts:29-43; ui/src/js/components/grid-filters.ts:59"
+    },
+    {
+      "severity": "minor",
+      "title": "Removed toasts never disposed: Bootstrap's Data map keeps every shown toast alive",
+      "where": "ui/src/js/components/toast.ts:41"
+    },
+    {
+      "severity": "minor",
+      "title": "InThePage \"Show code\" prints raw story-chrome button HTML instead of how a page shows a toast",
+      "where": "/Users/tBlivet/Sites/GitHub/PrestaShop_fork/ui/src/stories/components/Toast.stories.js:77"
+    },
+    {
+      "severity": "minor",
+      "title": "Story DEFAULTS is a third copy of Toast.php's defaults instead of the exported TOAST_DEFAULTS",
+      "where": "/Users/tBlivet/Sites/GitHub/PrestaShop_fork/ui/src/stories/components/Toast.stories.js:14"
+    },
+    {
+      "severity": "minor",
+      "title": "The delay control accepts 0, negative and decimal values that Toast.php refuses",
+      "where": "components-toast--default, delay control (Toast.stories.js argTypes.delay)"
+    },
+    {
+      "severity": "minor",
+      "title": "Default's Show code Twig carries class=\"show\", which is story chrome",
+      "where": "components-toast--default and AllTypes / LongMessage, Show code (Toast.stories.js `shown` helper)"
+    },
+    {
+      "severity": "minor",
+      "title": "The toast stack is the last tab stop, and Escape does not close a toast",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Layout/default_layout.html.twig:179; ui/src/js/components/toast.ts:41-43"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Screen readers hear the message without its type",
+      "where": "ui/src/js/components/toast.ts:30"
+    }
+  ]
+}

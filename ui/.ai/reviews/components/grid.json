@@ -1,0 +1,166 @@
+{
+  "component": "Grid",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-components/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 23,
+    "captured": 23,
+    "skipped": [
+      "toggles-and-positions (drag a row)",
+      "all captures: crop"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 3,
+    "minor": 24,
+    "suggestion": 1
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "After a Back from the browser history, the header menu, the quick filters and Move up/down stay busy or locked",
+      "where": "ui/src/js/components/grid-position.ts:43, :71"
+    },
+    {
+      "severity": "major",
+      "title": "The preview builds its loading and error markup in JS, with live regions created at the moment they speak",
+      "where": "ui/src/js/components/grid-preview.ts:25, :46-48"
+    },
+    {
+      "severity": "major",
+      "title": "5 of the 7 page empty-state templates are never rendered in a test",
+      "where": "Grid/empty/zone.html.twig, state.html.twig; tests/Integration/.../GridComponentTest.php:595-601"
+    },
+    {
+      "severity": "minor",
+      "title": "A click on a position handle leaves the whole row draggable",
+      "where": "ui/src/js/components/grid-position.ts:94-101"
+    },
+    {
+      "severity": "minor",
+      "title": "Inline selector strings in the grid scripts",
+      "where": "grid-selection.ts:19,24,62,94,95,112; grid-position.ts:68,96,117,126; grid-preview.ts:55"
+    },
+    {
+      "severity": "minor",
+      "title": "Stale comments in Grid.php and the template, and a test named after the caption",
+      "where": "Grid.php:31-32, :70, :155-157, :744-746; grid.html.twig:5-6; GridComponentTest.php:35"
+    },
+    {
+      "severity": "minor",
+      "title": "Actions-only header fights card-header properties instead of setting its CSS variables",
+      "where": "ui/src/scss/components/_grid.scss:18-21"
+    },
+    {
+      "severity": "minor",
+      "title": "Grid sizes repeat Bootstrap's font sizes as new variables",
+      "where": "ui/src/scss/_variables.scss:553, 560; used at _grid.scss:166, 265, 301"
+    },
+    {
+      "severity": "minor",
+      "title": "Status choice toggle still carries its own popperConfig",
+      "where": "Grid/cell/choice.html.twig:24"
+    },
+    {
+      "severity": "minor",
+      "title": "Read-only rendering (employee without the right) is untested and has no story",
+      "where": "ui/src/stories/components/Grid.stories.js:57-101"
+    },
+    {
+      "severity": "minor",
+      "title": "Most page empty states offer Create or Import without checking the employee's rights",
+      "where": "Grid/empty/product.html.twig:7-8; customer.html.twig:7; attachment.html.twig:9; supplier.html.twig:9; discount.html.twig:8"
+    },
+    {
+      "severity": "minor",
+      "title": "Untranslated fallback names for unnamed actions and icon links",
+      "where": "Grid.php:813; Grid/cell/link_group.html.twig:12"
+    },
+    {
+      "severity": "minor",
+      "title": "Two DECISIONS #51 gaps: the preview and Export to SQL Manager are offered without an access check",
+      "where": "src/PrestaShopBundle/Twig/Component/Ui/Grid.php:715-728"
+    },
+    {
+      "severity": "minor",
+      "title": "Result count wording is not pluralisable and the pager threshold is a literal",
+      "where": "grid.html.twig:26, :33, :327"
+    },
+    {
+      "severity": "minor",
+      "title": "Docs Behaviour omits bulk selection, the access rule and submit-once",
+      "where": "ui/src/stories/components/Grid.stories.js:42, :44"
+    },
+    {
+      "severity": "minor",
+      "title": "No story or test with long text",
+      "where": "ui/src/stories/fixtures/order-grid.json, carrier-grid.json; Grid.stories.js"
+    },
+    {
+      "severity": "minor",
+      "title": "Preview loading row: a lone spinner at the far left edge",
+      "where": "ui/src/js/components/grid-preview.ts:25; ui/src/scss/components/_grid.scss:404-415"
+    },
+    {
+      "severity": "minor",
+      "title": "The filter row's header cell also holds the Clear filters button, so the row's name becomes 'Clear filters Filters'",
+      "where": "grid.html.twig:208-215"
+    },
+    {
+      "severity": "minor",
+      "title": "On the Docs page, the 13 grids share the same ids, so one story's controls act on another story",
+      "where": "components-grid--docs"
+    },
+    {
+      "severity": "minor",
+      "title": "Toggles and Positions at 768: the table is 3 px too wide, so the Filter button is cut at its right edge",
+      "where": "grid.html.twig:218 (empty bulk filter cell); _grid.scss &__filter min-width $ps-grid-filter-min-width (5rem)"
+    },
+    {
+      "severity": "minor",
+      "title": "Quick filter group breaks at 375: 'Expired' wraps alone onto a full-width second row",
+      "where": "ui/src/scss/components/_grid.scss:133-142 (.ps-grid__quick-filters flex-wrap: wrap); quick-filter at 375"
+    },
+    {
+      "severity": "minor",
+      "title": "Filter row: the funnel and Clear filters cell is vertically centred while the fields sit at the top",
+      "where": "ui/src/scss/components/_grid.scss:237-239 vs :260-262; 375 and 768"
+    },
+    {
+      "severity": "minor",
+      "title": "An end-aligned heading runs into the next start-aligned one ('Total Status')",
+      "where": "ui/src/scss/components/_grid.scss heading/cell padding; no-match at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "The header band changes height depending on whether the list actions menu is present",
+      "where": "ui/src/scss/components/_grid.scss:13-21 (.ps-grid__header); toggles-and-positions vs default at 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Total column mixes small badge amounts with full-size plain amounts",
+      "where": "Grid/cell/order_price.html.twig:6-10; .ps-grid__badge ($badge-font-size .75em); default at 768 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Move up / Move down drops focus to <body> and gives no feedback until the reload",
+      "where": "ui/src/js/components/grid-position.ts:80-87"
+    },
+    {
+      "severity": "minor",
+      "title": "Past the last page: the heading select-all ('Select all 0 rows on this page') is offered with no rows",
+      "where": "grid.html.twig:30 and :179-188"
+    },
+    {
+      "severity": "suggestion",
+      "title": "No story shows headingLevel moving the empty states' titles",
+      "where": "ui/src/stories/components/Grid.stories.js:61-69 (fixed() disables controls)"
+    }
+  ]
+}

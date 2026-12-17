@@ -1,0 +1,68 @@
+{
+  "component": "PageHead",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-components/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 23,
+    "captured": 23,
+    "skipped": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 8,
+    "suggestion": 1
+  },
+  "open": [
+    {
+      "severity": "minor",
+      "title": "Off-scale spacer multiples instead of $spacers values",
+      "where": "ui/src/scss/components/_page-head.scss:75"
+    },
+    {
+      "severity": "minor",
+      "title": "Unit test does not reject every invalid prop type",
+      "where": "tests/Unit/PrestaShopBundle/Twig/Component/Ui/PageHeadTest.php:47-62"
+    },
+    {
+      "severity": "minor",
+      "title": "Bootstrap nav classes restyled from the BEM partial instead of through its variables",
+      "where": "ui/src/scss/components/_page-head.scss:66-81 (.ps-page-head__pages .nav-link:focus-visible)"
+    },
+    {
+      "severity": "minor",
+      "title": "Focused items in the More actions menu use the browser's blue rounded outline",
+      "where": "ui/src/scss/components/_dropdown-menu.scss:13-23 (no :focus-visible on .ps-dropdown-menu__item); pagehead default at 375, menu moved through with arrows"
+    },
+    {
+      "severity": "minor",
+      "title": "The Twig in Show code is not escaped: a title with a double quote gives invalid Twig",
+      "where": "ui/src/stories/twig-snippet.js:52 (twigAttributes); components-pagehead--docs, Default with title: Zorglub said \"hi\" it's"
+    },
+    {
+      "severity": "minor",
+      "title": "Wrapped actions are right-aligned in one case and left-aligned in another",
+      "where": "ui/src/scss/components/_page-head.scss:15-20 and 93-99; long-action-label and long-unbroken-action-label at 768"
+    },
+    {
+      "severity": "minor",
+      "title": "The title icon and the More button centre on a multi-line title instead of its first line",
+      "where": "ui/src/scss/components/_page-head.scss:19 and 35-39; long-title-with-spaces at 375, 768, 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "The reason a disabled action is unavailable is only in a title on an unfocusable element",
+      "where": "ui/src/stories/components/PageHead.stories.js:95-97 (DisabledAction attr.title); page_head.html.twig:43-54"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The inset focus ring on sub-page links reads Sass values, not Bootstrap's focus-ring CSS variables",
+      "where": "ui/src/scss/components/_page-head.scss:78; _nav.scss:104; _scroll-fade.scss:70"
+    }
+  ]
+}

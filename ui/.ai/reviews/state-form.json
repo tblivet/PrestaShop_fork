@@ -1,0 +1,27 @@
+{
+  "page": "state-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/1/edit",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
+  "states": {
+    "total": 24,
+    "captured": 19,
+    "emulated": 3,
+    "missing": [
+      "one-shop-employee-access-lock",
+      "access-denied"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "When the state's stored country has 'Ask for a state' turned off, the Country select silently shows the first country (Argentina) and Save would move the state there. StateType could keep the stored country in the choices (StateType.php:133-149).",
+    "On create, the duplicate ISO check searches every country and still accepted Canada + AA, while its message says 'within the same country': align the rule and the wording (StateType.php:64-70,124-127; UniqueStateIsoCodeValidator.php).",
+    "After 'The selected choice is invalid.' the selects show the first options instead of the stored Country and Zone, so a second Save would change them."
+  ]
+}
