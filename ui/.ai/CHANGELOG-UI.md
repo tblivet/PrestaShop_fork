@@ -1601,3 +1601,26 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 - A failed bulk delete or status change says the sentence alone: the list of ids glued after it is gone (was "…selection.: 1, 2").
 
 **Strings**: Admin.Notifications.Success: "Successful deletion" → "Successful deletion."; the bulk delete flash "Successful deletion" → "The selection has been successfully deleted.". Admin.International.Feature (new): a missing group "The object cannot be loaded (or found)." → "This tax rules group does not exist."; "No tax rules yet", "Group the tax rates of each country so a product gets the right tax wherever it ships.". The grid, as on Zones: "Delete selected" → "Delete selection" (Admin.Actions); the delete dialogs' titles "Delete item" → "Delete this tax rules group?" and "Delete selection" → "Delete the selected tax rules groups?" (Admin.International.Feature, new), their messages → "You can't undo this." (Admin.Notifications.Warning). Left as on Zones: "An error occurred while deleting the object.".
+
+## Tax rules group add and edit — 2026-12-17
+
+`TaxRulesGroup/create.html.twig`, `TaxRulesGroup/edit.html.twig`, `TaxRulesGroup/Blocks/Ui/form.html.twig` (new), `Component/Ui/Grid/empty/tax_rules.html.twig` (new), `TaxRulesGroupType.php`, `TaxRulesGroupController.php`, `TaxRuleGridDefinitionFactory.php`.
+
+**Markup** (kit only; `PS_UI_KIT=0` keeps `TaxRulesGroup/Blocks/form.html.twig` and its rules list)
+- The form is a kit card, `form#tax-rules-group-form` > `section.card#tax-rules-group`: a section `#tax-rules-group-general` (Enabled, Name), the shop tree in the "Shops" section (multistore), Cancel and Save (`#save-button`; was "Save and stay", `#save-and-stay-button`) in its action bar. Not rendered on the kit: the Bootstrap 4 `.card` and its Material icon, `.form-wrapper`.
+- On the edit page, the group's rules are a kit grid under the card (`tax_rules`, the existing `TaxRuleGridDefinitionFactory`, filtered on the group; its filters post to `admin_tax_rules_search`). The old JS list is not rendered on the kit: `#tax-rules-list-container`, `#tax-rules-list-table`, `#tax-rule-tr-template`, `.js-edit-tax-rule-btn`, `.js-delete-tax-rule-btn`; nor its edit modal. `tax_rules_group_form.bundle.js` and `tax_rules.bundle.js` are not loaded with the kit.
+- A group with no rule shows the grid's empty state, "This group has no tax rules yet", with Add new tax rule.
+
+**Behaviour**
+- Add new tax rule is a page head action (edit page, kit only); a rule is added and edited on its own page (`admin_tax_rules_create`, `admin_tax_rules_edit`), not in a modal.
+- A click on a rule's row opens its page; Delete and the bulk Delete selection reload the group with a flash (the row delete still answers JSON to the old list's XHR).
+- The multistore band says "…except the settings marked for this shop." (`multistoreSharedExceptMarked`, as for a zone).
+- Cancel goes back to the tax rules list (was the taxes list).
+- `TaxRulesGroupType` is built without its `tax_rules` field on the kit (`show_tax_rules_list` false): the grid lists the rules.
+- The rules grid sorts by Country and State (its column and filter ids are now `country_name` and `state_name`, the query's aliases; `country` and `state` failed with an SQL error once the grid was used).
+- A group's grid reads only its URL (the search redirect, the sort and page links carry its filters, sort and page), never what the employee saved: every group shares one filter id (`tax_rules`), so the filters, sort and rows per page chosen on another group no longer apply to this one.
+- An empty name is refused with "This field cannot be empty." under the field (was a server error: the field had no `NotBlank`).
+
+**UI tests**: Save is `#save-button`; the rules are the `tax_rules` grid (`#tax_rules_grid`…), its Country and State filters `tax_rules[country_name]` and `tax_rules[state_name]`, rows open the rule's page, no modal.
+
+**Strings**: Admin.Global: "Enable" → "Enabled" (the status label, as on the other forms), "Store association" → "Shop association" (label and its required message). Admin.Navigation.Menu: the create title "New tax rule" → "New tax rules group", the edit title "Editing tax rule %value%" → "Editing tax rules group %name%". Admin.Notifications.Success: "Successful creation" → "Successful creation.", "Update successful" → "Successful update.", a rule's "Successful deletion" → "Successful deletion.", the rules' bulk delete "Successful deletion" → "The selection has been successfully deleted.". The rules grid, as on Zones: "Delete selected" → "Delete selection", dialogs "Delete this tax rule?" and "Delete the selected tax rules?" (Admin.International.Feature, new) with "You can't undo this.". New (Admin.International.Feature): "Add new tax rule" (page head), "This group has no tax rules yet", "Add a rule to set the tax for each country or state."; Admin.International.Help: "A tax rules group sets the tax of each country for the products it is given to.". Admin.Actions: "Save and stay" → "Save".
