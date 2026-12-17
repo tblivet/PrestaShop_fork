@@ -1,0 +1,13 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- View my shop opens the context's shop (the default shop outside a shop context), the context's line above it -#}
+<twig:ui:SideMenu :sections="this.sections" shopUrl="{{ ps.baseUrl }}" version="{{ ps.version }}" class="d-print-none">
+  {{- renderhook('displayAdminNavBarBeforeEnd') -}}
+  {#- With multistore, the context and its shop instead of View my shop (nothing rendered without multistore) -#}
+  <twig:block name="shop">
+    {%- set multistore %}{{ component('MultistoreHeader', {sideMenu: true}) }}{% endset -%}
+    {%- if multistore|trim is not empty %}{{ multistore }}{% else %}{{ parent() }}{% endif -%}
+  </twig:block>
+</twig:ui:SideMenu>

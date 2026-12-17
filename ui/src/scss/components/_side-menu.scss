@@ -1,0 +1,237 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Main navigation (<twig:ui:SideMenu>): a Bootstrap offcanvas-lg drawer below lg, a column from lg up
+$component-name: ps-side-menu;
+
+.#{$component-name} {
+  --#{$prefix}side-menu-width: 16rem;
+  // The drawer takes the menu width
+  --#{$prefix}offcanvas-width: var(--#{$prefix}side-menu-width);
+  --#{$prefix}side-menu-bg: var(--#{$prefix}body-bg);
+  --#{$prefix}side-menu-border-color: var(--#{$prefix}border-color);
+  --#{$prefix}side-menu-section-gap: 1.5rem;
+  --#{$prefix}side-menu-heading-color: var(--#{$prefix}secondary-color);
+  --#{$prefix}side-menu-heading-accent: var(--#{$prefix}oceanblue-500);
+  --#{$prefix}side-menu-link-color: var(--#{$prefix}body-color);
+  --#{$prefix}side-menu-link-hover-bg: var(--#{$prefix}tertiary-bg);
+  --#{$prefix}side-menu-link-current-bg: var(--#{$prefix}oceanblue-bg-subtle);
+  --#{$prefix}side-menu-sublink-inset: 2.5rem;
+
+  // The menu, which scrolls, then the pinned footer
+  display: flex;
+  flex-direction: column;
+  width: var(--#{$prefix}side-menu-width);
+  height: 100%;
+
+  // offcanvas-lg makes the root transparent from lg up, so the body (and the footer) paint the menu
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--#{$prefix}side-menu-section-gap);
+    min-height: 0;
+    padding: 1rem .75rem;
+    // Scrolls and fades at an end that hides links (ps-scroll-fade--y in the markup)
+    --#{$prefix}scroll-fade-size: 2rem;
+
+    // Scrolling the menu never scrolls the page behind it
+    overscroll-behavior: contain;
+    background-color: var(--#{$prefix}side-menu-bg);
+    border-inline-end: var(--#{$prefix}border-width) solid var(--#{$prefix}side-menu-border-color);
+  }
+
+  // View my shop and the version under it, centred: a block of its own, set apart from the menu by a line
+  &__footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: map-get($spacers, 1);
+    align-items: center;
+    padding: map-get($spacers, 2) .75rem;
+    background-color: var(--#{$prefix}side-menu-bg);
+    border-block-start: var(--#{$prefix}border-width) solid var(--#{$prefix}side-menu-border-color);
+    border-inline-end: var(--#{$prefix}border-width) solid var(--#{$prefix}side-menu-border-color);
+  }
+
+  // The shop context, above View my shop (<twig:ui:MultistoreHeader>'s words): a plain line, so the context stays on
+  // screen on a long page, at the height of its Save; the band's Change switches it. The box of the link under it
+  // (padding, size, gap), so the two rows keep one rhythm and one centre
+  &__context {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    padding: $nav-link-padding-y $nav-link-padding-x;
+    margin: 0;
+    font-size: .875rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  // Its link keeps the menu's full-width row, its icon, label and new tab icon side by side, centred
+  &__footer &__link {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  &__footer &__icon {
+    margin-block: 0;
+  }
+
+  &__footer &__label {
+    flex-grow: 0;
+    align-self: auto;
+  }
+
+  // Says the link opens another tab, after its label
+  &__external {
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // Information, not a status: quiet text, not a badge
+  &__version {
+    margin: 0;
+    // Between the headings (.75rem) and the links ($font-size-sm)
+    font-size: .8125rem;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__heading {
+    @include ps-heading-mark(var(--#{$prefix}side-menu-heading-accent));
+
+    // Lined up with the link text, inset by the link padding
+    padding-inline: $nav-link-padding-x;
+    margin-block-end: .5rem;
+    font-size: .75rem;
+    font-weight: var(--#{$prefix}font-weight-semibold);
+    color: var(--#{$prefix}side-menu-heading-color);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  &__list,
+  &__submenu {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__submenu {
+    margin-block-start: .125rem;
+  }
+
+  &__link,
+  &__sublink {
+    display: flex;
+    gap: .5rem;
+    // A label that wraps keeps its icon, badge and arrow on its first line
+    align-items: flex-start;
+    width: 100%;
+    padding: $nav-link-padding-y $nav-link-padding-x;
+    font-size: .875rem;
+    color: var(--#{$prefix}side-menu-link-color);
+    text-align: start;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    @include border-radius(var(--#{$prefix}border-radius));
+    @include transition($nav-link-transition);
+
+    &:hover {
+      color: var(--#{$prefix}side-menu-link-color);
+      background-color: var(--#{$prefix}side-menu-link-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 var(--#{$prefix}focus-ring-width) var(--#{$prefix}focus-ring-color);
+    }
+
+    &[aria-current="page"] {
+      font-weight: var(--#{$prefix}font-weight-semibold);
+      background-color: var(--#{$prefix}side-menu-link-current-bg);
+    }
+  }
+
+  // Sub-links start under the parent's label, past its icon
+  &__sublink {
+    padding-inline-start: var(--#{$prefix}side-menu-sublink-inset);
+  }
+
+  // Centred on the first line of the label. The new tab icon is inline in the label: .ps-icon centres it on the words,
+  // and a block margin there would make the line taller
+  &__icon,
+  &__chevron {
+    flex-shrink: 0;
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+  }
+
+  &__external {
+    flex-shrink: 0;
+  }
+
+  // The badge sits on the label's first line, text on text
+  &__label,
+  &__badge {
+    align-self: baseline;
+  }
+
+  &__label {
+    flex-grow: 1;
+    min-width: 0;
+    // A long word (German) breaks rather than running under the badge or the arrow
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  // A short tag after the label ("New"), on the brand's ocean blue so the PrestaShop mark reads as in the logo
+  &__badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: .125rem;
+    align-items: center;
+    // At most half the row: a longer badge is cut, the label keeps the room
+    max-width: 50%;
+    padding: .25em .65em;
+    font-size: .75em;
+    font-weight: $badge-font-weight;
+    line-height: 1;
+    color: var(--#{$prefix}dark);
+    text-transform: uppercase;
+    white-space: nowrap;
+    background-color: var(--#{$prefix}oceanblue-500);
+    border-radius: var(--#{$prefix}border-radius-pill);
+  }
+
+  &__badge-logo {
+    --ps-icon-size: .5rem;
+
+    flex-shrink: 0;
+  }
+
+  &__badge-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__chevron {
+    @include transition(transform var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+  }
+
+  &__link[aria-expanded="true"] &__chevron {
+    transform: rotate(-180deg);
+  }
+
+  // The parent of the current page reads as the current section, closed or open
+  &__item:has([aria-current="page"]) &__link--parent {
+    font-weight: var(--#{$prefix}font-weight-semibold);
+  }
+}

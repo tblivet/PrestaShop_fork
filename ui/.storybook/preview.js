@@ -11,7 +11,11 @@ import initAlertDismissFocus from '../src/js/components/alert-dismiss-focus';
 import initAnnouncer from '../src/js/components/announcer';
 import initBusyButtons from '../src/js/components/busy-button';
 import initConfirmDialog from '../src/js/components/confirm-dialog';
+import initHeaderSearch from '../src/js/components/header-search';
+import initHelpPanel from '../src/js/components/help-panel';
 import initModalReturnFocus from '../src/js/components/modal-return-focus';
+import initQuickAccess from '../src/js/components/quick-access';
+import initScrollFade from '../src/js/components/scroll-fade';
 import initTooltips from '../src/js/components/tooltips';
 import { addons } from '@storybook/preview-api';
 import { Controls, Description, Primary, Stories, Subtitle, Title } from '@storybook/blocks';
@@ -31,12 +35,16 @@ initAnnouncer();
 // The page's toasts, as the kit layouts place them
 initAlertDismissFocus();
 initBusyButtons();
+initHeaderSearch();
+initHelpPanel();
+initQuickAccess(bootstrap.Modal);
 initModalReturnFocus();
 initConfirmDialog(bootstrap.Modal, bootstrap.Dropdown);
 initDropdownTopLayer(bootstrap.Dropdown);
 initDropdownInsideClick();
 initDropdownReturnFocus();
 initTooltips(bootstrap.Tooltip);
+initScrollFade();
 
 // Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
 // while open, as in the back office, and back to its place once closed.

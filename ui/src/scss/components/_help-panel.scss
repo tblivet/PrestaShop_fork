@@ -1,0 +1,44 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:HelpPanel> (Admin/Component/Ui/help_panel.html.twig): Bootstrap's offcanvas on the end side, over the page,
+// the documentation in a frame filling it. Its header: the title, then the new tab link and the close button
+$component-name: ps-help-panel;
+
+.#{$component-name} {
+  --#{$prefix}offcanvas-width: 100%;
+
+  &__header {
+    gap: map-get($spacers, 3);
+  }
+
+  // It takes the free space, so the link and the close button sit together at the end
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-size: $h5-font-size;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__new-tab {
+    font-size: $font-size-sm;
+  }
+
+  &__body {
+    display: flex;
+    padding: 0;
+    border-block-start: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+  }
+
+  &__frame {
+    flex: 1;
+    min-block-size: 0;
+    border: 0;
+  }
+
+  @include media-breakpoint-up(sm) {
+    --#{$prefix}offcanvas-width: #{$ps-help-panel-width};
+  }
+}

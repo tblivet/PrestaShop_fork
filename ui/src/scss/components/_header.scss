@@ -1,0 +1,76 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Top bar of the back office (<twig:ui:Header>): menu button, logo, and its blocks: search, actions
+$component-name: ps-header;
+
+.#{$component-name} {
+  display: flex;
+  gap: .25rem;
+  align-items: center;
+  height: $ps-header-height;
+  padding-inline: .5rem;
+  color: var(--#{$prefix}white);
+  background-color: var(--#{$prefix}primary);
+
+  // Opens the side menu below md
+  &__menu-toggle {
+    @include ps-header-bar-button();
+  }
+
+  &__brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: .25rem;
+    @include border-radius(var(--#{$prefix}border-radius));
+
+    // Only the keyboard focus ring: no hover or pressed state, the logo is not styled as a button
+    &:focus-visible {
+      outline: 0;
+      box-shadow: $ps-header-focus-ring;
+    }
+  }
+
+  // The logo file is near black: shown white on the dark bar. Below sm the PrestaShop mark takes its place.
+  &__logo {
+    display: none;
+    width: auto;
+    height: .875rem;
+    filter: brightness(0) invert(1);
+  }
+
+  &__monogram {
+    color: var(--#{$prefix}white);
+  }
+
+  // The module entries (displayBackOfficeTop): their box does not count, each entry sits in the actions row
+  &__modules {
+    display: contents;
+  }
+
+  &__actions {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+  }
+
+  @include media-breakpoint-up(md) {
+    gap: .75rem;
+    padding-inline: 1rem;
+  }
+
+  // From lg the side menu is always open: the full logo, no menu button; below, the monogram and the hamburger that
+  // opens the drawer (side_menu.html.twig, offcanvas-lg)
+  @include media-breakpoint-up(lg) {
+    &__logo {
+      display: block;
+    }
+
+    &__monogram,
+    &__menu-toggle {
+      display: none;
+    }
+  }
+}

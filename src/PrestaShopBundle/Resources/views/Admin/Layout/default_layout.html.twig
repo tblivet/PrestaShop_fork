@@ -23,8 +23,18 @@
     {% if ps.jsRouterMetadata is defined and ps.jsRouterMetadata.base_url is defined %}data-base-url="{{ ps.jsRouterMetadata.base_url }}"{% endif %}
     {% if ps.jsRouterMetadata is defined and ps.jsRouterMetadata.token is defined %}data-token="{{ ps.jsRouterMetadata.token }}"{% endif %}
   >
+{# The kit places header, menu and content in one grid: the header on top, the menu beside the content. The first Tab
+   stop skips the header and the menu to the page #}
+{% if ui_kit %}
+  <a class="btn btn-primary visually-hidden-focusable ps-layout__skip-link" href="#main-content">{{ 'Skip to main content'|trans({}, 'Admin.Navigation.Header') }}</a>
+  <div class="ps-layout">
+{% endif %}
 {# Layout header #}
 {% block layout_header %}
+  {% if ui_kit %}
+    <div class="ps-layout__header">{{ component('Header') }}</div>
+    <div class="ps-layout__sidebar">{{ component('NavBar') }}</div>
+  {% else %}
   <header id="header" class="d-print-none">
     <nav id="header_infos" class="main-header">
       <button class="btn btn-primary-reverse onclick btn-lg unbind ajax-spinner"></button>
@@ -114,7 +124,15 @@
   </header>
 
   {{ component('NavBar') }}
+  {% endif %}
 {% endblock %}
+{% if ui_kit %}
+  {# The head (the multistore band and the page head) across the content area, then the page's body: centred, or the
+     full width (a page with a grid takes it unless it sets layoutFluid), or bare (layoutBare): the page's own content
+     with no room around it (_layout.scss) #}
+  {% set bodyModifier = layoutBare|default(false) ? ' ps-layout__body--bare' : (layoutFluid is defined ? (layoutFluid ? ' ps-layout__body--fluid' : ' ps-layout__body--contained') : '') %}
+  <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content">
+{% endif %}
 
 {# Page header toolbar #}
 {% if showContentHeader %}
@@ -125,14 +143,23 @@
     enableSidebar: enableSidebar|default(false),
     layoutHeaderToolbarBtn: layoutHeaderToolbarBtn|default([]),
     breadcrumbLinks: breadcrumbLinks|default([]),
+    layoutIcon: layoutIcon|default(''),
+    multistoreShared: multistoreShared|default(false),
+    multistoreSharedExceptMarked: multistoreSharedExceptMarked|default(false),
   } %}
     {% block pageTitle %}{{ block(outerBlocks.pageTitle) ?: parent() }}{% endblock %}
   {% endcomponent %}
 {% endif %}
 
+{% if ui_kit %}
+  {# No #main-div nor .content-div on the kit (DECISIONS.md #62) #}
+  <div class="ps-layout__body{{ bodyModifier }}">
+  {%- if showContentHeader %}{{ renderhook('displayDashboardTop') }}{% endif -%}
+{% else %}
 <div id="main-div">
   <div
     class="content-div{% if showContentHeader is same as(false) %} -notoolbar{% endif %}{% if ps.displayedWithTabs %} with-tabs{% endif %}">
+{% endif %}
     {% if ps.installDirExists %}
       <div class="alert alert-warning">
         {{ 'For security reasons, you must also delete the /install folder.'|trans({}, 'Admin.Login.Notification') }}
@@ -151,10 +178,22 @@
 
       {{ renderhook('displayAdminEndContent', {}) }}
     {% endif %}
+{% if ui_kit %}
+  </div>
+  </main>
+</div>
+  {{ include('@PrestaShop/Admin/Component/Layout/Ui/quick_access_modals.html.twig') }}
+  {# What scripts tell screen readers (announcer.ts), in the page from the start so it is announced #}
+  <twig:ui:Announcer/>
+  {# Where toast.ts shows the result of an action that does not reload the page #}
+  <twig:ui:ToastStack/>
+  {# The one dialog every data-ps-confirm button or link asks through (confirm-dialog.ts) #}
+  <twig:ui:ConfirmDialog/>
+{% else %}
   </div>
 </div>
-
   <div class="mobile-layer"></div>
+{% endif %}
 
   {{ component('Footer') }}
 
