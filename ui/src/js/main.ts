@@ -15,6 +15,7 @@ import initDropdownTopLayer from './components/dropdown-top-layer';
 import initFormValidation from './components/form-validation';
 import initHeaderSearch from './components/header-search';
 import initHelpPanel from './components/help-panel';
+import initKpis from './components/kpi';
 import initNotifications from './components/notifications';
 import initModalReturnFocus from './components/modal-return-focus';
 import initQuickAccess from './components/quick-access';
@@ -51,5 +52,6 @@ initTooltips(bootstrap.Tooltip);
 // The script loads in <head>: the boxes are not there yet
 document.addEventListener('DOMContentLoaded', initScrollFade);
 document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap.Modal));
+document.addEventListener('DOMContentLoaded', () => initKpis());
 // The script loads in <head>: wait for the page
 document.addEventListener('DOMContentLoaded', focusOnLoad);
