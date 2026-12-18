@@ -5,6 +5,6 @@
 <twig:ui:EmptyState icon="receipt_long" :title="'Manage your credit slips'|trans({}, 'Admin.Catalog.Feature')" :headingLevel="headingLevel">
   {{ 'When a customer returns a product, a credit slip must be created in his favor. Generate vouchers and have a look at their follow-up.'|trans({}, 'Admin.Catalog.Feature') }}
   <twig:block name="actions">
-      <twig:ui:Button variant="outline-secondary" :href="documentation_link('credit_slip')" target="_blank">{{ 'Learn more'|trans({}, 'Admin.Actions') }}<span class="visually-hidden"> {{ '(opens in a new tab)'|trans({}, 'Admin.Global') }}</span></twig:ui:Button>
+      <twig:ui:Button size="sm" variant="outline-secondary" :href="documentation_link('credit_slip')" target="_blank" icon="open_in_new" iconPosition="end">{{ 'Learn more'|trans({}, 'Admin.Actions') }}<span class="visually-hidden"> {{ '(opens in a new tab)'|trans({}, 'Admin.Global') }}</span></twig:ui:Button>
   </twig:block>
 </twig:ui:EmptyState>

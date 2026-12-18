@@ -161,7 +161,7 @@ class GridTest extends TestCase
         $grid = $this->grid();
 
         $this->assertSame('visibility', $grid->icon('remove_red_eye'));
-        $this->assertSame('add_circle', $grid->icon('add_circle_outline'));
+        $this->assertSame('add', $grid->icon('add_circle_outline'));
         $this->assertSame('edit', $grid->icon('edit'));
         $this->assertNull($grid->icon('unknown_icon'));
         $this->assertNull($grid->icon(null));
@@ -497,7 +497,7 @@ class GridTest extends TestCase
 
         $icons = $this->createMock(IconRegistryInterface::class);
         $icons->method('get')->willReturnCallback(function (string $name): Icon {
-            if (!in_array($name, ['material-symbols:visibility', 'material-symbols:add-circle', 'material-symbols:edit', 'material-symbols:delete'], true)) {
+            if (!in_array($name, ['material-symbols:visibility', 'material-symbols:add', 'material-symbols:edit', 'material-symbols:delete'], true)) {
                 throw new IconNotFoundException($name);
             }
 

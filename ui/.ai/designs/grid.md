@@ -167,7 +167,7 @@ Constructor dependencies:
 | `range()` | `[from, to]` |
 | `searchAndReset()`, `quickFilters()`, `filtersFor(columnId)` | FormView children, picked by `block_prefixes` and `column_filters` |
 | `rowActions(record, column)` | `{inline, primary, menu}`, filtered by `isApplicable(record)` (the same split as `action.html.twig`). An action whose icon resolves to null goes to `menu`. |
-| `icon(?legacyName)` | A Material Symbols name, or null. Uses an alias map (`clear`→`close`, `remove_red_eye`→`visibility`, `add_circle_outline`→`add_circle`, …), then strips `_outline`, then checks the registry. |
+| `icon(?legacyName)` | A Material Symbols name, or null. Uses an alias map (`clear`→`close`, `remove_red_eye`→`visibility`, `add_circle_outline`→`add`, …), then strips `_outline`, then checks the registry. |
 | `hookParams()` | `{grid, legacy_controller, controller}` |
 
 How URLs are built:

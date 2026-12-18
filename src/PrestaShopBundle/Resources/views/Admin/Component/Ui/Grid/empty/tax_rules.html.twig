@@ -8,7 +8,7 @@
   <twig:block name="actions">
     {#- Only for an employee who may create one, on its group's page -#}
     {%- if is_granted('create', 'AdminTaxRulesGroup') and app.request.attributes.get('taxRulesGroupId') -%}
-      <twig:ui:Button icon="add" :href="path('admin_tax_rules_create', {taxRulesGroupId: app.request.attributes.get('taxRulesGroupId')})">{{ 'Add new tax rule'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+      <twig:ui:Button size="sm" icon="add" :href="path('admin_tax_rules_create', {taxRulesGroupId: app.request.attributes.get('taxRulesGroupId')})">{{ 'Add new tax rule'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
     {%- endif -%}
   </twig:block>
 </twig:ui:EmptyState>
