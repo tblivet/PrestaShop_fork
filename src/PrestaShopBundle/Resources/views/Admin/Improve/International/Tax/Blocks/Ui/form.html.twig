@@ -1,0 +1,27 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A tax's add or edit form on the kit (DECISIONS.md #54): one card under the page head, one described section (the
+    status first), Cancel and Save at the end of the card's action bar, an error of the whole form above the card. Sent
+    back to the page's own URL. A field placed in no section (one a module adds) comes last, under "Other settings" -#}
+<twig:ui:Form :form="taxForm" id="tax-form">
+  <twig:ui:Layout:Stack>
+    {#- An error of the whole form, not of one field: above the card -#}
+    {{ form_errors(taxForm) }}
+    <twig:ui:Card id="tax" layout="sections">
+      <twig:ui:CardSection id="tax-general" :title="'General'|trans({}, 'Admin.Global')" :description="'The tax as customers see it in carts and on invoices, and its rate.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(taxForm.is_enabled) }}
+        {{ form_row(taxForm.name) }}
+        {{ form_row(taxForm.rate) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: taxForm, id: 'tax-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_taxes_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>

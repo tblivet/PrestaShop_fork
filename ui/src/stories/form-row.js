@@ -15,11 +15,14 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quo
 // What the kit theme puts in a row's content block: Bootstrap's field, invalid-feedback errors right under it, then
 // form-text help, linked to the field by aria-describedby in that order
 export const textControl = ({
-  id, name, value = '', help = null, error = null, required = false,
+  id, name, value = '', help = null, error = null, required = false, unit = null, prependUnit = false,
 }) => {
-  const describedBy = [error && `${id}_error`, help && `${id}_help`].filter(Boolean).join(' ');
-  const input = `<input type="text" id="${id}" name="${name}"${required ? ' required="required"' : ''}`
+  const describedBy = [unit && `${id}_unit`, error && `${id}_error`, help && `${id}_help`].filter(Boolean).join(' ');
+  const field = `<input type="text" id="${id}" name="${name}"${required ? ' required="required"' : ''}`
     + `${describedBy ? ` aria-describedby="${describedBy}"` : ''}${error ? ' aria-invalid="true"' : ''} class="form-control${error ? ' is-invalid' : ''}" value="${escape(value)}">`;
+  // The unit option (UnitTypeExtension): Bootstrap's input group, the unit named in the field's description
+  const unitHtml = unit ? `<span class="input-group-text" id="${id}_unit">${escape(unit)}</span>` : '';
+  const input = unit ? `<div class="input-group">${prependUnit ? unitHtml : ''}${field}${prependUnit ? '' : unitHtml}</div>` : field;
   const helpHtml = help ? `<div id="${id}_help" class="form-text ps-form-row__help">${escape(help)}</div>` : '';
   const errorHtml = error ? `<div id="${id}_error" class="invalid-feedback d-block"><span class="d-block">${escape(error)}</span></div>` : '';
 

@@ -3,13 +3,25 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A tax is shared by every shop: the kit's multistore band says changes apply to all shops (DECISIONS.md #63) -#}
+{% set multistoreShared = true %}
+
+{#- With PS_UI_KIT on, the kit's form when the kit renders every field -#}
+{% set kitForm = ui_kit and ui_kit_renders_form(taxForm) %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/form.html.twig', {taxForm: taxForm}) }}
+  {% if kitForm %}
+    {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/Ui/form.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/form.html.twig', {taxForm: taxForm}) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/tax.bundle.js') }}"></script>
+  {#- The old form's script (its translatable field); the kit's form has its own (ui.js) -#}
+  {% if not kitForm %}
+    <script src="{{ asset('themes/new-theme/public/tax.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}

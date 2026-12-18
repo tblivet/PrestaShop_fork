@@ -79,6 +79,11 @@
   display: block;
 }
 
+// Above its neighbours in a group, so they do not cover its red edge: Bootstrap's .is-invalid rule (z-index 4, focus 5)
+.input-group > .form-control[aria-invalid="true"]:not(:focus) {
+  z-index: 4;
+}
+
 // Bootstrap shows every feedback after an .is-invalid field (server error): not an empty client-side slot
 .invalid-feedback:empty {
   display: none;

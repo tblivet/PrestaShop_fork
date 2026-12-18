@@ -214,6 +214,12 @@ Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.m
 
 None.
 
+### tax-form — 2026-12-16
+
+2026-12-16, after the review: flashes and rate errors worded as on Locations (periods, 'Enter a number, for example 19.6.', 'This tax does not exist.'), the unit first in aria-describedby, number field and error-under-unit tests and story, invalid field above its group's neighbours. Left as on Countries: the default language error of the name and the expired form message (core-wide).
+
+None.
+
 ### taxes — 2026-12-16
 
 Fixed on 2026-12-16 after the review: read-only rows in a disabled ps-form-fields fieldset per section (both majors), 'Successful update.' flash, Display tax help says it needs tax, Ecotax rule help without the example, long card section titles break. Accepted as on Countries (DECISIONS.md #54): a fallback old card on a kit page runs without its script. The review toggled TVA FR 20% (tax 1 archived, copy 33 created disabled); 33 re-enabled in the DB.

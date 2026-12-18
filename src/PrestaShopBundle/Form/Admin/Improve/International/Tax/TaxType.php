@@ -36,7 +36,7 @@ class TaxType extends TranslatorAwareType
 
         $nameHintText =
             $this->trans(
-                'Tax name to display in carts and on invoices (e.g. "VAT").',
+                'The name shown in carts and on invoices, for example "VAT".',
                 'Admin.International.Help'
             )
             . PHP_EOL
@@ -51,7 +51,7 @@ class TaxType extends TranslatorAwareType
                         new Length([
                             'max' => 32,
                             'maxMessage' => $this->trans(
-                                'This field cannot be longer than %limit% characters',
+                                'This field cannot be longer than %limit% characters.',
                                 'Admin.Notifications.Error',
                                 ['%limit%' => 32]
                             ),
@@ -67,8 +67,9 @@ class TaxType extends TranslatorAwareType
             ])
             ->add('rate', TextType::class, [
                 'label' => $this->trans('Rate', 'Admin.International.Feature'),
+                'unit' => '%',
                 'help' => $this->trans(
-                    'Format: XX.XX or XX.XXX (e.g. 19.60 or 13.925)',
+                    'Up to 3 decimals, for example 19.6 or 13.925.',
                     'Admin.International.Help'
                 ),
                 'constraints' => [
@@ -86,7 +87,7 @@ class TaxType extends TranslatorAwareType
                     new Length([
                         'max' => 6,
                         'maxMessage' => $this->trans(
-                            'This field cannot be longer than %limit% characters',
+                            'This field cannot be longer than %limit% characters.',
                             'Admin.Notifications.Error',
                             ['%limit%' => 6]
                         ),
@@ -94,14 +95,14 @@ class TaxType extends TranslatorAwareType
                     new Type([
                         'type' => 'numeric',
                         'message' => $this->trans(
-                            'This field is invalid, it must contain numeric values',
+                            'Enter a number, for example 19.6.',
                             'Admin.Notifications.Error'
                         ),
                     ]),
                 ],
             ])
             ->add('is_enabled', SwitchType::class, [
-                'label' => $this->trans('Enable', 'Admin.Actions'),
+                'label' => $this->trans('Enabled', 'Admin.Global'),
                 'required' => false,
             ])
         ;
