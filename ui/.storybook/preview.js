@@ -32,6 +32,7 @@ import initModalReturnFocus from '../src/js/components/modal-return-focus';
 import initPaginationJump from '../src/js/components/pagination-jump';
 import initQuickAccess from '../src/js/components/quick-access';
 import initScrollFade from '../src/js/components/scroll-fade';
+import initStickyState from '../src/js/components/sticky-state';
 import initToasts from '../src/js/components/toast';
 import initTooltips from '../src/js/components/tooltips';
 import initTranslatableFields from '../src/js/components/translatable-field';
@@ -81,6 +82,7 @@ initGridToggle();
 initGridSelection();
 initTooltips(bootstrap.Tooltip);
 initScrollFade();
+initStickyState();
 
 // Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
 // while open, as in the back office, and back to its place once closed.

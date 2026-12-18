@@ -223,6 +223,7 @@ export default {
   tooltip: '[data-bs-toggle="tooltip"], [data-ps-action~="tooltip"]',
   dropdownTooltip: '[data-ps-action~="tooltip"]',
   scrollFade: '[data-ps-action~="scroll-fade"]',
+  stickyState: '[data-ps-action~="sticky-state"]',
   // A kit menu (<twig:ui:DropdownMenu>, the notifications panel), beside its toggle: shown in the top layer
   dropdownMenuOfToggle: ':scope > [popover]',
   // A kit menu, from one of its items
