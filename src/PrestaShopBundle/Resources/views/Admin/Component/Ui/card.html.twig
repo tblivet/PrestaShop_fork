@@ -3,7 +3,8 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
 {#- Bootstrap's card as a section: its header holds the title, a heading, its description, then its actions (never inside
-    the heading); the body, the content block; the footer, its action bar, only when its block is filled. With an id,
+    the heading); the body, the content block; the footer, its action bar, only when its block is filled, kept in view at
+    the bottom while the card goes on below. With an id,
     the title names the section. layout="sections": a body of <twig:ui:CardSection>s, reaching its edges.
     layout="outside": the header above the card (body and footer), on the page (components/_card.scss). Without a title,
     a plain box with no header -#}
@@ -31,7 +32,8 @@
     {%- block content %}{% endblock -%}
   </div>
   {%- if footer|trim is not empty -%}
-    <footer class="card-footer ps-card__footer">{{ footer }}</footer>
+    {#- Stays in view at the bottom while the card goes on below; sticky-state.ts says when it is stuck -#}
+    <footer class="card-footer ps-card__footer" data-ps-action="sticky-state" data-ps-data-sticky="bottom">{{ footer }}</footer>
   {%- endif -%}
   {%- if outside %}</div>{% endif -%}
 </{{ element }}>

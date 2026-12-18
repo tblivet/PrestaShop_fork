@@ -632,3 +632,8 @@ $toast-box-shadow: var(--#{$prefix}box-shadow-lg);
 $ps-toast-stack-offset: 1rem;
 $ps-toast-status-line-width: .25rem;
 
+// A surface stuck over content that scrolls under it casts a short shadow on that side (elevation): a card's action
+// bar up, the multistore band down; never on its own sides. A scroll edge fades instead (ps-scroll-fade)
+$ps-sticky-box-shadow-down: 0 .25rem .5rem -.25rem rgba(var(--#{$prefix}black-rgb), .15);
+$ps-sticky-box-shadow-up: 0 -.25rem .5rem -.25rem rgba(var(--#{$prefix}black-rgb), .15);
+

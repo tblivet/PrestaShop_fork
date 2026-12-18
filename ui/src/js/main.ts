@@ -35,6 +35,7 @@ import initShopTrees from './components/shop-tree';
 import initPaginationJump from './components/pagination-jump';
 import initQuickAccess from './components/quick-access';
 import initScrollFade from './components/scroll-fade';
+import initStickyState from './components/sticky-state';
 import initShowcaseModals from './components/showcase-modal';
 import focusOnLoad from './components/load-focus';
 import initSubmitOnce from './components/submit-once';
@@ -82,6 +83,7 @@ initAlertDismissFocus();
 initTooltips(bootstrap.Tooltip);
 // The script loads in <head>: the boxes are not there yet
 document.addEventListener('DOMContentLoaded', initScrollFade);
+document.addEventListener('DOMContentLoaded', initStickyState);
 document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap.Modal));
 document.addEventListener('DOMContentLoaded', () => initKpis());
 document.addEventListener('DOMContentLoaded', () => initAddressFormatBuilders());

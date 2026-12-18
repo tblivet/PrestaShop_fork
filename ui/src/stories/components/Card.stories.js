@@ -7,7 +7,7 @@ import card, {
   CARD_DEFAULTS, CARD_HEADING_LEVELS, CARD_LAYOUTS, cardButton, cardFooterButtons,
 } from '../card';
 import cardSection from '../card-section';
-import { withTwig } from '../twig-snippet';
+import { framedNodes, withTwig } from '../twig-snippet';
 import { NONE, nullableSelect, withDefaults } from '../story-defaults';
 
 const save = cardFooterButtons([cardButton({ label: 'Save', type: 'submit' })]);
@@ -24,7 +24,8 @@ export default {
           '**Twig usage**: `<twig:ui:Card id="country-options" title="{{ \'Country options\'|trans({}, \'Admin.International.Feature\') }}">{{ content }}<twig:block name="footer"><twig:ui:Layout:Cluster justify="end"><twig:ui:Button type="submit">Save</twig:ui:Button></twig:ui:Layout:Cluster></twig:block></twig:ui:Card>`. A titled section of a page: Bootstrap\'s card, its title a heading in the page\'s outline.',
           '**Props**: `title` (default none, translated: says what the section holds; without it the card has no header and is a plain box), `headingLevel` (2 to 5, default 2: the page head is the h1, a card in the page a h2, a card in a card a h3), `description` (default none: one sentence under the title, when it says more than the title), `layout` (`header` by default: the title above the body; `sections`: a body of `<twig:ui:CardSection>`s reaching its edges, an edit or settings form (DECISIONS.md #54), its action bar lined up with their fields; `outside`: the title and its description above the card (body and action bar), on the page; needs a title. No page uses it since #54, kept for a lone settings card). Content: the body. Block `actions`: buttons beside the title, at the end of the header, never inside the heading. Block `footer`: the card\'s action bar under the whole card, shown only when filled, its buttons in a `<twig:ui:Layout:Cluster justify="end">`. Other attributes (`id`, `class`, `data-ps-*`) go on the `<section>`; with an `id`, the title names the section for screen readers (`aria-labelledby="{id}_title"`).',
           '**Do**: one card per subject (a settings group, a block of an edit page), a title in a few words, the Save of a form in its footer. **Don\'t**: a card in a card only for a border, an icon before the title (it is read and says nothing), a heading level that skips one, a button inside the title.',
-          '**States**: content only, with a footer, with header actions, a long translated title, a card in a card (h3), no title, a card of sections, the title outside with one setting, several, a description. More cases of sections: see CardSection.',
+          '**Behaviour**: the footer, the card\'s action bar, stays in view at the bottom of the page while the card goes on below it (`position: sticky`), so Save and Cancel are always at hand on a long form; once stuck it casts a short shadow on the fields going on under it (`sticky-state.ts` says `data-ps-state="stuck"`). With several cards, each bar sticks while its own card is in view, then leaves with it.',
+          '**States**: content only, with a footer, with header actions, a long translated title, a card in a card (h3), no title, a card of sections, the title outside with one setting, several, a description, a long form with its bar stuck, two long cards. More cases of sections: see CardSection.',
         ].join('\n\n'),
       },
     },
@@ -106,3 +107,19 @@ export const Nested = withTwig(() => {
 
   return card({ id: 'outer', title: 'Order', content: inner });
 }, fixed('A card in a card: its title one level under.'));
+
+// A form longer than the view: rows enough for the bar to stick
+const longRows = (prefix, count) => `<div class="ps-stack">${Array.from({ length: count }, (_, index) => `<div class="ps-form-row"><label class="form-label ps-form-row__label" for="${prefix}-${index}">Field ${index + 1}</label><div class="ps-form-row__control"><input type="text" class="form-control" id="${prefix}-${index}" value="Value ${index + 1}"></div></div>`).join('')}</div>`;
+const cancelSave = cardFooterButtons([cardButton({ label: 'Cancel', variant: 'secondary' }), cardButton({ label: 'Save', type: 'submit' })]);
+const longCard = (id, title, count) => card({
+  id: `${id}-card`,
+  layout: 'sections',
+  content: cardSection({
+    id, title, description: 'Rows enough to go on below the view: the action bar stays at its bottom.', content: longRows(id, count),
+  }),
+  footer: cancelSave,
+});
+
+export const LongFormStickyBar = withTwig(() => longCard('general', 'General', 24), fixed('A form longer than the view: its action bar stays at the bottom while the card goes on below, with a short shadow on the fields going on under it; scrolled to the end, it is back in place under the last section.'));
+
+export const TwoLongCards = withTwig(() => framedNodes([longCard('first', 'First card', 10), longCard('second', 'Second card', 10)], (html, index) => (index === 0 ? `<div class="ps-stack">${html}` : `${html}</div>`)), fixed('Two cards, each with its action bar: a bar sticks while its own card is in view, then leaves with it, so only one is ever at the bottom.'));
