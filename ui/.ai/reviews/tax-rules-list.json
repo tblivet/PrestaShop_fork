@@ -1,0 +1,29 @@
+{
+  "page": "tax-rules-list",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/tax_rules_groups/",
+  "date": "2026-12-17",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/tax-rules-list-review/index.html",
+  "states": {
+    "total": 27,
+    "captured": 15,
+    "emulated": 8,
+    "missing": [
+      "long-translations-fr",
+      "read-only-employee",
+      "partial-rights-employee",
+      "access-denied"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 6,
+    "suggestion": 1
+  },
+  "open": [],
+  "outOfScope": [
+    "A row click now opens the legacy /tax_rules_groups/{id}/edit page, which shows Material icon names as text in the kit shell ('payments Tax Rule', 'expand_moreExpand') and probably throws the 'initToolTips' console error from tax_rules.bundle.js: migrate the edit page next, or keep the kit off that route until it is.",
+    "Kit grid bug: the pager is missing on page 1 when the limit is under 10 (grid.html.twig:26 tests records_total > 10 instead of the current limit), so with limit=2 rows 3-5 cannot be reached.",
+    "Bulk 'Enable selection' / 'Disable selection' submit without confirmation while groups are used by products; consider a warning, and have bulk failures name the groups (or their product counts) instead of bare ids."
+  ]
+}

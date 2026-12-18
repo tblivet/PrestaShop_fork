@@ -67,6 +67,7 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
                     ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'id_tax_rules_group',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -74,6 +75,7 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
                     ->setName($this->trans('Name', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'name',
+                        'width' => 'wide',
                     ])
             )
             ->add((new ToggleColumn('active'))
@@ -98,6 +100,7 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
                                         'route' => 'admin_tax_rules_groups_edit',
                                         'route_param_name' => 'taxRulesGroupId',
                                         'route_param_field' => 'id_tax_rules_group',
+                                        'clickable_row' => true,
                                     ])
                             )
                             ->add(
@@ -105,7 +108,12 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
                                     'admin_tax_rules_groups_delete',
                                     'taxRulesGroupId',
                                     'id_tax_rules_group',
-                                    Request::METHOD_DELETE
+                                    Request::METHOD_DELETE,
+                                    [],
+                                    [
+                                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                                        'modal_options' => ['title' => $this->trans('Delete this tax rules group?', [], 'Admin.International.Feature')],
+                                    ]
                                 )
                             ),
                     ])
@@ -187,6 +195,7 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_tax_rules_groups_bulk_enable_status',
                     ])
@@ -194,12 +203,16 @@ final class TaxRulesGroupGridDefinitionFactory extends AbstractFilterableGridDef
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_tax_rules_groups_bulk_disable_status',
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_tax_rules_groups_bulk_delete')
+                $this->buildBulkDeleteAction('admin_tax_rules_groups_bulk_delete', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected tax rules groups?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

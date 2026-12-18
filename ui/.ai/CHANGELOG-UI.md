@@ -1585,3 +1585,19 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 **UI tests**: the Save button keeps `#save-button`; the card's header and footer classes are gone.
 
 **Strings**: Admin.International.Help: "Tax name to display in carts and on invoices (e.g. "VAT")." → "The name shown in carts and on invoices, for example "VAT"."; "Format: XX.XX or XX.XXX (e.g. 19.60 or 13.925)" → "Up to 3 decimals, for example 19.6 or 13.925.". The status label "Enable" (Admin.Actions) → "Enabled" (Admin.Global, as Zone). New: "The tax as customers see it in carts and on invoices, and its rate.". Messages, as on Countries, Zones and States: Admin.Notifications.Success "Successful creation" → "Successful creation.", "Successful update" → "Successful update.", "Successful deletion" → "Successful deletion.", the bulk delete "Successful deletion" → "The selection has been successfully deleted."; Admin.Notifications.Error "This field cannot be longer than %limit% characters" → with a period, "This field is invalid, it must contain numeric values" (the rate) → "Enter a number, for example 19.6." (new); a missing tax "The object cannot be loaded (or found)." → "This tax does not exist." (Admin.International.Feature, new). Left as on Countries: the default language error of the name and the expired form message.
+
+## Tax rules list — 2026-12-17
+
+`TaxRulesGroup/index.html.twig`, `Component/Ui/Grid/empty/tax_rules_group.html.twig` (new), `TaxRulesGroupGridDefinitionFactory.php`, `TaxRulesGroupController.php`.
+
+**Markup** (the list was already the kit grid)
+- `tax_rules_group.bundle.js` and `pagination.js` are not loaded with the kit (the grid's scripts are the kit's).
+- With no tax rules group at all, the grid shows its own empty state, "No tax rules yet", with Add new tax rules group for an employee who may create one.
+
+**Behaviour**
+- The multistore band says "Changes on this page apply to all shops." (`multistoreShared`, as on Zones).
+- A click on a row opens the group's edit page (`clickable_row`, as on Taxes and Locations); the ID column is narrow and the Name column wide.
+- The bulk actions have icons: Enable selection `check_circle`, Disable selection `cancel`, Delete selection `delete` (`DECISIONS.md` #64).
+- A failed bulk delete or status change says the sentence alone: the list of ids glued after it is gone (was "…selection.: 1, 2").
+
+**Strings**: Admin.Notifications.Success: "Successful deletion" → "Successful deletion."; the bulk delete flash "Successful deletion" → "The selection has been successfully deleted.". Admin.International.Feature (new): a missing group "The object cannot be loaded (or found)." → "This tax rules group does not exist."; "No tax rules yet", "Group the tax rates of each country so a product gets the right tax wherever it ships.". The grid, as on Zones: "Delete selected" → "Delete selection" (Admin.Actions); the delete dialogs' titles "Delete item" → "Delete this tax rules group?" and "Delete selection" → "Delete the selected tax rules groups?" (Admin.International.Feature, new), their messages → "You can't undo this." (Admin.Notifications.Warning). Left as on Zones: "An error occurred while deleting the object.".
