@@ -1,0 +1,24 @@
+{
+  "page": "tax-rule-form",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/tax_rules_groups/1/tax-rules/new",
+  "date": "2026-12-17",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/tax-rule-form-review/index.html",
+  "states": {
+    "total": 22,
+    "captured": 14,
+    "emulated": 7,
+    "missing": [
+      "no-create-right"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 4,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "The add page of a tax rules group that does not exist (/tax_rules_groups/999999/tax-rules/new) renders a usable form and only fails on Save, with a Cancel pointing to that group: the controller could answer 404 or redirect on load."
+  ]
+}

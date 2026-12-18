@@ -9,4 +9,6 @@ import TaxRulesManager from '@pages/tax-rules/tax-rules-manager';
 document.addEventListener('DOMContentLoaded', () => {
   new FormSubmitButton();
   new TaxRulesManager();
+  // The rule form's description, in its modal, counts the characters left
+  window.prestashop.component.initComponents(['TextWithLengthCounter']);
 });

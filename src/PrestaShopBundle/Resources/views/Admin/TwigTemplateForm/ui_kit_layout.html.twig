@@ -269,6 +269,63 @@
   {%- endif -%}
 {%- endblock text_widget -%}
 
+{# A field that counts its characters, a text field or a text area (input, input_type): a TextWithLengthCounterType, limited
+ # to max_length, or a TextWithRecommendedLengthType, advised recommended_length (it may go over it, up to its maxlength).
+ # Its count under it (character_count). A language of a TranslatableType is the field alone: the translatable field has
+ # one count, of the language shown #}
+{%- block text_with_length_counter_widget -%}
+  {%- set attr = attr|merge(input_attr)|merge({maxlength: max_length}) -%}
+  {{- block('counted_widget') -}}
+{%- endblock text_with_length_counter_widget -%}
+
+{%- block text_with_recommended_length_widget -%}
+  {{- block('counted_widget') -}}
+{%- endblock text_with_recommended_length_widget -%}
+
+{%- block counted_widget -%}
+  {%- set ownCount = 'translatable' not in (form.parent.vars.block_prefixes ?? []) -%}
+  {%- if ownCount -%}
+    {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_count')|trim}) -%}
+  {%- endif -%}
+  {%- if (input ?? input_type ?? 'text') == 'textarea' -%}
+    {{- block('textarea_widget') -}}
+  {%- else -%}
+    {%- set type = 'text' -%}
+    {{- block('form_widget_simple') -}}
+  {%- endif -%}
+  {%- if ownCount -%}
+    {%- set countId = id ~ '_count' -%}
+    {%- set countFor = id -%}
+    {%- set countLength = value|length -%}
+    {%- set countLimit = max_length ?? null -%}
+    {%- set countRecommended = recommended_length ?? null -%}
+    {{- block('character_count') -}}
+  {%- endif -%}
+{%- endblock counted_widget -%}
+
+{# The count under a field (counted_widget, translatable_widget), in the field's description; character-count.ts updates
+ # it as the user types. countFor: the ids of the fields it counts, the shown one counted (the languages of a translatable
+ # field). A limit (countLimit): the characters held out of it, and for screen readers how many are left,
+ # data-ps-state="full" at the limit. A length advised (countRecommended): the characters used out of it, in words,
+ # data-ps-state="over" past it #}
+{%- block character_count -%}
+  {%- if countLimit -%}
+    <div class="form-text ps-character-count" id="{{ countId }}" data-ps-ref="character-count" data-ps-data-for="{{ countFor }}" data-ps-data-message="{{ 'Characters left: %count%.'|trans({}, 'Admin.Global') }}"{% if countLength >= countLimit %} data-ps-state="full"{% endif %}>
+      <span aria-hidden="true" data-ps-target="character-count-shown">{{ countLength }}/{{ countLimit }}</span>
+      <span class="visually-hidden" data-ps-target="character-count-left">{{ 'Characters left: %count%.'|trans({'%count%': max(countLimit - countLength, 0)}, 'Admin.Global') }}</span>
+    </div>
+  {%- else -%}
+    <div class="form-text ps-character-count" id="{{ countId }}" data-ps-ref="character-count" data-ps-data-for="{{ countFor }}" data-ps-data-recommended="{{ countRecommended }}"{% if countLength > countRecommended %} data-ps-state="over"{% endif %}>
+      {{- ('[1][/1] of [2][/2] characters used (recommended)'|trans({}, 'Admin.Catalog.Feature')|e)|replace({
+        '[1]': '<span data-ps-target="character-count-current">' ~ countLength,
+        '[/1]': '</span>',
+        '[2]': countRecommended,
+        '[/2]': '',
+      })|raw -}}
+    </div>
+  {%- endif -%}
+{%- endblock character_count -%}
+
 {# A field with a unit (the unit option, UnitTypeExtension: "%", "kg"…): Bootstrap's input group, the unit after the
  # field (before it with prepend_unit), named in its description so a screen reader says it. Without a unit, the field
  # alone. Its errors and client error stay under the group #}
@@ -309,7 +366,8 @@
 {%- block translatable_widget -%}
   {%- set shownId = block('translatable_shown_id')|trim -%}
   {%- set labelledBy = shownId ~ '_label ' ~ id ~ '_locale' -%}
-  {%- set describedBy = ((errors|length > 0 ? [id ~ '_error'] : [])|merge(help is not empty ? [id ~ '_help'] : []))|join(' ') -%}
+  {%- set counted = form|filter(localeField => 'text_with_length_counter' in localeField.vars.block_prefixes or 'text_with_recommended_length' in localeField.vars.block_prefixes)|length > 0 -%}
+  {%- set describedBy = ((counted ? [id ~ '_count'] : [])|merge(errors|length > 0 ? [id ~ '_error'] : [])|merge(help is not empty ? [id ~ '_help'] : []))|join(' ') -%}
   {%- set anyLocaleInvalid = form|filter(localeField => not localeField.vars.valid)|length > 0 -%}
   {%- set shownIso = default_locale.iso_code -%}
   <div class="input-group ps-translatable" data-ps-ref="translatable">
@@ -340,6 +398,20 @@
       })"/>
     {%- endif -%}
   </div>
+  {%- if counted -%}
+    {%- set shownField = null -%}
+    {%- set countFor = [] -%}
+    {%- for localeField in form -%}
+      {%- set countFor = countFor|merge([localeField.vars.id]) -%}
+      {%- if localeField.vars.id == shownId -%}{%- set shownField = localeField -%}{%- endif -%}
+    {%- endfor -%}
+    {%- set countId = id ~ '_count' -%}
+    {%- set countFor = countFor|join(' ') -%}
+    {%- set countLength = shownField.vars.value|length -%}
+    {%- set countLimit = shownField.vars.max_length ?? null -%}
+    {%- set countRecommended = shownField.vars.recommended_length ?? null -%}
+    {{- block('character_count') -}}
+  {%- endif -%}
 {%- endblock translatable_widget -%}
 
 {# A date: the browser's date field when the format is the one it sends (YYYY-MM-DD), text otherwise #}

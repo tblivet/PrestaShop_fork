@@ -12,6 +12,7 @@ use Doctrine\DBAL\Connection;
 use PrestaShop\PrestaShop\Core\Domain\TaxRule\TaxRuleSettings;
 use PrestaShop\PrestaShop\Core\Form\FormChoiceProviderInterface;
 use PrestaShopBundle\Form\Admin\Type\CountryChoiceType;
+use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -30,6 +31,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class TaxRuleType extends TranslatorAwareType
 {
+    // The tax_rule.description column's size
+    private const DESCRIPTION_MAX_LENGTH = 100;
+
     public function __construct(
         TranslatorInterface $translator,
         array $locales,
@@ -45,6 +49,10 @@ class TaxRuleType extends TranslatorAwareType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $taxOnly = $this->trans('This tax only', 'Admin.International.Feature');
+        $combine = $this->trans('Combine', 'Admin.International.Feature');
+        $oneAfterAnother = $this->trans('One after another', 'Admin.International.Feature');
+
         $builder
             ->add('tax_rules_group_id', HiddenType::class)
             ->add('country', CountryChoiceType::class, [
@@ -70,10 +78,16 @@ class TaxRuleType extends TranslatorAwareType
             ->add('behavior', ChoiceType::class, [
                 'label' => $this->trans('Behavior', 'Admin.Global'),
                 'required' => true,
+                // The choices named as the select shows them
+                'help' => $this->trans(
+                    'When several rules match an address: %tax_only% charges only the tax of this rule, %combine% adds the rates (10% + 5% = 15%), %one_after_another% charges each tax on the price with the previous one (100 + 10% = 110, then + 5% = 115.50).',
+                    'Admin.International.Help',
+                    ['%tax_only%' => $taxOnly, '%combine%' => $combine, '%one_after_another%' => $oneAfterAnother]
+                ),
                 'choices' => [
-                    $this->trans('This tax only', 'Admin.International.Feature') => TaxRuleSettings::BEHAVIOR_TAX_ONLY,
-                    $this->trans('Combine', 'Admin.International.Feature') => TaxRuleSettings::BEHAVIOR_COMBINE,
-                    $this->trans('One after another', 'Admin.International.Feature') => TaxRuleSettings::BEHAVIOR_ONE_AFTER_ANOTHER,
+                    $taxOnly => TaxRuleSettings::BEHAVIOR_TAX_ONLY,
+                    $combine => TaxRuleSettings::BEHAVIOR_COMBINE,
+                    $oneAfterAnother => TaxRuleSettings::BEHAVIOR_ONE_AFTER_ANOTHER,
                 ],
             ])
             ->add('tax', ChoiceType::class, [
@@ -84,16 +98,18 @@ class TaxRuleType extends TranslatorAwareType
                     $this->taxByIdChoiceProvider->getChoices()
                 ),
             ])
-            ->add('description', TextType::class, [
+            ->add('description', TextWithLengthCounterType::class, [
                 'label' => $this->trans('Description', 'Admin.Global'),
                 'required' => false,
+                'max_length' => self::DESCRIPTION_MAX_LENGTH,
+                'position' => 'after',
                 'constraints' => [
                     new Length([
-                        'max' => 100,
+                        'max' => self::DESCRIPTION_MAX_LENGTH,
                         'maxMessage' => $this->trans(
                             'This field cannot be longer than %limit% characters.',
                             'Admin.Notifications.Error',
-                            ['%limit%' => 100]
+                            ['%limit%' => self::DESCRIPTION_MAX_LENGTH]
                         ),
                     ]),
                 ],
@@ -193,12 +209,15 @@ class TaxRuleType extends TranslatorAwareType
             }
 
             if (!$this->matchesZipFormat($code, $country['zip_code_format'], $country['iso_code'])) {
-                $context->buildViolation(
-                    'The Zip/Postal code is invalid. It must be typed as follows: %format% for %country%.'
-                )
-                    ->atPath('zipcode')
-                    ->setParameter('%format%', $this->humanReadableFormat($country['zip_code_format'], $country['iso_code']))
-                    ->setParameter('%country%', $country['name'] ?? '')
+                $context->buildViolation($this->trans(
+                    'The Zip/Postal code is invalid. It must be typed as follows: %format% for %country%.',
+                    'Admin.International.Notification',
+                    [
+                        '%format%' => $this->humanReadableFormat($country['zip_code_format'], $country['iso_code']),
+                        '%country%' => $country['name'] ?? '',
+                    ]
+                ))
+                    ->atPath('[zipcode]')
                     ->addViolation();
 
                 return;

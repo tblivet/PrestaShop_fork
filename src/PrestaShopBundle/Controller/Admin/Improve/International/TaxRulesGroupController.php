@@ -340,7 +340,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
         try {
             $handlerResult = $formHandler->handle($taxRuleForm);
             if ($handlerResult->isSubmitted() && $handlerResult->isValid()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 if ($isLiteDisplaying) {
                     return $this->redirectToRoute('admin_tax_rules_create', [
@@ -397,7 +397,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
             $taxRuleForm->handleRequest($request);
             $result = $formHandler->handleFor($taxRuleId, $taxRuleForm);
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 if ($isLiteDisplaying) {
                     return $this->redirectToRoute('admin_tax_rules_edit', [
@@ -421,7 +421,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
 
         return $this->render('@PrestaShop/Admin/Improve/International/TaxRulesGroup/edit_tax_rule.html.twig', [
             'enableSidebar' => true,
-            'layoutTitle' => $this->trans('Edit tax rule', [], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $this->trans('Editing tax rule', [], 'Admin.Navigation.Menu'),
             'taxRuleForm' => $taxRuleForm->createView(),
             'taxRulesGroupId' => $taxRulesGroupId,
             'taxRuleId' => $taxRuleId,
@@ -730,9 +730,9 @@ class TaxRulesGroupController extends PrestaShopAdminController
             ],
             // TaxRule exceptions
             TaxRuleNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This tax rule does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             CannotAddTaxRuleException::class => $this->trans(
                 'An error occurred while creating an object.',

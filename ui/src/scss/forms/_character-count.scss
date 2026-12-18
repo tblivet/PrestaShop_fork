@@ -1,0 +1,25 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// The character count under a field (the kit theme's character_count block, character-count.ts): Bootstrap's form-text,
+// at the end of the line as the field's text ends there. At a limit, in the body colour, so it stands out from the help
+// without reading as an error: the browser refuses more, nothing is wrong. Past a length advised, a warning: allowed, but
+// the text may be cut where it is shown (a search result)
+$component-name: ps-character-count;
+
+.#{$component-name} {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+
+  &[data-ps-state="full"] {
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}body-color);
+  }
+
+  &[data-ps-state="over"] {
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}warning-text-emphasis);
+  }
+}
