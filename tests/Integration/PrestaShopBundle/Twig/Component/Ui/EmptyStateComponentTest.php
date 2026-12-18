@@ -41,10 +41,11 @@ class EmptyStateComponentTest extends KernelTestCase
         $this->assertStringContainsString('<div class="ps-cluster ps-cluster--justify-center"><a class="btn btn-primary ps-button" href="/new">Add new order</a></div>', $html);
     }
 
-    public function testTheIconIsDecorativeAndSizedToTheState(): void
+    public function testTheIconIsDecorativeAndSizedByTheState(): void
     {
-        $this->assertStringContainsString('class="ps-icon ps-icon--xxl ps-empty-state__icon" aria-hidden="true"', $this->render('<twig:ui:EmptyState title="No orders" icon="inbox"/>'));
-        $this->assertStringContainsString('class="ps-icon ps-icon--lg ps-empty-state__icon" aria-hidden="true"', $this->render('<twig:ui:EmptyState title="No match" icon="search_off" size="sm"/>'));
+        // Its size comes from the state's CSS (twice the title's height), so the icon carries no size of its own
+        $this->assertStringContainsString('class="ps-icon ps-empty-state__icon" aria-hidden="true"', $this->render('<twig:ui:EmptyState title="No orders" icon="inbox"/>'));
+        $this->assertStringContainsString('class="ps-icon ps-empty-state__icon" aria-hidden="true"', $this->render('<twig:ui:EmptyState title="No match" icon="search_off" size="sm"/>'));
     }
 
     public function testAttributesGoOnTheRoot(): void

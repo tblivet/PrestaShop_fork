@@ -196,7 +196,7 @@ class GridComponentTest extends KernelTestCase
         // As large as the empty state, with what to do and Clear filters filled
         $this->assertStringContainsString('<div class="ps-empty-state ps-grid__no-match">', $html);
         $this->assertStringContainsString('Try other filters, or clear them to see the whole list.', $html);
-        $this->assertMatchesRegularExpression('#<button class="btn btn-primary ps-button"[^>]*data-ps-action="grid-reset-filters"#', $html);
+        $this->assertMatchesRegularExpression('#<button class="btn btn-primary btn-sm ps-button"[^>]*data-ps-action="grid-reset-filters"#', $html);
         $this->assertStringContainsString('0<span class="visually-hidden"> results</span>', $html);
         $this->assertStringNotContainsString('ps-grid__sort', $html);
         $this->assertStringContainsString('data-ps-action="grid-reset-filters" data-ps-data-url="/common/reset_search/order" data-ps-data-redirect="/sell/orders" data-ps-data-fragment="order_grid_results" data-ps-data-error="The filters could not be cleared. Try again."', $html);
@@ -234,7 +234,7 @@ class GridComponentTest extends KernelTestCase
         $html = $this->render($nothingYet);
 
         $this->assertStringContainsString($title, $html);
-        $this->assertMatchesRegularExpression('#<a class="btn btn-primary ps-button" href="[^"]*' . preg_quote($createPath, '#') . '[^"]*"#', $html);
+        $this->assertMatchesRegularExpression('#<a class="btn btn-primary btn-sm ps-button" href="[^"]*' . preg_quote($createPath, '#') . '[^"]*"#', $html);
 
         // An employee who may not create one sees no button
         self::ensureKernelShutdown();
