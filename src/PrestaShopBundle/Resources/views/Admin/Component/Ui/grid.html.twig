@@ -41,7 +41,7 @@
 {#- Clear filters: grid-filters.ts posts the reset and comes back to the results, or says it failed -#}
 {%- set clearFilters = searchAndReset and searchAndReset.vars.show_reset_button ? {
   variant: 'link',
-  icon: 'close',
+  icon: 'filter_alt_off',
   'data-ps-action': 'grid-reset-filters',
   'data-ps-data-url': searchAndReset.vars.reset_url,
   'data-ps-data-redirect': searchAndReset.vars.redirect_url,
@@ -49,7 +49,7 @@
   'data-ps-data-error': 'The filters could not be cleared. Try again.'|trans({}, 'Admin.Notifications.Error'),
 } : null -%}
 {#- In the filter row: an icon button, its tooltip naming it; in the label cell when the first column has no filter -#}
-{%- set clearFiltersButton = clearFilters ? clearFilters|merge({variant: 'outline-primary', icon: 'filter_alt_off', label: 'Clear filters'|trans({}, 'Admin.Actions'), size: 'sm', tooltip: true}) : null -%}
+{%- set clearFiltersButton = clearFilters ? clearFilters|merge({variant: 'outline-primary', label: 'Clear filters'|trans({}, 'Admin.Actions'), size: 'sm', tooltip: true}) : null -%}
 {%- set filterLabel = grid.columns is not empty and this.filtersFor((grid.columns|first).id) is empty -%}
 
 <section{{ attributes.defaults({
@@ -291,13 +291,13 @@
         <twig:ui:EmptyState class="ps-grid__no-match" icon="last_page" :title="'This page is empty'|trans({}, 'Admin.Global')" :headingLevel="headingLevel + 1">
           {{ 'The list has fewer results than when this page was opened.'|trans({}, 'Admin.Global') }}
           <twig:block name="actions">
-            <twig:ui:Button :href="lastPageUrl">{{ 'Go to the last page'|trans({}, 'Admin.Global') }}</twig:ui:Button>
+            <twig:ui:Button size="sm" :href="lastPageUrl" icon="last_page">{{ 'Go to the last page'|trans({}, 'Admin.Global') }}</twig:ui:Button>
           </twig:block>
         </twig:ui:EmptyState>
       {%- endif -%}
       {%- if 'no-match' == state -%}
         {#- As large as the grid's empty state (nothing yet), with what to do -#}
-        {%- set clearFiltersHere = clearFilters ? clearFilters|merge({variant: 'primary'}) : null -%}
+        {%- set clearFiltersHere = clearFilters ? clearFilters|merge({variant: 'primary', size: 'sm'}) : null -%}
         <twig:ui:EmptyState class="ps-grid__no-match" icon="search_off" :title="'No results match these filters'|trans({}, 'Admin.Global')" :headingLevel="headingLevel + 1">
           {{ 'Try other filters, or clear them to see the whole list.'|trans({}, 'Admin.Global') }}
           <twig:block name="actions">
