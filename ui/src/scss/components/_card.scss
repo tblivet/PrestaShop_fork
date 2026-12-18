@@ -50,9 +50,41 @@ $component-name: ps-card;
     margin-inline-start: auto;
   }
 
-  // The action bar: its buttons get as much room as the body's content
+  // A card with an action bar keeps what the bar draws inside it: entering the view, the bar sticks at once, and its fade
+  // would show above the card's top edge. clip, not hidden: no scroll area, so the bar still sticks to the page's
+  &:has(> &__footer),
+  &__box:has(> &__footer) {
+    overflow-y: clip;
+  }
+
+  // The action bar: its buttons get as much room as the body's content. It stays in view at the bottom while its card
+  // goes on below (Save and Cancel always at hand on a long form). Bootstrap's footer tint is translucent: laid on the
+  // card's background, so nothing shows through. Above the body's content, under dropdowns and dialogs
   &__footer {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
     padding-block: $card-spacer-y;
+    background: linear-gradient(var(--#{$prefix}card-cap-bg), var(--#{$prefix}card-cap-bg)), var(--#{$prefix}card-bg, var(--#{$prefix}body-bg));
+
+    // Stuck (sticky-state.ts), the fields going on under it fade out into it, as the end of a box that scrolls
+    // (_scroll-fade.scss): same length, same timing; drawn in the card's colour, since the page under it scrolls. Over
+    // the fields, above the bar's top border, which stays
+    &::before {
+      position: absolute;
+      inset-block-end: calc(100% + var(--#{$prefix}card-border-width));
+      inset-inline: 0;
+      block-size: map-get($spacers, 4);
+      pointer-events: none;
+      content: "";
+      background: linear-gradient(to top, var(--#{$prefix}card-bg, var(--#{$prefix}body-bg)), transparent);
+      opacity: 0;
+      @include transition(opacity var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+    }
+
+    &[data-ps-state~="stuck"]::before {
+      opacity: 1;
+    }
   }
 
   // layout="sections": a card made of <twig:ui:CardSection>s (components/_card-section.scss). They reach the body's
