@@ -1,0 +1,26 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- A tax rules group's add or edit form on the kit (DECISIONS.md #54): one card under the page head, one described
+    section (the status first), the shop tree in its own section, Cancel and Save at the end of the card's action bar,
+    an error of the whole form above the card. A field placed in no section (one a module adds) comes last -#}
+<twig:ui:Form :form="taxRulesGroupForm" id="tax-rules-group-form">
+  <twig:ui:Layout:Stack>
+    {#- An error of the whole form, not of one field: above the card -#}
+    {{ form_errors(taxRulesGroupForm) }}
+    <twig:ui:Card id="tax-rules-group" layout="sections">
+      <twig:ui:CardSection id="tax-rules-group-general" :title="'General'|trans({}, 'Admin.Global')" :description="'A tax rules group sets the tax of each country for the products it is given to.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(taxRulesGroupForm.is_enabled) }}
+        {{ form_row(taxRulesGroupForm.name) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: taxRulesGroupForm, id: 'tax-rules-group-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_tax_rules_groups_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>
