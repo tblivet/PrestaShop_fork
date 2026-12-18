@@ -14,6 +14,7 @@ Walk the code, not only its story:
 - every `{% if %}` of the template and the variables behind it, the templates it includes and the kit components it uses;
 - every flash the controller adds (`addFlash`, error, info, warning, success) and every other template the route can render;
 - every configuration value that changes the page (SSL, throttles, shop name, maintenance, multistore);
+- each multistore setting in shop context, on a shop whose own value differs from the shared one: loaded, unticked, ticked again (its own value comes back), and edited then unticked and ticked again (the edit comes back), with the fields that depend on it at each step;
 - every form field constraint and validation message, client and server;
 - JS feedback: loading, disabled, toggled panels, popovers, live messages;
 - long content and long translations, empty lists, full lists (`ui/.ai/bin/seed.php` scenarios, see `ui/.ai/skills/ui-seed/SKILL.md`).
