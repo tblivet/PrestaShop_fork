@@ -8,14 +8,17 @@ namespace PrestaShop\PrestaShop\Adapter\Kpi;
 
 use HelperKpi;
 use PrestaShop\PrestaShop\Core\ConfigurationInterface;
+use PrestaShop\PrestaShop\Core\Kpi\KpiDataInterface;
 use PrestaShop\PrestaShop\Core\Kpi\KpiInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Class MainCountryKpi is an implementation for main countries KPI.
  */
-final class MainCountryKpi implements KpiInterface
+final class MainCountryKpi implements KpiInterface, KpiDataInterface
 {
+    use HelperKpiTrait;
+
     /**
      * @var TranslatorInterface
      */
@@ -53,10 +56,7 @@ final class MainCountryKpi implements KpiInterface
         $this->employeeIdLang = $employeeIdLang;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function render()
+    private function createHelper(): HelperKpi
     {
         $mainCountry = $this->configuration->get('MAIN_COUNTRY');
 
@@ -76,6 +76,6 @@ final class MainCountryKpi implements KpiInterface
         $mainCountryExpire = $this->configuration->get('MAIN_COUNTRY_EXPIRE');
         $kpi->refresh = ($mainCountryExpire[$this->employeeIdLang] ?? false) < time();
 
-        return $kpi->generate();
+        return $kpi;
     }
 }
