@@ -75,12 +75,24 @@
 @import 'components/confirm-dialog';
 @import 'components/dropdown';
 @import 'components/dropdown-menu';
+@import 'components/employee-dropdown';
+@import 'components/flash-messages';
+@import 'components/header';
+@import 'components/header-action';
+@import 'components/header-search';
+@import 'components/help-panel';
 @import 'components/icon';
 @import 'components/icon-button';
 @import 'components/list-group';
 @import 'components/modal';
 @import 'components/nav';
+@import 'components/navbar';
+@import 'components/notifications';
+@import 'components/offcanvas';
+@import 'components/page-head';
 @import 'components/progress';
+@import 'components/scroll-fade';
+@import 'components/showcase';
 @import 'components/spinners';
 @import 'components/tooltip';
 @import 'components/popover';
@@ -98,9 +110,12 @@
 @import 'components/check';
 
 // ── PHASE 6: New/custom components not in Bootstrap ───────────────────────────
+@import 'components/side-menu';
 @import 'custom';
 
 // ── PHASE 7: Back-office layout and pages (ps- prefixed classes) ──────────────
 @import 'layout/cluster';
 @import 'layout/stack';
 @import 'layout/tiles';
+@import 'layout/page';
+@import 'layout/layout';
