@@ -17,6 +17,28 @@ let reloading = false;
 
 const cellOf = (box: HTMLInputElement): HTMLElement | null => box.closest<HTMLElement>(selectors.gridToggleCell);
 
+// The row of a switch just saved, tinted for a moment where the employee looks (_grid.scss): the toast says it in a corner
+const markSaved = (box: HTMLInputElement): void => {
+  const row = box.closest<HTMLElement>(selectors.gridRow);
+
+  if (!row) {
+    return;
+  }
+  // Again on a second save in a row: the tint starts over
+  delete row.dataset.psState;
+  void row.offsetWidth;
+  row.dataset.psState = 'saved';
+  row.addEventListener(
+    'animationend',
+    () => {
+      if (row.dataset.psState === 'saved') {
+        delete row.dataset.psState;
+      }
+    },
+    { once: true }
+  );
+};
+
 const busy = (box: HTMLInputElement): boolean => reloading || cellOf(box)?.dataset.psState === 'loading';
 
 const setBusy = (box: HTMLInputElement, on: boolean): void => {
@@ -51,6 +73,15 @@ const save = async (box: HTMLInputElement): Promise<void> => {
 
     if (response.type === 'opaqueredirect') {
       reloading = true;
+      // The employee chose to stay on the page (form-changes.ts): the switch is saved, the others can be used again
+      document.addEventListener(
+        'ps:leave-cancelled',
+        () => {
+          reloading = false;
+          setBusy(box, false);
+        },
+        { once: true }
+      );
       window.location.reload();
 
       return;
@@ -61,8 +92,11 @@ const save = async (box: HTMLInputElement): Promise<void> => {
 
     if (!response.ok || !body?.status) {
       failure = body?.message || box.dataset.psDataError || '';
-    } else if (body.message) {
-      showToast({ type: 'success', message: body.message });
+    } else {
+      markSaved(box);
+      if (body.message) {
+        showToast({ type: 'success', message: body.message });
+      }
     }
   } catch {
     failure = box.dataset.psDataError ?? '';

@@ -31,22 +31,26 @@ $component-name: ps-toast;
     margin-block: calc((1lh - #{$btn-close-height} - 2 * #{$btn-close-padding-y}) / 2);
   }
 
-  @each $type in (success, info, warning, danger) {
+  @each $type in $ps-status-types {
+    // Its alert's colours (_variables.scss $ps-alert-colors), so it stands out on the page as an alert does
     &--#{$type} {
-      border-inline-start: $ps-toast-status-line-width solid var(--#{$prefix}#{$type});
+      --#{$prefix}toast-bg: #{map-get(map-get($ps-alert-colors, $type), "bg")};
+      --#{$prefix}toast-border-color: #{map-get(map-get($ps-alert-colors, $type), "border")};
+
+      border-inline-start-width: $ps-status-line-width;
     }
 
     &--#{$type} &__icon {
-      color: var(--#{$prefix}#{$type});
+      color: map-get(map-get($ps-alert-colors, $type), "icon");
     }
   }
 }
 
 // <twig:ui:ToastStack>: fixed at the bottom end of the screen, over the page, the newest last; on a phone, the screen's
-// width
+// width. Above a card's action bar in view (--ps-sticky-bottom: sticky-state.ts), so a toast never hides Save
 .#{$component-name}-stack {
   position: fixed;
-  inset-block-end: $ps-toast-stack-offset;
+  inset-block-end: calc(var(--ps-sticky-bottom, 0px) + #{$ps-toast-stack-offset});
   inset-inline-end: $ps-toast-stack-offset;
 
   @include media-breakpoint-down(sm) {

@@ -15,6 +15,17 @@ type Edge = 'bottom' | 'top';
 
 const sentinels = new WeakMap<Element, Element>();
 
+// The bars at the bottom of a block (a card's action bar), stuck or at rest at the end of the page, say how tall they are
+// while in view, --ps-sticky-bottom on the page's root, for what floats over that edge outside the box that scrolls (the
+// toasts)
+const inView = new Set<Element>();
+const bottoms = new IntersectionObserver((entries) => {
+  entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
+  const heights = [...inView].filter((bar) => bar.isConnected).map((bar) => bar.getBoundingClientRect().height);
+
+  document.documentElement.style.setProperty('--ps-sticky-bottom', `${Math.max(0, ...heights)}px`);
+});
+
 const observer = new IntersectionObserver((entries) =>
   entries.forEach((entry) => {
     const element = sentinels.get(entry.target);
@@ -68,6 +79,7 @@ const watch = (root: Node): void => {
         element.before(sentinel);
       } else {
         element.after(sentinel);
+        bottoms.observe(element);
       }
       sentinels.set(sentinel, element);
       sentinels.set(element, sentinel);

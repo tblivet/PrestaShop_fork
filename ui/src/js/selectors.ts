@@ -117,6 +117,8 @@ export default {
   gridMove: '[data-ps-action~="grid-move"]',
   gridDrag: '[data-ps-action~="grid-drag"]',
   gridPreviewRow: '[data-ps-ref="grid-preview"]',
+  // A grid's row, tinted for a moment once one of its switches is saved (grid-toggle.ts)
+  gridRow: '[data-ps-ref="grid-row"]',
   gridActionForm: '[data-ps-ref="grid-action-form"]',
   gridPreviewContent: '[data-ps-target="grid-preview-content"]',
   gridPreviewRetry: '[data-ps-action~="grid-preview-retry"]',
