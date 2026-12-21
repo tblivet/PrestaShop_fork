@@ -9,6 +9,8 @@ declare(strict_types=1);
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
+use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
+use PrestaShopBundle\Form\Admin\Type\TextWithRecommendedLengthType;
 use PrestaShopBundle\Form\Admin\Type\TranslatableType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -114,6 +116,61 @@ class UiKitFormThemeTest extends KernelTestCase
     public function testAFieldWithoutAUnitHasNoInputGroup(): void
     {
         $this->assertStringNotContainsString('input-group', $this->render($this->unitForm([])));
+    }
+
+    public function testAFieldWithALimitCountsItsCharactersUnderItInItsDescription(): void
+    {
+        $html = $this->render($this->countForm(TextWithLengthCounterType::class, ['max_length' => 100], 'France'));
+
+        $this->assertMatchesRegularExpression('#id="options_note" name="options\[note\]" maxlength="100" aria-describedby="options_note_count options_note_help" class="form-control" value="France" />\s*<div class="form-text ps-character-count" id="options_note_count" data-ps-ref="character-count" data-ps-data-for="options_note" data-ps-data-message="Characters left: %count%.">#', $html);
+        $this->assertMatchesRegularExpression('#<span aria-hidden="true" data-ps-target="character-count-shown">6/100</span>\s*<span class="visually-hidden" data-ps-target="character-count-left">Characters left: 94.</span>#', $html);
+        $this->assertStringNotContainsString('input-group', $html);
+    }
+
+    public function testAFieldAtItsLimitIsMarkedFull(): void
+    {
+        $this->assertStringContainsString('data-ps-data-message="Characters left: %count%." data-ps-state="full">', $this->render($this->countForm(TextWithLengthCounterType::class, ['max_length' => 6], 'France')));
+    }
+
+    public function testATextAreaWithALimitCountsItsCharactersToo(): void
+    {
+        $html = $this->render($this->countForm(TextWithLengthCounterType::class, ['max_length' => 50, 'input' => 'textarea'], 'A note'));
+
+        $this->assertMatchesRegularExpression('#<textarea id="options_note" name="options\[note\]" maxlength="50" aria-describedby="options_note_count options_note_help" class="form-control">A note</textarea>\s*<div class="form-text ps-character-count" id="options_note_count"#', $html);
+        $this->assertStringContainsString('data-ps-target="character-count-shown">6/50</span>', $html);
+    }
+
+    public function testAFieldWithALengthAdvisedSaysTheCharactersUsedOutOfIt(): void
+    {
+        $html = $this->render($this->countForm(TextWithRecommendedLengthType::class, ['recommended_length' => 70, 'attr' => ['maxlength' => 255]], 'France'));
+
+        $this->assertMatchesRegularExpression('#id="options_note" name="options\[note\]" maxlength="255" aria-describedby="options_note_count options_note_help" class="form-control" value="France" />#', $html);
+        $this->assertStringContainsString('<div class="form-text ps-character-count" id="options_note_count" data-ps-ref="character-count" data-ps-data-for="options_note" data-ps-data-recommended="70"><span data-ps-target="character-count-current">6</span> of 70 characters used (recommended)</div>', $html);
+    }
+
+    public function testAFieldPastItsLengthAdvisedIsMarkedOver(): void
+    {
+        $this->assertStringContainsString('data-ps-data-recommended="4" data-ps-state="over">', $this->render($this->countForm(TextWithRecommendedLengthType::class, ['recommended_length' => 4], 'France')));
+    }
+
+    public function testAFieldWithAMaxLengthAloneHasNoCount(): void
+    {
+        $html = $this->render($this->countForm(TextType::class, ['attr' => ['maxlength' => 100]], 'France'));
+
+        $this->assertStringContainsString('maxlength="100"', $html);
+        $this->assertStringNotContainsString('ps-character-count', $html);
+    }
+
+    public function testATranslatableFieldHasOneCountOfTheLanguageShownForAllItsLanguages(): void
+    {
+        $html = $this->render($this->form(['country' => [1 => 'France']], [], [
+            'type' => TextWithRecommendedLengthType::class,
+            'options' => ['recommended_length' => 70, 'attr' => ['maxlength' => 255]],
+        ]));
+
+        $this->assertMatchesRegularExpression('#id="options_country_1" name="options\[country\]\[1\]"[^>]* aria-describedby="options_country_count"#', $html);
+        $this->assertSame(1, substr_count($html, 'data-ps-ref="character-count"'));
+        $this->assertMatchesRegularExpression('#</div><div class="form-text ps-character-count" id="options_country_count" data-ps-ref="character-count" data-ps-data-for="options_country_1[^"]*" data-ps-data-recommended="70"><span data-ps-target="character-count-current">6</span>#', $html);
     }
 
     public function testALabelIsEscapedOnce(): void
@@ -271,6 +328,21 @@ class UiKitFormThemeTest extends KernelTestCase
 
         return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, null, ['csrf_protection' => false])
             ->add('rate', $type, $options + ['label' => 'Rate', 'help' => 'Up to 3 decimals.', 'required' => false])
+            ->getForm();
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function countForm(string $type, array $options, string $value): FormInterface
+    {
+        self::bootKernel();
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        static::getContainer()->get('request_stack')->push($request);
+
+        return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, ['note' => $value], ['csrf_protection' => false])
+            ->add('note', $type, $options + ['label' => 'Note', 'help' => 'Shown on invoices.', 'required' => false])
             ->getForm();
     }
 

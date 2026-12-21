@@ -1,0 +1,42 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- A tax rule's add or edit form on the kit (DECISIONS.md #54): one card under the page head, the addresses it applies
+    to then the tax it charges, Cancel and Save at the end of the card's action bar, an error of the whole form above
+    the card. Sent back to the page's own URL. A field placed in no section (one a module adds) comes last -#}
+{#- The country's states, loaded again when the country changes (dependent-choices); none, the row is hidden -#}
+{%- set statesUrl = path('admin_tax_rules_states_for_country', {countryId: 987654321})|replace({'987654321': '{value}'}) -%}
+<twig:ui:Form :form="taxRuleForm" id="tax-rule-form">
+  <twig:ui:Layout:Stack>
+    {#- An error of the whole form, not of one field: above the card -#}
+    {{ form_errors(taxRuleForm) }}
+    <twig:ui:Card id="tax-rule" layout="sections">
+      <twig:ui:CardSection id="tax-rule-address" :title="'Address'|trans({}, 'Admin.Global')" :description="'The addresses this rule applies to.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(taxRuleForm.country) }}
+        {{ form_row(taxRuleForm.state, {row_attr: {
+          'data-ps-ref': 'dependent-choices',
+          'data-ps-data-controlled-by': taxRuleForm.country.vars.id,
+          'data-ps-data-url': statesUrl,
+          'data-ps-data-value-key': 'id_state',
+          'data-ps-data-label-key': 'name',
+          'data-ps-data-loaded-for': taxRuleForm.country.vars.value,
+          'data-ps-data-error-message': 'The states could not be loaded. Choose the country again.'|trans({}, 'Admin.International.Notification'),
+        }|merge(taxRuleForm.state.vars.choices is empty ? {hidden: 'hidden'} : {})}) }}
+        {{ form_row(taxRuleForm.zipcode) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="tax-rule-tax" :title="'Tax'|trans({}, 'Admin.Global')" :description="'The tax charged on these addresses.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(taxRuleForm.tax) }}
+        {{ form_row(taxRuleForm.behavior) }}
+        {{ form_row(taxRuleForm.description) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: taxRuleForm, id: 'tax-rule-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_tax_rules_groups_edit', {taxRulesGroupId: taxRulesGroupId})">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>
