@@ -1,0 +1,116 @@
+{
+  "variable": "countryGrid",
+  "id": "country",
+  "name": "Countries",
+  "form_prefix": "country",
+  "action": "/improve/international/countries/filter",
+  "reset_url": "/common/reset_search/country",
+  "redirect_url": "/improve/international/countries",
+  "columns": [
+    {
+      "id": "id_country",
+      "name": "ID",
+      "type": "data",
+      "options": {
+        "field": "id_country",
+        "sortable": false
+      }
+    },
+    {
+      "id": "name",
+      "name": "Country",
+      "type": "data",
+      "options": {
+        "field": "name",
+        "sortable": false
+      }
+    },
+    {
+      "id": "iso_code",
+      "name": "ISO code",
+      "type": "data",
+      "options": {
+        "field": "iso_code",
+        "sortable": false
+      }
+    }
+  ],
+  "filters": [],
+  "filter_data": {},
+  "records": [
+    {
+      "id_country": 1,
+      "name": "Germany",
+      "iso_code": "DE"
+    },
+    {
+      "id_country": 2,
+      "name": "Austria",
+      "iso_code": "AT"
+    },
+    {
+      "id_country": 3,
+      "name": "Belgium",
+      "iso_code": "BE"
+    },
+    {
+      "id_country": 4,
+      "name": "Canada",
+      "iso_code": "CA"
+    },
+    {
+      "id_country": 5,
+      "name": "China",
+      "iso_code": "CN"
+    },
+    {
+      "id_country": 6,
+      "name": "Spain",
+      "iso_code": "ES"
+    },
+    {
+      "id_country": 7,
+      "name": "Finland",
+      "iso_code": "FI"
+    },
+    {
+      "id_country": 8,
+      "name": "France",
+      "iso_code": "FR"
+    },
+    {
+      "id_country": 9,
+      "name": "Greece",
+      "iso_code": "GR"
+    },
+    {
+      "id_country": 10,
+      "name": "Italy",
+      "iso_code": "IT"
+    },
+    {
+      "id_country": 11,
+      "name": "Japan",
+      "iso_code": "JP"
+    },
+    {
+      "id_country": 12,
+      "name": "Luxembourg",
+      "iso_code": "LU"
+    }
+  ],
+  "records_total": 12,
+  "pagination": {
+    "offset": 0,
+    "limit": 50
+  },
+  "sorting": {
+    "order_by": "id_country",
+    "order_way": "asc"
+  },
+  "is_empty_state": false,
+  "view_options": {},
+  "bulk_actions": [],
+  "grid_actions": [],
+  "query": ""
+}

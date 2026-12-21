@@ -51,13 +51,36 @@ $component-name: ps-layout;
   }
 
   // The head across its whole width, then the page's body, which fills the rest of the height
+
   &__content {
+    --#{$component-name}-scroll-room: #{$spacer};
+
     display: flex;
     flex-direction: column;
     grid-area: content;
     min-width: 0;
     overflow-y: auto;
     background-color: var(--#{$prefix}primary-50);
+
+    &:has(.ps-grid__bulk:not([hidden])) {
+      --#{$component-name}-scroll-room: #{$ps-scroll-room-bulk};
+    }
+
+    // What a link or the focus reaches stays clear of the bars stuck over the content: the multistore band
+    // (--ps-sticky-top: sticky-state.ts), a grid's bulk bar while it shows, a card's action bar
+    :where(a, button, input, select, textarea, [tabindex], [id]) {
+      scroll-margin-block: calc(var(--ps-sticky-top, 0px) + var(--#{$component-name}-scroll-room)) $ps-scroll-room-bottom;
+    }
+
+    // Not what is in those bars, always in view: the page would scroll for nothing (so no scroll-padding on the box)
+    :where(.ps-multistore-header, .ps-grid__bulk, .ps-jump-link__bar, .ps-card__footer) * {
+      scroll-margin-block: 0;
+    }
+
+    // A jump within the page (a link to a block, a script's scroll) glides there, unless motion is reduced
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   // The page head, under the multistore band (its own block before it, so it can stick to the top): each band keeps the
@@ -77,7 +100,7 @@ $component-name: ps-layout;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    gap: $spacer * 2;
+    gap: $ps-page-gap;
     width: 100%;
     max-width: calc(#{$ps-content-max-width} + 2 * var(--#{$component-name}-gutter));
     padding: $ps-content-padding var(--#{$component-name}-gutter);

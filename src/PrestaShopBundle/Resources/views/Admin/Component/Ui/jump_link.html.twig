@@ -1,0 +1,12 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:JumpLink>: a page's list, then a link down to the block after it, named as it, that floats at the bottom of
+    the view while the list is in view (components/_jump-link.scss, no script) -#}
+<div{{ attributes.defaults({class: 'ps-jump-link'}) }}>
+  {%- block content %}{% endblock -%}
+  <div class="ps-jump-link__bar">
+    <twig:ui:Button :href="'#' ~ target" size="sm" icon="arrow_downward" class="ps-jump-link__button">{{ label }}</twig:ui:Button>
+  </div>
+</div>

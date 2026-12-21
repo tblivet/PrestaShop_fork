@@ -1,0 +1,31 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// <twig:ui:JumpLink> (Admin/Component/Ui/jump_link.html.twig): a page's list wrapped with a link down to the block after
+// it (its settings, another list). The link sticks to the bottom of the view while the list is in view and its own place
+// below it, so a long list does not hide what follows; then it rests in its place, under the list. A sticky element stays
+// within its parent: with several lists in a row, each one's link floats only while that list is in view. A surface over
+// what scrolls, with its shadow ($ps-sticky-box-shadow-up); under the bars and dialogs
+$component-name: ps-jump-link;
+
+.#{$component-name} {
+  display: flex;
+  flex-direction: column;
+  gap: $ps-page-gap;
+
+  &__bar {
+    position: sticky;
+    inset-block-end: $spacer;
+    z-index: $zindex-sticky - 1;
+    display: flex;
+    justify-content: center;
+    // Only the button takes the pointer: the rest of the line lets the list under it be clicked
+    pointer-events: none;
+  }
+
+  &__button {
+    pointer-events: auto;
+    box-shadow: $ps-sticky-box-shadow-up;
+  }
+}
