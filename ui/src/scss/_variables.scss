@@ -1,0 +1,634 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Bootstrap SCSS variable overrides — node_modules/bootstrap/scss/_variables.scss
+
+// ── Prefix PrestaShop Kit ─────────────────────────────────────────────────────
+$prefix: psk-;
+
+// No dark mode in the back office (DECISIONS.md #5): Bootstrap writes no [data-bs-theme='dark'] variables
+$enable-dark-mode: false;
+
+// ── Gray scale ────────────────────────────────────────────────────────────────
+$gray-900: #101010;
+$gray-800: #1d1d1b;
+$gray-700: #3f3f3d;
+$gray-600: #5e5e5e;
+$gray-500: #bbb;
+$gray-400: #ddd;
+$gray-300: #eee;
+$gray-200: #f7f7f7;
+$gray-100: #fafafa;
+$gray-50: #fdfdfd;
+
+$grays: (
+  '50': $gray-50,
+  '100': $gray-100,
+  '200': $gray-200,
+  '300': $gray-300,
+  '400': $gray-400,
+  '500': $gray-500,
+  '600': $gray-600,
+  '700': $gray-700,
+  '800': $gray-800,
+  '900': $gray-900,
+);
+
+// ── Palette base colors ───────────────────────────────────────────────────────
+$red: #ba151a;
+$yellow: #ffa000;
+$amber: #f8e08e;
+$orange: #fd7e14; // Bootstrap's own
+$green: #207f4b;
+$blue: #174eef;
+$oceanblue: #a4dbe8;
+$purple: #decde7;
+
+// ── Red ───────────────────────────────────────────────────────────────────────
+$red-50: tint-color($red, 90%);
+$red-100: tint-color($red, 80%);
+$red-200: tint-color($red, 60%);
+$red-300: tint-color($red, 40%);
+$red-400: tint-color($red, 20%);
+$red-500: $red;
+$red-600: shade-color($red, 20%);
+$red-700: shade-color($red, 40%);
+$red-800: shade-color($red, 60%);
+$red-900: shade-color($red, 80%);
+
+$reds: (
+  'red-50': $red-50,
+  'red-100': $red-100,
+  'red-200': $red-200,
+  'red-300': $red-300,
+  'red-400': $red-400,
+  'red-500': $red-500,
+  'red-600': $red-600,
+  'red-700': $red-700,
+  'red-800': $red-800,
+  'red-900': $red-900,
+);
+
+// ── Yellow ────────────────────────────────────────────────────────────────────
+$yellow-50: tint-color($yellow, 90%);
+$yellow-100: tint-color($yellow, 80%);
+$yellow-200: tint-color($yellow, 60%);
+$yellow-300: tint-color($yellow, 40%);
+$yellow-400: tint-color($yellow, 20%);
+$yellow-500: $yellow;
+$yellow-600: shade-color($yellow, 20%);
+$yellow-700: shade-color($yellow, 40%);
+$yellow-800: shade-color($yellow, 60%);
+$yellow-900: shade-color($yellow, 80%);
+
+$yellows: (
+  'yellow-50': $yellow-50,
+  'yellow-100': $yellow-100,
+  'yellow-200': $yellow-200,
+  'yellow-300': $yellow-300,
+  'yellow-400': $yellow-400,
+  'yellow-500': $yellow-500,
+  'yellow-600': $yellow-600,
+  'yellow-700': $yellow-700,
+  'yellow-800': $yellow-800,
+  'yellow-900': $yellow-900,
+);
+
+// ── Amber ─────────────────────────────────────────────────────────────────────
+$amber-50: tint-color($amber, 90%);
+$amber-100: #fffbeb; // brand-specified; R:255 is unreachable via tint-color() from $amber
+$amber-200: tint-color($amber, 60%);
+$amber-300: tint-color($amber, 40%);
+$amber-400: tint-color($amber, 20%);
+$amber-500: $amber;
+$amber-600: shade-color($amber, 20%);
+$amber-700: shade-color($amber, 40%);
+$amber-800: shade-color($amber, 60%);
+$amber-900: shade-color($amber, 80%);
+
+$ambers: (
+  'amber-50': $amber-50,
+  'amber-100': $amber-100,
+  'amber-200': $amber-200,
+  'amber-300': $amber-300,
+  'amber-400': $amber-400,
+  'amber-500': $amber-500,
+  'amber-600': $amber-600,
+  'amber-700': $amber-700,
+  'amber-800': $amber-800,
+  'amber-900': $amber-900,
+);
+
+// ── Orange ────────────────────────────────────────────────────────────────────
+$orange-50: tint-color($orange, 90%);
+$orange-100: tint-color($orange, 80%);
+$orange-200: tint-color($orange, 60%);
+$orange-300: tint-color($orange, 40%);
+$orange-400: tint-color($orange, 20%);
+$orange-500: $orange;
+$orange-600: shade-color($orange, 20%);
+$orange-700: shade-color($orange, 40%);
+$orange-800: shade-color($orange, 60%);
+$orange-900: shade-color($orange, 80%);
+
+$oranges: (
+  'orange-50': $orange-50,
+  'orange-100': $orange-100,
+  'orange-200': $orange-200,
+  'orange-300': $orange-300,
+  'orange-400': $orange-400,
+  'orange-500': $orange-500,
+  'orange-600': $orange-600,
+  'orange-700': $orange-700,
+  'orange-800': $orange-800,
+  'orange-900': $orange-900,
+);
+
+// ── Green ─────────────────────────────────────────────────────────────────────
+$green-50: tint-color($green, 90%);
+$green-100: #eaf8ef;
+$green-200: tint-color($green, 60%);
+$green-300: tint-color($green, 40%);
+$green-400: tint-color($green, 20%);
+$green-500: $green;
+$green-600: shade-color($green, 20%);
+$green-700: shade-color($green, 40%);
+$green-800: shade-color($green, 60%);
+$green-900: shade-color($green, 80%);
+
+$greens: (
+  'green-50': $green-50,
+  'green-100': $green-100,
+  'green-200': $green-200,
+  'green-300': $green-300,
+  'green-400': $green-400,
+  'green-500': $green-500,
+  'green-600': $green-600,
+  'green-700': $green-700,
+  'green-800': $green-800,
+  'green-900': $green-900,
+);
+
+// ── Blue ──────────────────────────────────────────────────────────────────────
+$blue-50: tint-color($blue, 90%);
+$blue-100: tint-color($blue, 80%);
+$blue-200: tint-color($blue, 60%);
+$blue-300: tint-color($blue, 40%);
+$blue-400: tint-color($blue, 20%);
+$blue-500: $blue;
+$blue-600: shade-color($blue, 20%);
+$blue-700: shade-color($blue, 40%);
+$blue-800: shade-color($blue, 60%);
+$blue-900: shade-color($blue, 80%);
+
+$blues: (
+  'blue-50': $blue-50,
+  'blue-100': $blue-100,
+  'blue-200': $blue-200,
+  'blue-300': $blue-300,
+  'blue-400': $blue-400,
+  'blue-500': $blue-500,
+  'blue-600': $blue-600,
+  'blue-700': $blue-700,
+  'blue-800': $blue-800,
+  'blue-900': $blue-900,
+);
+
+// ── Oceanblue ─────────────────────────────────────────────────────────────────
+$oceanblue-50: tint-color($oceanblue, 90%);
+$oceanblue-100: tint-color($oceanblue, 70%);
+$oceanblue-200: tint-color($oceanblue, 60%);
+$oceanblue-300: tint-color($oceanblue, 40%);
+$oceanblue-400: tint-color($oceanblue, 20%);
+$oceanblue-500: $oceanblue;
+$oceanblue-600: shade-color($oceanblue, 20%);
+$oceanblue-700: shade-color($oceanblue, 40%);
+$oceanblue-800: shade-color($oceanblue, 60%);
+$oceanblue-900: shade-color($oceanblue, 80%);
+
+$oceanblues: (
+  'oceanblue-50': $oceanblue-50,
+  'oceanblue-100': $oceanblue-100,
+  'oceanblue-200': $oceanblue-200,
+  'oceanblue-300': $oceanblue-300,
+  'oceanblue-400': $oceanblue-400,
+  'oceanblue-500': $oceanblue-500,
+  'oceanblue-600': $oceanblue-600,
+  'oceanblue-700': $oceanblue-700,
+  'oceanblue-800': $oceanblue-800,
+  'oceanblue-900': $oceanblue-900,
+);
+
+// ── Purple ────────────────────────────────────────────────────────────────────
+$purple-50: tint-color($purple, 90%);
+$purple-100: #f8f0f7; // brand-specified; $purple base is too light for a clean tint equivalent
+$purple-200: tint-color($purple, 60%);
+$purple-300: tint-color($purple, 40%);
+$purple-400: tint-color($purple, 20%);
+$purple-500: $purple;
+$purple-600: shade-color($purple, 20%);
+$purple-700: shade-color($purple, 40%);
+$purple-800: shade-color($purple, 60%);
+$purple-900: shade-color($purple, 80%);
+
+$purples: (
+  'purple-50': $purple-50,
+  'purple-100': $purple-100,
+  'purple-200': $purple-200,
+  'purple-300': $purple-300,
+  'purple-400': $purple-400,
+  'purple-500': $purple-500,
+  'purple-600': $purple-600,
+  'purple-700': $purple-700,
+  'purple-800': $purple-800,
+  'purple-900': $purple-900,
+);
+
+// ── Brand ────────────────────────────────────────────────────────────────────
+$brand: $gray-800;
+$brand-secondary: $gray-600;
+
+// ── Theme colors ─────────────────────────────────────────────────────────────
+$primary: $brand;
+$secondary: $brand-secondary;
+$info: $blue;
+$warning: $yellow;
+$destructive: $red;
+
+// ── Primary scale ─────────────────────────────────────────────────────────────
+$primary-50: $gray-200;
+$primary-100: tint-color($primary, 80%);
+$primary-200: tint-color($primary, 60%);
+$primary-300: tint-color($primary, 40%);
+$primary-400: tint-color($primary, 20%);
+$primary-500: $primary;
+$primary-600: shade-color($primary, 20%);
+$primary-700: shade-color($primary, 40%);
+$primary-800: shade-color($primary, 60%);
+$primary-900: shade-color($primary, 80%);
+
+$primaries: (
+  'primary-50': $primary-50,
+  'primary-100': $primary-100,
+  'primary-200': $primary-200,
+  'primary-300': $primary-300,
+  'primary-400': $primary-400,
+  'primary-500': $primary-500,
+  'primary-600': $primary-600,
+  'primary-700': $primary-700,
+  'primary-800': $primary-800,
+  'primary-900': $primary-900,
+);
+
+// ── Secondary scale ───────────────────────────────────────────────────────────
+$secondary-50: tint-color($secondary, 90%);
+$secondary-100: tint-color($secondary, 80%);
+$secondary-200: tint-color($secondary, 60%);
+$secondary-300: tint-color($secondary, 40%);
+$secondary-400: tint-color($secondary, 20%);
+$secondary-500: $secondary;
+$secondary-600: shade-color($secondary, 20%);
+$secondary-700: shade-color($secondary, 40%);
+$secondary-800: shade-color($secondary, 60%);
+$secondary-900: shade-color($secondary, 80%);
+
+$secondaries: (
+  'secondary-50': $secondary-50,
+  'secondary-100': $secondary-100,
+  'secondary-200': $secondary-200,
+  'secondary-300': $secondary-300,
+  'secondary-400': $secondary-400,
+  'secondary-500': $secondary-500,
+  'secondary-600': $secondary-600,
+  'secondary-700': $secondary-700,
+  'secondary-800': $secondary-800,
+  'secondary-900': $secondary-900,
+);
+
+// ── Subtle tokens ────────────────────────────────────────────────────────────
+
+// bg-subtle
+$primary-bg-subtle: $primary-100;
+$secondary-bg-subtle: $secondary-100;
+$success-bg-subtle: $green-100;
+$info-bg-subtle: $blue-100;
+$warning-bg-subtle: $yellow-100;
+$danger-bg-subtle: $red-100;
+$destructive-bg-subtle: $red-100;
+$oceanblue-bg-subtle: $oceanblue-100;
+$purple-bg-subtle: $purple-100;
+$amber-bg-subtle: $amber-100;
+
+// border-subtle
+$primary-border-subtle: $primary;
+$secondary-border-subtle: $secondary;
+$success-border-subtle: $green;
+$info-border-subtle: $blue;
+$warning-border-subtle: $yellow;
+$danger-border-subtle: $red;
+$destructive-border-subtle: $destructive;
+
+// text-emphasis
+$primary-text-emphasis: $primary-700;
+$secondary-text-emphasis: $secondary-700;
+$success-text-emphasis: $green-700;
+$info-text-emphasis: $blue-700;
+$warning-text-emphasis: shade-color($yellow, 50%); // $yellow-700 is 4.5:1 on $warning-bg-subtle, too tight for AA
+$danger-text-emphasis: $red-700;
+$destructive-text-emphasis: $red-700;
+
+// ── Typography ────────────────────────────────────────────────────────────────
+$font-family-sans-serif:
+  'IBM Plex Sans',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  roboto,
+  sans-serif;
+
+// ── Body ──────────────────────────────────────────────────────────────────────
+$body-secondary-color: rgba($gray-900, 0.6);
+
+// ── Transitions ───────────────────────────────────────────────────────────────
+$transition-duration: 0.15s;
+$transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ── Links ─────────────────────────────────────────────────────────────────────
+// shift-color() shades an already near-black $primary — tint makes hover perceptible.
+$link-hover-color: tint-color($primary, 30%);
+
+// ── Borders ───────────────────────────────────────────────────────────────────
+$border-color: $gray-400;
+
+// ── Focus ring ────────────────────────────────────────────────────────────────
+// Bootstrap derives focus styles from $primary (rgba($primary, .25)) — with the
+// near-black brand that ring is imperceptible. Use the brand at 50% (3.3:1 on white); buttons use their own color (components/_buttons.scss).
+$focus-ring-color: rgba($primary, 0.5);
+// Bootstrap's, set here so the kit's focus rooms below can use it
+$focus-ring-width: .25rem;
+// The gap in the page colour between a control and its focus ring (buttons, checks, pagination)
+$ps-focus-ring-gap: .125rem;
+$input-focus-border-color: var(--#{$prefix}border-color);
+// A select's arrow: the unfold_more (↕) two chevrons, through Bootstrap's own variable so an invalid select keeps its
+// feedback icon beside it, as a text field has
+$form-select-indicator-color: $gray-700;
+$form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4-4 4 4'/><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 10 4 4 4-4'/></svg>");
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+// Round outlined arrows (components/_pagination.scss), the one that leads nowhere greyed out (a light chevron, a
+// faint outline: a disabled control has no contrast minimum, and Bootstrap's pointer-events: none leaves no cursor); the focus
+// ring of the buttons (DECISIONS.md #29)
+$pagination-padding-y: 0;
+$pagination-padding-x: 0;
+// The arrows' chevrons at the body size ($font-size-base is not set yet here)
+$pagination-font-size: 1rem;
+$pagination-color: $primary;
+$pagination-bg: transparent;
+$pagination-margin-start: 0;
+$pagination-border-color: $gray-400;
+$pagination-hover-color: $primary;
+$pagination-hover-bg: $gray-200;
+$pagination-hover-border-color: $gray-400;
+$pagination-focus-color: $primary;
+$pagination-focus-bg: $gray-200;
+$pagination-focus-box-shadow: 0 0 0 $ps-focus-ring-gap var(--#{$prefix}body-bg), 0 0 0 calc(#{$ps-focus-ring-gap} + #{$focus-ring-width}) $focus-ring-color;
+$pagination-active-color: $primary;
+$pagination-active-bg: var(--#{$prefix}body-bg);
+$pagination-active-border-color: $primary-800;
+$pagination-disabled-color: $gray-400;
+$pagination-disabled-bg: transparent;
+$pagination-disabled-border-color: $gray-200;
+
+// ── Navs ──────────────────────────────────────────────────────────────────────
+// The page head's sub-pages (nav-underline): more room between them than Bootstrap's 1rem, a step of $spacers (4)
+$nav-underline-gap: 1.5rem;
+// Tabs (<twig:ui:Nav variant="tabs">): a quiet hover, its background only (_nav.scss)
+$nav-tabs-link-hover-border-color: transparent;
+
+// ── Switch ────────────────────────────────────────────────────────────────────
+// Larger than Bootstrap's (2.5em × 1.25em, height in forms/_form-check.scss), a white knob. Off: a dark grey track;
+// on: a green one
+$form-switch-width: 2.5em;
+$ps-form-switch-off-border-color: $gray-700;
+$ps-form-switch-off-bg: $gray-700;
+$form-switch-color: #fff;
+$form-switch-focus-color: #fff;
+$form-switch-checked-color: #fff;
+// Checkboxes, radios and switches take the buttons' focus ring (components/_buttons.scss): a gap in the page color,
+// then .25rem of ring
+$form-check-input-focus-box-shadow: 0 0 0 $ps-focus-ring-gap var(--#{$prefix}body-bg), 0 0 0 calc(#{$ps-focus-ring-gap} + #{$focus-ring-width}) $focus-ring-color;
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+// Header, body and footer read as one block: no lines between them (Bootstrap draws them by default), 24px around
+// each (the header and footer paddings derive from it)
+$modal-inner-padding: 1.5rem;
+$modal-header-border-width: 0;
+$modal-footer-border-width: 0;
+
+// ── Close button ──────────────────────────────────────────────────────────────
+// Darker than Bootstrap's 50%: the cross reads as a control, not as a hint (dialogs, dismissible alerts)
+$btn-close-opacity: .85;
+$btn-close-hover-opacity: 1;
+
+// ── Alert ─────────────────────────────────────────────────────────────────────
+// A component has no outer margin (CONVENTIONS.md): the layout around an alert spaces it
+$alert-margin-bottom: 0;
+// Alert colors per type, as the kit's CSS variables (_custom.scss): a light tint, a border and an icon in the type's
+// color, the text in the body color. Warning is the kit's warning (its yellow), its icon in it as the other types':
+// 2:1 on its tint, under the 3:1 a graphic needs, kept for one family of icons (its label says the type to screen
+// readers). Toasts, the saved row of a grid and a form's unsaved-changes line take them too
+$ps-alert-colors: (
+  'primary': (bg: var(--#{$prefix}primary-50), border: var(--#{$prefix}primary-500), icon: var(--#{$prefix}primary-500)),
+  'secondary': (bg: var(--#{$prefix}secondary-50), border: var(--#{$prefix}gray-600), icon: var(--#{$prefix}gray-600)),
+  'success': (bg: var(--#{$prefix}green-50), border: var(--#{$prefix}green-500), icon: var(--#{$prefix}green-500)),
+  'info': (bg: var(--#{$prefix}blue-50), border: var(--#{$prefix}blue-500), icon: var(--#{$prefix}blue-500)),
+  'warning': (bg: var(--#{$prefix}yellow-50), border: var(--#{$prefix}warning), icon: var(--#{$prefix}warning)),
+  'danger': (bg: var(--#{$prefix}red-50), border: var(--#{$prefix}red-500), icon: var(--#{$prefix}red-500)),
+);
+// The statuses, not primary and secondary: their alerts, toasts and a form's unsaved changes have a line down their
+// start edge, this wide
+$ps-status-types: (success, info, warning, danger);
+$ps-status-line-width: .25rem;
+
+// ── Breadcrumb ────────────────────────────────────────────────────────────────
+$breadcrumb-font-size: 0.75rem;
+$breadcrumb-item-padding-x: 0.25rem;
+$breadcrumb-divider-color: var(--#{$prefix}secondary);
+$breadcrumb-active-color: var(--#{$prefix}secondary);
+// The chevron_right / chevron_left of ui/icons/material-symbols, 1rem, as Bootstrap's docs embed an SVG divider
+$breadcrumb-divider: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 -960 960 960' fill='#{$secondary}'><path d='m516.43-481-198-198L375-735.57 629.57-481 375-226.43 318.43-283l198-198Z'/></svg>");
+$breadcrumb-divider-flipped: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 -960 960 960' fill='#{$secondary}'><path d='M561-226.43 306.43-481 561-735.57 617.57-679l-198 198 198 198L561-226.43Z'/></svg>");
+
+// ── Forms ─────────────────────────────────────────────────────────────────────
+$form-label-font-weight: 500;
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+$btn-padding-x: 1rem;
+$btn-padding-y: 0.5rem;
+$btn-font-size: 0.875rem;
+$btn-font-weight: 500;
+
+$btn-hover-bg-shade-amount: 10%;
+$btn-hover-border-shade-amount: 10%;
+$btn-active-bg-shade-amount: 18%;
+$btn-active-border-shade-amount: 18%;
+$btn-hover-bg-tint-amount: 12%;
+$btn-hover-border-tint-amount: 12%;
+$btn-active-bg-tint-amount: 22%;
+$btn-active-border-tint-amount: 22%;
+
+// ── Badge ─────────────────────────────────────────────────────────────────────
+// em throughout: a badge takes its size from the text around it (a heading, a table cell, the header bar)
+$badge-padding-y: 0.25em;
+$badge-padding-x: 0.5em;
+$badge-font-size: 0.75em;
+$badge-font-weight: 500;
+
+// ── Dropdown ──────────────────────────────────────────────────────────────────
+// Menus read as a compact list, a step below the page text
+$dropdown-font-size: .875rem;
+// A small inset around the items, so the hovered and chosen ones do not touch the border
+$dropdown-padding-x: .5rem;
+$dropdown-padding-y: .5rem;
+// Items 30px high: (30px - 14px font × 1.5 line height) / 2
+$dropdown-item-padding-y: .28125rem;
+$dropdown-item-padding-x: .75rem;
+
+// ── Progress ──────────────────────────────────────────────────────────────────
+$progress-height: 0.875rem;
+$progress-font-size: 0.75rem;
+
+// Placeholders: the back office's skeleton (new-theme _skeleton.scss), a light grey band sweeping a grey #ddd; with
+// .placeholder-wave the band's peak is #eee
+$placeholder-opacity-max: 1;
+$placeholder-opacity-min: .5;
+$ps-placeholder-bg: $gray-400;
+
+// ── Back-office layout ────────────────────────────────────────────────────────
+// Fixed header height — the mobile drawer and its backdrop are offset by it
+$ps-header-height: 3.5rem;
+// Focus on the dark header bar: the default ring is dark, so the bar has its own.
+// Its menus and the search panel below md are light and keep the default ring.
+// The buttons' ring (components/_buttons.scss) on the dark bar: the same .125rem gap and .25rem ring at 50%, the gap the
+// color of the bar, the ring white (5:1 on the bar)
+$ps-header-focus-ring: 0 0 0 .125rem var(--#{$prefix}primary), 0 0 0 calc(.125rem + .25rem) rgba(var(--#{$prefix}white-rgb), .5);
+// Fixed, centered design canvas for page content — pages are designed against
+// this width instead of fluid full-width, which is faster to design and build
+$ps-content-max-width: 75rem;
+// The padding of the content area, which the page head's band covers to reach the header; on a phone, at its sides,
+// less, so the fields keep most of the screen's width
+$ps-content-padding: 1.5rem;
+$ps-content-padding-inline-xs: .75rem;
+$ps-page-head-padding-block-xs: 1rem;
+// The room the page title keeps beside the actions; narrower, the actions go under it
+$ps-page-head-title-min-width: 10rem;
+// <twig:ui:Kpi>: the line on top that gives its colour (a step of $border-widths, defined later), the tinted square of
+// its icon
+$ps-kpi-line-width: 3;
+$ps-kpi-icon-size: 2.5rem;
+$ps-kpi-placeholder-width: 5rem;
+// <twig:ui:Pagination>: the size of an arrow, the width of the field to go to a page
+$ps-pagination-item-size: 2.25rem;
+$ps-pagination-jump-input-width: 4rem;
+// <twig:ui:Grid>: a filter field wide enough to type in, the title, the table's text, the list actions' icon, the sorted column's badge,
+// an image cell's thumbnail
+$ps-grid-filter-min-width: 5rem;
+// <twig:ui:Card>: its title, a heading of the page, the size of a card's (a grid's title too)
+$ps-card-title-font-size: 1.125rem;
+
+// <twig:ui:CardSection>: its header's column (title and description) and the space around its header and its content
+$ps-card-section-header-width: 17rem;
+$ps-card-section-padding: 1.5rem; // Bootstrap's spacer 4
+$ps-card-section-padding-xs: 1rem; // on a phone, the sections stacked
+
+// <twig:ui:HelpPanel>: the documentation beside the page, a column wide enough to read it (the whole screen on a phone)
+$ps-help-panel-width: 28rem;
+// The multistore band's top stripe, in the context's colour
+$ps-multistore-stripe-width: .25rem;
+// OKLCH lightness cap of the band's coloured icon: about 4:1 on white
+$ps-multistore-icon-max-lightness: .6;
+
+// <twig:ui:FormRow>: a field no wider than this, so a line stays readable on a wide screen (a switch is not limited)
+$ps-form-row-control-max-width: 40rem;
+
+// The bar under the table: wider than this, the rows shown, the pages and the rows per page on one line
+$ps-grid-pager-wide-min-width: 40rem;
+// The bulk bar: narrower than this (a phone), its count smaller and Clear selection its cross alone
+$ps-grid-bulk-narrow-max-width: 30rem;
+// A column's width hint (its definition's width option): narrow as narrow as its content, at least the first; wide at
+// least the second
+$ps-grid-column-narrow-min-width: 3rem;
+$ps-grid-column-wide-min-width: 16rem;
+$ps-grid-title-font-size: $ps-card-title-font-size;
+$ps-grid-font-size: .875rem;
+$ps-grid-list-actions-icon-size: 1.5em;
+$ps-grid-sort-badge-icon-size: .75em;
+$ps-grid-sort-badge-padding: .1875em;
+$ps-grid-image-size: 3rem;
+$ps-grid-heading-padding-y: .75rem;
+// The row checks and the filter row's icon: 16px, not the table's 14px
+$ps-grid-control-size: 1rem;
+// Bootstrap's table hover, lighter (7.5% black by default): a hovered row stays quiet, a bit darker than a checked one
+// (tertiary-bg)
+$table-hover-bg-factor: .04;
+// The line on the start edge of a checked row
+$ps-grid-selected-line-width: .1875rem;
+// A grid's range filter (forms/_filter-range.scss): narrower than this, its two fields go one under the other
+$ps-filter-range-field-min-width: 6rem;
+// <twig:ui:AddressFormatBuilder>: the preview beside the lines once the builder is this wide; a line's row, its fields
+// and buttons; the raw template about as tall as 8 lines
+$ps-address-format-builder-wide-min-width: 44rem;
+$ps-address-format-builder-row-height: 2.75rem;
+$ps-address-format-builder-token-height: 1.75rem;
+$ps-address-format-builder-button-width: 1.5rem;
+$ps-address-format-builder-raw-min-height: 8 * $ps-address-format-builder-row-height;
+// A drag: the frame of the line or zone under the pointer, the light-up of what was dropped
+$ps-address-format-builder-drop-width: 2px;
+$ps-address-format-builder-dropped-duration: 600ms;
+// The preview's sheet: an address card's width
+$ps-address-format-builder-sheet-width: 20rem;
+// The toolbar (the mode tabs) and the preview's title, level; the search in the tray's head row; the panel of
+// fields at least as tall as a row of them with its padding
+$ps-address-format-builder-toolbar-height: 2.5rem;
+$ps-address-format-builder-search-basis: 12rem;
+$ps-address-format-builder-search-max-width: 16rem;
+$ps-address-format-builder-panel-min-height: 4.5rem;
+// The preview sheet's start edge, in the brand's light blue: spacer 1
+$ps-address-format-builder-sheet-edge-width: .25rem;
+// <twig:ui:EmptyState>: the message keeps a readable line length
+$ps-empty-state-message-width: 36rem;
+// <twig:ui:Check> with its label hidden: the click target around the box (WCAG 2.5.8)
+$ps-check-target-size: 1.5rem;
+// The KPI row on a phone: a card takes most of the width, the next one shows; room for a card's focus ring
+$ps-kpi-row-phone-width: 80%;
+$ps-kpi-row-focus-room: $focus-ring-width;
+// Room around the page head's sub-pages for a link's focus ring, inside their scrolling box
+$ps-page-head-focus-room: $focus-ring-width;
+// Gaps of the layouts (<twig:ui:Layout:*>, Gap.php): a size to a Bootstrap spacer index ($spacers is defined later)
+$ps-layout-gaps: (none: 0, xs: 1, sm: 2, md: 3, lg: 4, xl: 5);
+
+// ── Options ───────────────────────────────────────────────────────────────────
+// Square corners: components draw no radius, and the radius tokens are 0 so the .rounded utilities are square too. The
+// pill ($border-radius-pill) stays, for pill badges, counters, progress bars and switches
+$enable-rounded: false;
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+$border-radius-xl: 0;
+$border-radius-xxl: 0;
+
+// <twig:ui:Toast>: white and opaque over any page, at the page's text size, lifted by a large shadow, no border (its
+// status line on its start edge says its type, _toasts.scss), closer together; <twig:ui:ToastStack>: its gap from the
+// screen's edges
+$toast-background-color: var(--#{$prefix}body-bg);
+$toast-font-size: 1rem;
+$toast-padding-x: 1rem;
+$toast-padding-y: .75rem;
+$toast-max-width: 25rem;
+$toast-spacing: .5rem;
+$toast-border-width: 0;
+$toast-box-shadow: var(--#{$prefix}box-shadow-lg);
+$ps-toast-stack-offset: 1rem;
+$ps-toast-status-line-width: .25rem;
+

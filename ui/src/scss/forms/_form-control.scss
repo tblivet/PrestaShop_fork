@@ -1,0 +1,61 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Override Bootstrap form-control — https://getbootstrap.com/docs/5.3/forms/form-control/
+
+.form-control {
+  // Chrome/Safari autofill applies a UA background that background-color cannot
+  // override — repaint every autofill state with an inset box-shadow. Dark contexts
+  // retint via the --#{$prefix}form-control-autofill-* hooks instead of redoing the hack.
+  &:-webkit-autofill {
+    &,
+    &:hover,
+    &:focus {
+      caret-color: var(--#{$prefix}form-control-autofill-color, var(--#{$prefix}body-color));
+      box-shadow: inset 0 0 0 100rem var(--#{$prefix}form-control-autofill-bg, var(--#{$prefix}body-bg));
+      -webkit-text-fill-color: var(--#{$prefix}form-control-autofill-color, var(--#{$prefix}body-color));
+    }
+
+    &:focus {
+      box-shadow:
+        inset 0 0 0 100rem var(--#{$prefix}form-control-autofill-bg, var(--#{$prefix}body-bg)),
+        $input-btn-focus-box-shadow;
+    }
+  }
+}
+
+// Runtime state is ARIA first (ui/.ai/CONVENTIONS.md): aria-invalid looks like Bootstrap's .is-invalid,
+// so scripts only set the attribute screen readers also read
+.form-control[aria-invalid="true"] {
+  border-color: var(--#{$prefix}form-invalid-border-color);
+
+  // Same icon as Bootstrap's .is-invalid, so a client-side and a server-side error look the same
+  @if $enable-validation-icons {
+    padding-inline-end: $input-height-inner;
+    background-image: escape-svg($form-feedback-icon-invalid);
+    background-repeat: no-repeat;
+    background-position: right $input-height-inner-quarter center;
+    background-size: $input-height-inner-half $input-height-inner-half;
+  }
+
+  &:focus {
+    border-color: var(--#{$prefix}form-invalid-border-color);
+    box-shadow: 0 0 $input-btn-focus-blur $input-focus-width rgba(var(--#{$prefix}danger-rgb), $input-btn-focus-color-opacity);
+  }
+
+  // An empty slot (a client-side check not triggered yet) takes no room
+  ~ .invalid-feedback:not(:empty) {
+    display: block;
+  }
+}
+
+// The same when the field sits in an input group (a <twig:ui:PasswordField>) and the message follows the group
+.input-group:has(> .form-control[aria-invalid="true"]) ~ .invalid-feedback:not(:empty) {
+  display: block;
+}
+
+// Bootstrap shows every feedback after an .is-invalid field (server error): not an empty client-side slot
+.invalid-feedback:empty {
+  display: none;
+}
