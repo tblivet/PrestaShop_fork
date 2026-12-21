@@ -1,0 +1,51 @@
+{
+  "page": "states",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/states/",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
+  "states": {
+    "total": 28,
+    "captured": 3,
+    "emulated": 0,
+    "missing": [
+      "error-flash-short",
+      "filters-applied",
+      "no-match",
+      "clear-filters-failed",
+      "empty-list",
+      "pagination-pages",
+      "pagination-jump-invalid",
+      "past-last-page",
+      "sorted-column",
+      "bulk-selection",
+      "confirm-dialogs",
+      "change-zone-modal",
+      "success-flash",
+      "submit-busy",
+      "toggle-saving",
+      "toggle-toasts",
+      "toggle-refused",
+      "menus-and-sql-modal",
+      "row-link-and-help",
+      "multistore-shop-context",
+      "read-only-employee",
+      "update-no-delete-employee",
+      "demo-mode-refused",
+      "long-names",
+      "french-translations"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "A refused bulk delete shows the raw text 'DeleteStateException code 2': StateController::getErrorMessages() does not map FAILED_BULK_DELETE. Map it to a sentence saying some states are used by addresses (StateController.php:500-506).",
+    "A refused single delete only says 'An error occurred while deleting the object.'; it should say the state is used by an address (classes/State.php:136-152).",
+    "deleteBulkAction has no #[DemoRestricted], so in demo mode a bulk delete still deletes while single delete and switches are refused (StateController.php:310)."
+  ],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

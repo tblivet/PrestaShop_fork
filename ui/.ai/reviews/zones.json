@@ -1,0 +1,36 @@
+{
+  "page": "zones",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/zones/",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
+  "states": {
+    "total": 25,
+    "captured": 16,
+    "emulated": 5,
+    "missing": [
+      "read-only-employee",
+      "partial-rights-employee",
+      "access-denied",
+      "long-translations"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 1
+  },
+  "open": [
+    {
+      "severity": "suggestion",
+      "title": "The success alerts are nouns, not plain sentences",
+      "where": "Zones list after a save or delete; ZoneController.php:112,161,201"
+    }
+  ],
+  "outOfScope": [
+    "In a shop or group context the band says 'Changes on this page apply to all shops.' while ZoneQueryBuilder filters the list to that context's zone_shop rows: decide which zones the list should show.",
+    "A saved grid limit under 10 (zone[limit]=5) hides rows with no pager: the pager condition only tests records_total > 10 or offset > 0 (grid.html.twig:26,314; Grid.php:294-307).",
+    "A non-numeric ID filter ('abc') is accepted silently with 0 results, and an out-of-range page jump (99 of 2) is clamped with no message."
+  ],
+  "note": "Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.md, \"Locations review follow-up\")."
+}

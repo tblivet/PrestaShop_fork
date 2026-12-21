@@ -1,0 +1,50 @@
+{
+  "component": "NavPane",
+  "date": "2026-12-07",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/component-review-afb-2/index.html",
+  "tests": {
+    "unit": "missing",
+    "integration": "missing",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 13,
+    "captured": 13,
+    "skipped": [
+      "one-pane-long-ids"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 5,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "minor",
+      "title": "Arrow keys and roving tabindex do nothing until a pill is clicked",
+      "where": "ui/.storybook/preview.js:154-155; stories Pills and Vertical"
+    },
+    {
+      "severity": "minor",
+      "title": "Text-only panes are not reached by Tab in the stories",
+      "where": "ui/src/stories/components/Nav.stories.js:45-46 (panes()); nav_pane.html.twig:5-7"
+    },
+    {
+      "severity": "minor",
+      "title": "Docs \"Twig usage\" inline snippets run off the docs page",
+      "where": "Navs and tabs docs page; ui/src/stories/components/Nav.stories.js:66-67"
+    },
+    {
+      "severity": "minor",
+      "title": "Folder tabs story: the chosen tab joins a bare line, no panel under it",
+      "where": "components-navs-and-tabs--tabs (all widths); Nav.stories.js:45-52; _nav.scss:32-43"
+    },
+    {
+      "severity": "minor",
+      "title": "Wrapped folder tabs at 375: the active tab opens onto another row of tabs",
+      "where": "components-navs-and-tabs--icons-and-counters and --long-translation at 375"
+    }
+  ]
+}

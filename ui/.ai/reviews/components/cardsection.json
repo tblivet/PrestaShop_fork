@@ -1,0 +1,63 @@
+{
+  "component": "CardSection",
+  "date": "2026-12-09",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-components/index.html",
+  "tests": {
+    "unit": "pass",
+    "integration": "pass",
+    "storyMarkup": "pass"
+  },
+  "cases": {
+    "total": 15,
+    "captured": 15,
+    "skipped": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 7,
+    "suggestion": 0
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "An unbreakable section title overflows its column and runs over the fields",
+      "where": "ui/src/scss/components/_card-section.scss:29-35 (&__title) with ui/src/scss/_mixins.scss:9-23 (ps-heading-mark); title-long-no-spaces at 375 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "\"Other settings\" section is always an h2, even in a titled card",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/card_section_rest.html.twig:11"
+    },
+    {
+      "severity": "minor",
+      "title": "card_section_rest crashes when id is not passed",
+      "where": "src/PrestaShopBundle/Resources/views/Admin/Component/Ui/card_section_rest.html.twig:11"
+    },
+    {
+      "severity": "minor",
+      "title": "SCSS comment and changelog cite the wrong decision for the title size",
+      "where": "ui/src/scss/components/_card-section.scss:27"
+    },
+    {
+      "severity": "minor",
+      "title": "InATitledCard story puts country fields under Customer > Identity",
+      "where": "ui/src/stories/components/CardSection.stories.js:94-99"
+    },
+    {
+      "severity": "minor",
+      "title": "Heading mark gap is a literal instead of a Bootstrap spacer",
+      "where": "ui/src/scss/_mixins.scss:11 (ps-heading-mark, used by .ps-card-section__title)"
+    },
+    {
+      "severity": "minor",
+      "title": "Unit test does not cover wrong types for title and description",
+      "where": "tests/Unit/PrestaShopBundle/Twig/Component/Ui/CardSectionTest.php:57-65"
+    },
+    {
+      "severity": "minor",
+      "title": "Stacked, a section title is larger than the card title above it",
+      "where": "ui/src/scss/components/_card-section.scss:33 vs ui/src/scss/components/_card.scss:37; in-a-titled-card at 375 and 768"
+    }
+  ]
+}

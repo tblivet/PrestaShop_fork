@@ -1,0 +1,29 @@
+{
+  "page": "countries",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/countries",
+  "date": "2026-12-16",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/locations-final-review/index.html",
+  "states": {
+    "total": 31,
+    "captured": 22,
+    "emulated": 6,
+    "missing": [
+      "read-only-employee",
+      "permission-denied-flash",
+      "french-back-office"
+    ]
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "suggestion": 0
+  },
+  "open": [],
+  "outOfScope": [
+    "CountryController::saveOptionsAction redirects with no message when the form is invalid (expired token): the save fails silently, for screen reader users too. Add an error flash such as 'Your changes were not saved. Try again.'",
+    "ps_configuration holds PS_RESTRICT_DELIVERED_COUNTRIES override rows 517, 518, 519 (added 2026-12-15) that no seed created, raising the count to 7 shops. Remove them or add them to the multistore-overrides seed.",
+    "The side-menu footer of the shop with no URL (s-39) is a link to 'http://' with a new-tab icon; MultistoreHeader::$sideMenu should give it no link, as for the inactive shop."
+  ],
+  "note": "The 2026-12-16 final pass found one major, fixed the same day: unticking a multistore box now shows the shared value (MultistoreCheckboxEnabler multistore_shared_value, <twig:ui:MultistoreField sharedValue>)."
+}
