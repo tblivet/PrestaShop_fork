@@ -85,7 +85,7 @@ export const framedNodes = (nodes, frame) => ({
   rendered: nodes.map((node) => node.html).join(''),
 });
 
-// Story fields from one builder: render gives the HTML, parameters.twig the Twig call shown under it in "Show code",
+// Story fields from one builder: render gives the HTML, parameters.twig the Twig call shown first in "Show code",
 // parameters.twigParity what the markup parity test compares
 export const withTwig = (build, parameters = {}) => ({
   render: (args) => build(args).html,

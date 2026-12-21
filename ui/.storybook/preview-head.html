@@ -13,6 +13,13 @@
     line-height: var(--psk-body-line-height);
     color: var(--psk-body-color);
   }
+
+  /* A long code sample in a docs description (a Twig call) wraps instead of running out of the page */
+  .sbdocs p code,
+  .sbdocs li code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

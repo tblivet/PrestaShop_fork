@@ -135,13 +135,13 @@ const preview = {
       const html = parity?.html ?? (typeof result === 'string' ? result : result.outerHTML);
 
       // Format the rendered HTML and push it to the source panel; stories with a Twig call (parameters.twig, see
-      // src/stories/twig-snippet.js) show it under the HTML, for the current args.
+      // src/stories/twig-snippet.js) show it first, for the current args, then the HTML it renders.
       const twig = typeof context.parameters.twig === 'function' ? context.parameters.twig(context.args) : '';
       const emitSource = (htmlSource) => addons.getChannel().emit(SNIPPET_RENDERED, {
         id: context.id,
         // The docs source block matches a snippet to the story by its control values, before mapping ("none", not null)
         args: context.unmappedArgs ?? context.args,
-        source: twig ? `${htmlSource}\n\n<!-- ---------- Twig ---------- -->\n\n${twig}` : htmlSource,
+        source: twig ? `${twig}\n\n<!-- ---------- HTML ---------- -->\n\n${htmlSource}` : htmlSource,
       });
 
       format(html.trim(), { parser: 'html', plugins: [htmlPlugin], printWidth: 80, tabWidth: 2 })
