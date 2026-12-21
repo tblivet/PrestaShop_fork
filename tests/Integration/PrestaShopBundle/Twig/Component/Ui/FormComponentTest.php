@@ -23,7 +23,7 @@ class FormComponentTest extends KernelTestCase
 {
     public function testWithoutARouteItIsSentToThePageItself(): void
     {
-        $html = $this->render('<twig:ui:Form :form="form" id="country-form" data-ps-action="confirm">Fields</twig:ui:Form>');
+        $html = $this->render('<twig:ui:Form :form="form" id="country-form" data-ps-action="confirm" :trackChanges="false">Fields</twig:ui:Form>');
 
         $this->assertMatchesRegularExpression('#<form name="country" method="post" id="country-form" data-ps-action="confirm submit-once validate"[^>]*>Fields#', $html);
         $this->assertStringNotContainsString(' action="', $html);
@@ -33,10 +33,36 @@ class FormComponentTest extends KernelTestCase
     {
         $html = $this->render('<twig:ui:Form :form="form" route="admin_countries_save_options">Fields</twig:ui:Form>');
 
-        $this->assertMatchesRegularExpression('#<form name="country" method="post" action="[^"]*/improve/international/countries/options" data-ps-action="submit-once validate"#', $html);
+        $this->assertMatchesRegularExpression('#<form name="country" method="post" action="[^"]*/improve/international/countries/options" data-ps-action="submit-once track-changes validate"#', $html);
     }
 
-    private function render(string $template): string
+    public function testItsChangesAreTrackedByDefault(): void
+    {
+        $html = $this->render('<twig:ui:Form :form="form">Fields</twig:ui:Form>');
+
+        $this->assertStringContainsString('data-ps-action="submit-once track-changes validate"', $html);
+        $this->assertStringContainsString('data-ps-data-leave-title="Leave this page?" data-ps-data-leave-message="Your changes are not saved. They will be lost if you leave." data-ps-data-leave-label="Leave page"', $html);
+        $this->assertMatchesRegularExpression('#<template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>Unsaved changes</p></template>Fields#', $html);
+    }
+
+    public function testAFormTheServerRefusedOpensWithItsChangesNotSaved(): void
+    {
+        $template = '<twig:ui:Form :form="form">Fields</twig:ui:Form>';
+
+        $this->assertStringNotContainsString('data-ps-data-unsaved', $this->render($template));
+        $this->assertStringContainsString('data-ps-data-unsaved="', $this->render($template, true));
+    }
+
+    public function testAFormWithNoSaveIsNotTracked(): void
+    {
+        $html = $this->render('<twig:ui:Form :form="form" :trackChanges="false">Fields</twig:ui:Form>');
+
+        $this->assertStringNotContainsString('track-changes', $html);
+        $this->assertStringNotContainsString('form-changes-template', $html);
+        $this->assertStringNotContainsString('data-ps-data-leave', $html);
+    }
+
+    private function render(string $template, bool $submitted = false): string
     {
         self::bootKernel();
         $request = new Request();
@@ -45,6 +71,9 @@ class FormComponentTest extends KernelTestCase
         $form = static::getContainer()->get('form.factory')->createNamedBuilder('country', FormType::class, null, ['csrf_protection' => false])
             ->add('name', TextType::class)
             ->getForm();
+        if ($submitted) {
+            $form->submit(['name' => 'France']);
+        }
 
         return static::getContainer()->get('twig')->createTemplate($template)->render(['form' => $form->createView()]);
     }

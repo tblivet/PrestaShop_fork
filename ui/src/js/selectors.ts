@@ -125,6 +125,10 @@ export default {
   confirmDialog: '[data-ps-ref="confirm-dialog"]',
   confirmMessage: '[data-ps-target="confirm-message"]',
   confirmAccept: '[data-ps-ref="confirm-accept"]',
+  cardFooter: '[data-ps-ref="card-action-bar"]',
+  trackChanges: '[data-ps-action~="track-changes"]',
+  formChangesTemplate: '[data-ps-ref="form-changes-template"]',
+  formChangesStatus: '[data-ps-ref="form-changes-status"]',
   confirmCancel: '[data-ps-ref="confirm-cancel"]',
   // A <twig:ui:Modal>'s title, a script can rename it
   modalTitle: '[data-ps-ref="modal-title"]',

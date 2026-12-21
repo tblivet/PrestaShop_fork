@@ -28,7 +28,7 @@ class CardComponentTest extends KernelTestCase
     {
         $html = $this->render('<twig:ui:Card id="options" title="Options">Rows<twig:block name="footer"><twig:ui:Button type="submit">Save</twig:ui:Button></twig:block></twig:ui:Card>');
 
-        $this->assertStringContainsString('<footer class="card-footer ps-card__footer" data-ps-action="sticky-state" data-ps-data-sticky="bottom">', $html);
+        $this->assertStringContainsString('<footer class="card-footer ps-card__footer" data-ps-ref="card-action-bar" data-ps-action="sticky-state" data-ps-data-sticky="bottom">', $html);
     }
 
     public function testNoActionBarWithoutAFooter(): void

@@ -33,6 +33,7 @@ import initPaginationJump from '../src/js/components/pagination-jump';
 import initQuickAccess from '../src/js/components/quick-access';
 import initScrollFade from '../src/js/components/scroll-fade';
 import initStickyState from '../src/js/components/sticky-state';
+import initFormChanges, { trackForms } from '../src/js/components/form-changes';
 import initToasts from '../src/js/components/toast';
 import initTooltips from '../src/js/components/tooltips';
 import initTranslatableFields from '../src/js/components/translatable-field';
@@ -83,6 +84,7 @@ initGridSelection();
 initTooltips(bootstrap.Tooltip);
 initScrollFade();
 initStickyState();
+initFormChanges();
 
 // Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
 // while open, as in the back office, and back to its place once closed.
@@ -175,6 +177,8 @@ const preview = {
         initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
         initAddressFormatBuilders(root);
+        // As main.ts on DOMContentLoaded, after them: the forms' changes are tracked from what they show now
+        trackForms(root);
       });
 
       // A story may return an element with its listeners (Content/Icons search): hand it back as it is

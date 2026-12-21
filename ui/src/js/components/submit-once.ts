@@ -4,13 +4,14 @@
  */
 import selectors from '../selectors';
 import { setButtonBusy } from './busy-button';
+import { hasState, setState } from './state';
 
 // The button shown busy for each form sent: a menu's toggle is neither in the form nor tied to it by form=""
 const shown = new WeakMap<HTMLFormElement, HTMLElement>();
 
 const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolean): void => {
   if (busy) {
-    form.setAttribute('data-ps-state', 'loading');
+    setState(form, 'loading', true);
     if (button) {
       shown.set(form, button);
       setButtonBusy(button, true);
@@ -19,7 +20,7 @@ const setBusy = (form: HTMLFormElement, button: HTMLElement | null, busy: boolea
     return;
   }
 
-  form.removeAttribute('data-ps-state');
+  setState(form, 'loading', false);
   // Its buttons, inside it or outside it (form="", a modal's footer, a menu's toggle)
   [
     ...form.querySelectorAll<HTMLElement>(selectors.busyButton),
@@ -50,7 +51,7 @@ export default function initSubmitOnce(): void {
       return;
     }
 
-    if (form.getAttribute('data-ps-state') === 'loading') {
+    if (hasState(form, 'loading')) {
       event.preventDefault();
 
       return;
@@ -68,10 +69,15 @@ export default function initSubmitOnce(): void {
     }
   });
 
+  const release = (): void =>
+    document.querySelectorAll<HTMLFormElement>(selectors.submitOnce).forEach((form) => setBusy(form, null, false));
+
   // Back to the page from the browser history: the form is usable again
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
-      document.querySelectorAll<HTMLFormElement>(selectors.submitOnce).forEach((form) => setBusy(form, null, false));
+      release();
     }
   });
+  // The employee chose to stay on the page (form-changes.ts): nothing was sent
+  document.addEventListener('ps:leave-cancelled', release);
 }

@@ -3,9 +3,24 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  -#}
 {#- The form in the kit theme, sent once to its route, or to the page's own URL without one; the token and any field not
-    rendered at its end -#}
+    rendered at its end. Tracked (form-changes.ts): the status its card's action bar shows while a change is not saved,
+    and what the page's confirm dialog asks before leaving -#}
 {%- form_theme form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' -%}
-{%- set formAttr = attributes.all|merge({'data-ps-action': ((attributes.all['data-ps-action'] ?? '') ~ ' submit-once')|trim}) -%}
+{%- set formAttr = attributes.all|merge({'data-ps-action': ((attributes.all['data-ps-action'] ?? '') ~ ' submit-once' ~ (trackChanges ? ' track-changes'))|trim}) -%}
+{%- if trackChanges -%}
+  {%- set formAttr = formAttr|merge({
+    'data-ps-data-leave-title': 'Leave this page?'|trans({}, 'Admin.Notifications.Warning'),
+    'data-ps-data-leave-message': 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning'),
+    'data-ps-data-leave-label': 'Leave page'|trans({}, 'Admin.Actions'),
+  }) -%}
+  {#- Refused by the server: what it shows is not saved -#}
+  {%- if form.vars.submitted|default(false) -%}
+    {%- set formAttr = formAttr|merge({'data-ps-data-unsaved': true}) -%}
+  {%- endif -%}
+{%- endif -%}
 {{- form_start(form, (route is null ? {} : {action: path(route, routeParams)})|merge({attr: formAttr})) -}}
+  {%- if trackChanges -%}
+    <template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>{{ 'Unsaved changes'|trans({}, 'Admin.Global') }}</p></template>
+  {%- endif -%}
   {%- block content %}{% endblock -%}
 {{- form_end(form) -}}

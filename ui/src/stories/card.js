@@ -55,7 +55,7 @@ export default function card({
   const labelledBy = id && title !== null ? ` aria-labelledby="${id}_title"` : '';
   const titleId = id ? ` id="${id}_title"` : '';
   const actionsHtml = actions ? `<div class="ps-card__actions">${actions.html}</div>` : '';
-  const footerHtml = footer ? `<footer class="card-footer ps-card__footer" data-ps-action="sticky-state" data-ps-data-sticky="bottom">${footer.html}</footer>` : '';
+  const footerHtml = footer ? `<footer class="card-footer ps-card__footer" data-ps-ref="card-action-bar" data-ps-action="sticky-state" data-ps-data-sticky="bottom">${footer.html}</footer>` : '';
   const children = [];
 
   if (body.twig) {

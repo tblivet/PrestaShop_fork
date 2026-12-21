@@ -11,6 +11,13 @@ import selectors from '../selectors';
 
 const handles = (grid: Element): HTMLElement[] => [...grid.querySelectorAll<HTMLElement>(selectors.gridPosition)];
 
+// A row with the preview row that belongs to it, as moved together
+const withPreview = (row: Element): Element[] => {
+  const preview = row.nextElementSibling?.matches(selectors.gridPreviewRow) ? row.nextElementSibling : null;
+
+  return preview ? [row, preview] : [row];
+};
+
 const send = (grid: HTMLElement): void => {
   const all = handles(grid);
   const form = grid.querySelector<HTMLFormElement>(selectors.gridActionForm);
@@ -41,6 +48,20 @@ const send = (grid: HTMLElement): void => {
   form.action = all[0].dataset.psDataUrl ?? '';
   form.method = method === 'GET' ? 'get' : 'post';
   grid.dataset.psState = 'loading';
+  // The employee chose to stay on the page (form-changes.ts): nothing was sent, the rows go back to their saved order
+  document.addEventListener(
+    'ps:leave-cancelled',
+    () => {
+      delete grid.dataset.psState;
+      [...all]
+        .sort((a, b) => Number(a.dataset.psDataPosition) - Number(b.dataset.psDataPosition))
+        .map((handle) => handle.closest('tr'))
+        .filter((row): row is HTMLTableRowElement => row !== null)
+        .map(withPreview)
+        .forEach((rows) => rows[0].parentElement?.append(...rows));
+    },
+    { once: true }
+  );
   form.submit();
 };
 
@@ -53,13 +74,6 @@ const neighbour = (row: Element, direction: string | undefined): Element | null 
   }
 
   return next;
-};
-
-// A row with the preview row that belongs to it, as moved together
-const withPreview = (row: Element): Element[] => {
-  const preview = row.nextElementSibling?.matches(selectors.gridPreviewRow) ? row.nextElementSibling : null;
-
-  return preview ? [row, preview] : [row];
 };
 
 export default function initGridPosition(): void {

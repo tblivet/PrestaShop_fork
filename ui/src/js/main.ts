@@ -36,6 +36,7 @@ import initPaginationJump from './components/pagination-jump';
 import initQuickAccess from './components/quick-access';
 import initScrollFade from './components/scroll-fade';
 import initStickyState from './components/sticky-state';
+import initFormChanges from './components/form-changes';
 import initShowcaseModals from './components/showcase-modal';
 import focusOnLoad from './components/load-focus';
 import initSubmitOnce from './components/submit-once';
@@ -87,5 +88,7 @@ document.addEventListener('DOMContentLoaded', initStickyState);
 document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap.Modal));
 document.addEventListener('DOMContentLoaded', () => initKpis());
 document.addEventListener('DOMContentLoaded', () => initAddressFormatBuilders());
+// After the scripts that set fields on load (the address format builder): what the page opened with
+document.addEventListener('DOMContentLoaded', initFormChanges);
 // The script loads in <head>: wait for the page
 document.addEventListener('DOMContentLoaded', focusOnLoad);

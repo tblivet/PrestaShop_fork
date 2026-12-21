@@ -20,7 +20,9 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * page), its fields checked by the kit (validate):
  * <twig:ui:Form :form="countryOptionsForm" route="admin_countries_save_options"><twig:ui:Card layout="sections">
  *   <twig:ui:CardSection …>{{ form_widget(countryOptionsForm) }}</twig:ui:CardSection>…
- * The token and any field not rendered come at its end. A page renders a form this way only when renders() says the
+ * The token and any field not rendered come at its end. Its changes are tracked (trackChanges, on by default): its card's
+ * action bar says when some are not saved, and leaving the page asks first (form-changes.ts).
+ * A page renders a form this way only when renders() says the
  * kit has a block for each of its fields (ui_kit_renders_form()); otherwise it keeps its old markup.
  */
 #[AsTwigComponent('ui:Form', template: '@PrestaShop/Admin/Component/Ui/form.html.twig')]
@@ -44,6 +46,9 @@ final class Form
     /** @var array<string, mixed> */
     public array $routeParams = [];
 
+    /** Its changes not saved yet are shown in its action bar, and leaving the page asks first; off only for a form with nothing to lose */
+    public bool $trackChanges = true;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -51,11 +56,12 @@ final class Form
         $resolver
             ->setIgnoreUndefined()
             ->setRequired('form')
-            ->setDefaults(['route' => null, 'routeParams' => []])
+            ->setDefaults(['route' => null, 'routeParams' => [], 'trackChanges' => true])
             ->setAllowedTypes('form', FormView::class)
             ->setAllowedTypes('route', ['null', 'string'])
             ->setAllowedValues('route', fn (?string $route): bool => null === $route || '' !== trim($route))
             ->setAllowedTypes('routeParams', 'array')
+            ->setAllowedTypes('trackChanges', 'bool')
         ;
 
         return $resolver->resolve($data) + $data;

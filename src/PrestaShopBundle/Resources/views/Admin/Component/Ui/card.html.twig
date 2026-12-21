@@ -33,7 +33,7 @@
   </div>
   {%- if footer|trim is not empty -%}
     {#- Stays in view at the bottom while the card goes on below; sticky-state.ts says when it is stuck -#}
-    <footer class="card-footer ps-card__footer" data-ps-action="sticky-state" data-ps-data-sticky="bottom">{{ footer }}</footer>
+    <footer class="card-footer ps-card__footer" data-ps-ref="card-action-bar" data-ps-action="sticky-state" data-ps-data-sticky="bottom">{{ footer }}</footer>
   {%- endif -%}
   {%- if outside %}</div>{% endif -%}
 </{{ element }}>

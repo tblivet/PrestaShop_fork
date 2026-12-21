@@ -118,6 +118,8 @@ const load = async (row: HTMLElement): Promise<void> => {
       loading.delete(row);
       row.removeAttribute('aria-busy');
       select.disabled = false;
+      // Its value may have changed with its choices: whoever follows the form looks again (form-changes.ts)
+      select.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
 };
