@@ -40,6 +40,7 @@ use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandlerInterf
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\GridDefinitionFactoryInterface;
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\TaxRuleGridDefinitionFactory;
 use PrestaShop\PrestaShop\Core\Grid\GridFactoryInterface;
+use PrestaShop\PrestaShop\Core\Search\Filters\TaxRuleFilters;
 use PrestaShop\PrestaShop\Core\Search\Filters\TaxRulesGroupFilters;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
@@ -98,7 +99,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
         try {
             $handlerResult = $formHandler->handle($taxRulesGroupForm);
             if ($handlerResult->isSubmitted() && $handlerResult->isValid()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_tax_rules_groups_edit', [
                     'taxRulesGroupId' => $handlerResult->getIdentifiableObjectId(),
@@ -112,7 +113,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
             'enableSidebar' => true,
             'taxRulesGroupForm' => $taxRulesGroupForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
-            'layoutTitle' => $this->trans('New tax rule', [], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $this->trans('New tax rules group', [], 'Admin.Navigation.Menu'),
         ]);
     }
 
@@ -132,18 +133,23 @@ class TaxRulesGroupController extends PrestaShopAdminController
         FormBuilderInterface $formBuilder,
         #[Autowire(service: 'prestashop.core.form.identifiable_object.handler.tax_rules_group_form_handler')]
         FormHandlerInterface $formHandler,
+        #[Autowire(service: 'prestashop.core.grid.factory.tax_rule')]
+        GridFactoryInterface $taxRuleGridFactory,
+        #[Autowire(env: 'bool:PS_UI_KIT')]
+        bool $uiKit = false,
     ): Response {
         $taxRulesGroupForm = null;
 
         try {
             $taxRulesGroupForm = $formBuilder->getFormFor((int) $taxRulesGroupId, [], [
-                'show_tax_rules_list' => true,
+                // The kit lists the group's rules in a grid under the form, not in it
+                'show_tax_rules_list' => !$uiKit,
                 'tax_rules_group_id' => $taxRulesGroupId,
             ]);
             $taxRulesGroupForm->handleRequest($request);
             $result = $formHandler->handleFor((int) $taxRulesGroupId, $taxRulesGroupForm);
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_tax_rules_groups_edit', [
                     'taxRulesGroupId' => $taxRulesGroupId,
@@ -157,12 +163,40 @@ class TaxRulesGroupController extends PrestaShopAdminController
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
         }
 
-        return $this->render('@PrestaShop/Admin/Improve/International/TaxRulesGroup/edit.html.twig', [
+        $parameters = [
             'enableSidebar' => true,
-            'layoutTitle' => $this->trans('Editing tax rule %value%', ['%value%' => $taxRulesGroupForm->getData()['name']], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $this->trans('Editing tax rules group %name%', ['%name%' => $taxRulesGroupForm->getData()['name']], 'Admin.Navigation.Menu'),
             'taxRulesGroupForm' => $taxRulesGroupForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
-        ]);
+        ];
+
+        if ($uiKit) {
+            // Every group's grid shares one filter id, so what the employee saved may come from another group: the
+            // grid reads only its URL (the search redirect, the sort and page links carry its filters, sort and page)
+            $query = $request->query->all(TaxRuleGridDefinitionFactory::GRID_ID);
+            $taxRuleFilters = new TaxRuleFilters(array_replace(
+                TaxRuleFilters::getDefaults(),
+                array_intersect_key($query, TaxRuleFilters::getDefaults())
+            ));
+            $taxRuleFilters->addFilter(['taxRulesGroupId' => $taxRulesGroupId]);
+            $taxRuleGrid = $this->presentGrid($taxRuleGridFactory->getGrid($taxRuleFilters));
+            // The filter form posts to its own route, which needs the group, and carries the sort and limit back
+            $taxRuleGrid['filter_form']->vars['action'] = $this->generateUrl('admin_tax_rules_search', [
+                'taxRulesGroupId' => $taxRulesGroupId,
+                TaxRuleGridDefinitionFactory::GRID_ID => array_intersect_key($query, array_flip(['limit', 'orderBy', 'sortOrder'])),
+            ]);
+
+            $parameters['taxRuleGrid'] = $taxRuleGrid;
+            $parameters['layoutHeaderToolbarBtn'] = [
+                'add' => [
+                    'href' => $this->generateUrl('admin_tax_rules_create', ['taxRulesGroupId' => $taxRulesGroupId]),
+                    'desc' => $this->trans('Add new tax rule', [], 'Admin.International.Feature'),
+                    'icon' => 'add_circle_outline',
+                ],
+            ];
+        }
+
+        return $this->render('@PrestaShop/Admin/Improve/International/TaxRulesGroup/edit.html.twig', $parameters);
     }
 
     /**
@@ -261,13 +295,25 @@ class TaxRulesGroupController extends PrestaShopAdminController
         #[Autowire(service: 'PrestaShop\\PrestaShop\\Core\\Grid\\Definition\\Factory\\TaxRuleGridDefinitionFactory')]
         GridDefinitionFactoryInterface $definitionFactory,
     ): RedirectResponse {
-        return $this->buildSearchResponse(
+        $response = $this->buildSearchResponse(
             $definitionFactory,
             $request,
             TaxRuleGridDefinitionFactory::GRID_ID,
             'admin_tax_rules_groups_edit',
             ['taxRulesGroupId']
         );
+
+        // The kit grid reads only its URL: keep the sort and limit the filter form was sent with
+        $sorting = array_intersect_key(
+            $request->query->all(TaxRuleGridDefinitionFactory::GRID_ID),
+            array_flip(['limit', 'orderBy', 'sortOrder'])
+        );
+        if ($sorting) {
+            $url = $response->getTargetUrl();
+            $response->setTargetUrl($url . (str_contains($url, '?') ? '&' : '?') . http_build_query([TaxRuleGridDefinitionFactory::GRID_ID => $sorting]));
+        }
+
+        return $response;
     }
 
     /**
@@ -393,18 +439,26 @@ class TaxRulesGroupController extends PrestaShopAdminController
      * @return JsonResponse
      */
     #[AdminSecurity("is_granted('delete', request.get('_legacy_controller'))", redirectRoute: 'admin_tax_rules_groups_index')]
-    public function deleteTaxRuleAction(int $taxRulesGroupId, int $taxRuleId): JsonResponse
+    public function deleteTaxRuleAction(Request $request, int $taxRulesGroupId, int $taxRuleId): JsonResponse|RedirectResponse
     {
         try {
             $this->dispatchCommand(new DeleteTaxRuleCommand($taxRuleId));
+            $status = true;
+            $message = $this->trans('Successful deletion.', [], 'Admin.Notifications.Success');
         } catch (Exception $e) {
-            return $this->json(
-                ['error' => $this->getErrorMessageForException($e, $this->getErrorMessages())],
-                Response::HTTP_BAD_REQUEST
-            );
+            $status = false;
+            $message = $this->getErrorMessageForException($e, $this->getErrorMessages());
         }
 
-        return $this->json(['message' => $this->trans('Successful deletion', [], 'Admin.Notifications.Success')]);
+        // The old list deletes in place (tax_rules.bundle.js); the kit grid posts a form and reloads the group
+        if ($request->isXmlHttpRequest()) {
+            return $status
+                ? $this->json(['message' => $message])
+                : $this->json(['error' => $message], Response::HTTP_BAD_REQUEST);
+        }
+        $this->addFlash($status ? 'success' : 'error', $message);
+
+        return $this->redirectToRoute('admin_tax_rules_groups_edit', ['taxRulesGroupId' => $taxRulesGroupId]);
     }
 
     /**
@@ -438,7 +492,7 @@ class TaxRulesGroupController extends PrestaShopAdminController
 
         try {
             $this->dispatchCommand(new BulkDeleteTaxRuleCommand($taxRulesGroupId, $taxRuleIds));
-            $this->addFlash('success', $this->trans('Successful deletion', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('The selection has been successfully deleted.', [], 'Admin.Notifications.Success'));
         } catch (Exception $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
         }

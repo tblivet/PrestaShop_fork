@@ -75,14 +75,15 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
                     ])
             )
             ->add(
-                (new DataColumn('country'))
+                // The ids are the query's aliases: the grid sorts by the column id
+                (new DataColumn('country_name'))
                     ->setName($this->trans('Country', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'country_name',
                     ])
             )
             ->add(
-                (new DataColumn('state'))
+                (new DataColumn('state_name'))
                     ->setName($this->trans('State', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'state_name',
@@ -134,8 +135,8 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
 
         return (new FilterCollection())
             ->add(
-                (new Filter('country', TextType::class))
-                    ->setAssociatedColumn('country')
+                (new Filter('country_name', TextType::class))
+                    ->setAssociatedColumn('country_name')
                     ->setTypeOptions([
                         'required' => false,
                         'attr' => [
@@ -144,8 +145,8 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
                     ])
             )
             ->add(
-                (new Filter('state', TextType::class))
-                    ->setAssociatedColumn('state')
+                (new Filter('state_name', TextType::class))
+                    ->setAssociatedColumn('state_name')
                     ->setTypeOptions([
                         'required' => false,
                         'attr' => [
@@ -229,6 +230,7 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
                         'extra_route_params' => [
                             'taxRulesGroupId' => 'id_tax_rules_group',
                         ],
+                        'clickable_row' => true,
                     ])
             )
             ->add(
@@ -239,6 +241,10 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
                     Request::METHOD_DELETE,
                     [
                         'taxRulesGroupId' => 'id_tax_rules_group',
+                    ],
+                    [
+                        'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                        'modal_options' => ['title' => $this->trans('Delete this tax rule?', [], 'Admin.International.Feature')],
                     ]
                 )
             );
@@ -274,7 +280,10 @@ class TaxRuleGridDefinitionFactory extends AbstractFilterableGridDefinitionFacto
     {
         return (new BulkActionCollection())
             ->add(
-                $this->buildBulkDeleteAction('admin_tax_rules_bulk_delete')
+                $this->buildBulkDeleteAction('admin_tax_rules_bulk_delete', [
+                    'confirm_message' => $this->trans('You can\'t undo this.', [], 'Admin.Notifications.Warning'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected tax rules?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 

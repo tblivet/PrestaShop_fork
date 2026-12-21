@@ -368,3 +368,9 @@ Its Edit row action also sets `'clickable_row' => true`, so a click on the row o
 
 Why: Locations had them, Taxes went out without icons and Tax rules without a clickable row, and no check caught either. Setting them in the definition keeps the template generic and gives the old theme the same icons.
 
+## 65. A shop association says Required only when the object needs a shop — 2026-12-17
+
+A form's `ShopChoiceTreeType` field is `required` (`<twig:ui:ShopTree>` then shows "Required" after its label) when, and only when, the object cannot be saved without a shop: the field has a `NotBlank` constraint (a zone, a tax rules group). An object that may belong to no shop (a country) sets `'required' => false` and has no such constraint. The mark is a label only: no checkbox of the tree gets the HTML `required` attribute, so no shop has to be ticked to submit, and the constraint says what is missing.
+
+Why: a zone had the constraint with `'required' => false`, so its form did not say the field was required and only the save error told it.
+

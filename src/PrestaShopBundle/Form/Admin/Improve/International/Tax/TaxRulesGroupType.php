@@ -58,6 +58,9 @@ class TaxRulesGroupType extends TranslatorAwareType
                     TypedRegexValidator::CATALOG_CHARS
                 ),
                 'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
                     new Length([
                         'max' => 64,
                         'maxMessage' => $this->trans(
@@ -72,20 +75,20 @@ class TaxRulesGroupType extends TranslatorAwareType
                 ],
             ])
             ->add('is_enabled', SwitchType::class, [
-                'label' => $this->trans('Enable', 'Admin.Actions'),
+                'label' => $this->trans('Enabled', 'Admin.Global'),
                 'required' => false,
             ])
         ;
         if ($this->isShopFeatureEnabled) {
             $builder->add('shop_association', ShopChoiceTreeType::class, [
-                'label' => $this->trans('Store association', 'Admin.Global'),
+                'label' => $this->trans('Shop association', 'Admin.Global'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans(
                             'The %s field is required.',
                             'Admin.Notifications.Error',
                             [
-                                sprintf('"%s"', $this->trans('Store association', 'Admin.Global')),
+                                sprintf('"%s"', $this->trans('Shop association', 'Admin.Global')),
                             ]
                         ),
                     ]),

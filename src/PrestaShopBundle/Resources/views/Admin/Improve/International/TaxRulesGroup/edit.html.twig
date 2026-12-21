@@ -3,13 +3,32 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
+{#- A tax rules group is shared by every shop, but for its shops: the kit's multistore band says so (DECISIONS.md #63) -#}
+{% set multistoreSharedExceptMarked = true %}
+
+{#- With PS_UI_KIT on, the kit's form when the kit renders every field, then the group's rules in a kit grid -#}
+{% set kitForm = ui_kit and ui_kit_renders_form(taxRulesGroupForm) %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/TaxRulesGroup/Blocks/form.html.twig', {taxRulesGroupForm: taxRulesGroupForm}) }}
+  {% if kitForm %}
+    {{ include('@PrestaShop/Admin/Improve/International/TaxRulesGroup/Blocks/Ui/form.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/TaxRulesGroup/Blocks/form.html.twig', {taxRulesGroupForm: taxRulesGroupForm}) }}
+  {% endif %}
+
+  {#- The controller builds the grid with the kit on; the old form lists the rules itself (tax_rules.bundle.js) -#}
+  {% if taxRuleGrid is defined %}
+    {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxRuleGrid}) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
-  <script src="{{ asset('themes/new-theme/public/tax_rules_group_form.bundle.js') }}"></script>
-  <script src="{{ asset('themes/new-theme/public/tax_rules.bundle.js') }}"></script>
+
+  {% if not kitForm %}
+    <script src="{{ asset('themes/new-theme/public/tax_rules_group_form.bundle.js') }}"></script>
+  {% endif %}
+  {% if taxRuleGrid is not defined %}
+    <script src="{{ asset('themes/new-theme/public/tax_rules.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}
