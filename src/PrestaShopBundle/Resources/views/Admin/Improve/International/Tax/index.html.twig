@@ -10,17 +10,29 @@
     icon: 'add_circle_outline',
   },
 } %}
+{#- A tax is shared by every shop, but for the options marked for this shop: the kit's multistore band says so
+    (DECISIONS.md #63) -#}
+{% set multistoreSharedExceptMarked = true %}
 
 {% trans_default_domain 'Admin.International.Feature' %}
 
 {% block content %}
   {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxGrid}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/tax_options.html.twig') }}
+
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field -#}
+  {% if ui_kit and ui_kit_renders_form(taxOptionsForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/Ui/options.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/tax_options.html.twig') }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/tax.bundle.js') }}"></script>
-  <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {#- The old grid's and options' scripts; the kit's grid and fields have their own (ui.js) -#}
+  {% if not ui_kit %}
+    <script src="{{ asset('themes/new-theme/public/tax.bundle.js') }}"></script>
+    <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
+  {% endif %}
 {% endblock %}
