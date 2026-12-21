@@ -21,6 +21,15 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent(template: '@PrestaShop/Admin/Component/Layout/multistore_header.html.twig')]
 class MultistoreHeader extends AbstractMultistoreHeader
 {
+    /** On kit pages, only the context's line, for the side menu's footer */
+    public bool $sideMenu = false;
+
+    /** On kit pages, the page edits what every shop shares (a state): the band's lock says so, Change stays */
+    public bool $sharedPage = false;
+
+    /** On kit pages, the page edits what every shop shares but for a few settings marked for this shop (a country) */
+    public bool $sharedExceptMarked = false;
+
     public function __construct(
         protected readonly MenuBuilder $menuBuilder,
         protected readonly array $controllersLockedToAllShopContext,
@@ -41,14 +50,18 @@ class MultistoreHeader extends AbstractMultistoreHeader
         );
     }
 
-    public function mount(): void
+    public function mount(bool $sideMenu = false, bool $sharedPage = false, bool $sharedExceptMarked = false): void
     {
+        $this->sideMenu = $sideMenu;
+        $this->sharedPage = $sharedPage;
+        $this->sharedExceptMarked = $sharedExceptMarked;
         if (!$this->isMultistoreUsed()) {
             return;
         }
 
         parent::doMount();
-        if (!$this->isLockedToAllShopContext()) {
+        // The switcher's groups: on every page but the side menu's line, a locked one keeps Change
+        if (!$sideMenu) {
             $this->groupList = array_filter(
                 $this->entityManager->getRepository(ShopGroup::class)->findBy(['active' => true]),
                 function (ShopGroup $shopGroup) {

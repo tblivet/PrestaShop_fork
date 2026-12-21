@@ -244,6 +244,10 @@ class CountryFeatureContext extends AbstractDomainFeatureContext
                 $command->setDisplayTaxLabel(PrimitiveUtils::castStringBooleanIntoBoolean($data['display_tax_label']));
             }
 
+            if (isset($data['shop_association'])) {
+                $command->setShopAssociation($this->shopReferencesToIds($data['shop_association']));
+            }
+
             $this->getCommandBus()->handle($command);
         } catch (CountryException|ZoneException $e) {
             $this->setLastException($e);
@@ -410,6 +414,33 @@ class CountryFeatureContext extends AbstractDomainFeatureContext
     {
         $country = $this->getQueryBus()->handle(new GetCountryForEditing($this->referenceToId($countryReference)));
         Assert::assertSame($zoneId, $country->getZone());
+    }
+
+    /**
+     * @Then country :countryReference should be associated to shops :shopReferences
+     */
+    public function assertCountryShops(string $countryReference, string $shopReferences): void
+    {
+        /** @var CountryForEditing $result */
+        $result = $this->getQueryBus()->handle(new GetCountryForEditing(SharedStorage::getStorage()->get($countryReference)));
+        $expected = $this->shopReferencesToIds($shopReferences);
+        $actual = array_map('intval', $result->getShopAssociation());
+        sort($expected);
+        sort($actual);
+
+        Assert::assertSame($expected, $actual, 'unexpected shop association');
+    }
+
+    /**
+     * @return int[]
+     */
+    private function shopReferencesToIds(string $shopReferences): array
+    {
+        return array_map(
+            // A shop id (the existing scenarios' 1) or a shop reference
+            fn (string $reference): int => ctype_digit(trim($reference)) ? (int) trim($reference) : (int) SharedStorage::getStorage()->get(trim($reference)),
+            explode(',', $shopReferences)
+        );
     }
 
     /**

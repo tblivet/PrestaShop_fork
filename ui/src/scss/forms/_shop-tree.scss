@@ -1,0 +1,85 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:ShopTree> (Admin/Component/Ui/shop_tree.html.twig): the shops an entity is available in. Per group, its box
+// as its heading with how many shops are ticked, then its shops under it. Bootstrap's reboot takes the fieldsets'
+// border and padding away; their legends are for screen readers
+$component-name: ps-shop-tree;
+
+.#{$component-name} {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($spacers, 2);
+
+  // A label with its icon (.form-label gives its weight): Bootstrap's reboot makes a legend float, full width and large.
+  // Closer to its groups than a row's label to its field: they are a list under it
+  &__legend {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    float: none;
+    width: auto;
+    margin-block-end: map-get($spacers, 1);
+    font-size: inherit;
+  }
+
+  &__legend-icon {
+    flex-shrink: 0;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // "Required" in words, as FormRow's mark: Bootstrap's .form-text gives its size and colour
+  &__required {
+    font-weight: $font-weight-normal;
+  }
+
+  // Under the label's text, past its icon: the groups read as its content
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+    margin-inline-start: calc(1em + #{map-get($spacers, 2)});
+  }
+
+  // The group's box, its count and the button that folds its shops, on one line: a long group name wraps in its label
+  // (.ps-check__label breaks its words), the count and the button stay beside it
+  &__group-head {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+  }
+
+  // As high as the box's label, so a group's line is as high as a shop's (.btn-sm sets its own padding on the button)
+  &__toggle {
+    flex-shrink: 0;
+    --#{$prefix}btn-padding-y: 0;
+  }
+
+  // The chevron points down while folded, up once open
+  &__toggle .ps-icon {
+    @include transition(transform var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+  }
+
+  &__toggle[aria-expanded="true"] .ps-icon {
+    transform: rotate(180deg);
+  }
+
+  // "2/3" never wraps: a line as high as its digits, centred on the box's label
+  &__count {
+    flex-shrink: 0;
+    margin: 0;
+    line-height: 1;
+  }
+
+  // The shops under their group's name, one per line
+  &__shops {
+    @include list-unstyled();
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+    padding-inline-start: $form-check-padding-start;
+    margin: 0;
+  }
+}

@@ -58,8 +58,12 @@ const initMultistoreHeader = () => {
       return;
     }
 
-    modalMultishop.classList.toggle('multishop-modal-hidden');
-    headerButton.classList.toggle('active');
+    const open = !modalMultishop.classList.toggle('multishop-modal-hidden');
+
+    headerButton.classList.toggle('active', open);
+    // Screen readers reach the list only while it shows, and hear whether the button opened it
+    modalMultishop.setAttribute('aria-hidden', open ? 'false' : 'true');
+    headerButton.querySelector('button')?.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   if (headerButton && modalMultishop && modalMultishopDialog) {
