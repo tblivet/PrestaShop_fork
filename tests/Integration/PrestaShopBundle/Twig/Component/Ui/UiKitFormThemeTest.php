@@ -13,6 +13,8 @@ use PrestaShopBundle\Form\Admin\Type\TranslatableType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -77,6 +79,41 @@ class UiKitFormThemeTest extends KernelTestCase
         $html = $this->render($this->form(['name' => '']));
 
         $this->assertStringNotContainsString('options_name_client_error', $html);
+    }
+
+    public function testAFieldWithAUnitIsInAnInputGroupThatNamesIt(): void
+    {
+        $html = $this->render($this->unitForm(['unit' => '%']));
+
+        $this->assertMatchesRegularExpression('#<div class="input-group"><input type="text" id="options_rate" name="options\[rate\]"[^>]* aria-describedby="options_rate_unit options_rate_help"[^>]*><span class="input-group-text" id="options_rate_unit">%</span></div>#', $html);
+    }
+
+    public function testAPrependedUnitComesBeforeTheField(): void
+    {
+        $html = $this->render($this->unitForm(['unit' => '€', 'prepend_unit' => true], IntegerType::class));
+
+        $this->assertMatchesRegularExpression('#<div class="input-group"><span class="input-group-text" id="options_rate_unit">€</span><input type="number" id="options_rate"#', $html);
+    }
+
+    public function testANumberFieldTakesItsUnitToo(): void
+    {
+        $this->assertStringContainsString('<span class="input-group-text" id="options_rate_unit">kg</span></div>', $this->render($this->unitForm(['unit' => 'kg'], NumberType::class)));
+    }
+
+    public function testAnErrorOfAFieldWithAUnitIsUnderTheGroupAfterTheUnitInItsDescription(): void
+    {
+        $form = $this->unitForm(['unit' => '%']);
+        $form->submit(['rate' => 'abc']);
+        $form->get('rate')->addError(new FormError('Enter a number, for example 19.6.'));
+        $html = $this->render($form);
+
+        $this->assertMatchesRegularExpression('#aria-describedby="options_rate_unit options_rate_error options_rate_help"#', $html);
+        $this->assertMatchesRegularExpression('#<span class="input-group-text" id="options_rate_unit">%</span></div>.*<div id="options_rate_error"[^>]*invalid-feedback#s', $html);
+    }
+
+    public function testAFieldWithoutAUnitHasNoInputGroup(): void
+    {
+        $this->assertStringNotContainsString('input-group', $this->render($this->unitForm([])));
     }
 
     public function testALabelIsEscapedOnce(): void
@@ -223,6 +260,18 @@ class UiKitFormThemeTest extends KernelTestCase
         }
 
         return $builder->getForm();
+    }
+
+    private function unitForm(array $options, string $type = TextType::class): FormInterface
+    {
+        self::bootKernel();
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        static::getContainer()->get('request_stack')->push($request);
+
+        return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, null, ['csrf_protection' => false])
+            ->add('rate', $type, $options + ['label' => 'Rate', 'help' => 'Up to 3 decimals.', 'required' => false])
+            ->getForm();
     }
 
     private function render(FormInterface $form, bool $readOnly = false): string

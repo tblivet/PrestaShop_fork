@@ -70,3 +70,24 @@ export const LongLabel = withTwig(() => formRow({
   inputId: 'shop_name_long',
   content: textControl({ id: 'shop_name_long', name: 'form[shop_name]', value: 'Maison Dupont et Fils' }),
 }), fixed('A long translated label wraps above its field.'));
+
+// A field with the unit option: the kit theme puts it in Bootstrap's input group (ui_kit_layout.html.twig,
+// form_widget_with_unit), after the field, or before it with prepend_unit
+export const WithUnit = withTwig(() => formRow({
+  label: 'Rate',
+  inputId: 'tax_rate',
+  required: true,
+  content: textControl({
+    id: 'tax_rate', name: 'tax[rate]', value: '20', required: true, unit: '%', help: 'Up to 3 decimals, for example 19.6 or 13.925.',
+  }),
+}), { docs: { description: { story: 'A field with a unit (the `unit` option, `prepend_unit` to put it first): a Bootstrap input group, the unit named in the field\'s description so a screen reader says it.' } } });
+
+
+export const WithUnitAndError = withTwig(() => formRow({
+  label: 'Rate',
+  inputId: 'tax_rate_invalid',
+  required: true,
+  content: textControl({
+    id: 'tax_rate_invalid', name: 'tax[rate]', value: 'abc', required: true, unit: '%', error: 'Enter a number, for example 19.6.', help: 'Up to 3 decimals, for example 19.6 or 13.925.',
+  }),
+}), { docs: { description: { story: 'An error of a field with a unit: under the group, the field above its neighbours so its red edge shows.' } } });
