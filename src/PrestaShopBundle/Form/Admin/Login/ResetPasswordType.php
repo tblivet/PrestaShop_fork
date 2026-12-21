@@ -7,7 +7,6 @@
 namespace PrestaShopBundle\Form\Admin\Login;
 
 use PrestaShop\PrestaShop\Core\ConfigurationInterface;
-use PrestaShop\PrestaShop\Core\Domain\Employee\ValueObject\Password;
 use PrestaShop\PrestaShop\Core\Security\PasswordPolicyConfiguration;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -16,6 +15,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ResetPasswordType extends AbstractType
@@ -32,38 +32,41 @@ class ResetPasswordType extends AbstractType
         $maxLength = $this->configuration->get(PasswordPolicyConfiguration::CONFIGURATION_MAXIMUM_LENGTH);
         $minLength = $this->configuration->get(PasswordPolicyConfiguration::CONFIGURATION_MINIMUM_LENGTH);
         $minScore = $this->configuration->get(PasswordPolicyConfiguration::CONFIGURATION_MINIMUM_SCORE);
+        // An empty field gets the same words from the client check (data-required-message) and the server
+        $newPasswordRequiredMessage = $this->translator->trans('Enter a new password.', [], 'Admin.Notifications.Error');
 
         $builder
             ->add('new_password', RepeatedType::class, [
                 'type' => PasswordType::class,
-                'constraints' => [
-                    $this->getLengthConstraint($maxLength, $minLength),
-                ],
                 'required' => true,
+                // Same words as the client-side check, shown under the confirmation field
+                'invalid_message' => $this->translator->trans('The passwords don\'t match.', [], 'Admin.Notifications.Error'),
+                'error_mapping' => [
+                    '.' => 'second',
+                ],
                 'first_options' => [
                     'label' => $this->translator->trans('New password', [], 'Admin.Advparameters.Feature'),
-                    'help' => $this->translator->trans(
-                        'Password should be at least %num% characters long.',
-                        [
-                            '%num%' => Password::MIN_LENGTH,
-                        ],
-                        'Admin.Advparameters.Help'
-                    ),
+                    // The same requirement as the strength checklist, from the password policy
+                    'help' => $this->translator->trans('Use between %d and %d characters', [$minLength, $maxLength], 'Admin.Advparameters.Feature'),
+                    'constraints' => [
+                        new NotBlank(message: $newPasswordRequiredMessage),
+                        $this->getLengthConstraint($minLength, $maxLength),
+                    ],
                     'attr' => [
+                        'data-ps-ref' => 'new-password',
+                        'data-required-message' => $newPasswordRequiredMessage,
                         'data-minscore' => $minScore,
                         'data-minlength' => $minLength,
                         'data-maxlength' => $maxLength,
                     ],
                 ],
                 'second_options' => [
-                    'label' => $this->translator->trans('Confirm password', [], 'Admin.Advparameters.Feature'),
+                    'label' => $this->translator->trans('Confirm new password', [], 'Admin.Advparameters.Feature'),
                     'help' => '',
                     'attr' => [
-                        'data-invalid-password' => $this->translator->trans(
-                            'The confirmation password doesn\'t match.',
-                            [],
-                            'Admin.Notifications.Error'
-                        ),
+                        'data-ps-ref' => 'new-password-confirmation',
+                        'data-required-message' => $this->translator->trans('Confirm your new password.', [], 'Admin.Notifications.Error'),
+                        'data-ps-data-mismatch' => $this->translator->trans('The passwords don\'t match.', [], 'Admin.Notifications.Error'),
                         'data-minscore' => $minScore,
                         'data-minlength' => $minLength,
                         'data-maxlength' => $maxLength,
@@ -72,6 +75,9 @@ class ResetPasswordType extends AbstractType
             ])
             ->add('submit_login', SubmitType::class, [
                 'label' => $this->translator->trans('Reset password', [], 'Admin.Login.Feature'),
+                'attr' => [
+                    'data-ps-ref' => 'reset-password-submit',
+                ],
             ])
         ;
     }
@@ -85,56 +91,28 @@ class ResetPasswordType extends AbstractType
             'form_theme' => '@PrestaShop/Admin/Login/form_theme.html.twig',
             'attr' => [
                 'id' => 'reset_password_form',
+                'data-ps-ref' => 'reset-password-form',
             ],
+            'csrf_message' => $this->translator->trans('This page has expired. Try again.', [], 'Admin.Login.Notification'),
         ]);
     }
 
     /**
-     * @param int $maxLength
-     * @param int|null $minLength
-     *
-     * @return Length
+     * Too short or too long, the message gives the rule in the checklist's words
      */
-    private function getLengthConstraint(int $maxLength, ?int $minLength = null): Length
+    private function getLengthConstraint(int $minLength, int $maxLength): Length
     {
-        $options = [
+        $message = $this->translator->trans(
+            'Use between %min% and %max% characters.',
+            ['%min%' => $minLength, '%max%' => $maxLength],
+            'Admin.Login.Notification'
+        );
+
+        return new Length([
+            'min' => $minLength,
             'max' => $maxLength,
-            'maxMessage' => $this->getMaxLengthValidationMessage($maxLength),
-        ];
-
-        if (null !== $minLength) {
-            $options['min'] = $minLength;
-            $options['minMessage'] = $this->getMinLengthValidationMessage($minLength);
-        }
-
-        return new Length($options);
-    }
-
-    /**
-     * @param int $minLength
-     *
-     * @return string
-     */
-    private function getMinLengthValidationMessage(int $minLength): string
-    {
-        return $this->translator->trans(
-            'This field cannot be shorter than %limit% characters',
-            ['%limit%' => $minLength],
-            'Admin.Notifications.Error'
-        );
-    }
-
-    /**
-     * @param int $maxLength
-     *
-     * @return string
-     */
-    private function getMaxLengthValidationMessage(int $maxLength): string
-    {
-        return $this->translator->trans(
-            'This field cannot be longer than %limit% characters',
-            ['%limit%' => $maxLength],
-            'Admin.Notifications.Error'
-        );
+            'minMessage' => $message,
+            'maxMessage' => $message,
+        ]);
     }
 }

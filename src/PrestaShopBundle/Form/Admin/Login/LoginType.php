@@ -37,38 +37,48 @@ class LoginType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
+        // The same words for the browser check (data-invalid-message) and the server one
+        $invalidEmailMessage = $this->translator->trans('Enter a valid email address, like name@example.com.', [], 'Admin.Notifications.Error');
+
         $builder
             ->add('email', EmailType::class, [
                 'label' => $this->translator->trans('Email address', [], 'Admin.Global'),
                 'constraints' => [
-                    new Email(),
+                    new Email(message: $invalidEmailMessage),
                 ],
-                'attr' => $this->isDemoModeEnabled ? [
+                // The sign-in submit goes to the security authenticator, not to form validation: these words are the client's
+                'attr' => [
+                    'data-required-message' => $this->translator->trans('Enter your email address.', [], 'Admin.Notifications.Error'),
+                    'data-invalid-message' => $invalidEmailMessage,
+                ] + ($this->isDemoModeEnabled ? [
                     // Setting a default value should be in a FormDataProvider, but has been left here to keep consistency with the password
                     'value' => $this->requestStack->getCurrentRequest()->query->get('email'),
-                ] : [],
+                ] : []),
             ])
             ->add('passwd', PasswordType::class, [
                 'label' => $this->translator->trans('Password', [], 'Admin.Global'),
                 'always_empty' => false,
-                'attr' => $this->isDemoModeEnabled ? [
+                'attr' => [
+                    'data-required-message' => $this->translator->trans('Enter your password.', [], 'Admin.Notifications.Error'),
+                ] + ($this->isDemoModeEnabled ? [
                     // This is the only place we can set a value for a password input field.
                     'value' => $this->requestStack->getCurrentRequest()->query->get('password'),
-                ] : [],
+                ] : []),
             ])
             ->add('submit_login', SubmitType::class, [
-                'label' => $this->translator->trans('Log in', [], 'Admin.Login.Feature'),
+                'label' => $this->translator->trans('Sign in', [], 'Admin.Login.Feature'),
             ])
             ->add('stay_logged_in', CheckboxType::class, [
-                'label' => $this->translator->trans('Stay logged in', [], 'Admin.Login.Feature'),
+                'label' => $this->translator->trans('Stay signed in', [], 'Admin.Login.Feature'),
                 'required' => false,
                 'external_link' => [
                     'href' => '#forgotten_password',
-                    'text' => $this->translator->trans('I forgot my password', [], 'Admin.Login.Feature'),
+                    'text' => $this->translator->trans('Forgot your password?', [], 'Admin.Login.Feature'),
                     'open_in_new_tab' => false,
                     'attr' => [
                         'id' => 'forgot-password-link',
                         'class' => 'show-forgot-password',
+                        'data-ps-action' => 'show-forgot-password',
                     ],
                 ],
             ])
@@ -84,6 +94,7 @@ class LoginType extends AbstractType
             'form_theme' => '@PrestaShop/Admin/Login/form_theme.html.twig',
             'attr' => [
                 'id' => 'login_form',
+                'data-ps-ref' => 'login-form',
             ],
         ]);
     }
