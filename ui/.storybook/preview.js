@@ -4,6 +4,7 @@
  */
 import '../src/scss/main.scss';
 import * as bootstrap from 'bootstrap';
+import initAddressFormatBuilders from '../src/js/components/address-format-builder';
 import initDropdownInsideClick from '../src/js/components/dropdown-inside-click';
 import initDropdownReturnFocus from '../src/js/components/dropdown-return-focus';
 import initDropdownTopLayer from '../src/js/components/dropdown-top-layer';
@@ -159,6 +160,7 @@ const preview = {
         // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
         initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
+        initAddressFormatBuilders(root);
       });
 
       // A story may return an element with its listeners (Content/Icons search): hand it back as it is

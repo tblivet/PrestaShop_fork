@@ -3,13 +3,37 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 
-{# We redefine the form type row block, because since the parent is HiddentType, it doesn't display labels and errors by default #}
+{# We redefine the form type row block, because since the parent is HiddentType, it doesn't display labels and errors by default.
+ # The builder needs the whole width: in the kit theme its row is not limited to a readable line (ps-form-row--wide) #}
+{# On the kit, the builder shows its errors itself, over the editor #}
+{% block address_format_builder_errors %}
+  {%- if not ui_kit -%}
+    {{- block('form_errors') -}}
+  {%- endif -%}
+{% endblock %}
+
 {% block address_format_builder_row %}
+  {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' ps-form-row--wide')|trim}) -%}
   {{- block('form_row') -}}
 {% endblock %}
 
+{# On the kit, <twig:ui:AddressFormatBuilder> and its script (address-format-builder.ts) replace the Vue builder: it
+ # renders the hidden field itself, without the old js- classes, so the Vue app does not mount #}
 {% block address_format_builder_widget %}
   {% set options = address_format_options %}
+  {% if ui_kit %}
+    <twig:ui:AddressFormatBuilder
+      :id="id"
+      :name="full_name"
+      :value="value|default('')"
+      :objects="options.available_objects"
+      :requiredFields="options.required_fields"
+      :defaultFormat="options.default_format"
+      :sampleData="options.sample_data"
+      :requiredFieldsUrl="options.required_fields_url"
+      :errors="errors|map(error => error.message)"
+    />
+  {% else %}
   <div class="js-address-format-wrapper address-format-wrapper">
     {{- block('hidden_widget') -}}
     <div class="js-address-format-builder"
@@ -21,4 +45,5 @@
          data-required-fields-url="{{ options.required_fields_url }}"
          data-translations="{{ options.translations|json_encode }}"></div>
   </div>
+  {% endif %}
 {% endblock %}

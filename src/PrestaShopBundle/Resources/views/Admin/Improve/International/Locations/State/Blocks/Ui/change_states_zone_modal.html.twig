@@ -1,0 +1,22 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ -#}
+{#- The modal the States grid's "Change zone" bulk action opens, on the kit (index.html.twig includes it with
+    PS_UI_KIT on). The checked states go with the form (grid-bulk.ts), one state_ids input each from the prototype of
+    data-ps-ref="grid-bulk-inputs". Sent once (submit-once) -#}
+{%- form_theme changeStatesZoneForm '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' -%}
+{%- set zoneFormId = 'change_states_zone_form' -%}
+<twig:ui:Modal id="changeStatesZoneModal" :title="'Change the zone of the selected states'|trans({}, 'Admin.International.Feature')">
+  {{ form_start(changeStatesZoneForm, {
+    action: path('admin_states_bulk_update_zone'),
+    attr: {id: zoneFormId, 'data-ps-action': 'submit-once'},
+  }) }}
+    {{ form_row(changeStatesZoneForm.new_zone_id, {label: 'Zone'|trans({}, 'Admin.Global')}) }}
+    <div hidden>{{ form_widget(changeStatesZoneForm.state_ids, {attr: {'data-ps-ref': 'grid-bulk-inputs'}}) }}</div>
+  {{ form_end(changeStatesZoneForm) }}
+  <twig:block name="footer">
+    <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+    <twig:ui:Button type="submit" :form="zoneFormId">{{ 'Change zone'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+  </twig:block>
+</twig:ui:Modal>

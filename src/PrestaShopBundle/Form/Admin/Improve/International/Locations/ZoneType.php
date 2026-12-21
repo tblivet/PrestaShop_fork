@@ -50,7 +50,7 @@ class ZoneType extends AbstractType
         $builder
             ->add('name', TextType::class, [
                 'required' => true,
-                'help' => $this->translator->trans('Zone name (e.g. Africa, West Coast, Neighboring Countries).', [], 'Admin.International.Help'),
+                'help' => $this->translator->trans('For example: Africa, West Coast, Neighboring countries.', [], 'Admin.International.Help'),
                 'label' => $this->translator->trans('Name', [], 'Admin.Global'),
                 'constraints' => [
                     new NotBlank([
@@ -73,13 +73,12 @@ class ZoneType extends AbstractType
             ])
             ->add('enabled', SwitchType::class, [
                 'required' => false,
-                'help' => $this->translator->trans('Allow or disallow shipping to this zone.', [], 'Admin.International.Help'),
-                'label' => $this->translator->trans('Active', [], 'Admin.Global'),
+                'help' => $this->translator->trans('Turn off to stop shipping to the countries in this zone.', [], 'Admin.International.Help'),
+                'label' => $this->translator->trans('Enabled', [], 'Admin.Global'),
             ]);
 
         if ($this->isMultistoreEnabled) {
             $builder->add('shop_association', ShopChoiceTreeType::class, [
-                'required' => false,
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->translator->trans(
@@ -87,7 +86,7 @@ class ZoneType extends AbstractType
                         ),
                     ]),
                 ],
-                'label' => $this->translator->trans('Store association', [], 'Admin.Global'),
+                'label' => $this->translator->trans('Shop association', [], 'Admin.Global'),
             ]);
         }
     }
