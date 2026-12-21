@@ -134,7 +134,7 @@
   <main id="main-content" class="ps-layout__content" tabindex="-1" data-ps-target="main-content">
 {% endif %}
 
-{# Page header toolbar #}
+{# Page header toolbar (layoutStatus with ??, not |default: a disabled item's false would become null, no status) #}
 {% if showContentHeader %}
   {% component Toolbar with {
     layoutTitle: layoutTitle|default,
@@ -144,6 +144,8 @@
     layoutHeaderToolbarBtn: layoutHeaderToolbarBtn|default([]),
     breadcrumbLinks: breadcrumbLinks|default([]),
     layoutIcon: layoutIcon|default(''),
+    layoutHeading: layoutHeading|default(''),
+    layoutStatus: layoutStatus ?? null,
     multistoreShared: multistoreShared|default(false),
     multistoreSharedExceptMarked: multistoreSharedExceptMarked|default(false),
   } %}

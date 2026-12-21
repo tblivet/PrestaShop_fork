@@ -2,12 +2,13 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{# The page head of every kit page, from the Toolbar component's data: the title (layoutTitle, or the menu entry; with
+{# The page head of every kit page, from the Toolbar component's data: the title (layoutHeading, an edit page's item
+   name, else layoutTitle, or the menu entry; with
    sub-pages, the name of their group, so it does not change from one to the other) and its icon (layoutIcon), the
    sibling sub-pages of the menu, the toolbar buttons (layoutHeaderToolbarBtn, then the modules' from
    actionGetAdminToolbarButtons) and Help. displayDashboardToolbarTopMenu is not rendered: its HTML could not go in the
    phone menu. No breadcrumb: the side menu says where the page is (DECISIONS.md #40). displayDashboardTop opens the
-   page's container, under it (default_layout.html.twig) #}
+   page's container, under it (default_layout.html.twig). An edit page's status (layoutStatus) beside the title #}
 {#- With multistore, the shop context's band joined above it: one head, the page's gap under it -#}
 <div class="ps-layout__head">
   {{ component('MultistoreHeader', {sharedPage: this.multistoreShared, sharedExceptMarked: this.multistoreSharedExceptMarked}) }}
@@ -19,5 +20,6 @@
     :pagesLabel="this.kitPagesLabel"
     :actions="this.kitActions"
     :help="this.kitHelp"
+    :status="layoutStatus"
   />
 </div>

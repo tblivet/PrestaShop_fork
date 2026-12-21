@@ -190,6 +190,7 @@ class CountryController extends PrestaShopAdminController
             'countryForm' => $countryForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
             'countryName' => $editableCountry->getLocalizedNames()[$this->getLanguageContext()->getId()],
+            'layoutStatus' => $editableCountry->isEnabled(),
         ]);
     }
 

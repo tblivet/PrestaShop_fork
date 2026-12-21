@@ -31,6 +31,21 @@ class PageHeadComponentTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#^<header class="ps-page-head">\s*<h1 class="ps-page-head__title">Maintenance</h1>\s*</header>$#', trim($html));
     }
 
+    public function testAnEnabledItemsStatusFollowsItsNameInOneRunOfText(): void
+    {
+        $html = $this->render('<twig:ui:PageHead title="France" :status="true"/>');
+
+        $this->assertMatchesRegularExpression('#<h1 class="ps-page-head__title"><span class="ps-page-head__text"><span class="ps-page-head__name">France</span> <span class="ps-page-head__status"><span class="badge ps-badge ps-badge--success">Enabled</span>\s*</span></span></h1>#', $html);
+    }
+
+    public function testADisabledItemShowsDisabled(): void
+    {
+        $html = $this->render('<twig:ui:PageHead title="Austria" :status="false"/>');
+
+        $this->assertMatchesRegularExpression('#<span class="ps-page-head__status"><span class="badge ps-badge ps-badge--secondary">Disabled</span>\s*</span>#', $html);
+        $this->assertStringNotContainsString('Enabled', $html);
+    }
+
     public function testRendersTheIconBeforeTheTitle(): void
     {
         $this->assertMatchesRegularExpression('#<h1 class="ps-page-head__title"><svg [^>]*class="ps-icon ps-page-head__icon" aria-hidden="true">.*</svg>Products</h1>#s', $this->render('<twig:ui:PageHead title="Products" icon="inventory_2"/>'));

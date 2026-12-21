@@ -18,7 +18,7 @@ class PageHeadTest extends TestCase
     public function testDefaults(): void
     {
         $this->assertEquals(
-            ['title' => 'Products', 'icon' => null, 'pages' => [], 'pagesLabel' => null, 'actions' => [], 'help' => null],
+            ['title' => 'Products', 'icon' => null, 'pages' => [], 'pagesLabel' => null, 'actions' => [], 'help' => null, 'status' => null],
             (new PageHead())->preMount(['title' => 'Products'])
         );
     }
@@ -59,5 +59,12 @@ class PageHeadTest extends TestCase
         yield 'non string icon' => [['icon' => 42]];
         yield 'non boolean disabled action' => [['actions' => [['label' => 'Add', 'icon' => 'add', 'disabled' => 'yes']]]];
         yield 'non array action attributes' => [['actions' => [['label' => 'Add', 'icon' => 'add', 'attr' => 'id=add']]]];
+    }
+
+    public function testRejectsANonBooleanStatus(): void
+    {
+        $this->expectException(ExceptionInterface::class);
+
+        (new PageHead())->preMount(['title' => 'France', 'status' => 'enabled']);
     }
 }

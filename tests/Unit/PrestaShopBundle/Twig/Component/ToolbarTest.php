@@ -57,6 +57,19 @@ class ToolbarTest extends TestCase
         $this->assertSame('inventory_2', $toolbar->getKitIcon());
     }
 
+    public function testAnEditPageHeadingIsItsKitTitleAndItsDocumentTitleStays(): void
+    {
+        $toolbar = $this->toolbar('Edit: France', [
+            new MenuLink('Countries', '/countries', attributes: ['active' => true, 'current' => true]),
+            new MenuLink('States', '/states', attributes: ['active' => true, 'current' => false]),
+        ]);
+        (new ReflectionProperty(Toolbar::class, 'tabPage'))->setValue($toolbar, false);
+        $toolbar->layoutHeading = 'France';
+
+        $this->assertSame('France', $toolbar->getKitTitle());
+        $this->assertSame('Edit: France', $toolbar->getTitle());
+    }
+
     public function testAPageWithoutSubPagesKeepsItsTitle(): void
     {
         $toolbar = $this->toolbar('Features', [

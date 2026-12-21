@@ -19,13 +19,14 @@ import translate from '../../icons/material-symbols/translate.svg?raw';
 import style from '../../icons/material-symbols/style.svg?raw';
 import upload from '../../icons/material-symbols/upload.svg?raw';
 import dropdownMenu from './dropdown-menu';
+import badge from './badge';
 import helpPanel from './help-panel';
 import navNode from './nav';
 import uiIcon from './ui-icon';
 import { twigCall } from './twig-snippet';
 
 // PageHead.php defaults; title is required
-export const PAGE_HEAD_DEFAULTS = { icon: null, pages: [], pagesLabel: null, actions: [], help: null };
+export const PAGE_HEAD_DEFAULTS = { icon: null, pages: [], pagesLabel: null, actions: [], help: null, status: null };
 
 export const PAGE_HEAD_ICONS = {
   add, anchor, arrow_back: arrowBack, contact_mail: contactMail, download, home, inventory_2: inventory2, more_vert: moreVert, open_in_new: openInNew, question_mark: questionMark, refresh, style, translate, upload,
@@ -66,9 +67,10 @@ const actionButton = ({ label, icon, href = null, external = false, disabled = f
 
 /**
  * @param {object} props the props as in Twig: title, icon, pages [{label, href, current}], pagesLabel,
- *   actions [{label, icon, href, external, disabled, attr}] (the main one first), help (a URL)
+ *   actions [{label, icon, href, external, disabled, attr}] (the main one first), help (a URL), status (an edit page's
+ *   item as saved: true Enabled, false Disabled)
  */
-export default function pageHead({ title, icon = null, pages = [], pagesLabel = null, actions = [], help = null }) {
+export default function pageHead({ title, icon = null, pages = [], pagesLabel = null, actions = [], help = null, status = null }) {
   const iconHtml = icon ? uiIcon(ICONS[icon], { class: 'ps-page-head__icon' }) : '';
   // <twig:ui:Nav size="sm" scroll>, the sub-pages' links
   const nav = pages.length === 0 ? '' : navNode({ items: pages.map((page) => ({ label: page.label, href: page.href, active: Boolean(page.current) })), label: pagesLabel, size: 'sm', scroll: true, class: 'ps-page-head__pages' }).html;
@@ -82,9 +84,12 @@ export default function pageHead({ title, icon = null, pages = [], pagesLabel = 
   const helpButton = help ? `<span class="ps-page-head__extra" data-ps-action="tooltip" data-bs-title="Help" data-bs-placement="bottom"><button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="${BUSY_LABEL}" aria-label="Help"${html(HELP_PANEL)}>${uiIcon(ICONS.question_mark, { size: 'lg' })}</button></span>` : '';
   const menu = items.length === 0 ? '' : `<div class="dropdown ps-page-head__more"><button class="btn btn-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="${BUSY_LABEL}" aria-label="More actions" data-bs-toggle="dropdown" aria-expanded="false">${uiIcon(ICONS.more_vert, { size: 'lg' })}</button>${dropdownMenu({ items, align: 'end' }, ICONS)}</div>`;
   const actionsHtml = items.length === 0 ? '' : `<div class="ps-page-head__actions">${buttons}${helpButton}${menu}</div>`;
+  // An edit page's status as saved, after the name in one run of text
+  const statusBadge = status ? badge({ label: 'Enabled', variant: 'success' }) : badge({ label: 'Disabled', variant: 'secondary' });
+  const titleHtml = status === null ? title : `<span class="ps-page-head__text"><span class="ps-page-head__name">${title}</span> <span class="ps-page-head__status">${statusBadge.html}</span></span>`;
 
   return {
-    html: `<header class="ps-page-head${pages.length ? ' ps-page-head--with-pages' : ''}"><h1 class="ps-page-head__title">${iconHtml}${title}</h1>${nav}${actionsHtml}</header>${help ? helpPanel({ url: help }).html : ''}`,
-    twig: twigCall('ui:PageHead', { title, icon, pages, pagesLabel, actions, help }, PAGE_HEAD_DEFAULTS),
+    html: `<header class="ps-page-head${pages.length ? ' ps-page-head--with-pages' : ''}"><h1 class="ps-page-head__title">${iconHtml}${titleHtml}</h1>${nav}${actionsHtml}</header>${help ? helpPanel({ url: help }).html : ''}`,
+    twig: twigCall('ui:PageHead', { title, icon, pages, pagesLabel, actions, help, status }, PAGE_HEAD_DEFAULTS),
   };
 }

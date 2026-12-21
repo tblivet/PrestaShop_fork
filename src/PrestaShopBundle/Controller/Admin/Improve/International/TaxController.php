@@ -202,6 +202,7 @@ class TaxController extends PrestaShopAdminController
         return $this->render('@PrestaShop/Admin/Improve/International/Tax/edit.html.twig', [
             'taxForm' => $taxForm->createView(),
             'taxName' => $editableTax->getLocalizedNames()[$this->getLanguageContext()->getId()],
+            'layoutStatus' => (bool) $editableTax->isActive(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
             'enableSidebar' => true,
             'layoutTitle' => $this->trans(

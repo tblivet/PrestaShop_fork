@@ -108,6 +108,15 @@ class Toolbar
     public string $layoutIcon = '';
 
     /**
+     * The kit page head's title when it says less than the document's: an edit page's item name alone ("France"), its
+     * document title keeping what the page does ("Edit: France")
+     */
+    public string $layoutHeading = '';
+
+    /** An edit page's item status beside its title, as saved: enabled or not; none when null */
+    public ?bool $layoutStatus = null;
+
+    /**
      * Set by a kit page that edits what every shop shares (a state): {% set multistoreShared = true %} at the top of its
      * template. The multistore band's lock then says the page applies to all shops; Change stays
      */
@@ -235,11 +244,14 @@ class Toolbar
     }
 
     /**
-     * The kit page title: on a sub-page, the name of their group, the same on each of them; the page's own otherwise,
-     * as on an add or edit page under a sub-page
+     * The kit page title: the page's heading when it sets one (an edit page's item name); on a sub-page, the name of
+     * their group, the same on each of them; the page's own otherwise, as on an add page under a sub-page
      */
     public function getKitTitle(): string
     {
+        if ('' !== trim($this->layoutHeading)) {
+            return $this->layoutHeading;
+        }
         $group = $this->getKitPagesLabel();
 
         return null !== $group && $this->tabPage && [] !== $this->getKitPages() ? $group : $this->title;

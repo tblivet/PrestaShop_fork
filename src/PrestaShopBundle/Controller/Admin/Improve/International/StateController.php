@@ -220,6 +220,8 @@ class StateController extends PrestaShopAdminController
         return $this->render('@PrestaShop/Admin/Improve/International/Locations/State/edit.html.twig', [
             'enableSidebar' => true,
             'layoutTitle' => $this->trans('Editing state %value%', ['%value%' => $editableState->getName()], 'Admin.Navigation.Menu'),
+            'stateName' => $editableState->getName(),
+            'layoutStatus' => $editableState->isEnabled(),
             'stateForm' => $stateForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
         ]);
