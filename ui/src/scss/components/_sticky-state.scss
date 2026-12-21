@@ -8,4 +8,10 @@
   height: 1px;
   margin-block-start: -1px;
   pointer-events: none;
+
+  // Before an element that sticks to the top: it overlaps the element's first line instead, so at the top of what
+  // scrolls it is in view until the page scrolls
+  &--top {
+    margin-block: 0 -1px;
+  }
 }

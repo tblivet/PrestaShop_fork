@@ -75,10 +75,11 @@ $container-name: ps-card-sections;
       font-weight: $headings-font-weight;
     }
 
-    // The tinted column runs the section's height; its title and description follow the fields as they scroll
+    // The tinted column runs the section's height; its title and description follow the fields as they scroll, under
+    // the bar stuck to the top of the page if any (the multistore band, --ps-sticky-top: sticky-state.ts)
     &__intro {
       position: sticky;
-      inset-block-start: $ps-card-section-padding;
+      inset-block-start: calc(var(--ps-sticky-top, 0px) + #{$ps-card-section-padding});
     }
   }
 }

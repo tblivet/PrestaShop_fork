@@ -31,7 +31,7 @@ class MultistoreHeaderComponentTest extends KernelTestCase
         $html = $this->render('context="shop" name="Paris" lock="page"');
 
         $this->assertStringContainsString('<p class="ps-multistore-header__lock" id="ps-multistore-header-scope">', $html);
-        $this->assertStringContainsString('Changes on this page apply to all shops.', $html);
+        $this->assertStringContainsString('Changes apply to all shops.', $html);
         $this->assertStringContainsString('aria-describedby="ps-multistore-header-scope"', $html);
         $this->assertStringContainsString('id="ps-multistore-switcher"', $html);
     }
@@ -47,8 +47,8 @@ class MultistoreHeaderComponentTest extends KernelTestCase
 
     public function testAPageSharedButForMarkedSettingsSaysSo(): void
     {
-        $this->assertStringContainsString('Changes on this page apply to all shops, except the settings marked for this shop.', $this->render('context="shop" name="Paris" sharedExceptMarked'));
-        $this->assertStringContainsString('Changes on this page apply to all shops, except the settings marked for this group.', $this->render('context="group" name="Default" sharedExceptMarked'));
+        $this->assertStringContainsString('Changes apply to all shops, except settings marked for this shop.', $this->render('context="shop" name="Paris" sharedExceptMarked'));
+        $this->assertStringContainsString('Changes apply to all shops, except settings marked for this group.', $this->render('context="group" name="Default" sharedExceptMarked'));
         $this->assertStringContainsString('Changes apply to all shops.', $this->render('context="all" sharedExceptMarked'));
     }
 
@@ -65,6 +65,21 @@ class MultistoreHeaderComponentTest extends KernelTestCase
         $this->assertStringContainsString('aria-label="View Paris (opens in a new tab)"', $html);
         $this->assertStringNotContainsString('aria-label="View Lyon', $html);
         $this->assertMatchesRegularExpression('#Lyon</a><span class="badge[^"]*">Inactive</span>#', $html);
+    }
+
+    public function testTheLayoutsBandSticksToTheTop(): void
+    {
+        $html = $this->render('context="shop" name="Paris" sticky');
+
+        $this->assertMatchesRegularExpression('#<section class="ps-multistore-header ps-multistore-header--shop ps-multistore-header--sticky"[^>]* data-ps-ref="multistore-header" data-ps-action="sticky-state" data-ps-data-sticky="top">#', $html);
+    }
+
+    public function testABandIsNotStickyByDefault(): void
+    {
+        $html = $this->render('context="shop" name="Paris"');
+
+        $this->assertStringNotContainsString('ps-multistore-header--sticky', $html);
+        $this->assertStringNotContainsString('sticky-state', $html);
     }
 
     private function render(string $attributes): string

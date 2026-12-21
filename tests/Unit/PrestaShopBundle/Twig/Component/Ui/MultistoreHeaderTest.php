@@ -32,6 +32,7 @@ class MultistoreHeaderTest extends TestCase
             'sideMenu' => false,
             'staysOnAllShops' => false,
             'sharedExceptMarked' => false,
+            'sticky' => false,
         ], (new MultistoreHeader())->preMount(['context' => 'all']));
     }
 
@@ -96,6 +97,7 @@ class MultistoreHeaderTest extends TestCase
         yield 'unknown lock' => [['context' => 'all', 'lock' => 'always']];
         yield 'name not a string' => [['context' => 'shop', 'name' => 3]];
         yield 'groups not a list' => [['context' => 'all', 'groups' => 'Default']];
+        yield 'sticky not a boolean' => [['context' => 'all', 'sticky' => 'yes']];
     }
 
     public function testCountsTheGroupsAndShopsItLists(): void
