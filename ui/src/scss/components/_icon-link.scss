@@ -1,0 +1,42 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Icon link overrides — https://getbootstrap.com/docs/5.3/helpers/icon-link/
+// Like Bootstrap's own `.icon-link > .bi`, these rules place the <twig:ui:Icon> of the link.
+
+// When the text wraps, the icon stays on the first line, centred on it
+.icon-link {
+  align-items: flex-start;
+
+  > .ps-icon {
+    margin-block: calc((1lh - var(--ps-icon-size)) / 2);
+    // translate, not transform: it adds to the mirroring of ps-icon--flip-rtl instead of replacing it
+    transition: translate 0.2s ease-in-out;
+  }
+}
+
+// On hover the icon moves toward the end of the line, in the reading direction
+.icon-link-hover {
+  --ps-icon-link-shift: 0.25em;
+
+  &:dir(rtl) {
+    --ps-icon-link-shift: -0.25em;
+  }
+
+  &:hover,
+  &:focus-visible {
+    > .ps-icon {
+      translate: var(--ps-icon-link-shift) 0;
+    }
+  }
+}
+
+// Icon before the text (a back link): it moves toward the start instead
+.icon-link-hover-start {
+  --ps-icon-link-shift: -0.25em;
+
+  &:dir(rtl) {
+    --ps-icon-link-shift: 0.25em;
+  }
+}

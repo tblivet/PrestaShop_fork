@@ -1,0 +1,21 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:Dropdown hideLabel> (Admin/Component/Ui/dropdown.html.twig): a trigger with an icon and its label, the label
+// visually hidden when the area around it (the nearest container) is narrow; it stays the trigger's accessible name.
+// The rest of a dropdown is Bootstrap's, its menu components/_dropdown-menu.scss
+$component-name: ps-dropdown;
+
+.#{$component-name} {
+  flex-shrink: 0;
+
+  // max-width: the label shows by default, so a page without a container around it keeps it (visually-hidden is
+  // !important, a wider query could not undo it)
+  @container (max-width: 24rem) {
+    &__label {
+      @include visually-hidden();
+    }
+  }
+}

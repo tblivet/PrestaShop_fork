@@ -1,0 +1,169 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Override Bootstrap buttons — https://getbootstrap.com/docs/5.3/components/buttons/
+
+// Bootstrap darkens solid buttons on hover/active for dark-text buttons and lightens for light-text
+// buttons. Override all variants to always brighten (tint) so hover feels like a highlight rather
+// than a press. Uses Bootstrap's own tint-amount variables so the magnitude stays consistent.
+@each $color, $value in $theme-colors {
+  .btn {
+    &-#{$color} {
+      --#{$prefix}btn-hover-bg: #{tint-color($value, $btn-hover-bg-tint-amount)};
+      --#{$prefix}btn-hover-border-color: #{tint-color($value, $btn-hover-border-tint-amount)};
+      --#{$prefix}btn-hover-color: #{color-contrast(tint-color($value, $btn-hover-bg-tint-amount))};
+      --#{$prefix}btn-active-bg: #{tint-color($value, $btn-active-bg-tint-amount)};
+      --#{$prefix}btn-active-border-color: #{tint-color($value, $btn-active-border-tint-amount)};
+      --#{$prefix}btn-active-color: #{color-contrast(tint-color($value, $btn-active-bg-tint-amount))};
+    }
+
+    &-outline-#{$color} {
+      @if $color == 'primary' {
+        --#{$prefix}btn-hover-bg: #{$value};
+        --#{$prefix}btn-hover-border-color: #{$value};
+        --#{$prefix}btn-hover-color: #{color-contrast($value)};
+        --#{$prefix}btn-active-bg: #{tint-color($value, $btn-active-bg-tint-amount)};
+        --#{$prefix}btn-active-border-color: #{tint-color($value, $btn-active-border-tint-amount)};
+        --#{$prefix}btn-active-color: #{color-contrast(tint-color($value, $btn-active-bg-tint-amount))};
+      } @else {
+        --#{$prefix}btn-active-bg: #{shade-color($value, $btn-active-bg-shade-amount)};
+        --#{$prefix}btn-active-border-color: #{shade-color($value, $btn-active-border-shade-amount)};
+        --#{$prefix}btn-active-color: #{color-contrast(shade-color($value, $btn-active-bg-shade-amount))};
+      }
+    }
+  }
+}
+
+// ── Focus ring and icon pairing ───────────────────────────────────────────────
+.btn {
+  // The button color at 50%, as Bootstrap, after a gap in the page color so it also reads against a dark button.
+  // Under 3:1 on white: an accepted design choice (DECISIONS.md #29)
+  --#{$prefix}btn-focus-box-shadow: 0 0 0 0.125rem var(--#{$prefix}body-bg), 0 0 0 calc(0.125rem + #{$focus-ring-width}) rgba(var(--#{$prefix}btn-focus-shadow-rgb), 0.5);
+
+  // Busy (data-ps-state="loading", set by submit-once.ts or any script): the spinner sits over the label, which stays
+  // in place but invisible, so the button keeps its size and nothing around it moves. The spinner is a border in the
+  // button's color: hiding only the text fill keeps it visible.
+  &[data-ps-state="loading"] {
+    position: relative;
+    pointer-events: none;
+    -webkit-text-fill-color: transparent;
+
+    > .spinner-border {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+
+    // An SVG icon is drawn in currentColor, not in the text fill: hidden with the label
+    > .ps-icon {
+      visibility: hidden;
+    }
+  }
+
+  // A label with no space to break at (a long word, a URL) wraps instead of running out of the page
+  overflow-wrap: anywhere;
+
+  // An icon beside the label (<twig:ui:Button icon>) sits centred on it with Bootstrap's icon link gap, so the markup
+  // needs no spacing utilities
+  &:has(> .ps-icon) {
+    display: inline-flex;
+    gap: $icon-link-gap;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+// <twig:ui:Button> (Admin/Component/Ui/button.html.twig): every kit button carries the block beside Bootstrap's classes
+$component-name: ps-button;
+
+.#{$component-name} {
+  // The label beside an icon: when it wraps, its lines stay against the icon instead of centring away from it, and are
+  // balanced, so the room the box keeps on their side is even rather than under one short line. A context that needs
+  // one line sets --ps-button-label-wrap: nowrap on the button or around it
+  &__label {
+    min-width: 0;
+    text-align: start;
+    text-wrap: var(--ps-button-label-wrap, balance);
+
+    &:has(+ .ps-icon) {
+      text-align: end;
+    }
+  }
+}
+
+// $btn-custom-bg gives certain variants a subtle tinted bg
+// instead of the solid $theme-colors value, keeping alerts/badges untouched.
+@each $color, $value in $btn-custom-bg {
+  .btn {
+    // Solid variant — subtle bg, colored border (secondary is redrawn at the end of this file)
+    &-#{$color} {
+      --#{$prefix}btn-bg: #{tint-color($value, 88%)};
+      --#{$prefix}btn-border-color: #{$value};
+      --#{$prefix}btn-color: #{color-contrast(tint-color($value, 88%))};
+      --#{$prefix}btn-hover-bg: #{tint-color($value, 78%)};
+      --#{$prefix}btn-hover-border-color: #{$value};
+      --#{$prefix}btn-hover-color: #{color-contrast(tint-color($value, 78%))};
+      --#{$prefix}btn-active-bg: #{tint-color($value, 68%)};
+      --#{$prefix}btn-active-border-color: #{$value};
+      --#{$prefix}btn-active-color: #{color-contrast(tint-color($value, 68%))};
+    }
+
+    // Outline variant — colored border and text, transparent bg
+    &-outline-#{$color} {
+      --#{$prefix}btn-color: #{$value};
+      --#{$prefix}btn-border-color: #{$value};
+      --#{$prefix}btn-hover-bg: #{$value};
+      --#{$prefix}btn-hover-border-color: #{$value};
+      --#{$prefix}btn-hover-color: #{color-contrast($value)};
+      --#{$prefix}btn-active-bg: #{shade-color($value, $btn-active-bg-shade-amount)};
+      --#{$prefix}btn-active-border-color: #{shade-color($value, $btn-active-border-shade-amount)};
+      --#{$prefix}btn-active-color: #{color-contrast(shade-color($value, $btn-active-bg-shade-amount))};
+    }
+  }
+}
+
+// ── Secondary ─────────────────────────────────────────────────────────────────
+// Last in this file so it wins over the loops above, which also write .btn-secondary.
+// The secondary action: drawn like the primary's outline,
+// transparent with the primary color for border and text, but hover, focus and press only lay a light grey under it,
+// so it never looks as strong as the primary beside it (DECISIONS.md #37)
+.btn-secondary {
+  --#{$prefix}btn-color: #{$primary};
+  --#{$prefix}btn-bg: transparent;
+  --#{$prefix}btn-border-color: #{$primary};
+  --#{$prefix}btn-hover-color: #{$primary};
+  --#{$prefix}btn-hover-bg: #{$gray-300};
+  --#{$prefix}btn-hover-border-color: #{$primary};
+  --#{$prefix}btn-focus-shadow-rgb: #{to-rgb($primary)};
+  --#{$prefix}btn-active-color: #{$primary};
+  --#{$prefix}btn-active-bg: #{$gray-400};
+  --#{$prefix}btn-active-border-color: #{$primary};
+  --#{$prefix}btn-disabled-color: #{$primary};
+  --#{$prefix}btn-disabled-bg: transparent;
+  --#{$prefix}btn-disabled-border-color: #{$primary};
+}
+
+// ── Outline secondary ─────────────────────────────────────────────────────────
+// A minor action, a step below secondary: the light border of the fields and grey text (5.1:1 on white), only a light
+// grey under it on hover, focus and press (Bootstrap fills it dark grey)
+.btn-outline-secondary {
+  --#{$prefix}btn-color: #{tint-color($gray-600, 10%)};
+  --#{$prefix}btn-border-color: #{$border-color};
+  --#{$prefix}btn-hover-color: #{$gray-800};
+  --#{$prefix}btn-hover-bg: #{$gray-200};
+  --#{$prefix}btn-hover-border-color: #{$gray-500};
+  --#{$prefix}btn-active-color: #{$gray-800};
+  --#{$prefix}btn-active-bg: #{$gray-300};
+  --#{$prefix}btn-active-border-color: #{$gray-500};
+  --#{$prefix}btn-disabled-color: #{tint-color($gray-600, 10%)};
+  --#{$prefix}btn-disabled-border-color: #{$border-color};
+}
+
+// ── Link ──────────────────────────────────────────────────────────────────────
+// The same weight as the other buttons (Bootstrap lowers it to normal): beside Save, Cancel reads as a lighter action
+// through its underline, not a thinner text
+.btn-link {
+  --#{$prefix}btn-font-weight: #{$btn-font-weight};
+}
+
