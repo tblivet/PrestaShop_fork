@@ -22,26 +22,11 @@
   @each $key, $value in $secondaries {
     --#{$prefix}#{$key}: #{$value};
   }
-  @each $key, $value in $reds {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $yellows {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $ambers {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $greens {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $blues {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $oceanblues {
-    --#{$prefix}#{$key}: #{$value};
-  }
-  @each $key, $value in $purples {
-    --#{$prefix}#{$key}: #{$value};
+  // Every palette of $palette-scales (_maps.scss), 50 to 900: one added there gets its variables too
+  @each $name, $scale in $palette-scales {
+    @each $key, $value in $scale {
+      --#{$prefix}#{$key}: #{$value};
+    }
   }
   @each $name, $value in $palette-bg-subtle {
     --#{$prefix}#{$name}-bg-subtle: #{$value};

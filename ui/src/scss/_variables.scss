@@ -434,16 +434,17 @@ $btn-close-hover-opacity: 1;
 // ── Alert ─────────────────────────────────────────────────────────────────────
 // A component has no outer margin (CONVENTIONS.md): the layout around an alert spaces it
 $alert-margin-bottom: 0;
-// Alert colors per type: a light tint, a border and an icon in the type's color, the text in the body color.
-// Warning is orange; its icon is a shade darker than its border: the 500 orange is 2.4:1 on its tint, under the 3:1
-// a graphic needs.
+// Alert colors per type, as the kit's CSS variables (_custom.scss): a light tint, a border and an icon in the type's
+// color, the text in the body color. Warning is the kit's warning (its yellow); its icon two shades darker than its
+// border: the 500 is 2:1 on its tint, the 700 4.8:1, over the 3:1 a graphic needs. Toasts, the saved row of a grid and
+// a form's unsaved-changes line take them too
 $ps-alert-colors: (
-  'primary': (bg: $primary-50, border: $primary, icon: $primary),
-  'secondary': (bg: $secondary-50, border: $gray-600, icon: $gray-600),
-  'success': (bg: $green-50, border: $green, icon: $green),
-  'info': (bg: $blue-50, border: $blue, icon: $blue),
-  'warning': (bg: $orange-50, border: $orange, icon: $orange-600),
-  'danger': (bg: $red-50, border: $red, icon: $red),
+  'primary': (bg: var(--#{$prefix}primary-50), border: var(--#{$prefix}primary-500), icon: var(--#{$prefix}primary-500)),
+  'secondary': (bg: var(--#{$prefix}secondary-50), border: var(--#{$prefix}gray-600), icon: var(--#{$prefix}gray-600)),
+  'success': (bg: var(--#{$prefix}green-50), border: var(--#{$prefix}green-500), icon: var(--#{$prefix}green-500)),
+  'info': (bg: var(--#{$prefix}blue-50), border: var(--#{$prefix}blue-500), icon: var(--#{$prefix}blue-500)),
+  'warning': (bg: var(--#{$prefix}yellow-50), border: var(--#{$prefix}warning), icon: var(--#{$prefix}yellow-700)),
+  'danger': (bg: var(--#{$prefix}red-50), border: var(--#{$prefix}red-500), icon: var(--#{$prefix}red-500)),
 );
 
 // ── Breadcrumb ────────────────────────────────────────────────────────────────

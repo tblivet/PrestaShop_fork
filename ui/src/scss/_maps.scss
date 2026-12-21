@@ -69,6 +69,7 @@ $utilities-border-subtle: map.merge(
 // ── Palette convenience maps (used by _custom.scss for utility generation) ────
 $palette-scales: (
   'red': $reds,
+  'orange': $oranges,
   'yellow': $yellows,
   'amber': $ambers,
   'green': $greens,
