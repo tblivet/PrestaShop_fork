@@ -435,17 +435,21 @@ $btn-close-hover-opacity: 1;
 // A component has no outer margin (CONVENTIONS.md): the layout around an alert spaces it
 $alert-margin-bottom: 0;
 // Alert colors per type, as the kit's CSS variables (_custom.scss): a light tint, a border and an icon in the type's
-// color, the text in the body color. Warning is the kit's warning (its yellow); its icon two shades darker than its
-// border: the 500 is 2:1 on its tint, the 700 4.8:1, over the 3:1 a graphic needs. Toasts, the saved row of a grid and
-// a form's unsaved-changes line take them too
+// color, the text in the body color. Warning is the kit's warning (its yellow), its icon in it as the other types':
+// 2:1 on its tint, under the 3:1 a graphic needs, kept for one family of icons (its label says the type to screen
+// readers). Toasts, the saved row of a grid and a form's unsaved-changes line take them too
 $ps-alert-colors: (
   'primary': (bg: var(--#{$prefix}primary-50), border: var(--#{$prefix}primary-500), icon: var(--#{$prefix}primary-500)),
   'secondary': (bg: var(--#{$prefix}secondary-50), border: var(--#{$prefix}gray-600), icon: var(--#{$prefix}gray-600)),
   'success': (bg: var(--#{$prefix}green-50), border: var(--#{$prefix}green-500), icon: var(--#{$prefix}green-500)),
   'info': (bg: var(--#{$prefix}blue-50), border: var(--#{$prefix}blue-500), icon: var(--#{$prefix}blue-500)),
-  'warning': (bg: var(--#{$prefix}yellow-50), border: var(--#{$prefix}warning), icon: var(--#{$prefix}yellow-700)),
+  'warning': (bg: var(--#{$prefix}yellow-50), border: var(--#{$prefix}warning), icon: var(--#{$prefix}warning)),
   'danger': (bg: var(--#{$prefix}red-50), border: var(--#{$prefix}red-500), icon: var(--#{$prefix}red-500)),
 );
+// The statuses, not primary and secondary: their alerts, toasts and a form's unsaved changes have a line down their
+// start edge, this wide
+$ps-status-types: (success, info, warning, danger);
+$ps-status-line-width: .25rem;
 
 // ── Breadcrumb ────────────────────────────────────────────────────────────────
 $breadcrumb-font-size: 0.75rem;

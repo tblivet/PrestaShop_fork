@@ -13,6 +13,11 @@
     --#{$prefix}alert-border-color: #{map-get($colors, border)};
     --#{$prefix}alert-link-color: var(--#{$prefix}body-color);
     --ps-alert-icon-color: #{map-get($colors, icon)};
+
+    // A status's line down the start edge, as its toast's ($ps-status-types)
+    @if index($ps-status-types, $state) {
+      border-inline-start-width: $ps-status-line-width;
+    }
   }
 }
 
