@@ -7,6 +7,7 @@
 // above the page head, the switcher in an offcanvas on the end side.
 import add from '../../icons/material-symbols/add-link.svg?raw';
 import apps from '../../icons/material-symbols/apps.svg?raw';
+import close from '../../icons/material-symbols/close.svg?raw';
 import lock from '../../icons/material-symbols/lock.svg?raw';
 import openInNew from '../../icons/material-symbols/open-in-new.svg?raw';
 import palette from '../../icons/material-symbols/palette.svg?raw';
@@ -137,7 +138,7 @@ const panel = ({ allShopsUrl, allShopsCurrent, groups, staysOnAllShops }) => {
       icon: 'search_off',
       size: 'sm',
       headingLevel: 3,
-      actions: [{ html: '<button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." data-ps-action="multistore-filter-clear">Clear search</button>' }],
+      actions: [{ html: `<button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." data-ps-action="multistore-filter-clear">${uiIcon(close, { size: 'lg' })}<span class="ps-button__label">Clear search</span></button>` }],
     }, { search_off: searchOff }).html}</div>`
     + '</nav></div>';
 };

@@ -186,7 +186,7 @@
         <div class="ps-multistore-header__empty" data-ps-ref="multistore-empty" hidden>
           <twig:ui:EmptyState size="sm" icon="search_off" :headingLevel="3" :title="'No shop or group matches your search.'|trans({}, domain)">
             <twig:block name="actions">
-              <twig:ui:Button variant="secondary" size="sm" data-ps-action="multistore-filter-clear">{{ 'Clear search'|trans({}, domain) }}</twig:ui:Button>
+              <twig:ui:Button variant="secondary" size="sm" icon="close" data-ps-action="multistore-filter-clear">{{ 'Clear search'|trans({}, domain) }}</twig:ui:Button>
             </twig:block>
           </twig:ui:EmptyState>
         </div>

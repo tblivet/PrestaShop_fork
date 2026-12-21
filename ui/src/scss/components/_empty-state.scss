@@ -5,7 +5,7 @@
 
 // <twig:ui:EmptyState> (Admin/Component/Ui/empty_state.html.twig): an icon, a title, a message and the actions, centred
 // one under the other. md for a list with nothing yet, sm inside a card or a table row (no match). The icon is neutral:
-// nothing went wrong.
+// nothing went wrong. Its actions are small buttons, as the toolbars'.
 $component-name: ps-empty-state;
 
 .#{$component-name} {
@@ -16,7 +16,10 @@ $component-name: ps-empty-state;
   padding: map-get($spacers, 5) map-get($spacers, 3);
   text-align: center;
 
-  &__icon {
+  // Twice the title's height in both sizes, so the icon and the title keep one proportion; two classes, over .ps-icon
+  & &__icon {
+    --ps-icon-size: calc(2 * #{$h5-font-size});
+
     color: var(--#{$prefix}secondary-color);
   }
 
@@ -40,5 +43,9 @@ $component-name: ps-empty-state;
 
   &--sm &__title {
     font-size: $font-size-base;
+  }
+
+  &--sm &__icon {
+    --ps-icon-size: calc(2 * #{$font-size-base});
   }
 }

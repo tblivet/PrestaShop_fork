@@ -458,7 +458,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
   } else {
     const searchCluster = hasFilters && !filterColumnId
       ? `<div class="${clusterClasses({})} ps-grid__search">${filterButton()}${showReset ? button({
-        label: 'Clear filters', variant: 'link', icon: closeIcon, attributes: reset,
+        label: 'Clear filters', variant: 'link', icon: filterAltOff, attributes: reset,
       }) : ''}</div>`
       : '';
     const items = state === 'list' ? bulkItems(fixture) : [];
@@ -550,13 +550,13 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
       noMatch = emptyState({
         title: 'This page is empty', icon: 'last_page', headingLevel: subLevel, class: 'ps-grid__no-match',
         message: 'The list has fewer results than when this page was opened.',
-        actions: [emptyStateButton({ label: 'Go to the last page', href: url(fixture, { offset: (Math.max(pageCount, 1) - 1) * limit, limit }) })],
+        actions: [emptyStateButton({ label: 'Go to the last page', href: url(fixture, { offset: (Math.max(pageCount, 1) - 1) * limit, limit }), icon: ['last_page', lastPage] })],
       }, { last_page: lastPage }).html;
     }
 
     if (state === 'no-match') {
       const actions = showReset ? [{ html: button({
-        label: 'Clear filters', variant: 'primary', icon: closeIcon, attributes: reset,
+        label: 'Clear filters', variant: 'primary', size: 'sm', icon: filterAltOff, attributes: reset,
       }), twig: '' }] : [];
 
       noMatch = emptyState({

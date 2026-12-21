@@ -45,7 +45,7 @@ final class Grid
 
     /** Old Material Icons names of grid actions and columns, and their Material Symbols */
     private const ICON_ALIASES = [
-        'add_circle_outline' => 'add_circle',
+        'add_circle_outline' => 'add',
         'clear' => 'close',
         'remove_red_eye' => 'visibility',
         'zoom_in' => 'search',

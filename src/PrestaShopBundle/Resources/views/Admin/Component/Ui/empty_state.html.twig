@@ -7,7 +7,7 @@
 
 <div{{ attributes.defaults({class: 'ps-empty-state' ~ (size != 'md' ? ' ps-empty-state--' ~ size)}) }}>
   {%- if icon -%}
-    <twig:ui:Icon :name="icon" :size="size == 'sm' ? 'lg' : 'xxl'" class="ps-empty-state__icon"/>
+    <twig:ui:Icon :name="icon" class="ps-empty-state__icon"/>
   {%- endif -%}
   <h{{ headingLevel }} class="ps-empty-state__title">{{ title }}</h{{ headingLevel }}>
   {%- if message|trim is not empty -%}

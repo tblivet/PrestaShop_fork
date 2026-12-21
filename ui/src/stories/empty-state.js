@@ -15,12 +15,20 @@ export const EMPTY_STATE_SIZES = ['md', 'sm'];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// A <twig:ui:Button> in the actions block: a link when it has an href
-export const emptyStateButton = ({ label, variant = 'primary', href = null }) => {
+// A <twig:ui:Button size="sm"> in the actions block, as the toolbars': a link when it has an href. An action that starts something carries its icon
+// (icon: [name, svg]), before its label or after it (iconPosition 'end', as for a link that opens a new tab)
+export const emptyStateButton = ({
+  label, variant = 'primary', href = null, icon = null, iconPosition = 'start',
+}) => {
+  const iconHtml = icon ? uiIcon(icon[1], { size: 'lg' }) : '';
+  const content = icon
+    ? `${iconPosition === 'start' ? iconHtml : ''}<span class="ps-button__label">${label}</span>${iconPosition === 'end' ? iconHtml : ''}`
+    : label;
   const html = href
-    ? `<a class="btn btn-${variant} ps-button" href="${href}">${label}</a>`
-    : `<button class="btn btn-${variant} ps-button" type="button" data-ps-data-busy-label="Loading...">${label}</button>`;
-  const props = `${variant === 'primary' ? '' : ` variant="${variant}"`}${href ? ` href="${href}"` : ''}`;
+    ? `<a class="btn btn-${variant} btn-sm ps-button" href="${href}">${content}</a>`
+    : `<button class="btn btn-${variant} btn-sm ps-button" type="button" data-ps-data-busy-label="Loading...">${content}</button>`;
+  const props = ` size="sm"${variant === 'primary' ? '' : ` variant="${variant}"`}${href ? ` href="${href}"` : ''}`
+    + `${icon ? ` icon="${icon[0]}"` : ''}${icon && iconPosition !== 'start' ? ` iconPosition="${iconPosition}"` : ''}`;
 
   return { html, twig: `<twig:ui:Button${props}>${label}</twig:ui:Button>` };
 };
@@ -34,7 +42,7 @@ export default function emptyState({
 }, icons = {}) {
   const classes = ['ps-empty-state', size !== 'md' && `ps-empty-state--${size}`, attributes.class].filter(Boolean).join(' ');
   const extra = Object.entries(attributes).filter(([name]) => name !== 'class').map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
-  const iconHtml = icon ? uiIcon(icons[icon], { size: size === 'sm' ? 'lg' : 'xxl', class: 'ps-empty-state__icon' }) : '';
+  const iconHtml = icon ? uiIcon(icons[icon], { class: 'ps-empty-state__icon' }) : '';
   // As Twig: a message of only spaces is no message
   const hasMessage = message.trim() !== '';
   const messageHtml = hasMessage ? `<div class="ps-empty-state__message">${message}</div>` : '';
