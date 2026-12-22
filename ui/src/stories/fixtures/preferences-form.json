@@ -1,0 +1,134 @@
+{
+  "variable": "generalForm",
+  "kind": "form",
+  "name": "form",
+  "fields": [
+    {
+      "name": "enable_ssl",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Enable SSL",
+        "help": "Encrypts the connection to your shop (https://). Keep it on, unless a technical issue prevents it."
+      }
+    },
+    {
+      "name": "enable_token",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Increase front office security",
+        "help": "Adds a token to front office actions, such as adding a product to the cart, so other sites cannot trigger them."
+      }
+    },
+    {
+      "name": "allow_html_iframes",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Allow iframes in rich text fields",
+        "help": "Lets rich text fields, such as product descriptions, embed iframes for videos or other external content. Keep it off unless you need them."
+      }
+    },
+    {
+      "name": "use_htmlpurifier",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Use HTMLPurifier library",
+        "help": "Cleans the HTML of rich text fields before saving, so only safe and valid content is stored. Keep it on."
+      }
+    },
+    {
+      "name": "price_round_mode",
+      "type": "choice",
+      "options": {
+        "required": true,
+        "label": "Round mode",
+        "help": "How a price is rounded when it has more decimals than its currency. The recommended mode suits most shops.",
+        "placeholder": false,
+        "choices": {
+          "Round up away from zero, when it is half way there (recommended)": 2,
+          "Round down towards zero, when it is half way there": 3,
+          "Round towards the next even value": 4,
+          "Round towards the next odd value": 5,
+          "Round up to the nearest value": 0,
+          "Round down to the nearest value": 1
+        }
+      }
+    },
+    {
+      "name": "price_round_type",
+      "type": "choice",
+      "options": {
+        "required": true,
+        "label": "Round type",
+        "help": "When prices are rounded: on each item, on each line, or on the total of an order.",
+        "placeholder": false,
+        "choices": {
+          "Round on each item": 1,
+          "Round on each line": 2,
+          "Round on the total": 3
+        }
+      }
+    },
+    {
+      "name": "display_suppliers",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Display suppliers",
+        "help": "Shows the list of suppliers in your shop. When off, they are also removed from the sitemap and related sections."
+      }
+    },
+    {
+      "name": "display_manufacturers",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Display brands",
+        "help": "Shows the list of brands in your shop. When off, they are also removed from the sitemap and related sections."
+      }
+    },
+    {
+      "name": "display_best_sellers",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Display best sellers",
+        "help": "Shows the best sellers page in your shop. When off, the page and its links are also removed from the sitemap and related sections."
+      }
+    },
+    {
+      "name": "display_backoffice_kpis",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Display back-office KPIs",
+        "help": "Show key performance indicators at the top of selected Back Office pages."
+      }
+    },
+    {
+      "name": "multishop_feature_active",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Enable Multistore",
+        "help": "Once on, you manage your shops from Advanced Parameters > Multistore."
+      }
+    }
+  ],
+  "data": {
+    "enable_ssl": true,
+    "enable_token": true,
+    "allow_html_iframes": false,
+    "use_htmlpurifier": true,
+    "price_round_mode": 2,
+    "price_round_type": 1,
+    "display_suppliers": true,
+    "display_manufacturers": true,
+    "display_best_sellers": true,
+    "display_backoffice_kpis": true,
+    "multishop_feature_active": false
+  }
+}

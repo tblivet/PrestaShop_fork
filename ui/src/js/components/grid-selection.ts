@@ -70,6 +70,21 @@ const fitBar = (grid: Element): void => {
   ).observe(headings);
 };
 
+const watched = new WeakSet<Element>();
+
+const watch = (node: Node): void => {
+  if (!(node instanceof Element || node instanceof Document)) {
+    return;
+  }
+  const grids = node instanceof Element && node.matches(selectors.grid) ? [node] : [...node.querySelectorAll(selectors.grid)];
+
+  grids.filter((grid) => !watched.has(grid)).forEach((grid) => {
+    watched.add(grid);
+    fitBar(grid);
+    update(grid);
+  });
+};
+
 export default function initGridSelection(): void {
   document.addEventListener('change', (event) => {
     const box = event.target;
@@ -112,10 +127,12 @@ export default function initGridSelection(): void {
     grid.querySelector<HTMLInputElement>(`thead ${selectors.gridSelectAll}`)?.focus();
   });
 
-  document.querySelectorAll(selectors.grid).forEach((grid) => {
-    fitBar(grid);
-    update(grid);
-  });
+  watch(document);
+  // Added later (a refreshed block, a story): fitted too
+  new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(watch))).observe(
+    document.body,
+    { childList: true, subtree: true }
+  );
 
   // Back to the list from the browser history: the page is as it was left, but its rows may have changed since. No
   // check is kept, so a bulk action never acts on a row nobody picked

@@ -11,10 +11,7 @@ import card, { cardButton, cardFooterButtons } from './card';
 import cardSection from './card-section';
 import formRow, { switchControl } from './form-row';
 import { stackClasses } from './layouts/layout-classes';
-
-// trackChanges: what the leave dialog says, and the status its action bar shows while a change is not saved
-const LEAVE = ' data-ps-data-leave-title="Leave this page?" data-ps-data-leave-message="Your changes are not saved. They will be lost if you leave." data-ps-data-leave-label="Leave page"';
-const statusTemplate = '<template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>Unsaved changes</p></template>';
+import uiForm from './ui-form';
 
 // What the kit theme's form_widget(form) gives: the rows in a stack; read-only, in a disabled fieldset
 const rows = (fixture, readOnly) => {
@@ -60,10 +57,9 @@ export default function settingsCard({ readOnly = false, trackChanges = true, of
     }),
     footer,
   });
-  const form = {
-    html: `<form name="${fixture.name}" method="post"${of.action ? ` action="${of.action}"` : ''} id="${of.formId}" data-ps-action="submit-once${trackChanges ? ' track-changes' : ''} validate"${trackChanges ? LEAVE : ''} novalidate="novalidate">${trackChanges ? statusTemplate : ''}${inner.html}</form>`,
-    twig: `<twig:ui:Form :form="${fixture.variable}"${of.route ? ` route="${of.route}"` : ''} id="${of.formId}"${trackChanges ? '' : ' :trackChanges="false"'}>\n  ${inner.twig.replace(/\n/g, '\n  ')}\n</twig:ui:Form>`,
-  };
+  const form = uiForm({
+    fixture, id: of.formId, route: of.route, action: of.action, trackChanges,
+  }, inner);
 
   return { ...form, fixture: { name: of.fixtureName } };
 }

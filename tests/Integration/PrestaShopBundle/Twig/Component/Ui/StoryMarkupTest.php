@@ -46,7 +46,8 @@ class StoryMarkupTest extends KernelTestCase
         }
         $container->get('request_stack')->push($request);
 
-        $context = [];
+        // The stories show the kit: the templates a page example includes take their PS_UI_KIT branch
+        $context = ['ui_kit' => true];
         // One fixture, or a list of them (a story with two forms)
         foreach (null === $fixture ? [] : (isset($fixture['name']) ? [$fixture] : $fixture) as $one) {
             $data = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/' . $one['name'] . '.json'), true, 512, JSON_THROW_ON_ERROR);
@@ -65,6 +66,11 @@ class StoryMarkupTest extends KernelTestCase
         $stories = json_decode(file_get_contents(__DIR__ . '/story-markup.json'), true, 512, JSON_THROW_ON_ERROR);
 
         foreach ($stories as $id => $story) {
+            // A story of a whole page is compared with the page's own template (LoginStoryTest)
+            if (isset($story['template'])) {
+                continue;
+            }
+
             yield $id => [$story['twig'], $story['html'], $story['session'], $story['fixture'] ?? null];
         }
     }

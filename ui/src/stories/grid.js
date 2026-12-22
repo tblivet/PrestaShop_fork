@@ -52,7 +52,7 @@ const WIDTHS = ['narrow', 'wide'];
 
 // The icons of the fixtures' actions, by their kit name (Grid::icon(): zoom_in is search)
 const ICONS = {
-  arrow_downward: arrowDownward, arrow_upward: arrowUpward, cloud_download: cloudDownload, code, delete: deleteIcon, edit, filter_alt_off: filterAltOff, open_in_new: openInNew, print, refresh, search, settings, storage,
+  arrow_downward: arrowDownward, arrow_upward: arrowUpward, cancel, check_circle: checkCircle, cloud_download: cloudDownload, code, delete: deleteIcon, edit, filter_alt_off: filterAltOff, open_in_new: openInNew, print, refresh, search, settings, storage,
 };
 const ICON_ALIASES = { zoom_in: 'search' };
 const kitIcon = (name) => (name ? ICON_ALIASES[name] ?? name : null);
@@ -123,7 +123,16 @@ const filterField = (grid, filter, column) => {
     })));
   }
 
-  return `<label class="visually-hidden form-label" for="${id}">${escape(column.name)}</label><input type="text" id="${id}" name="${name}"${value ? ` value="${escape(value)}"` : ''} size="1" class="form-control-sm form-control">`;
+  const label = `<label class="visually-hidden form-label" for="${id}">${escape(column.name)}</label>`;
+
+  // YesAndNoChoiceType: All, Yes, No
+  if (filter.type === 'yes_and_no') {
+    const options = [['', 'All'], ['1', 'Yes'], ['0', 'No']].map(([optionValue, optionLabel]) => `<option value="${optionValue}"${optionValue !== '' && String(value ?? '') === optionValue ? ' selected="selected"' : ''}>${optionLabel}</option>`).join('');
+
+    return `${label}<select id="${id}" name="${name}" class="form-select-sm form-select">${options}</select>`;
+  }
+
+  return `${label}<input type="text" id="${id}" name="${name}"${value ? ` value="${escape(value)}"` : ''} size="1" class="form-control-sm form-control">`;
 };
 
 // A <twig:ui:IconButton>: a link with href, else a button

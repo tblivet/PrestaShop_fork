@@ -4,7 +4,7 @@
  */
 // PrestaShop BO header — an instance of <twig:ui:Header> (see Components/Header)
 import { playgroundMeta } from '../../playground.meta.js';
-import headerHtml from './header.js';
+import boHeader from './header.js';
 
 export default {
   title: 'Playground/Layout/Header',
@@ -14,5 +14,5 @@ export default {
 };
 
 export const Default = {
-  render: () => headerHtml,
+  render: () => boHeader(),
 };

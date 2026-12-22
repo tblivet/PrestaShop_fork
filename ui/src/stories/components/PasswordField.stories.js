@@ -4,10 +4,8 @@
  */
 // Twig: <twig:ui:PasswordField> (src/PrestaShopBundle/Twig/Component/Ui/PasswordField.php) renders this markup, keep both in sync.
 // The kit form theme (ui_kit_layout.html.twig, password_widget) renders every PasswordType through it.
-import visibility from '../../../icons/material-symbols/visibility.svg?raw';
-import visibilityOff from '../../../icons/material-symbols/visibility-off.svg?raw';
-import uiIcon from '../ui-icon';
-import { markup, twigCall, withTwig } from '../twig-snippet';
+import passwordField from '../password-field';
+import { markup, withTwig } from '../twig-snippet';
 
 // The markup around and inside password_field.html.twig, and the hand-written Twig call (the label and the error stay outside)
 const field = ({ id, label = 'Password', invalid = false, message = '' }) => {
@@ -15,18 +13,14 @@ const field = ({ id, label = 'Password', invalid = false, message = '' }) => {
   const labelTag = `<label for="${id}" class="form-label">${label}</label>`;
   const error = invalid ? `<div id="${id}_error" class="invalid-feedback d-block"><span class="d-block">${message}</span></div>` : '';
 
+  const group = passwordField({ inputId: id, label }, markup(input));
+
   return {
     html: `
   ${labelTag}
-  <div class="ps-password-field input-group has-validation">
-    ${input}
-    <button class="ps-password-field__toggle btn btn-primary d-inline-flex align-items-center justify-content-center" type="button" aria-label="${label ? `Show password: ${label}` : 'Show password'}" aria-controls="${id}" aria-pressed="false" data-ps-action="toggle-password">
-      ${uiIcon(visibility, { size: 'xl', class: 'ps-password-field__icon' })}
-      ${uiIcon(visibilityOff, { size: 'xl', class: 'ps-password-field__icon ps-password-field__icon--shown' })}
-    </button>
-  </div>
+  ${group.html}
   ${error}`,
-    twig: [labelTag, twigCall('ui:PasswordField', { inputId: id, label }, {}, [markup(input)]), error].filter(Boolean).join('\n'),
+    twig: [labelTag, group.twig, error].filter(Boolean).join('\n'),
   };
 };
 

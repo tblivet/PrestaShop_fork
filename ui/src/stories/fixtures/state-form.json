@@ -1,0 +1,74 @@
+{
+  "variable": "stateForm",
+  "kind": "form",
+  "name": "state",
+  "fields": [
+    {
+      "name": "active",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Enabled"
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "options": {
+        "required": true,
+        "label": "Name",
+        "help": "Provide the state name to be displayed in addresses and on invoices."
+      }
+    },
+    {
+      "name": "iso_code",
+      "type": "text",
+      "options": {
+        "required": true,
+        "label": "ISO code",
+        "help": "Up to 4 letters or digits, for example CA. You can put the country code and a dash before it: US-CA."
+      }
+    },
+    {
+      "name": "id_country",
+      "type": "choice",
+      "options": {
+        "required": true,
+        "label": "Country",
+        "help": "The country the state is in. Only countries with \"Ask for a state\" turned on are listed.",
+        "placeholder": false,
+        "choices": {
+          "Canada": 4,
+          "Italy": 10,
+          "Japan": 11,
+          "United States": 21
+        }
+      }
+    },
+    {
+      "name": "id_zone",
+      "type": "choice",
+      "options": {
+        "required": true,
+        "label": "Zone",
+        "help": "Geographical region where this state is located. Used for shipping",
+        "placeholder": false,
+        "choices": {
+          "Europe": 1,
+          "North America": 2,
+          "Asia": 3,
+          "Africa": 4,
+          "Oceania": 5,
+          "South America": 6
+        }
+      }
+    }
+  ],
+  "data": {
+    "active": true,
+    "name": "California",
+    "iso_code": "CA",
+    "id_country": 21,
+    "id_zone": 2
+  }
+}

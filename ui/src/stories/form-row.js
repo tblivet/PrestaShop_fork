@@ -42,6 +42,16 @@ export const switchControl = ({
   return markup(`<input type="hidden" name="${name}" value="0"${disabled ? ' disabled' : ''}>${field.html}${helpHtml}`);
 };
 
+// A ChoiceType: Bootstrap's select; choices {label: value}, as in PHP
+export const selectControl = ({
+  id, name, choices, value = null, help = null,
+}) => {
+  const options = Object.entries(choices).map(([label, choice]) => `<option value="${escape(choice)}"${String(choice) === String(value) ? ' selected="selected"' : ''}>${escape(label)}</option>`).join('');
+  const helpHtml = help ? `<div id="${id}_help" class="form-text ps-form-row__help">${escape(help)}</div>` : '';
+
+  return markup(`<select id="${id}" name="${name}"${help ? ` aria-describedby="${id}_help"` : ''} class="form-select">${options}</select>${helpHtml}`);
+};
+
 /**
  * @param {object} props the props and attributes as in Twig: label, inputId, required; content the content block (a
  *   node or HTML)

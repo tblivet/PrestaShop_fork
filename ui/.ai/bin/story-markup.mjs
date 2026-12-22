@@ -68,7 +68,9 @@ export const storyMarkup = async () => {
   const missing = [];
 
   for (const path of storyFiles(storiesDir)) {
-    const component = readFileSync(path, 'utf8').match(/Twig: <twig:(ui:[\w:]+)>/)?.[1];
+    const text = readFileSync(path, 'utf8');
+    // A page example (stories/pages) checks its template's content block, with every component in it
+    const component = text.match(/Twig: <twig:(ui:[\w:]+)>/)?.[1] ?? (text.includes('// Page example:') ? 'page' : null);
 
     if (!component) {
       continue;

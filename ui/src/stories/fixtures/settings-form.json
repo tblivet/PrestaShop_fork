@@ -1,5 +1,5 @@
 {
-  "variable": "optionsForm",
+  "variable": "countryOptionsForm",
   "kind": "form",
   "name": "country-options",
   "fields": [

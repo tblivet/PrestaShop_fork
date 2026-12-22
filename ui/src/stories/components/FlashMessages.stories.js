@@ -2,41 +2,13 @@
  * For the full copyright and license information, please view the
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
-import alert from '../alert';
-import { twigCall, withTwig } from '../twig-snippet';
+import messages, { FLASH_MESSAGES_DEFAULTS as DEFAULTS, FLASH_SAMPLES } from '../flash-messages';
+import { withTwig } from '../twig-snippet';
 import { withDefaults } from '../story-defaults';
 // Twig: <twig:ui:FlashMessages> (src/PrestaShopBundle/Twig/Component/Ui/FlashMessages.php) renders this markup, keep both in sync.
 
-// FlashMessages::TYPES: flash bag type => alert, in display order; one sample message each
-const TYPES = {
-  error: ['danger', 'cancel', 'The email address or password is incorrect.'],
-  failure: ['danger', 'cancel', 'We couldn\'t send the reset link. Try again later.'],
-  success: ['success', 'check_circle', 'Your password has been changed. You can now sign in.'],
-  warning: ['warning', 'warning', 'SSL is on, but your IP address is allowed to sign in without it, for maintenance or local access.'],
-  info: ['info', 'info', '<strong>Check your inbox.</strong><br/>If an account exists for this email address, you\'ll receive a link to reset your password.'],
-};
-
-// The markup of flash_messages.html.twig when the flash bag holds one message of each of the given types, and its call
-const flashMessages = ({ types, dismissible }) => {
-  const printed = Object.keys(TYPES).filter((type) => types.length === 0 || types.includes(type));
-
-  return {
-    html: `
-    <div class="ps-flash-messages" data-ps-ref="flash-messages">
-      ${printed.map((type) => {
-        const [alertType, icon, message] = TYPES[type];
-
-        return alert({ type: alertType, icon, dismissible, 'data-ps-ref': 'flash-alert', content: `<p>${message}</p>` }).html;
-      }).join('')}
-    </div>`,
-    twig: twigCall('ui:FlashMessages', { types, dismissible }, DEFAULTS),
-    // One message of every type in the flash bag: the types the call leaves out are not printed
-    session: { flashes: Object.fromEntries(Object.entries(TYPES).map(([type, [, , message]]) => [type, [message]])) },
-  };
-};
-
-// FlashMessages.php defaults (no type checked: all of them)
-const DEFAULTS = { types: [], dismissible: true };
+// One message of every type in the flash bag: the types the call leaves out are not printed
+const flashMessages = (props) => messages({ ...props, flashes: FLASH_SAMPLES });
 
 export default {
   title: 'Components/FlashMessages',
@@ -55,7 +27,7 @@ export default {
   argTypes: withDefaults({
     types: {
       control: 'check',
-      options: Object.keys(TYPES),
+      options: Object.keys(FLASH_SAMPLES),
       description: 'Flash types to print (none checked: all of them)',
     },
     dismissible: { control: 'boolean' },

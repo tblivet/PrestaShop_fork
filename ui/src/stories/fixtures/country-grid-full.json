@@ -1,0 +1,337 @@
+{
+  "variable": "countryGrid",
+  "id": "country",
+  "name": "Countries",
+  "form_prefix": "country",
+  "action": "/improve/international/countries/filter",
+  "reset_url": "/common/reset_search/country",
+  "redirect_url": "/improve/international/countries",
+  "columns": [
+    {
+      "id": "bulk",
+      "name": "",
+      "type": "bulk_action",
+      "options": {
+        "bulk_field": "id_country",
+        "disabled_field": null,
+        "sortable": false
+      }
+    },
+    {
+      "id": "id_country",
+      "name": "ID",
+      "type": "data",
+      "options": {
+        "field": "id_country",
+        "width": "narrow",
+        "sortable": true
+      }
+    },
+    {
+      "id": "name",
+      "name": "Country",
+      "type": "data",
+      "options": {
+        "field": "name",
+        "sortable": true
+      }
+    },
+    {
+      "id": "iso_code",
+      "name": "ISO code",
+      "type": "data",
+      "options": {
+        "field": "iso_code",
+        "width": "narrow",
+        "sortable": true
+      }
+    },
+    {
+      "id": "call_prefix",
+      "name": "Call prefix",
+      "type": "data",
+      "options": {
+        "field": "call_prefix",
+        "width": "narrow",
+        "sortable": true
+      }
+    },
+    {
+      "id": "zone_name",
+      "name": "Zone",
+      "type": "data",
+      "options": {
+        "field": "zone_name",
+        "sortable": true
+      }
+    },
+    {
+      "id": "active",
+      "name": "Enabled",
+      "type": "toggle",
+      "options": {
+        "field": "active",
+        "primary_field": "id_country",
+        "route": "admin_countries_toggle_status",
+        "route_param_name": "countryId",
+        "extra_route_params": {},
+        "url": "/improve/international/countries/{id_country}/toggle-status",
+        "sortable": false,
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "actions",
+      "name": "Actions",
+      "type": "action",
+      "options": {
+        "actions": [
+          {
+            "type": "link",
+            "id": "edit",
+            "name": "Edit",
+            "icon": "edit",
+            "url": "/improve/international/countries/{id_country}/edit",
+            "options": {
+              "route": "admin_countries_edit",
+              "route_param_name": "countryId",
+              "route_param_field": "id_country",
+              "clickable_row": true
+            }
+          },
+          {
+            "type": "submit",
+            "id": "delete",
+            "name": "Delete",
+            "icon": "delete",
+            "url": "/improve/international/countries/{id_country}/delete",
+            "options": {
+              "route": "admin_countries_delete",
+              "route_param_name": "countryId",
+              "route_param_field": "id_country",
+              "method": "POST",
+              "confirm_message": "You can't undo this.",
+              "modal_options": {
+                "title": "Delete this country?",
+                "confirm_button_label": "Delete",
+                "confirm_button_class": "btn-danger"
+              }
+            }
+          }
+        ],
+        "sortable": false,
+        "alignment": "end"
+      }
+    }
+  ],
+  "filters": [
+    {
+      "name": "id_country",
+      "column": "id_country",
+      "type": "text"
+    },
+    {
+      "name": "name",
+      "column": "name",
+      "type": "text"
+    },
+    {
+      "name": "iso_code",
+      "column": "iso_code",
+      "type": "text"
+    },
+    {
+      "name": "call_prefix",
+      "column": "call_prefix",
+      "type": "text"
+    },
+    {
+      "name": "zone_name",
+      "column": "zone_name",
+      "type": "text"
+    },
+    {
+      "name": "active",
+      "column": "active",
+      "type": "yes_and_no"
+    }
+  ],
+  "filter_data": {},
+  "records": [
+    {
+      "id_country": 1,
+      "name": "Germany",
+      "iso_code": "DE",
+      "call_prefix": "49",
+      "zone_name": "Europe",
+      "active": 1
+    },
+    {
+      "id_country": 2,
+      "name": "Austria",
+      "iso_code": "AT",
+      "call_prefix": "43",
+      "zone_name": "Europe",
+      "active": 0
+    },
+    {
+      "id_country": 3,
+      "name": "Belgium",
+      "iso_code": "BE",
+      "call_prefix": "32",
+      "zone_name": "Europe",
+      "active": 1
+    },
+    {
+      "id_country": 4,
+      "name": "Canada",
+      "iso_code": "CA",
+      "call_prefix": "1",
+      "zone_name": "North America",
+      "active": 0
+    },
+    {
+      "id_country": 5,
+      "name": "China",
+      "iso_code": "CN",
+      "call_prefix": "86",
+      "zone_name": "Asia",
+      "active": 0
+    },
+    {
+      "id_country": 6,
+      "name": "Spain",
+      "iso_code": "ES",
+      "call_prefix": "34",
+      "zone_name": "Europe",
+      "active": 0
+    },
+    {
+      "id_country": 7,
+      "name": "Finland",
+      "iso_code": "FI",
+      "call_prefix": "358",
+      "zone_name": "Europe",
+      "active": 0
+    },
+    {
+      "id_country": 8,
+      "name": "France",
+      "iso_code": "FR",
+      "call_prefix": "33",
+      "zone_name": "Europe",
+      "active": 1
+    },
+    {
+      "id_country": 9,
+      "name": "Greece",
+      "iso_code": "GR",
+      "call_prefix": "30",
+      "zone_name": "Europe",
+      "active": 0
+    },
+    {
+      "id_country": 10,
+      "name": "Italy",
+      "iso_code": "IT",
+      "call_prefix": "39",
+      "zone_name": "Europe",
+      "active": 1
+    },
+    {
+      "id_country": 11,
+      "name": "Japan",
+      "iso_code": "JP",
+      "call_prefix": "81",
+      "zone_name": "Asia",
+      "active": 0
+    },
+    {
+      "id_country": 12,
+      "name": "Luxembourg",
+      "iso_code": "LU",
+      "call_prefix": "352",
+      "zone_name": "Europe",
+      "active": 1
+    }
+  ],
+  "records_total": 12,
+  "pagination": {
+    "offset": 0,
+    "limit": 50
+  },
+  "sorting": {
+    "order_by": "id_country",
+    "order_way": "asc"
+  },
+  "is_empty_state": false,
+  "view_options": {},
+  "bulk_actions": [
+    {
+      "id": "enable_selection",
+      "name": "Enable selection",
+      "type": "submit",
+      "icon": "check_circle",
+      "url": "/improve/international/countries/bulk-status-enable",
+      "options": {
+        "submit_route": "admin_countries_bulk_enable_status",
+        "route_params": {},
+        "submit_method": "POST"
+      }
+    },
+    {
+      "id": "disable_selection",
+      "name": "Disable selection",
+      "type": "submit",
+      "icon": "cancel",
+      "url": "/improve/international/countries/bulk-status-disable",
+      "options": {
+        "submit_route": "admin_countries_bulk_disable_status",
+        "route_params": {},
+        "submit_method": "POST"
+      }
+    },
+    {
+      "id": "delete_selection",
+      "name": "Delete selection",
+      "type": "submit",
+      "icon": "delete",
+      "url": "/improve/international/countries/bulk-delete",
+      "options": {
+        "submit_route": "admin_countries_bulk_delete",
+        "route_params": {},
+        "submit_method": "POST",
+        "confirm_message": "You can't undo this.",
+        "modal_options": {
+          "title": "Delete the selected countries?",
+          "confirm_button_label": "Delete",
+          "confirm_button_class": "btn-danger"
+        }
+      }
+    }
+  ],
+  "grid_actions": [
+    {
+      "id": "common_refresh_list",
+      "name": "Refresh list",
+      "type": "simple",
+      "icon": "refresh",
+      "options": {}
+    },
+    {
+      "id": "common_show_query",
+      "name": "Show SQL query",
+      "type": "simple",
+      "icon": "code",
+      "options": {}
+    },
+    {
+      "id": "common_export_sql_manager",
+      "name": "Export to SQL Manager",
+      "type": "simple",
+      "icon": "storage",
+      "options": {}
+    }
+  ],
+  "query": "SELECT c.id_country, cl.name, c.iso_code, c.call_prefix, z.name AS zone_name, c.active FROM ps_country c"
+}
