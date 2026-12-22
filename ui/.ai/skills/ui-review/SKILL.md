@@ -19,7 +19,7 @@ For every state of one or more pages at once, with a panel of reviewers and an H
 ## Inputs
 
 - The page URL (e.g. `http://localhost:8001/admin-dev/login`) or the route / template to review.
-- Optionally the Storybook story or playground mockup it should match.
+- Optionally the Storybook story, page example or mockup it should match.
 
 ## 1. Prepare
 

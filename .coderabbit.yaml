@@ -169,6 +169,8 @@ knowledge_base:
         applyTo: "admin-dev/themes/new-theme/js/components/tinymce-editor.js, js/admin/tinymce.inc.js, js/admin/tinymce_loader.js, src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
       - files: ".ai/Component/Twig/CONTEXT.md"
         applyTo: "**/*.twig, src/PrestaShopBundle/Twig/**, tests/Integration/PrestaShopBundle/Twig/**, tests/Unit/PrestaShopBundle/Twig/**"
+      - files: ".ai/Component/UiKit/CONTEXT.md"
+        applyTo: "admin-dev/themes/new-theme/js/pages/**, src/PrestaShopBundle/Resources/views/**, src/PrestaShopBundle/Twig/Component/Ui/**, tests/Integration/PrestaShopBundle/Resources/views/**, tests/Integration/PrestaShopBundle/Twig/Component/Ui/**, tests/Unit/PrestaShopBundle/Resources/views/**, tests/Unit/PrestaShopBundle/Twig/Component/Ui/**"
       - files: ".ai/Domain/Address/CONTEXT.md"
         applyTo: "classes/Address.php, src/Adapter/Address/**, src/Core/Domain/Address/**, src/PrestaShopBundle/Controller/Admin/Sell/Address/AddressController.php, tests/Integration/Adapter/Address/**, tests/Integration/Core/Domain/Address/**, tests/Unit/Adapter/Address/**, tests/Unit/Core/Domain/Address/**"
       - files: ".ai/Domain/Alias/CONTEXT.md"

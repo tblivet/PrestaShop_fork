@@ -2,28 +2,30 @@
 name: migrate-page-to-ui
 description: >
   Moves one Symfony back-office page from Bootstrap 4 + prestakit onto the /ui kit behind the
-  PS_UI_KIT toggle: Ui/ template, playground mockup, _ui webpack entry, BS4→BS5 markup, BEM and
+  PS_UI_KIT toggle: Ui/ template, page example to start from, _ui webpack entry, BS4→BS5 markup, BEM and
   data-ps hooks, UI test impact. Trigger: "migrate {page} to the ui kit", "port {page} to /ui".
 argument-hint: "[page route or template]"
 needs: [create-ui-component]
-produces: "Ui/ page template + mockup + _ui entry, with the old page untouched"
+produces: "Ui/ page template + _ui entry, with the old page untouched"
 ---
 
 # Migrate a back-office page to the /ui kit
 
-Read `.ai/Component/UiKit/CONTEXT.md` (toggle, `Ui/` templates, webpack groups, mockup sync) and `ui/.ai/CONVENTIONS.md` (classes, hooks, state, shared markup, accessibility). The login pages are the reference: `Admin/Login/Ui/*.html.twig`, `ui/src/playground/pages/login/`, `login_form_ui`.
+Read `.ai/Component/UiKit/CONTEXT.md` (toggle, `Ui/` templates, webpack groups, page examples) and `ui/.ai/CONVENTIONS.md` (classes, hooks, state, shared markup, accessibility). The reference is the closest page of Storybook's **Pages** section (`ui/src/stories/pages/`; the table is in `CONVENTIONS.md`, "Build a page").
 
 ## 1. Audit the current page
 
-List, with file paths: the templates and blocks it renders, the shared helpers and form themes it includes, its webpack entry and the components it initialises, every jQuery / Bootstrap 4 plugin call, and the selectors the UI tests use on it (search `tests/UI/campaigns` and `PrestaShop/ui-testing-library` for its classes and ids), and the hooks it renders. For a grid, list its bulk and row actions without an icon, and an Edit action without `clickable_row`: both are set in the definition (`ui/.ai/DECISIONS.md` #64). A shop association field (`ShopChoiceTreeType`) is `required` exactly when it has a `NotBlank` constraint (#65). UI tests are adapted at the end of the project: the selectors do not block a rename, they go in `ui/.ai/CHANGELOG-UI.md`. Check `ui/.ai/INVENTORY.md` for the kit components the page should use, and list the form field types it renders: each one needs its block in `ui_kit_layout.html.twig` ("Form theme" table). A missing one is built first, block and component together. This audit is the plan of `ui-rework` checkpoint 1.
+List, with file paths: the templates and blocks it renders, the shared helpers and form themes it includes, its webpack entry and the components it initialises, every jQuery / Bootstrap 4 plugin call, and the selectors the UI tests use on it (search `tests/UI/campaigns` and `PrestaShop/ui-testing-library` for its classes and ids), and the hooks it renders. For a grid, list its bulk and row actions without an icon, and an Edit action without `clickable_row`: both are set in the definition (`ui/.ai/DECISIONS.md` #64). A shop association field (`ShopChoiceTreeType`) is `required` exactly when it has a `NotBlank` constraint (#65). UI tests are adapted at the end of the project: the selectors do not block a rename, they go in `ui/.ai/CHANGELOG-UI.md`. Check `ui/.ai/INVENTORY.md` for the kit components the page should use, and list the form field types it renders: each one needs its block in `ui_kit_layout.html.twig` ("Form theme" table). A missing one is built first, block and component together. Name the page example it starts from, and what the page has that the example does not. This audit is the plan of `ui-rework` checkpoint 1.
 
-## 2. Mockup first
+## 2. Start from the example
 
-`ui/src/playground/pages/{page}/{page}.html` + `{page}.stories.js`: the target markup with Bootstrap components, `ps-` BEM blocks (layout and spacing too, no utilities for them: CONVENTIONS.md "Bootstrap first") and `data-ps-*` hooks, static content. The page fills the slots of the page template; missing kit components → `create-ui-component` first. This mockup is `ui-rework` checkpoint 2: show it and wait for approval.
+- **The page fits an example**: no mockup. Copy the example's template ("Show code") and follow its docs for the controller. Checkpoint 2 of `ui-rework` is the example, with the differences found in the audit.
+- **A part is missing from the kit**: `create-ui-component` first, its story is the reference.
+- **The page fits no example** (a dashboard, a wizard): a mockup story in `ui/src/playground/pages/{page}/{page}.stories.js`, built from the component builders of `ui/src/stories/`, never from hand-written HTML. Show it and wait for approval.
 
 ## 3. Template
 
-`src/PrestaShopBundle/Resources/views/Admin/{Section}/Ui/{page}.html.twig`, selected with `{% extends ui_kit ? … %}`; the `Ui/` template has its own block names so the old ones stay unused. Mirror the mockup; only content comes from PHP. The page root carries `ps-page ps-page--{page} ps-{page}`, and the page's styles go on `ps-{page}` in `ui/src/scss/pages/_{page}.scss` (one block, sub-block partials or a `$selectors` map depending on its size, see `CONVENTIONS.md`). Render forms with the kit form theme `@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig` (Bootstrap 5 plus linked errors and help) and end with `form_end()`. An edit or settings form is one `<twig:ui:Card layout="sections">` of `<twig:ui:CardSection>`s (`DECISIONS.md` #54): the status switch first in General, each field placed with `form_row()`, then `card_section_rest.html.twig` (a last "Other settings" section for the visible fields left) inside the card, and a unit test that fails when a field of the form type is in no section (`KitFormSectionsTest`); a form of one section keeps `form_widget(form)`.
+`src/PrestaShopBundle/Resources/views/Admin/{Section}/Ui/{page}.html.twig`, selected with `{% extends ui_kit ? … %}`; the `Ui/` template has its own block names so the old ones stay unused. Mirror the example or the mockup; only content comes from PHP. A page that keeps one template for both themes, as Zones and Countries do, puts the kit's markup in `{% if ui_kit %}` and its form in `Blocks/Ui/`. Set what `CONVENTIONS.md` "Build a page" lists: title and status, multistore sentence, jump link. A page outside the back office's frame, or with styles of its own, has a root that carries `ps-page ps-page--{page} ps-{page}`, and its styles go on `ps-{page}` in `ui/src/scss/pages/_{page}.scss` (one block, sub-block partials or a `$selectors` map depending on its size, see `CONVENTIONS.md`). Render a form with `<twig:ui:Form :form="…">` (the kit form theme, changes followed, sent once), inside `{% if ui_kit and ui_kit_renders_form(form) %}…{% else %}` the old markup `{% endif %}`: a form the kit cannot render whole keeps its old one. Only the sign-in pages use the form theme directly, ended with `form_end()`. An edit or settings form is one `<twig:ui:Card layout="sections">` of `<twig:ui:CardSection>`s (`DECISIONS.md` #54): the status switch first in General, each field placed with `form_row()`, then `card_section_rest.html.twig` (a last "Other settings" section for the visible fields left) inside the card, and a unit test that fails when a field of the form type is in no section (`KitFormSectionsTest`); a form of one section keeps `form_widget(form)`.
 
 Bootstrap 4 → 5 changes to apply on the way:
 

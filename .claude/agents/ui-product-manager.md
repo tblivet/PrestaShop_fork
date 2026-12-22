@@ -1,0 +1,1 @@
+../../ui/.ai/agents/ui-product-manager.md

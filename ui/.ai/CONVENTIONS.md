@@ -25,7 +25,7 @@ Rules for any markup rendered with the `/ui` kit: Twig components, `Ui/` page te
   1. **One block** (default): the page's parts are elements of `ps-{page}`, flattened (`&__card`, `&__card-body`). Example: `pages/_login.scss`.
   2. **One partial per sub-block** when a part has its own elements: `pages/{page}/_{page}.scss`, `_{page}-kpi.scss`… each with its own `$component-name`.
   3. **A `$selectors` map** when one partial reads better with several of the page's own blocks: `$selectors: (page: 'ps-dashboard', kpi: 'ps-dashboard-kpi');` then `.#{map.get($selectors, kpi)} { … }`. Pages only, and only the page's own blocks, never a component's classes. Stylelint checks that every value is a `ps-` BEM class.
-- **Page wrapper**: every page's root element carries `ps-page ps-page--{page}` and the page's own block `ps-{page}`: `<main class="ps-page ps-page--login ps-login">`. `ps-page--{page}` names the page wrapper for whoever reads the markup and may have no styles; the page's styles go on `ps-{page}` in `pages/_{page}.scss`. `ps-page--{page}` gets styles only for a real variant of the page layout, in `layout/_page.scss`. Stylelint checks the variable's value and the `&__` / `&--` names (it cannot read a full `.#{$component-name}__…` selector, one more reason to avoid it).
+- **Page wrapper**: a page outside the back office's frame (sign-in), or with styles of its own, has a root element that carries `ps-page ps-page--{page}` and the page's own block `ps-{page}`: `<main class="ps-page ps-page--login ps-login">`. `ps-page--{page}` names the page wrapper for whoever reads the markup and may have no styles; the page's styles go on `ps-{page}` in `pages/_{page}.scss`. `ps-page--{page}` gets styles only for a real variant of the page layout, in `layout/_page.scss`. Stylelint checks the variable's value and the `&__` / `&--` names (it cannot read a full `.#{$component-name}__…` selector, one more reason to avoid it).
 - **Modifiers are fixed variants** chosen in the template (size, tone, layout): `ps-page--bg-subtle`. Never a runtime state.
 - **Bootstrap first** (`DECISIONS.md` #38): Bootstrap's components and values, not its utility classes. Every style has one owner; take the first that fits:
 
@@ -112,6 +112,34 @@ The Bootstrap 4 theme may break on the feature branch (`ui/.ai/DECISIONS.md`): a
 - **A form never loses a field**: a template that places fields one by one (`form_row()` in `<twig:ui:CardSection>`s, `DECISIONS.md` #54) always ends with `{{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: …, id: …}) }}` inside the card: a last "Other settings" section, shown only when a visible field is left (the hidden ones and the token go with `form_end()`), so a field a module adds, or one added later to the form type, still shows and is still sent. Each such form gets a test that fails when a field of its type is in no section (`KitFormSectionsTest`). A form rendered whole (`form_widget(form)`) needs neither: the theme renders every field.
 - **Record what changes for others** in `ui/.ai/CHANGELOG-UI.md`: removed or renamed classes and ids, moved hooks, changed strings. Module developers and the final UI-test pass rely on it.
 
+## Build a page
+
+Start from the closest page in Storybook's **Pages** section (`ui/src/stories/pages/`, `DECISIONS.md` #72): "Show code" gives the template, the docs tell the controller.
+
+| The page is… | Copy | Seen on |
+|---|---|---|
+| One list | Pages/List | Zones |
+| A list, then its settings or another list | Pages/List and settings | Countries, Taxes |
+| Adding or editing one item | Pages/Form | States, Zones, Countries, Taxes |
+| One item, then a list of what it contains | Pages/Form, then the grid panel of Pages/List | Tax rules groups |
+| Settings only | Pages/Settings | Preferences |
+| Outside the back office's frame | Pages/Login | Sign in |
+
+What the components already do, so a page never does it itself: keep Save in view, follow unsaved changes and ask before leaving, keep the shop context in view, land a link under the stuck bars.
+
+While the old theme stays, the page keeps its old markup in an `{% else %}`: `{% if ui_kit %}` around a grid, `{% if ui_kit and ui_kit_renders_form(form) %}` around a form, since the kit cannot render every field a module may add. The form itself is always a `<twig:ui:Form>`, which follows the changes; only the sign-in pages use the form theme directly.
+
+What the page has to say:
+
+- **The title of an edit page** (#70): `layoutHeading` is the item's name, `layoutStatus` its saved status, `layoutTitle` keeps the action for the browser tab.
+- **What a save changes with multistore** (#63, #68): `multistoreShared` when every shop shares the page, `multistoreSharedExceptMarked` when a few settings are marked for this shop, nothing when the page is the shop's own.
+- **What follows a list** (#71): wrap the list in `<twig:ui:JumpLink>`, labelled with the title of the next block.
+- **Icons on buttons** (#66): a button that starts something has one; a button that ends a task (action bar, modal footer, confirmation) shows its label alone.
+- **The result of an action** (#50, #67): a flash message at the top after a reload, success included; a toast only for what updates in place.
+- **Something that sticks to the top**: `inset-block-start: var(--ps-sticky-top, 0)`, so it stays under the multistore band; a stuck surface casts a shadow, a scroll edge fades (#68).
+
+A page that fits none of these is a new pattern: show a mockup before building it. A new behaviour for every page goes first through the `ui-product-manager` agent (#73).
+
 ## Page shell
 
 Every kit page renders in the one page template: the page head (`<twig:ui:PageHead>`, filled by the layout from `layoutTitle`, `layoutIcon`, `layoutHeaderToolbarBtn`, the help link and the menu's sibling sub-pages; no breadcrumb; on a sub-page the title and its icon are the group's (an add or edit page under it keeps its own title): its name in the menu; the title icon of every core page is in `Toolbar::KIT_TITLE_ICONS`, by menu entry, and a page does not set `layoutIcon` unless it overrides it), then the content, centred or full width (`layoutFluid`; a page with a grid takes the full width), or bare (`layoutBare`: the content edge to edge, no room around or between its blocks, for a page that lays itself out, such as a module's app). A page fills its slots and never builds its own header or toolbar. A grid's bulk and row actions each carry an icon, set with `setIcon()` in the grid definition, the same icon for the same action on every page, and its Edit action makes the row clickable (`DECISIONS.md` #64). Hooks (`renderhook`, `displayAdmin…`) keep their place in the page; one moves only when the new layout makes its old place meaningless, with a `CHANGELOG-UI.md` entry.
@@ -131,7 +159,7 @@ The reference is the RGAA in force (`DECISIONS.md` #39): reviews cite its criter
 - **Text**: every visible or announced string is translatable (`|trans` with a domain); no text baked into images or CSS `content`. Rewording is welcome; list the new strings with `node ui/.ai/bin/missing-translations.mjs`.
 - **Validation**: the kit form theme gives every form `novalidate` and every email and password field a client error slot; `form-validation.ts` checks them on submit. Give a field its words with `data-required-message` / `data-invalid-message`, the same as its server constraints (`DECISIONS.md` #30). No browser bubble, no page-level copy of these checks.
 - **After a redirect**: focus goes to the first field in error, otherwise to the first flash message, whatever its type (`DECISIONS.md` #31).
-- **Page title**: `<title>` is the page's `h1` text, then the shop name; updated when a script switches panels (`DECISIONS.md` #32).
+- **Page title**: `<title>` is the page's `h1` text, then the shop name (on an edit page it keeps the action while the `h1` is the item's name, #70); updated when a script switches panels (`DECISIONS.md` #32).
 - **Forms**: render kit forms with `@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig`, so errors and help are linked to their field even when widgets are rendered one by one. A field type's markup lives in a kit component; the form theme block only maps the field to it (`DECISIONS.md` #25), never Bootstrap 4 or prestakit classes. Field state is `aria-invalid`, which the kit styles like `.is-invalid`.
 
 ## Lint

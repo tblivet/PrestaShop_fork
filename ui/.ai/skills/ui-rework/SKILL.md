@@ -36,12 +36,13 @@ List what renders it: `Ui/` template and includes, controller and form types, SC
 - Order the changes kit first (`ui/src`, `<twig:ui:*>`, `ui_kit_layout.html.twig`, the page template), page last, so a fix lands once for every page.
 - Wording: rewrite with the `ui-wording` rules (tone of voice) and list the strings that change.
 - Name the data scenarios the states need (`ui-seed`).
+- **A new behaviour** (not a fix, nor an existing pattern on one more page): have the `ui-product-manager` agent challenge it, and put its verdict in the plan. What was already dropped is in `DECISIONS.md` #73.
 
 **Stop and present the plan**: changes per file, the strings, the components touched or created, what may break for modules (classes, ids, hooks). Wait for approval.
 
 ## 3. Story or mockup — checkpoint 2
 
-Update or create the story (component) or the playground mockup (page) first: it is the reference. **Stop and show it** (Storybook URL or screenshot). Wait for approval.
+Update or create the story first: it is the reference. A page starts from the closest example of Storybook's Pages section (`CONVENTIONS.md`, "Build a page"); a mockup only when none fits. **Stop and show it** (Storybook URL or screenshot). Wait for approval.
 
 ## 4. Implement
 

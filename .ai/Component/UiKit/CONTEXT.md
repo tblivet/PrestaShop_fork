@@ -30,7 +30,7 @@ Markup, `data-ps-*` JS hooks and accessibility rules are owned by the kit: read 
 Storybook is the reference for the markup. Every change goes to both sides in the same commit:
 
 - **Twig component ↔ story**: `<twig:ui:Alert>` must render exactly the markup of `ui/src/stories/components/Alert.stories.js`, same classes, variants and attributes. A new prop means a new story variant or control, and the other way round. The story header and docs description name the Twig component.
-- **Page template ↔ playground mockup**: `Admin/Login/Ui/login.html.twig` mirrors `ui/src/playground/pages/login/login.html` (structure, `ps-` classes, `data-ps-*` attributes). Only the content differs: translated strings and form fields come from PHP.
+- **Page template ↔ page example**: Storybook's Pages section (`ui/src/stories/pages/`) holds whole pages to copy, built from the component builders. `StoryMarkupTest` renders their Twig; `LoginStoryTest` compares the Login stories with the real `Admin/Login/Ui/login.html.twig`. A change to one of these pages changes its example.
 - **Styles live in `ui/src/scss` only**: the playground has no styles of its own, so Storybook and the back office load the same `ui.css`.
 - Check both after a change: `npm run storybook` in `ui/`, and the page with `PS_UI_KIT=1`.
 
@@ -84,7 +84,8 @@ Owned by the kit in `ui/.ai/workflows/`, linked as `.claude/workflows/<name>.js`
 - `src/PrestaShopBundle/Twig/Component/Ui/Alert.php` + `ui/src/stories/components/Alert.stories.js` — component and its story
 - `src/PrestaShopBundle/Twig/Component/Ui/FlashMessages.php` — component composing another (`ui:Alert`), reading the session, rendering nothing when empty
 - `Twig/Component/Ui/PasswordField.php` + `password_widget` in `TwigTemplateForm/ui_kit_layout.html.twig` — a form theme block mapping a field type to a component; its toggle state is ARIA only (`aria-pressed` picks the icon in CSS)
-- `src/PrestaShopBundle/Resources/views/Admin/Login/Ui/login.html.twig` + `ui/src/playground/pages/login/login.html` — page and its mockup
+- `src/PrestaShopBundle/Resources/views/Admin/Login/Ui/login.html.twig` + `ui/src/stories/pages/Login.stories.js`: a page and its example
+- `src/PrestaShopBundle/Resources/views/Admin/Improve/International/Zone/index.html.twig` + `ui/src/stories/pages/List.stories.js`: a list page and its example
 - `ui/src/js/components/password-toggle.ts` — generic behaviour bound to `data-ps-action`
 
 ## Related
