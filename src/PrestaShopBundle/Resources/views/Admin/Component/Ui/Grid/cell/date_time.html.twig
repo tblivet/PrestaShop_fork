@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {%- set value = record[column.id] ?? null -%}
 {%- if value is empty or value == constant('PrestaShop\\PrestaShop\\Core\\Util\\DateTime\\DateTime::NULL_VALUE') -%}
   {{- column.options.empty_data ?? '' -}}

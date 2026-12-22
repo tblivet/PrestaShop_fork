@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {#- A list page's grid (ui/.ai/designs/grid.md): a named section, the header (title and count), the toolbar (Search and
     Clear filters), the results summary the links land on, the table with its sort links and filter row, the pages -#}
 {%- form_theme grid.filter_form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' -%}
@@ -89,7 +89,7 @@
           default -#}
       {%- set ownEmpty -%}
         {%- if empty|trim is empty -%}
-          {{- include('@PrestaShop/Admin/Component/Ui/Grid/empty/' ~ id ~ '.html.twig', {grid: grid, headingLevel: headingLevel + 1}, ignore_missing = true) -}}
+          {{- include('@PrestaShop/Admin/Component/Ui/Grid/empty/' ~ id ~ '.html.twig', {grid: grid, headingLevel: headingLevel + 1}, ignore_missing: true) -}}
         {%- endif -%}
       {%- endset -%}
       {%- if empty|trim is not empty -%}
@@ -261,7 +261,7 @@
                     {#- A clickable cell follows the row's link; a toggle cell shows a spinner while its switch saves (grid-toggle.ts) -#}
                     {%- set cellRefs = (rowLink and (column.options.clickable ?? false) ? ['grid-clickable-cell'] : [])|merge('toggle' == column.type ? ['grid-toggle-cell'] : []) -%}
                     {#- With the preview toggle in it, the row's name is its value only: the cell names it -#}
-                    <{{ tag }}{% if isRowHeader %} scope="row"{% if column.id != previewColumnId %} id="{{ rowHeaderId }}"{% endif %}{% endif %} class="ps-grid__cell ps-grid__cell--{{ column.type|replace({'_': '-'}) }}{{ align ? ' ps-grid__cell--' ~ align }}{{ rowLink and (column.options.clickable ?? false) ? ' ps-grid__cell--clickable' }}"{% if cellRefs %} data-ps-ref="{{ cellRefs|join(' ') }}"{% endif %}>
+                    <{{ tag }}{% if isRowHeader %} scope="row"{% if column.id != previewColumnId %} id="{{ rowHeaderId }}"{% endif %}{% endif %} class="ps-grid__cell ps-grid__cell--{{ column.type|replace({_: '-'}) }}{{ align ? ' ps-grid__cell--' ~ align }}{{ rowLink and (column.options.clickable ?? false) ? ' ps-grid__cell--clickable' }}"{% if cellRefs %} data-ps-ref="{{ cellRefs|join(' ') }}"{% endif %}>
                       {{- include([
                         '@PrestaShop/Admin/Component/Ui/Grid/cell/' ~ id ~ '_' ~ column.id ~ '_' ~ column.type ~ '.html.twig',
                         '@PrestaShop/Admin/Component/Ui/Grid/cell/' ~ id ~ '_' ~ column.type ~ '.html.twig',

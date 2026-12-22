@@ -6,7 +6,7 @@
     to then the tax it charges, Cancel and Save at the end of the card's action bar, an error of the whole form above
     the card. Sent back to the page's own URL. A field placed in no section (one a module adds) comes last -#}
 {#- The country's states, loaded again when the country changes (dependent-choices); none, the row is hidden -#}
-{%- set statesUrl = path('admin_tax_rules_states_for_country', {countryId: 987654321})|replace({'987654321': '{value}'}) -%}
+{%- set statesUrl = path('admin_tax_rules_states_for_country', {countryId: 987654321})|replace({987654321: '{value}'}) -%}
 <twig:ui:Form :form="taxRuleForm" id="tax-rule-form">
   <twig:ui:Layout:Stack>
     {#- An error of the whole form, not of one field: above the card -#}

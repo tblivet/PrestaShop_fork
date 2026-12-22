@@ -21,6 +21,8 @@ use Twig\Loader\ChainLoader;
  */
 class GridComponentTest extends KernelTestCase
 {
+    use NoTokenInUrls;
+
     public function testANamedSectionWithTheOldGridsIds(): void
     {
         $html = $this->render();

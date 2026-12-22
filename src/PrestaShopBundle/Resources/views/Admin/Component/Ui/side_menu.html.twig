@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {#- The id names the drawer the header's menu button opens, and prefixes the submenu ids -#}
 {%- set menuId = attributes.all().id|default('ps-side-menu') -%}
 
@@ -10,7 +10,7 @@
     <span class="ps-side-menu__badge">
       {%- if badge.logo -%}<twig:ui:Icon name="brand:p-monogram" class="ps-side-menu__badge-logo"/>{%- endif -%}
       <span class="ps-side-menu__badge-label">{{ badge.label }}</span>
-    {#- -#}</span>
+    {#--#}</span>
   {%- endif -%}
 {%- endmacro -%}
 
