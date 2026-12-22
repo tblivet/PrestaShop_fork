@@ -157,7 +157,7 @@ Why: the browser bubble is in the browser's language, not the page's, disappears
 A page reached by a redirect that shows a flash message (`<twig:ui:FlashMessages>`) moves focus to the first one, whatever its type (success, info, warning, error), made focusable with `tabindex="-1"`; a field in error still comes first. `ui/src/js/components/load-focus.js` does it on every kit page.
 Why: a message rendered with the page sits in a live region that already exists, so screen readers do not announce it; "Your password has been changed" or "Check your inbox" is the outcome of the user's action and must be read. Left aside: announcing through a live region filled after load (unreliable timing across screen readers).
 
-## 32. Every page has its own document title — 2026-11-05
+## 32. Every page has its own document title — 2026-11-05 (an edit page's title: #70)
 
 The `<title>` names the page, then the shop: "Sign in to your back office • Maison Dupont", "Reset your password • Maison Dupont", "Orders • Maison Dupont" (the separator of the other back office pages). It is the page's `h1` text; a script that switches panels in place (sign in / forgot password) updates `document.title` too.
 Why: the title is the first thing a screen reader reads and what a browser tab or history shows; pages that share one cannot be told apart (WCAG 2.4.2). Left aside: the shop name alone (today), the page name alone (several shops open in tabs).
@@ -274,7 +274,7 @@ Why: one form on every list whatever its size (numbers up to five pages and a fi
 `ui/src/js` is TypeScript (`.ts`), strict (`ui/tsconfig.json`: `strict`, no emit), as new-theme is: one language for the back office's scripts. Vite and Storybook compile it as it is; `npm run typecheck` (`tsc --noEmit`) checks it and is a done gate. Bootstrap's types come from `@types/bootstrap`; `window.bootstrap` and the back office's `window.jQuery` are declared in `ui/src/js/globals.d.ts`; `selectors.ts` is `as const`. No `any`, no `@ts-ignore`; DOM lookups are narrowed (`querySelector<T>`, `instanceof`), an assertion only for what the typings do not describe (Bootstrap's private `_config`, an event's `clickEvent`). `ui/.ai/bin/story-markup.mjs` strips the types of a kit script a story imports (`typescript.transpileModule`), as Node 20 cannot.
 Why: the kit's scripts were the only untyped back-office code; the conversion found no bug but makes every missing element or data attribute explicit. Left aside: JSDoc types on JavaScript (half the checks, a second convention).
 
-## 50. Toasts for results without a reload; a list's switch saves in place — 2026-11-27
+## 50. Toasts for results without a reload; a list's switch saves in place — 2026-11-27 (the toast's look replaced by #67)
 
 `<twig:ui:Toast>` (Bootstrap's toast tuned by its Sass variables: white, no border, a large shadow, the page's text size; a line in the status colour on its start edge, the status icon in that colour and saying the type, the message, a close button, the icon and the button on the message's first line; `type` success | info | warning | danger, `autohide`, `delay`; `danger` never hides by itself) is shown by scripts only, in the page's `<twig:ui:ToastStack>` that the back office layout places once (fixed at the bottom end; the screen's width on a phone): `showToast({type, message})` in the kit, the `ps:toast` event from other scripts. The stack holds a toast of each type as a template, so a shown toast is what Twig renders, translated. The message is said through the page's `<twig:ui:Announcer>`: a toast is not a live region of its own. A toast says the result of an action that did not reload the page; after a reload, a flash message (`<twig:ui:Alert>`) says it.
 A grid's switch saves in place: its route answers JSON `{status, message}` to the kit's request (`X-Requested-With`), a redirect with a flash otherwise (the Bootstrap 4 theme, no script): every grid toggle route of the back office does (Countries first, then the 23 others). While it saves, the cell shows Bootstrap's small spinner over the switch (`data-ps-state="loading"` on the cell, `data-ps-ref="grid-toggle-cell"`), the switch keeps the focus (`aria-disabled`, its clicks cancelled) and takes no click; a route that still redirects locks every switch of the page until the reload, so no second request posts a flash for the next page. `ToggleColumn` is centred by default, so the spinner sits on the switch.
@@ -296,7 +296,7 @@ Why: an error said after what the screen reader is reading may come too late; a 
 A kit page's settings form is `<twig:ui:Form :form route>` (the `<form>`, the kit theme, sent once) around a `<twig:ui:Card layout="outside">`: its title (a heading of the page) and a one-sentence description in grey under it, above the card, on the page, on every screen; Save always in the card's footer, its action bar (never at the end of a setting's line), with as much padding as the body. Its rows by `form_widget(form)`. One form and one Save per card: the PHP of the page does not change. The kit theme (`ui_kit_layout.html.twig`) renders each `form_row` as a `<twig:ui:FormRow>`: the label above the field, then its help (`form-text`) and its errors, both linked by `aria-describedby`; one column on every screen, the field no wider than 40rem (`$ps-form-row-control-max-width`); "Required" said in words. A `SwitchType` is one Bootstrap switch with its label beside it (`<twig:ui:Check type="switch">`), its help under it, lined up with the label's text, after a hidden off value: the same name and values as the old Yes/No radios, so the PHP does not change (an unchecked box sends nothing). An employee who may not save (`is_route_granted(route)`, #51): `form_widget(form, {ps_read_only: true})` puts the rows in a disabled fieldset (labels, the switch's too, at full colour) and the card's footer says "You can view these settings but not change them." instead of Save. A page renders a form this way only when `ui_kit_renders_form(form)` (`Form::renders`) says the theme has a block for every field (`Form::FIELD_TYPES`), no multistore control and no row alert or external link: otherwise it keeps its old card, so nothing a module adds is lost; each type joins the list with its block.
 Why: designed with the ui-component-design workflow (three proposals judged: form system, Bootstrap first, accessibility first), then simplified with the product owner: labels above their fields are the same on every screen and in modals, with no label column to size; a switch reads as what it is; a discreet line rather than an alert for the read-only case. The title column inside the card was picked after two rounds of renderings and a look at other admins (Shopify Polaris, WooCommerce, Magento, Shopware): a titled card alone left too much empty space on a wide screen; a title column beside the card (outside it, 1fr or 16rem, or inside it, tinted) left it empty and the block lost under a grid with one setting; the title and its description above the card read as one block and need nothing for small screens; moving the settings elsewhere (a page head button, a banner, a sub-tab, inside the grid's card) was set aside, the settings stay a block of their own under the list; a single Save for the whole page in a sticky bar too, as it needs one Symfony form per page; Save at the end of the setting's line too: buttons belong in the action bar. A description fills the column: each is one more sentence to write and translate. Open: Primer, Atlassian and Carbon keep switches for settings applied at once and a checkbox with a Save button. Left aside until a page needs them: a label column layout, groups of fields inside a form, the multistore controls (F11), the unsaved-changes warning, the card's count, help tip and collapsible variants.
 
-## 54. Edit and settings forms: one card of described sections, the status first — 2026-12-01
+## 54. Edit and settings forms: one card of described sections, the status first — 2026-12-01 ("no sticky buttons" replaced by #68)
 
 A kit edit or settings form is one untitled `<twig:ui:Card layout="sections">` (the page head names the page; under a grid the section's title names the block) whose body holds `<twig:ui:CardSection>`s: each section's title and one sentence in a column tinted with the brand's colours (the side menu's heading mark before the title), its fields beside them on the rest of the width, labels above their fields (#53), a line between sections. Side by side only when the card is at least 60rem wide (the title column plus a readable field and their padding, a container query on the card's body), stacked under that, the fields then as wide as the card; below `sm` less padding (1rem, and 0.75rem at the content area's sides). One form, one action bar in the card's footer, its buttons lined up with the fields: Cancel `secondary` then Save `primary`, both at its end; no sticky buttons, each card keeps its own. An error of the whole form above the card. Side by side, a section's title and description (`__intro`) are sticky in the tinted column, so a long section (the address format) keeps its name in view. The page template places each field with `form_row()` in its section; `card_section_rest.html.twig` ends the card: a last section ("Other settings") holding the visible fields left, so a field a module adds stays in the card (hidden ones go with `form_end()`); a test per form fails when a field of its type is in no section. A form of one section keeps `form_widget()` (Country options). Fields of equal widths side by side: `<twig:ui:Layout:Tiles>`, whose steps follow the area it gets. **The status comes first**: the switch that turns the record on or off ("Enabled", the word of the grids; "Displayed" where the grid says it) is the first field of the first section (General), never grouped with settings it does not belong to.
 Why: picked by the product owner from mockups (scratchpad edit-ux, 4b) after one card with fields at 40rem left most of a wide screen empty; sections need no PHP (the form type, the data and the Save do not change), only the template's placement. The title above the card (#53) read well under a grid, not at the top of an edit page, where it repeated the page head. The status first: under "Visibility and taxes", Active read as a tax setting; whether the record is offered at all is the first thing to see and change. Left aside: sections in separate cards (several Saves), a sticky Save, numbered sections, sections without a tinted column, a field layout of unequal widths (INVENTORY #11c).
@@ -332,7 +332,7 @@ Help (the page head's icon button, or its item in "More actions" on a phone) ope
 Why: a new tab took the employee away from the page they needed help with; the old theme already showed the help beside the page. A pushed panel would have narrowed the page and reflowed it at every opening. Without a backdrop the page stayed usable, but the panel then sat over a live page with no clear way out by the mouse and no focus kept in it; the backdrop says it is a moment apart, closed by a click beside it. Bootstrap's body scrolling with the backdrop was tried: a kit page scrolls its content area (`.ps-layout__content`), not the document, so the wheel stops on the backdrop and the option did nothing; letting the wheel through the backdrop would have made a click beside the panel act on the page instead of closing it.
 
 
-## 61. The shop context: a band above the page head, its line in the side menu — 2026-12-14
+## 61. The shop context: a band above the page head, its line in the side menu — 2026-12-14 ("Not sticky" replaced by #68)
 
 With multistore on, `<twig:ui:MultistoreHeader>` names the context ("UI seed shop 1" after the shop's icon, whose accessible name says "Shop"; "All shops") in a band of its own joined above `<twig:ui:PageHead>` (`ps-layout__head`), with a sentence on its scope. Its colour is a stripe on top and the context's icon (storefront, stacks), never behind text: the icon takes it with its OKLCH lightness capped (`oklch(from … min(l, .6) c h)`), so a light colour keeps its hue and 3:1 on the white band, and none leaves it grey. Change (secondary) opens the switcher, Bootstrap's offcanvas on the end side as Help (#60): a filter (every word, accents ignored), then All shops and each group with its shops, sorted by name, the current one not a link, with the headings' mark and a Current badge. A page whose changes apply to all shops gets a sentence saying so and keeps Change (for the next pages); an employee with nothing else to switch to gets a sentence saying why and no switcher. The band's only action is Change: View my shop is in the side menu's footer, which shows the context's line in its place, or in a shop context one link with the shop's icon and name that opens it.
 
@@ -350,7 +350,7 @@ Known to break, for a module that targets these wrappers on a kit page (`PS_UI_K
 
 Left aside: a compatibility shim; a module-facing note in the developer documentation when the kit ships.
 
-## 63. Multistore in kit forms: the setting's own box, the shops with their own value, the shop tree, what the band says — 2026-12-14
+## 63. Multistore in kit forms: the setting's own box, the shops with their own value, the shop tree, what the band says — 2026-12-14 (the band's sentences shortened by #68)
 
 A page on the kit stays on it with multistore. The kit form theme renders a setting and its `multistore_<field>` box (MultistoreCheckboxEnabler) as one row: `<twig:ui:MultistoreField>`, a box with a visible label that says its effect ("Use a different value for this shop"), the field in a native `<fieldset disabled>` it unlocks, and a hint as the box's second line saying where the value comes from (inherited, own, going back to the shared value on save), announced once on change; the field and its help come after, apart. Unticked, the browser posts nothing of the field, so `AbstractMultistoreConfiguration` deletes the override as before. In a group or All shops context, `<twig:ui:MultistoreShops>` says under the field what saving does not change: "Saving does not change this setting for:" and the shops with their own value as links to their context (past 3, their count and a `<twig:ui:Dropdown>`, each shop's icon in its colour as in the band, #61), rendered by the kit branch of `Component/MultiShop/dropdown.html.twig`. A ShopChoiceTreeType is `<twig:ui:ShopTree>` (a label with its icon, then per group its box as its heading with how many shops are ticked, the mixed state when only part are, and a fold, open on load when part of the group is ticked; always foldable, whatever the number of shops) in a "Shops" section of the card (`card_section_rest`). A page of what every shop shares (a state) says it in the band, not in a note under it: `{% set multistoreShared = true %}` at the top of its template, the band shows its lock "Changes on this page apply to all shops." and keeps Change (a note there contradicted the band's "Changes apply to this shop only."). A page of what every shop shares but for a few settings marked for this shop (a country or a zone: its Shops section, the options card) sets `{% set multistoreSharedExceptMarked = true %}`: in a shop or group context the scope sentence says "Changes on this page apply to all shops, except the settings marked for this shop." (a country's status, name or zone is one row for every shop; "this shop only" was wrong there). A row around a switch is `<twig:ui:FormRow switch>`, so its help starts under the switch's label, also inside `<twig:ui:MultistoreField>`. Unticking a setting's box puts its field back to the value the page opened with, so the disabled field never shows a value that will not apply.
 
@@ -374,3 +374,96 @@ A form's `ShopChoiceTreeType` field is `required` (`<twig:ui:ShopTree>` then sho
 
 Why: a zone had the constraint with `'required' => false`, so its form did not say the field was required and only the save error told it.
 
+## 66. A button's icon depends on where the button sits — 2026-12-18
+
+A button that starts something carries its icon: the page head's actions, a grid's toolbar, an empty state's actions, Clear filters, Clear search. A button that ends a task shows its label alone: a card's action bar, a modal's footer, a confirmation. One icon per action on every page: `add` to create, `filter_alt_off` to clear filters, `open_in_new` after a link to the documentation. An empty state's buttons are small, the primary last, as Cancel then Save. `ButtonIconZonesTest` checks the footers and the empty states; the page head, the toolbars and one icon per action are checked in review.
+
+Why: the same button had an icon on one page and none on another, and Clear filters had two icons. In a footer, where two or three buttons are read as words, an icon adds nothing.
+
+## 67. A status looks the same everywhere, and a saved row turns green — 2026-12-21
+
+A status (success, info, warning, danger; never primary or secondary) is its pale background, a border and a 4px line down its start edge, in an alert and in a toast (`$ps-status-types`, `$ps-status-line-width`). This replaces the white toast without a border of #50; the rest of #50 stays. The "Unsaved changes" line (#69) has the same width and the warning's colour. Section title marks keep their own width.
+
+Colours are CSS variables: `:root` gets every palette of `$palette-scales`, and `$ps-alert-colors` points to them. Warning is the kit's own, `#ffa000` (`--psk-warning`), its icon included.
+
+A grid row whose switch has just been saved turns the success alert's pale green for about 1.5 seconds, then fades. Nothing on an error: the switch flips back and the danger toast stays until closed.
+
+What says a result (#50, unchanged): after a reload, a flash message at the top of the page, success included; a toast only for what updates in place.
+
+Why: a white card in a corner went unseen, and the employee looks at the row they clicked, not at the corner.
+
+Accepted by the product owner: the warning icon and line are at 2:1 on their background, under the 3:1 asked of UI parts. The label or the text always says the type.
+
+Left aside: success toasts after a save that reloads the page. Built, then removed: a toast is not seen enough for the result of a save.
+
+## 68. What stays in view while the page scrolls: the shop context and the action bar — 2026-12-21
+
+- **A card's action bar** (its footer) sticks to the bottom of the view while its card goes on below. With several cards, each bar sticks only while its own card is in view: one Save per card, never two bars at once. This replaces "no sticky buttons" in #54.
+- **The multistore band** sticks to the top on every page, whole, the same as in place. This replaces "Not sticky" in #61. Its sentences are shorter, so it keeps one line from 768px: "Changes apply to all shops." (with the lock too), "Changes apply to all shops in this group.", "Changes apply to all shops, except settings marked for this shop." (or "this group"). They replace the ones quoted in #63.
+- **Its scope is never in a tooltip**: it says what a save changes, it must be read without hovering, on a phone too.
+
+How it is built: `sticky-state.ts` sets `data-ps-state="stuck"`. A stuck surface casts a short shadow on the side content passes under (`$ps-sticky-box-shadow-up`, `$ps-sticky-box-shadow-down`), while a scroll edge fades (`ps-scroll-fade`): the shadow says "content passes under me", the fade says "there is more". The band publishes its height as `--ps-sticky-top`; anything else that sticks to the top uses `inset-block-start: var(--ps-sticky-top, 0)`. One top bar at a time: a second one would need the heights added up. An action bar in view publishes its own as `--ps-sticky-bottom`, so toasts show above it. What the keyboard or a link reaches stays clear of all of them, by a `scroll-margin` on what can be reached. Not a `scroll-padding` on the content: the focus on a button inside a stuck bar would then scroll the page. A grid's bulk bar has its own tint and border, and no shadow.
+
+Why: on a long form, Save was out of view, and so was the band that says which shops it changes, exactly when it matters.
+
+Known limit, accepted by the product owner on 2026-12-22: at 400% zoom on a laptop, with multistore on, the band and the action bar take most of the height and little room is left for the fields (RGAA 10.11, WCAG 1.4.10).
+
+Left aside: a compact band once stuck (it hid the scope); a sticky grid header (#73); bars that no longer stick on a short screen.
+
+## 69. Unsaved changes are shown, and leaving asks first — 2026-12-21
+
+Every `<twig:ui:Form>` with a Save follows its changes (`trackChanges`, on by default). While something is not saved, its card's action bar gets an orange line and "Unsaved changes" (on a phone the line alone, the words for screen readers). Put the values back as they were and it goes away.
+
+Leaving then asks: a link of the page through `<twig:ui:ConfirmDialog>` ("Leave this page?"), a reload, Back or closing the tab through the browser's own dialog, whose text cannot be changed. Each form is its own: saving one while another has changes still asks. A form the server refused opens with "Unsaved changes": what it shows is not saved.
+
+Whoever chooses to stay gets the page back as it was, the button they clicked included (`ps:leave-cancelled`). Known limit: after choosing to leave, that button can be clicked again while a slow server prepares the next page.
+
+To handle with the first file field (`INVENTORY.md` 41, `<twig:ui:FileUpload>`): a file dropped on it as the first act on the page is not seen as a change.
+
+`:trackChanges="false"` only for a form with nothing to lose.
+
+Why: a click in the menu lost a long form without a word.
+
+Left aside: a list of the changed fields, saving drafts.
+
+## 70. An edit page is titled with the item's name and its status — 2026-12-21
+
+The title of an edit page is the item's name alone ("France", not "Edit: France"), followed by an Enabled or Disabled badge. The template sets `layoutHeading` (the name), the controller gives `layoutStatus`. The document title (`layoutTitle`) keeps the action, "Edit: France", so browser tabs stay clear. The sub-pages of the list stay. An add page sets neither, only its title.
+
+The status is the saved one: it does not follow the switch before the save, and a refused save does not change it.
+
+Why: the page already looks like an edit page, the word was noise before the only thing that changes; the status was only visible by reading the first field.
+
+## 71. A list that another block follows has a link to it — 2026-12-22
+
+A page wraps in `<twig:ui:JumpLink>` each list that something follows (its settings, another list). The link carries the title of that block ("Tax options"), floats at the bottom of the view while the block is below, then rests between the two. With several lists in a row, only the link of the list in view floats.
+
+Lists only: their length depends on the shop's data, so what follows can be far below without a sign. Cards of settings follow one another and are seen.
+
+Anything a link or the focus reaches in the page lands under the stuck bars (#68). The scroll is smooth unless reduced motion is asked.
+
+Why: on Taxes and Countries, the settings under the list went unnoticed.
+
+Left aside: an index of the page's blocks, in a column or a line. Tried in a proof of concept: too much room for what it gives.
+
+## 72. Page examples in Storybook are the reference for a page — 2026-12-22
+
+Storybook's **Pages** section holds five whole pages: List (Zones), List and settings (Countries), Form (States), Settings (Preferences) and Login. A page moved to the kit starts from the closest one. "Show code" gives its template, its docs tell the controller, the multistore band and what happens after Save. Tests render them with the real components (`StoryMarkupTest`, and `LoginStoryTest` with the real sign-in page), so they cannot drift from the kit. They replace the hand-written HTML mockups.
+
+Why: once the kit is finished, whoever adds a page needs a whole page to copy, not only its parts.
+
+Left aside: base Twig templates per kind of page. They would hide the structure and add a layer to override, for a few lines saved. Orders gets its example when its page moves to the kit.
+
+## 73. Considered for every page, and dropped — 2026-12-22
+
+Do not propose these again without a page that needs them.
+
+| Idea | Why not |
+|---|---|
+| Checking a field when leaving it | The kit only knows the limits written in the HTML, which our forms almost never set. Reading the server's constraints worked but was too complex, for a check that can never be sure. #30 stays: required and email on submit, the server decides |
+| A sticky grid header | The grid scrolls sideways in its own box, which stops a header from sticking to the page: the riskiest change for a small gain |
+| Save and add another | Few pages are filled in series. The two that are, attribute values and feature values, already have the button |
+| Keyboard shortcuts | Escape already closes dialogs and panels. Single keys must be possible to turn off or remap (WCAG 2.1.4), so they need a settings screen, and ⌘S takes over the browser's |
+| Finding the welcome block again once closed | No page with one is on the kit yet, and the Help panel already shows the same documentation |
+
+A new behaviour for every page goes first through the `ui-product-manager` agent, at the plan checkpoint of `ui-rework`: who needs it, how often, what already covers it. When the value is unclear, the answer is no.

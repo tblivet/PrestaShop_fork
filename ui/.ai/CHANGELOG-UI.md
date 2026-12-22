@@ -1647,3 +1647,34 @@ From the Country page review and the component review of 2026-12-03 (`ui/.ai/rev
 **UI tests**: Save is `#save-button`; the State row is hidden for a country without states (it used to show, with All only).
 
 **Strings**: Admin.Navigation.Menu: "Edit tax rule" → "Editing tax rule". Admin.Notifications.Success: "Successful creation" → "Successful creation.", "Update successful" → "Successful update.". The Zip/Postal code error is now translated (Admin.International.Notification, existing string). New: Admin.Global "Address" and "Tax" reused as section titles; Admin.International.Help: "The addresses this rule applies to.", "The tax charged on these addresses.", "When several rules match an address: %tax_only% charges only the tax of this rule, %combine% adds the rates (10% + 5% = 15%), %one_after_another% charges each tax on the price with the previous one (100 + 10% = 110, then + 5% = 115.50)." (the placeholders are the choices' own labels); Admin.International.Notification: "The states could not be loaded. Choose the country again."; Admin.International.Feature: "This tax rule does not exist." (was Admin.Notifications.Error "The object cannot be loaded (or found)."); Admin.Global: "Characters left: %count%." (the kit's character count); the length advised reuses Admin.Catalog.Feature "[1][/1] of [2][/2] characters used (recommended)".
+
+## What pages share — 2026-12-18 to 2026-12-22
+
+Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
+
+**Markup**
+- Buttons (#66): an empty state's buttons are `btn-sm` and carry an icon, and its own icon no longer has `ps-icon--xxl` or `ps-icon--lg` (its size comes from the state); Clear filters has `filter_alt_off` everywhere (was `close` in two places), Add `add` (was `add_circle` in a grid's actions). On Products' empty state, Create new product comes after Import (was before).
+- Card: the footer carries `data-ps-ref="card-action-bar"`, `data-ps-action="sticky-state"` and `data-ps-data-sticky="bottom"`, and `data-ps-state="stuck"` while it sticks. A script adds an empty line beside it (`.ps-sticky-sentinel`): do not count the footer's siblings.
+- Form (`<twig:ui:Form>`): `data-ps-action` also holds `track-changes`, with `data-ps-data-leave-title`, `-leave-message` and `-leave-label`; `data-ps-state="changed"` while something is not saved (with `loading` once sent: test one word, not the whole value), `data-ps-data-unsaved` when the server refused it. The status in the action bar is `p.ps-form-changes[data-ps-ref="form-changes-status"]`, from `template[data-ps-ref="form-changes-template"]`. New prop `trackChanges` (default true).
+- Grid: rows carry `data-ps-ref="grid-row"`.
+- Page head: on the edit pages of Countries, States, Zones, Taxes and Tax rules groups, the `h1` is the item's name followed by a `<twig:ui:Badge>` (Enabled or Disabled). `<twig:ui:PageHead>` gets `status`; a template sets `layoutHeading`, a controller `layoutStatus`.
+- Multistore band: `.ps-multistore-header` is now before `.ps-layout__head`, not inside it, with `ps-multistore-header--sticky`. New prop `sticky`.
+- New `<twig:ui:JumpLink>` (`.ps-jump-link`, its link `.ps-jump-link__button`) around the lists of Taxes and Countries.
+
+**Behaviour**
+- A card's action bar stays at the bottom of the view while its card goes on below; the multistore band stays at the top.
+- With a change not saved, a link of the page opens the confirm dialog, and a reload, Back or closing the tab the browser's own. A field a module's script changes once the employee has started using the page counts as a change; what scripts set up on load does not.
+- A toast has its alert's colours. A grid row turns green for about 1.5 seconds once its switch is saved.
+- Links to a part of the page scroll smoothly (at once with reduced motion), and what they reach lands under the stuck bars. A module's own bar stuck to the top uses `inset-block-start: var(--ps-sticky-top, 0)`.
+- An employee who chooses to stay on the page finds it usable: the document gets a `ps:leave-cancelled` event, for a script that had locked something while leaving.
+- Toasts show above an action bar in view.
+- The bulk bar of a grid added after the page loaded gets its height.
+
+**UI tests**
+- On the edit pages of Countries, States, Zones, Taxes and Tax rules groups, the `h1` no longer holds "Edit: " or "Editing…"; the document title does. A tax rule keeps its title.
+- A test that leaves a changed form without saving must answer the dialog.
+- After a click on a jump link, wait for the scroll to end.
+
+**Strings**
+- New: "Unsaved changes" (Admin.Global), "Leave this page?" and "Your changes are not saved. They will be lost if you leave." (Admin.Notifications.Warning), "Leave page" (Admin.Actions).
+- Admin.Navigation.Header: "Changes on this page apply to all shops." → "Changes apply to all shops."; "Changes on this page apply to all shops, except the settings marked for this shop." → "Changes apply to all shops, except settings marked for this shop." (the same for "this group"); "Changes apply to every shop in this group." → "Changes apply to all shops in this group.".

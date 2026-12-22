@@ -36,8 +36,8 @@ The same steps for a person or an AI. With Claude Code, ask for it in plain word
 | # | Step | Output | Checkpoint |
 |---|------|--------|------------|
 | 1 | **Locate** what renders the target: `Ui/` template, controller, form types, SCSS, JS, story, hooks | file list | |
-| 2 | **Plan** the changes, kit first and page last, the strings to reword, the data scenarios needed | plan | ✋ approve the plan |
-| 3 | **Story or mockup** first: it is the reference | Storybook entry | ✋ approve the story |
+| 2 | **Plan** the changes, kit first and page last, the strings to reword, the data scenarios needed; a new behaviour is challenged by `ui-product-manager` | plan | ✋ approve the plan |
+| 3 | **Story** first: it is the reference. A page starts from the closest example of Storybook's Pages section, a mockup only when none fits | Storybook entry | ✋ approve the story |
 | 4 | **Implement** following the conventions; quick `ui-review` while working | code, tests | |
 | 5 | **Done gates** (below) | results | |
 | 6 | **Record**: `CHANGELOG-UI.md`, strings to translate, review JSON, `PROGRESS.md`, tracker, and the list of files to review (`review-files.mjs`) | records | ✋ review the files, approve before commit |
@@ -72,7 +72,7 @@ All live in `ui/.ai/` and are linked for Claude Code (`.claude/skills`, `.claude
 
 ### Subagents
 
-Each step of the two review workflows is a kit subagent, defined in `ui/.ai/agents/` (linked in `.claude/agents`). Each carries its own rules and tools, so the reviewers cannot change files and only the capture agents drive Chrome. They can also be asked for alone ("ask ui-a11y-auditor to check the header").
+Each step of the two review workflows is a kit subagent (`ui-product-manager` works before the build instead), defined in `ui/.ai/agents/` (linked in `.claude/agents`). Each carries its own rules and tools, so the reviewers cannot change files and only the capture agents drive Chrome. They can also be asked for alone ("ask ui-a11y-auditor to check the header").
 
 | Agent | Does | Tools | In |
 |-------|------|-------|----|
@@ -85,6 +85,7 @@ Each step of the two review workflows is a kit subagent, defined in `ui/.ai/agen
 | `ui-visual-designer` | The screenshots: spacing, alignment, typography, responsive, long text, kit consistency | read | both |
 | `ui-a11y-auditor` | RGAA audit, each finding with its RGAA and WCAG criteria; WCAG 2.2 additions non-blocking (#39) | read, web | both |
 | `ui-ux-writer` | Labels, messages and announced text against the tone of voice and the back office terms | read | page |
+| `ui-product-manager` | Challenges a new behaviour before it is built: who needs it, how often, what already covers it; answers build, build smaller or drop | read | plan of a rework |
 | `ui-skeptic` | Tries to refute every finding, applies `DECISIONS.md`, fixes severities | read | both, last step |
 
 ### Reviewing a component

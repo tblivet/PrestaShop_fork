@@ -104,6 +104,7 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | 52 | - [ ] | [`<twig:ui:ModuleCard>`](#52-twiguimodulecard) | data | 4 | 2 | M | `<twig:ui:Dropdown>`, `<twig:ui:Badge>`, `<twig:ui:Check>`, `<twig:ui:EmptyState>` | no |
 | 53 | - [ ] | [`<twig:ui:ChoiceCards>`](#53-twiguichoicecards) | form | 3 | 2 | S | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Badge>`, `<twig:ui:Icon>` | no |
 | 54 | - [ ] | [`<twig:ui:ColorPicker>`](#54-twiguicolorpicker) | form | 2 | 1 | S | `<twig:ui:FormRow> + ui_kit_layout form theme`, `<twig:ui:Badge>` | no |
+| 55 | - [x] | `<twig:ui:JumpLink>` (added 2026-12-21, DECISIONS #71: a list and the link to the block after it; on Taxes and Countries. Next, when they move to the kit: Currencies, Customers, Image settings, E-mail, Traffic & SEO, Order statuses, Brands, CMS pages, Catalog monitoring) | navigation | 11 | 5 | S | `<twig:ui:Button>` | no |
 
 ## Candidates
 
@@ -2083,6 +2084,7 @@ File input with Browse label, accepted formats and size hint, current file previ
 - Inline <style> per field for 'Browse'
 - Thumbnails without alt; delete without confirm
 - Edit pages do not show the current image (Title, Order status, Language flag)
+- To handle in `form-changes.ts` when it is built: a file dropped on the field as the first act on the page is not seen as a change (the form is compared with what it held at the first pointer or key, and a drop from the desktop is neither). Leaving then asks nothing (`DECISIONS.md` #69)
 
 **Occurrences**
 
