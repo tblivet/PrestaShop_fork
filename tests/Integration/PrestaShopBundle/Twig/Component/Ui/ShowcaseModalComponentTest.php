@@ -16,6 +16,8 @@ use Twig\Environment;
  */
 class ShowcaseModalComponentTest extends KernelTestCase
 {
+    use NoTokenInUrls;
+
     private Environment $twig;
 
     protected function setUp(): void

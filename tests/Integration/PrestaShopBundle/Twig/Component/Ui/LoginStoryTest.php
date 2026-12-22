@@ -25,6 +25,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  */
 class LoginStoryTest extends KernelTestCase
 {
+    use NoTokenInUrls;
+
     /**
      * @dataProvider provideStories
      *

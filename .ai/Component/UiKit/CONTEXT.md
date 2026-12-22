@@ -64,6 +64,7 @@ Owned by the kit in `ui/.ai/skills/`, linked here as `skills/<name>` (same chain
 
 - `node ui/.ai/bin/missing-translations.mjs [--locale fr-FR] [file …]` — strings of the branch's changed Twig/PHP files missing from the catalogues (new or reworded wording)
 - `php ui/.ai/bin/seed.php list|status|up <scenario>|down <scenario>` — reversible review data, in the container as `www-data` (`ui-seed` skill)
+- `node ui/.ai/bin/ci-checks.mjs [--base develop]` — the CI checks the kit can break, on what the branch changed, to run before every push
 - `node ui/.ai/bin/progress.mjs` — regenerates `ui/.ai/PROGRESS.md`
 - `node ui/.ai/bin/review-files.mjs [--uncommitted] [filter …]` — files to review for a change, grouped for a web integrator
 - ESLint `uiKitFiles` in `admin-dev/themes/new-theme/.eslintrc.js` — kit page scripts never select classes or ids

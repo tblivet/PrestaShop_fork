@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {#- A badge of the column's type, of the record's, or of the record's colour (its text dark or light, to read on it) -#}
 {%- set text = record[column.options.field] ?? null -%}
 {%- set variants = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'] -%}

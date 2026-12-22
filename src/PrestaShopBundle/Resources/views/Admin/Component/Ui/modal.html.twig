@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {#- Always vertically centred -#}
 {%- set dialogClasses = ['modal-dialog']
   |merge(size != 'md' ? [size == 'fullscreen' ? 'modal-fullscreen' : 'modal-' ~ size] : [])
@@ -22,9 +22,9 @@
 {%- set footer -%}{%- block footer %}{% endblock -%}{%- endset -%}
 
 <div id="{{ id }}"{{ attributes.defaults(defaults) }}>
-  {#- -#}<div class="{{ dialogClasses|join(' ') }}">
-    {#- -#}<div class="modal-content">
-      {#- -#}<div class="modal-header">
+  {#--#}<div class="{{ dialogClasses|join(' ') }}">
+    {#--#}<div class="modal-content">
+      {#--#}<div class="modal-header">
         {%- if icon -%}
           <span class="ps-modal__icon ps-modal__icon--{{ variant ?? 'info' }}"><twig:ui:Icon :name="icon" size="lg"/></span>
         {%- endif -%}
@@ -37,7 +37,7 @@
         {%- endif -%}
       </div>
 
-      {#- -#}<div class="modal-body">
+      {#--#}<div class="modal-body">
         {%- block content %}{% endblock -%}
       </div>
 
@@ -45,5 +45,5 @@
         <div class="modal-footer">{{ footer|trim|raw }}</div>
       {%- endif -%}
     </div>
-  {#- -#}</div>
-{#- -#}</div>
+  {#--#}</div>
+{#--#}</div>

@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  */
 class FormComponentTest extends KernelTestCase
 {
+    use NoTokenInUrls;
+
     public function testWithoutARouteItIsSentToThePageItself(): void
     {
         $html = $this->render('<twig:ui:Form :form="form" id="country-form" data-ps-action="confirm" :trackChanges="false">Fields</twig:ui:Form>');

@@ -56,6 +56,7 @@ While working, check with a quick `ui-review` (a few states, inline).
 |------|-----|
 | Builds and lints | `make admin-ui`, `make admin-new-theme`; `npm run lint:scss` and `npm run typecheck` in `ui/`, `npm run lint` in `admin-dev/themes/new-theme` |
 | Tests | Twig component unit and render tests for touched components; PHP integration tests for changed form types and controllers; Behat untouched. Without the test database, say so instead of skipping silently |
+| CI checks | `node ui/.ai/bin/ci-checks.mjs` (`--base <branch>`, `develop` by default) says "Ready to push", before every push: license headers, Twig and PHP style, PHPStan, the kit's tests with the security token in URLs, stories, types and lints, on the files the branch changed. After the push, read the pull request's CI: a check that fails is fixed in that pull request, or named in it with the reason when it does not come from the branch |
 | Storybook parity | The story or mockup matches the page in every reviewed state, and every prop of a component touched is in its story, and its stories show what it renders (`node ui/.ai/bin/story-markup.mjs`, then `story-parity.mjs` and `StoryMarkupTest` pass) |
 | Screen review clean | The `ui-screen-review` workflow once on the page with its seed scenarios: no blocker or major finding left, or each one accepted with a reason in `DECISIONS.md` |
 

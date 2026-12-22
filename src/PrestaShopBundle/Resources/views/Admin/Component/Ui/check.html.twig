@@ -1,7 +1,7 @@
 {#
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
- -#}
+ #}
 {%- set input = {class: 'form-check-input ps-check__input', type: 'checkbox', id: id}
   |merge(type == 'switch' ? {role: 'switch'} : {})
   |merge(name is not null ? {name: name} : {})
