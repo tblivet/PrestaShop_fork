@@ -26,7 +26,13 @@
     {%- if icon -%}
       <twig:ui:Icon :name="icon" class="ps-page-head__icon"/>
     {%- endif -%}
-    {{- title -}}
+    {%- if status is not null -%}
+      {#- The name and its status as one run of text: on a name that wraps, the badge follows its last word -#}
+      {%- set statusLabel = status ? 'Enabled'|trans({}, 'Admin.Global') : 'Disabled'|trans({}, 'Admin.Global') -%}
+      <span class="ps-page-head__text"><span class="ps-page-head__name">{{ title }}</span> <span class="ps-page-head__status"><twig:ui:Badge :variant="status ? 'success' : 'secondary'">{{ statusLabel }}</twig:ui:Badge></span></span>
+    {%- else -%}
+      {{- title -}}
+    {%- endif -%}
   </h1>
 
   {#- Before the actions in the markup, so the keyboard reaches them first; many of them scroll sideways -#}

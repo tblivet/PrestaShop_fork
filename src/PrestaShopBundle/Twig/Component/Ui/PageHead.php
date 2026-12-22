@@ -50,6 +50,9 @@ final class PageHead
     /** The page's documentation: Help, an icon button that opens it in a side panel (<twig:ui:HelpPanel>) */
     public ?string $help = null;
 
+    /** An edit page's item status as saved, a badge beside the title: Enabled or Disabled; none when null */
+    public ?bool $status = null;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -57,7 +60,7 @@ final class PageHead
         $resolver
             ->setIgnoreUndefined()
             ->setRequired('title')
-            ->setDefaults(['icon' => null, 'pages' => [], 'pagesLabel' => null, 'actions' => [], 'help' => null])
+            ->setDefaults(['icon' => null, 'pages' => [], 'pagesLabel' => null, 'actions' => [], 'help' => null, 'status' => null])
             ->setAllowedTypes('title', 'string')
             ->setAllowedValues('title', fn (string $title): bool => '' !== trim($title))
             ->setAllowedTypes('icon', ['null', 'string'])
@@ -65,6 +68,7 @@ final class PageHead
             ->setAllowedTypes('pagesLabel', ['null', 'string'])
             ->setAllowedTypes('actions', 'array')
             ->setAllowedTypes('help', ['null', 'string'])
+            ->setAllowedTypes('status', ['null', 'bool'])
             ->setNormalizer('pages', function (Options $options, array $pages): array {
                 $pages = array_map($this->resolvePage(...), array_values($pages));
                 if (count(array_filter(array_column($pages, 'current'))) > 1) {

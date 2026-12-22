@@ -163,9 +163,13 @@ class TaxRulesGroupController extends PrestaShopAdminController
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
         }
 
+        // As saved: the form's initial data, not what a refused save sent
+        $savedGroup = $taxRulesGroupForm->getConfig()->getData();
         $parameters = [
             'enableSidebar' => true,
-            'layoutTitle' => $this->trans('Editing tax rules group %name%', ['%name%' => $taxRulesGroupForm->getData()['name']], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $this->trans('Editing tax rules group %name%', ['%name%' => $savedGroup['name'] ?? ''], 'Admin.Navigation.Menu'),
+            'taxRulesGroupName' => $savedGroup['name'] ?? '',
+            'layoutStatus' => (bool) ($savedGroup['is_enabled'] ?? false),
             'taxRulesGroupForm' => $taxRulesGroupForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
         ];

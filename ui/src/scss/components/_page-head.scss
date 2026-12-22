@@ -45,6 +45,32 @@ $component-name: ps-page-head;
     overflow-wrap: anywhere;
   }
 
+  // Next to the icon, an edit page's item name then its status as one run of text, parted by a space: on a name that
+  // wraps, the badge follows its last word, on its own line when it does not fit there (the space then ends the line
+  // above, so the badge starts where the name does)
+  &__text {
+    min-width: 0;
+    // The space before the badge, wider than the icon's gap so the status stands apart from the name (word-spacing
+    // only adds to that space, which ends the line, and goes, when the badge wraps)
+    word-spacing: map-get($spacers, 2);
+  }
+
+  &__name {
+    word-spacing: normal;
+  }
+
+  // The badge at the size it has in the page's text, not the title's (Bootstrap's is in em), centred on the line it
+  // ends: a box as tall as a title line (not 1lh: the box's own font size is the page text's), aligned on its top, never
+  // split
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    height: $h5-font-size * $headings-line-height;
+    font-size: $font-size-base;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+
   // Centred on the first line, not on the whole title
   &__icon {
     flex-shrink: 0;

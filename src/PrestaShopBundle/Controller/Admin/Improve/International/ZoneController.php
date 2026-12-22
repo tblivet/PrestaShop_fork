@@ -172,6 +172,7 @@ class ZoneController extends PrestaShopAdminController
 
         return $this->render('@PrestaShop/Admin/Improve/International/Zone/edit.html.twig', [
             'zoneName' => $editableZone->getName(),
+            'layoutStatus' => $editableZone->isEnabled(),
             'zoneForm' => $zoneForm->createView(),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
             'enableSidebar' => true,

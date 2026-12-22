@@ -32,7 +32,7 @@ export default {
         component: [
           '**Twig usage**: every kit page gets it from the layout (`Layout/Ui/toolbar.html.twig`), filled from the page: `layoutTitle` (or the menu entry; on a page with sub-pages, the name of their group, the same on each), `layoutIcon` (to override the icon of the page\'s menu entry, `Toolbar::KIT_TITLE_ICONS`; on a sub-page, its group\'s), `layoutHeaderToolbarBtn` (its buttons), the help link, and the menu\'s sibling sub-pages. A module adds a button with `actionGetAdminToolbarButtons`, as on a legacy page. A page does not render it itself. Called directly:',
           '```twig\n<twig:ui:PageHead\n  title="Attributes & Features"\n  icon="style"\n  :pages="[…]"\n  pagesLabel="Attributes & Features"\n  :actions="[{label: \'Add new attribute\', icon: \'add\', href: path(\'admin_attribute_groups_create\')}]"\n  help="…"\n/>\n```',
-          '**Props**: `title` (required: the h1), `icon` (default none: a [Material Symbols](https://fonts.google.com/icons) name before the title, decorative), `pages` (default none: the sibling sub-pages, `{label, href, current}`), `pagesLabel` (required with `pages`: what they are part of, the name of their navigation), `actions` (default none: `{label, icon, href, external, disabled, attr}`, the main one first; `attr` goes on the button: `id`, `data-*`, a modal toggle), `help` (default none: the page\'s documentation, an icon button opening it in a side panel, `<twig:ui:HelpPanel>`, rendered after the head).',
+          '**Props**: `title` (required: the h1), `icon` (default none: a [Material Symbols](https://fonts.google.com/icons) name before the title, decorative), `pages` (default none: the sibling sub-pages, `{label, href, current}`), `pagesLabel` (required with `pages`: what they are part of, the name of their navigation), `actions` (default none: `{label, icon, href, external, disabled, attr}`, the main one first; `attr` goes on the button: `id`, `data-*`, a modal toggle), `help` (default none: the page\'s documentation, an icon button opening it in a side panel, `<twig:ui:HelpPanel>`, rendered after the head), `status` (default none: an edit page\'s item status as saved, a badge after the name, Enabled or Disabled; it changes once the form is saved, not with the switch). On a kit page, `layoutHeading` sets the title (an edit page\'s item name alone, its document title keeping "Edit: …") and the controller\'s `layoutStatus` the status.',
           '**Layout**: a white band across the content area. The sub-pages sit on its bottom edge and scroll sideways when they do not fit, with a fade on the edge that hides more; they come before the actions in the markup, so the keyboard reaches them first. Every action is a small button with its icon and its label, the main one filled; Help alone is an icon button, its tooltip under it. Under the md breakpoint (768px) every action, the main one first, and Help are in the "More actions" menu. A title keeps at least 10rem: narrower, the actions go under it.',
           '**Do**: an icon on every action, the main action first, a label that says the action ("Add new attribute"). **Don\'t**: a breadcrumb (the side menu says where the page is), more than three actions, an action that only links to the help.',
           '**States**: a title only, with its icon, the sub-pages (2, 4 and 15), up to three actions, a disabled action, an action opening a new tab; resize to a phone for the actions menu.',
@@ -47,6 +47,7 @@ export default {
     pagesLabel: { control: 'text', description: 'What the sub-pages are part of; required with pages', table: { type: { summary: 'string' } } },
     actions: { control: 'object', description: 'Page actions, the main one first: {label, icon, href, external, disabled, attr}' },
     help: { control: 'text', description: 'Documentation URL, opened in a side panel (HelpPanel)', table: { type: { summary: 'string' } } },
+    status: { ...nullableSelect({ Enabled: true, Disabled: false }, 'An edit page\'s item status as saved, a badge beside the title: true Enabled, false Disabled'), table: { type: { summary: 'bool' } } },
   }, PAGE_HEAD_DEFAULTS),
   args: { ...ATTRIBUTES },
 };
@@ -106,3 +107,15 @@ export const LongUnbrokenTitle = withTwig(() => framed(pageHead({
   actions: [{ label: 'Add new zone', icon: 'add', href: '#new-zone' }],
   help: HELP,
 })), { docs: { description: { story: 'A record named with one long word (64 letters, the most a zone or state name takes): the word breaks at the end of the line rather than running under the actions or Help. Check it at 320px.' } } });
+
+export const EditPage = withTwig(() => framed(pageHead({ title: 'France', icon: 'home', status: true, help: HELP })), {
+  docs: { description: { story: 'An edit page: the item\'s name alone as the title, its status as saved after it.' } },
+});
+
+export const EditPageLongName = withTwig(() => framed(pageHead({ title: 'FR Taux standard réduit pour les produits alimentaires (5.5%)', icon: 'home', status: true, help: HELP })), {
+  docs: { description: { story: 'A name that wraps (check it at 375px): the badge follows its last word, on its own line when it does not fit there.' } },
+});
+
+export const DisabledItem = withTwig(() => framed(pageHead({ title: 'Austria', icon: 'home', status: false })), {
+  docs: { description: { story: 'A disabled item: the grey Disabled badge.' } },
+});
