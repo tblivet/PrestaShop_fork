@@ -518,6 +518,16 @@ $component-name: ps-grid;
     opacity: .5;
   }
 
+  // A row whose switch was just saved (grid-toggle.ts): the success alert's pale green, held a moment then faded, where
+  // the employee looks; at once without motion
+  &__row[data-ps-state="saved"] > * {
+    animation: ps-grid-row-saved $ps-grid-saved-duration ease-in;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-timing-function: step-end;
+    }
+  }
+
   &__position {
     display: inline-flex;
     gap: map-get($spacers, 1);
@@ -573,4 +583,13 @@ $component-name: ps-grid;
       --#{$prefix}card-cap-padding-x: #{$ps-card-section-padding};
     }
   }
+}
+
+@keyframes ps-grid-row-saved {
+  0%,
+  60% {
+    box-shadow: inset 0 0 0 9999px map-get(map-get($ps-alert-colors, "success"), "bg");
+  }
+
+  // No end: it fades to the cell's own tint (hovered, checked or none)
 }

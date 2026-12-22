@@ -618,19 +618,21 @@ $border-radius-lg: 0;
 $border-radius-xl: 0;
 $border-radius-xxl: 0;
 
-// <twig:ui:Toast>: white and opaque over any page, at the page's text size, lifted by a large shadow, no border (its
-// status line on its start edge says its type, _toasts.scss), closer together; <twig:ui:ToastStack>: its gap from the
+// <twig:ui:Toast>: tinted as an alert of its type (_toasts.scss: its background, a border around and a status line on its
+// start edge), at the page's text size, lifted by a large shadow, closer together; <twig:ui:ToastStack>: its gap from the
 // screen's edges
 $toast-background-color: var(--#{$prefix}body-bg);
 $toast-font-size: 1rem;
 $toast-padding-x: 1rem;
 $toast-padding-y: .75rem;
-$toast-max-width: 25rem;
+$toast-max-width: 26rem;
 $toast-spacing: .5rem;
-$toast-border-width: 0;
+$toast-border-width: var(--#{$prefix}border-width);
 $toast-box-shadow: var(--#{$prefix}box-shadow-lg);
 $ps-toast-stack-offset: 1rem;
-$ps-toast-status-line-width: .25rem;
+
+// A grid row once its switch is saved: tinted, then faded (_grid.scss)
+$ps-grid-saved-duration: 1.5s;
 
 // A surface stuck over content that scrolls under it casts a short shadow on that side (elevation): a card's action
 // bar up, the multistore band down; never on its own sides. A scroll edge fades instead (ps-scroll-fade)

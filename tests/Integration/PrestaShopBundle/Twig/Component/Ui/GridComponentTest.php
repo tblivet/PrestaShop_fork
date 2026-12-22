@@ -184,7 +184,7 @@ class GridComponentTest extends KernelTestCase
     {
         $html = $this->render();
 
-        $this->assertStringContainsString('<tr class="ps-grid__row" data-ps-action="grid-row-link" data-ps-data-href="/sell/orders/1024/view">', $html);
+        $this->assertStringContainsString('<tr class="ps-grid__row" data-ps-ref="grid-row" data-ps-action="grid-row-link" data-ps-data-href="/sell/orders/1024/view">', $html);
         $this->assertStringContainsString('class="ps-grid__cell ps-grid__cell--boolean ps-grid__cell--clickable"', $html);
         $this->assertStringContainsString('class="ps-grid__cell ps-grid__cell--data"', $html);
     }

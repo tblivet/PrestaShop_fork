@@ -580,7 +580,7 @@ export default function grid(given, { embedded = false, headingLevel = 2 } = {},
           ? `<tr id="${id}_grid_preview_${index + 1}" class="ps-grid__preview" hidden data-ps-ref="grid-preview"><td colspan="${fixture.columns.length}"><div class="ps-grid__preview-content" data-ps-target="grid-preview-content"></div></td></tr>`
           : '';
 
-        return `<tr class="ps-grid__row"${link ? ` data-ps-action="grid-row-link" data-ps-data-href="${link}"` : ''}>${cells}</tr>${preview}`;
+        return `<tr class="ps-grid__row" data-ps-ref="grid-row"${link ? ` data-ps-action="grid-row-link" data-ps-data-href="${link}"` : ''}>${cells}</tr>${preview}`;
       }).join('');
     }
 

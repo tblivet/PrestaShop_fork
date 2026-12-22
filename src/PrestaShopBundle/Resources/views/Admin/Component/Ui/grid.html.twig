@@ -253,7 +253,7 @@
                 {%- set rowHeaderId = id ~ '_grid_rowhead_' ~ rowIndex -%}
                 {#- A click on a clickable cell follows the row's link (grid-row-link.ts); the keyboard has the link itself -#}
                 {%- set rowLink = this.rowLink(record) -%}
-                <tr class="ps-grid__row"{% if rowLink %} data-ps-action="grid-row-link" data-ps-data-href="{{ rowLink }}"{% endif %}>
+                <tr class="ps-grid__row" data-ps-ref="grid-row"{% if rowLink %} data-ps-action="grid-row-link" data-ps-data-href="{{ rowLink }}"{% endif %}>
                   {%- for column in grid.columns -%}
                     {%- set isRowHeader = column.id == rowHeaderColumnId -%}
                     {%- set tag = isRowHeader ? 'th' : 'td' -%}
