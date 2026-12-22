@@ -3,23 +3,13 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // Twig: <twig:ui:JumpLink> (src/PrestaShopBundle/Twig/Component/Ui/JumpLink.php) renders this markup, keep both in sync.
-import arrowDownward from '../../../icons/material-symbols/arrow-downward.svg?raw';
 import countryGrid from '../fixtures/country-grid.json';
 import zoneGrid from '../fixtures/zone-grid.json';
 import grid from '../grid';
+import jumpLink, { JUMP_LINK_DEFAULTS as DEFAULTS } from '../jump-link';
 import settingsCard from '../settings-card';
-import uiIcon from '../ui-icon';
-import { twigCall, withTwig } from '../twig-snippet';
+import { withTwig } from '../twig-snippet';
 import { withDefaults } from '../story-defaults';
-
-// JumpLink.php: target and label are required
-const DEFAULTS = {};
-
-// The markup of jump_link.html.twig: the list, then the link down to the block after it
-const jumpLink = ({ target, label }, list) => ({
-  html: `<div class="ps-jump-link">${list.html}<div class="ps-jump-link__bar"><a class="btn btn-primary btn-sm ps-button ps-jump-link__button" href="#${target}">${uiIcon(arrowDownward, { size: 'lg' })}<span class="ps-button__label">${label}</span></a></div></div>`,
-  twig: twigCall('ui:JumpLink', { target, label }, DEFAULTS, [list]),
-});
 
 // Story chrome: the blocks in an area that scrolls as the layout's content, short enough for the list to overflow it
 const area = (html) => `<div class="ps-layout__content" style="height: 24rem"><div class="ps-layout__body">${html}</div></div>`;

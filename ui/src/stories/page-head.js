@@ -11,10 +11,12 @@ import contactMail from '../../icons/material-symbols/contact-mail.svg?raw';
 import download from '../../icons/material-symbols/download.svg?raw';
 import home from '../../icons/material-symbols/home.svg?raw';
 import inventory2 from '../../icons/material-symbols/inventory-2.svg?raw';
+import locationOn from '../../icons/material-symbols/location-on.svg?raw';
 import moreVert from '../../icons/material-symbols/more-vert.svg?raw';
 import openInNew from '../../icons/material-symbols/open-in-new.svg?raw';
 import questionMark from '../../icons/material-symbols/question-mark.svg?raw';
 import refresh from '../../icons/material-symbols/refresh.svg?raw';
+import settings from '../../icons/material-symbols/settings.svg?raw';
 import translate from '../../icons/material-symbols/translate.svg?raw';
 import style from '../../icons/material-symbols/style.svg?raw';
 import upload from '../../icons/material-symbols/upload.svg?raw';
@@ -29,7 +31,7 @@ import { twigCall } from './twig-snippet';
 export const PAGE_HEAD_DEFAULTS = { icon: null, pages: [], pagesLabel: null, actions: [], help: null, status: null };
 
 export const PAGE_HEAD_ICONS = {
-  add, anchor, arrow_back: arrowBack, contact_mail: contactMail, download, home, inventory_2: inventory2, more_vert: moreVert, open_in_new: openInNew, question_mark: questionMark, refresh, style, translate, upload,
+  add, anchor, arrow_back: arrowBack, contact_mail: contactMail, download, home, inventory_2: inventory2, location_on: locationOn, more_vert: moreVert, open_in_new: openInNew, question_mark: questionMark, refresh, settings, style, translate, upload,
 };
 
 // The story imports only the icons above: another name a control is given shows an empty icon instead of failing

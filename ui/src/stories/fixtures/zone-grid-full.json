@@ -1,0 +1,242 @@
+{
+  "variable": "zoneGrid",
+  "id": "zone",
+  "name": "Zones",
+  "form_prefix": "zone",
+  "action": "/improve/international/zones/filter",
+  "reset_url": "/common/reset_search/zone",
+  "redirect_url": "/improve/international/zones",
+  "columns": [
+    {
+      "id": "bulk",
+      "name": "",
+      "type": "bulk_action",
+      "options": {
+        "bulk_field": "id_zone",
+        "disabled_field": null,
+        "sortable": false
+      }
+    },
+    {
+      "id": "id_zone",
+      "name": "ID",
+      "type": "data",
+      "options": {
+        "field": "id_zone",
+        "width": "narrow",
+        "sortable": true
+      }
+    },
+    {
+      "id": "name",
+      "name": "Zone",
+      "type": "data",
+      "options": {
+        "field": "name",
+        "width": "wide",
+        "sortable": true
+      }
+    },
+    {
+      "id": "active",
+      "name": "Enabled",
+      "type": "toggle",
+      "options": {
+        "field": "active",
+        "primary_field": "id_zone",
+        "route": "admin_zones_toggle_status",
+        "route_param_name": "zoneId",
+        "extra_route_params": {},
+        "url": "/improve/international/zones/{id_zone}/toggle-status",
+        "sortable": false,
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "actions",
+      "name": "Actions",
+      "type": "action",
+      "options": {
+        "actions": [
+          {
+            "type": "link",
+            "id": "edit",
+            "name": "Edit",
+            "icon": "edit",
+            "url": "/improve/international/zones/{id_zone}/edit",
+            "options": {
+              "route": "admin_zones_edit",
+              "route_param_name": "zoneId",
+              "route_param_field": "id_zone",
+              "clickable_row": true
+            }
+          },
+          {
+            "type": "submit",
+            "id": "delete",
+            "name": "Delete",
+            "icon": "delete",
+            "url": "/improve/international/zones/{id_zone}/delete",
+            "options": {
+              "route": "admin_zones_delete",
+              "route_param_name": "zoneId",
+              "route_param_field": "id_zone",
+              "method": "POST",
+              "confirm_message": "You can't undo this.",
+              "modal_options": {
+                "title": "Delete this zone?",
+                "confirm_button_label": "Delete",
+                "confirm_button_class": "btn-danger"
+              }
+            }
+          }
+        ],
+        "sortable": false,
+        "alignment": "end"
+      }
+    }
+  ],
+  "filters": [
+    {
+      "name": "id_zone",
+      "column": "id_zone",
+      "type": "text"
+    },
+    {
+      "name": "name",
+      "column": "name",
+      "type": "text"
+    },
+    {
+      "name": "active",
+      "column": "active",
+      "type": "yes_and_no"
+    }
+  ],
+  "filter_data": {},
+  "records_total": 8,
+  "pagination": {
+    "offset": 0,
+    "limit": 50
+  },
+  "sorting": {
+    "order_by": "id_zone",
+    "order_way": "asc"
+  },
+  "is_empty_state": false,
+  "view_options": {},
+  "bulk_actions": [
+    {
+      "id": "enable_selection",
+      "name": "Enable selection",
+      "type": "submit",
+      "icon": "check_circle",
+      "url": "/improve/international/zones/bulk-toggle-status/enable",
+      "options": {
+        "submit_route": "admin_zones_bulk_toggle_status",
+        "route_params": {
+          "status": "enable"
+        },
+        "submit_method": "POST"
+      }
+    },
+    {
+      "id": "disable_selection",
+      "name": "Disable selection",
+      "type": "submit",
+      "icon": "cancel",
+      "url": "/improve/international/zones/bulk-toggle-status/disable",
+      "options": {
+        "submit_route": "admin_zones_bulk_toggle_status",
+        "route_params": {
+          "status": "disable"
+        },
+        "submit_method": "POST"
+      }
+    },
+    {
+      "id": "delete_selection",
+      "name": "Delete selection",
+      "type": "submit",
+      "icon": "delete",
+      "url": "/improve/international/zones/bulk-delete",
+      "options": {
+        "submit_route": "admin_zones_bulk_delete",
+        "route_params": {},
+        "submit_method": "POST",
+        "confirm_message": "You can't undo this.",
+        "modal_options": {
+          "title": "Delete the selected zones?",
+          "confirm_button_label": "Delete",
+          "confirm_button_class": "btn-danger"
+        }
+      }
+    }
+  ],
+  "grid_actions": [
+    {
+      "id": "common_refresh_list",
+      "name": "Refresh list",
+      "type": "simple",
+      "icon": "refresh",
+      "options": {}
+    },
+    {
+      "id": "common_show_query",
+      "name": "Show SQL query",
+      "type": "simple",
+      "icon": "code",
+      "options": {}
+    },
+    {
+      "id": "common_export_sql_manager",
+      "name": "Export to SQL Manager",
+      "type": "simple",
+      "icon": "storage",
+      "options": {}
+    }
+  ],
+  "query": "SELECT z.id_zone, z.name, z.active FROM ps_zone z ORDER BY z.id_zone ASC",
+  "records": [
+    {
+      "id_zone": 1,
+      "name": "Europe",
+      "active": 1
+    },
+    {
+      "id_zone": 2,
+      "name": "North America",
+      "active": 1
+    },
+    {
+      "id_zone": 3,
+      "name": "Asia",
+      "active": 1
+    },
+    {
+      "id_zone": 4,
+      "name": "Africa",
+      "active": 1
+    },
+    {
+      "id_zone": 5,
+      "name": "Oceania",
+      "active": 1
+    },
+    {
+      "id_zone": 6,
+      "name": "South America",
+      "active": 1
+    },
+    {
+      "id_zone": 7,
+      "name": "Europe (non-EU)",
+      "active": 1
+    },
+    {
+      "id_zone": 8,
+      "name": "Central America/Antilla",
+      "active": 0
+    }
+  ]
+}

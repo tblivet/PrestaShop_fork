@@ -4,80 +4,11 @@
  */
 // Twig: <twig:ui:Header> (src/PrestaShopBundle/Twig/Component/Ui/Header.php) renders this markup, keep both in sync.
 // The search panel uses Bootstrap offcanvas-md, the side menu drawer offcanvas-lg, the search type menu Bootstrap dropdown.
-import bookmarkAdd from '../../../icons/material-symbols/bookmark-add.svg?raw';
-import bookmarks from '../../../icons/material-symbols/bookmarks.svg?raw';
-import bugReport from '../../../icons/material-symbols/bug-report.svg?raw';
-import build from '../../../icons/material-symbols/build.svg?raw';
-import menu from '../../../icons/material-symbols/menu.svg?raw';
-import pMonogram from '../../../icons/brand/p-monogram.svg?raw';
-import settings from '../../../icons/material-symbols/settings.svg?raw';
-import warning from '../../../icons/material-symbols/warning.svg?raw';
-import headerAction from '../header-action';
-import headerSearch, { SEARCH_ICONS, SEARCH_TYPES } from '../header-search';
-import uiIcon from '../ui-icon';
-import { framedNodes, markup, twigCall, withTwig } from '../twig-snippet';
+import header, {
+  HEADER_DEFAULTS as DEFAULTS, QUICK_ACCESS, SEARCH, SHOP_STATE,
+} from '../header';
+import { framedNodes, withTwig } from '../twig-snippet';
 import { withDefaults } from '../story-defaults';
-
-const ICONS = { bookmark_add: bookmarkAdd, bookmarks, bug_report: bugReport, build, settings, warning };
-
-// Header.php defaults; homeUrl and logo are required
-const DEFAULTS = { menuId: 'ps-side-menu' };
-
-// The <twig:ui:HeaderSearch> props
-const SEARCH = { action: '#search', types: SEARCH_TYPES };
-
-// The page shell's actions (Component/Layout/Ui/header.html.twig), icon only: the shop state when a mode is on, the
-// quick access (Component/Layout/Ui/quick_access.html.twig)
-const SHOP_STATE = {
-  label: 'Shop state',
-  icon: 'warning',
-  warning: true,
-  iconOnly: true,
-  items: [
-    { label: 'Debug mode', href: '#performance', icon: 'bug_report' },
-    { type: 'text', label: 'All PHP errors and messages are shown. Turn debug mode off when you no longer need it.' },
-    { type: 'divider' },
-    { label: 'Maintenance mode', href: '#maintenance', icon: 'build' },
-    { type: 'text', label: 'Your shop is closed to visitors and customers. Turn maintenance mode off when you are ready.' },
-  ],
-};
-
-const QUICK_ACCESS = {
-  label: 'Quick access',
-  icon: 'bookmarks',
-  iconOnly: true,
-  items: [
-    { label: 'Orders', href: '#orders' },
-    { label: 'New product', href: '#new-product' },
-    { type: 'divider' },
-    { label: 'Add this page to quick access', icon: 'bookmark_add' },
-    { label: 'Manage quick access', href: '#quick-access', icon: 'settings' },
-  ],
-};
-
-// A <twig:block> of the Header and its content
-const block = (name, nodes) => markup(`<twig:block name="${name}">\n${nodes.map((node) => node.twig.split('\n').map((line) => `  ${line}`).join('\n')).join('\n')}\n</twig:block>`);
-
-// The markup of header.html.twig around its blocks: a <twig:ui:HeaderSearch> in search (props), <twig:ui:HeaderAction>
-// props in actions
-const header = ({ homeUrl = '#home', logo = '/prestashop.svg', menuId = 'ps-side-menu', search = SEARCH, actions = [] }) => {
-  const searchNode = headerSearch(search, SEARCH_ICONS);
-  const actionNodes = actions.map((props) => headerAction(props, ICONS));
-  const blocks = [
-    block('search', [searchNode]),
-    ...(actionNodes.length ? [block('actions', actionNodes)] : []),
-  ];
-
-  return {
-    html: '<header class="ps-header d-print-none">'
-      + `<button type="button" class="ps-header__menu-toggle" data-bs-toggle="offcanvas" data-bs-target="#${menuId}" aria-controls="${menuId}" aria-label="Open the menu">${uiIcon(menu, { size: 'xl' })}</button>`
-      + `<a class="ps-header__brand" href="${homeUrl}">${uiIcon(pMonogram, { label: 'PrestaShop', size: 'xl', class: 'ps-header__monogram' })}<img class="ps-header__logo" src="${logo}" alt="PrestaShop" width="130" height="14"></a>`
-      + searchNode.html
-      + `<div id="header_infos" class="ps-header__actions">${actionNodes.map((node) => node.html).join('')}</div>`
-      + '</header>',
-    twig: twigCall('ui:Header', { homeUrl, logo, menuId }, DEFAULTS, blocks),
-  };
-};
 
 // Story chrome: room for the open menus
 const room = (html) => `<div style="min-height: 16rem">${html}</div>`;

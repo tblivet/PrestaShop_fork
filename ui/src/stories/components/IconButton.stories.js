@@ -3,63 +3,11 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // Twig: <twig:ui:IconButton> (src/PrestaShopBundle/Twig/Component/Ui/IconButton.php) renders this markup, keep both in sync.
-import add from '../../../icons/material-symbols/add.svg?raw';
-import deleteIcon from '../../../icons/material-symbols/delete.svg?raw';
-import edit from '../../../icons/material-symbols/edit.svg?raw';
-import moreVert from '../../../icons/material-symbols/more-vert.svg?raw';
-import refresh from '../../../icons/material-symbols/refresh.svg?raw';
-import github from '../../../icons/brand/github.svg?raw';
-import uiIcon from '../ui-icon';
-import { framedNodes, twigCall, withTwig } from '../twig-snippet';
+import iconButton, {
+  ICON_BUTTON_ICONS as ICONS, ICON_BUTTON_DEFAULTS as DEFAULTS, ICON_BUTTON_VARIANTS as VARIANTS, ICON_BUTTON_SIZES as SIZES,
+} from '../icon-button';
+import { framedNodes, withTwig } from '../twig-snippet';
 import { withDefaults } from '../story-defaults';
-
-// Some <twig:ui:Icon> names an icon button can show; any icon works (Content/Icons)
-const ICONS = { add, delete: deleteIcon, edit, more_vert: moreVert, refresh, 'brand:github': github };
-
-// IconButton.php defaults; icon and label are required
-const DEFAULTS = { tooltip: false, tooltipPlacement: 'top', variant: 'primary', size: 'md', href: null, type: 'button', loading: false, busyLabel: null, disabled: false };
-
-const VARIANTS = ['primary', 'secondary', 'outline-primary', 'outline-secondary', 'destructive', 'outline-destructive', 'link'];
-const SIZES = ['sm', 'md', 'lg'];
-
-// The markup of icon_button.html.twig (a <twig:ui:Button> holding only the icon) and the Twig call that renders it;
-// other attributes (id, class, data-ps-*…) go on the button like in Twig
-const BS_PLACEMENTS = { start: 'left', end: 'right' };
-
-const iconButton = ({ icon, label, tooltip = false, tooltipPlacement = 'top', variant = 'primary', size = 'md', href = null, type = 'button', loading = false, busyLabel = null, disabled = false, ...attributes }) => {
-  const busyText = busyLabel || 'Loading...';
-  const classes = ['btn', `btn-${variant}`, ...(size !== 'md' ? [`btn-${size}`] : []), 'ps-button', 'ps-icon-button', ...(attributes.class ? [attributes.class] : [])];
-  let attrs;
-
-  if (href === null) {
-    attrs = { type, 'data-ps-data-busy-label': busyText, ...(disabled ? { disabled: '' } : {}), ...(loading ? { 'data-ps-state': 'loading', 'aria-disabled': 'true' } : {}) };
-  } else if (disabled) {
-    classes.push('disabled');
-    attrs = { role: 'link', 'aria-disabled': 'true' };
-  } else {
-    attrs = { href };
-  }
-
-  const all = {
-    ...attrs,
-    'aria-label': label,
-    ...(tooltip ? { 'data-bs-toggle': 'tooltip', 'data-bs-title': label } : {}),
-    ...(tooltip && tooltipPlacement !== 'top' ? { 'data-bs-placement': BS_PLACEMENTS[tooltipPlacement] ?? tooltipPlacement } : {}),
-    ...Object.fromEntries(Object.entries(attributes).filter(([name]) => name !== 'class')),
-  };
-  const html = Object.entries(all).map(([name, value]) => (value === '' ? ` ${name}` : ` ${name}="${value}"`)).join('');
-  const tag = href === null ? 'button' : 'a';
-  const spinner = loading ? '<span class="spinner-border spinner-border-sm" aria-hidden="true" data-ps-ref="submit-spinner"></span>' : '';
-  // Rendered by <twig:ui:Button>: a status for screen readers while busy
-  const status = loading ? `<span class="visually-hidden" data-ps-ref="busy-text">${busyText}</span>` : '';
-
-  return {
-    html: `<${tag} class="${classes.join(' ')}"${html}>${spinner}${uiIcon(ICONS[icon], { size: 'lg' })}${status}</${tag}>`,
-    twig: twigCall('ui:IconButton', {
-      icon, label, tooltip, tooltipPlacement: tooltip ? tooltipPlacement : undefined, variant, size, href: href ?? undefined, type: href === null ? type : undefined, loading, busyLabel: busyLabel || undefined, disabled, ...attributes,
-    }, DEFAULTS),
-  };
-};
 
 const caption = (text) => `<span class="d-block small text-body-secondary mt-1">${text}</span>`;
 const cell = (html, text) => `<div class="d-inline-block text-center me-3 mb-3 align-top">${html}${text ? caption(text) : ''}</div>`;

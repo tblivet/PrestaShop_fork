@@ -20,6 +20,7 @@ use PrestaShopBundle\Form\Admin\Type\IntegerMinMaxFilterType;
 use PrestaShopBundle\Form\Admin\Type\NumberMinMaxFilterType;
 use PrestaShopBundle\Form\Admin\Type\ReorderPositionsButtonType;
 use PrestaShopBundle\Form\Admin\Type\SearchAndResetType;
+use PrestaShopBundle\Form\Admin\Type\YesAndNoChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -37,6 +38,7 @@ final class GridFixture
         'number_min_max' => NumberMinMaxFilterType::class,
         'reorder' => ReorderPositionsButtonType::class,
         'filter_link' => FilterLinkFilterType::class,
+        'yes_and_no' => YesAndNoChoiceType::class,
     ];
 
     /**

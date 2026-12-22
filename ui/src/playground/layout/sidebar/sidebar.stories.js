@@ -4,7 +4,7 @@
  */
 // PrestaShop BO menu — an instance of <twig:ui:SideMenu> (see Components/SideMenu)
 import { playgroundMeta } from '../../playground.meta.js';
-import sidebarHtml from './sidebar.js';
+import boSideMenu from './sidebar.js';
 
 export default {
   title: 'Playground/Layout/Sidebar',
@@ -14,5 +14,5 @@ export default {
 };
 
 export const Default = {
-  render: () => `<div class="vh-100 d-flex">${sidebarHtml}</div>`,
+  render: () => `<div class="vh-100 d-flex">${boSideMenu()}</div>`,
 };

@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -21,6 +22,7 @@ use Symfony\Component\Form\FormView;
 final class FormFixture
 {
     private const TYPES = [
+        'choice' => ChoiceType::class,
         'switch' => SwitchType::class,
         'text' => TextType::class,
     ];

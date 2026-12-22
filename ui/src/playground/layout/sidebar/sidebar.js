@@ -2,45 +2,54 @@
  * For the full copyright and license information, please view the
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
-// The BO menu mockup (<twig:ui:SideMenu>, see Components/SideMenu) with its icons drawn
-import campaign from '../../../../icons/material-symbols/campaign.svg?raw';
-import extension from '../../../../icons/material-symbols/extension.svg?raw';
-import group from '../../../../icons/material-symbols/group.svg?raw';
-import home from '../../../../icons/material-symbols/home.svg?raw';
-import keyboardArrowDown from '../../../../icons/material-symbols/keyboard-arrow-down.svg?raw';
-import localShipping from '../../../../icons/material-symbols/local-shipping.svg?raw';
-import monitoring from '../../../../icons/material-symbols/monitoring.svg?raw';
-import openInNew from '../../../../icons/material-symbols/open-in-new.svg?raw';
-import palette from '../../../../icons/material-symbols/palette.svg?raw';
-import payments from '../../../../icons/material-symbols/payments.svg?raw';
-import publicIcon from '../../../../icons/material-symbols/public.svg?raw';
-import settings from '../../../../icons/material-symbols/settings.svg?raw';
-import shoppingBasket from '../../../../icons/material-symbols/shopping-basket.svg?raw';
-import store from '../../../../icons/material-symbols/store.svg?raw';
-import storefront from '../../../../icons/material-symbols/storefront.svg?raw';
-import supportAgent from '../../../../icons/material-symbols/support-agent.svg?raw';
-import tune from '../../../../icons/material-symbols/tune.svg?raw';
-import pMonogram from '../../../../icons/brand/p-monogram.svg?raw';
-import { expandIcons } from '../../ui-icons';
-import sidebarHtml from './sidebar.html?raw';
+// The back office side menu as the page shell renders it (Component/Layout/Ui/nav_bar.html.twig): <twig:ui:SideMenu>
+// with the menu of a fresh shop, View my shop and the version. Built from the component's builder, so it follows it.
+import sideMenu, { withCurrent } from '../../../stories/side-menu';
 
-export default expandIcons(sidebarHtml, {
-  'brand:p-monogram': pMonogram,
-  campaign,
-  extension,
-  group,
-  home,
-  keyboard_arrow_down: keyboardArrowDown,
-  local_shipping: localShipping,
-  monitoring,
-  open_in_new: openInNew,
-  palette,
-  payments,
-  public: publicIcon,
-  settings,
-  shopping_basket: shoppingBasket,
-  store,
-  storefront,
-  support_agent: supportAgent,
-  tune,
-});
+const page = (label) => ({ label, href: `#${label.toLowerCase().replace(/[^a-z]+/g, '-')}` });
+
+// The core menu (AdminTab), as a fresh 9.x shop lists it
+export const BO_MENU = [
+  { items: [{ ...page('Dashboard'), icon: 'home' }] },
+  {
+    title: 'Sell',
+    items: [
+      { label: 'Orders', icon: 'shopping_basket', children: ['Orders', 'Invoices', 'Credit Slips', 'Delivery Slips', 'Shopping Carts'].map(page) },
+      { label: 'Catalog', icon: 'store', children: ['Products', 'Categories', 'Monitoring', 'Attributes & Features', 'Brands & Suppliers', 'Files', 'Discounts', 'Stock'].map(page) },
+      { label: 'Customers', icon: 'group', children: ['Customers', 'Addresses', 'Outstanding'].map(page) },
+      { label: 'Customer Service', icon: 'support_agent', children: ['Customer Service', 'Order Messages', 'Merchandise Returns'].map(page) },
+      { ...page('Stats'), icon: 'monitoring' },
+    ],
+  },
+  {
+    title: 'Improve',
+    items: [
+      { label: 'Modules', icon: 'extension', children: ['Module Manager'].map(page) },
+      { label: 'Design', icon: 'palette', children: ['Theme & Logo', 'Email Theme', 'Pages', 'Positions', 'Image Settings', 'Link List', 'Checkout'].map(page) },
+      { label: 'Shipping', icon: 'local_shipping', children: ['Carriers', 'Preferences'].map(page) },
+      { label: 'Payment', icon: 'payments', children: ['Payment Methods', 'Preferences'].map(page) },
+      { label: 'International', icon: 'public', children: ['Localization', 'Locations', 'Taxes', 'Translations'].map(page) },
+    ],
+  },
+  {
+    title: 'Configure',
+    items: [
+      { label: 'Shop Parameters', icon: 'settings', children: ['General', 'Order Settings', 'Product Settings', 'Customer Settings', 'Contact', 'Traffic & SEO', 'Search'].map(page) },
+      { label: 'Advanced Parameters', icon: 'tune', children: ['Information', 'Performance', 'Administration', 'E-mail', 'Import', 'Team', 'Database', 'Logs', 'Webservice', 'Extra Properties', 'Admin API', 'Multistore', 'New & Experimental Features', 'Security'].map(page) },
+    ],
+  },
+];
+
+/**
+ * @param {object} options current: the page shown, by its menu label (its submenu opens); shop: what the page shell
+ *   puts in place of View my shop (the multistore context, multistore-header.js sideMenuContext)
+ */
+export default function boSideMenu({ current = 'Dashboard', shop = null } = {}) {
+  return sideMenu({
+    sections: withCurrent(BO_MENU, current),
+    shopUrl: '#view-my-shop',
+    version: '9.3.0',
+    shop,
+    class: 'd-print-none',
+  }).html;
+}

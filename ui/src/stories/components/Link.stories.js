@@ -4,39 +4,11 @@
  */
 // https://getbootstrap.com/docs/5.3/helpers/icon-link/
 // Twig: <twig:ui:Link> (src/PrestaShopBundle/Twig/Component/Ui/Link.php) renders this markup, keep both in sync.
-import arrowBack from '../../../icons/material-symbols/arrow-back.svg?raw';
-import arrowForward from '../../../icons/material-symbols/arrow-forward.svg?raw';
-import download from '../../../icons/material-symbols/download.svg?raw';
-import openInNew from '../../../icons/material-symbols/open-in-new.svg?raw';
-import uiIcon from '../ui-icon';
-import { framedNodes, markup, twigCall, withTwig } from '../twig-snippet';
+import link, {
+  LINK_ICONS as ICONS, LINK_DEFAULTS as DEFAULTS,
+} from '../link';
+import { framedNodes, markup, withTwig } from '../twig-snippet';
 import { NONE, nullableSelect, withDefaults } from '../story-defaults';
-
-// Some <twig:ui:Icon> names a link can show; any icon works (Content/Icons)
-const ICONS = { arrow_forward: arrowForward, download, open_in_new: openInNew };
-
-// Link.php defaults; href is required
-const DEFAULTS = { icon: null, iconPosition: 'start', back: false, external: false };
-
-// The markup of link.html.twig for the given props and the Twig call that renders it; the text is the content block,
-// other attributes (class, id, data-ps-*…) go on the link like in Twig
-const link = ({ label, href = '#', icon = null, iconPosition = 'start', back = false, external = false, ...attributes }) => {
-  const svg = back ? arrowBack : (ICONS[icon] ?? null);
-  const atStart = back || iconPosition === 'start';
-  const classes = [];
-  if (svg) classes.push('icon-link', 'icon-link-hover', ...(atStart ? ['icon-link-hover-start'] : []));
-  if (attributes.class) classes.push(attributes.class);
-  const extra = Object.entries(attributes).filter(([name]) => name !== 'class').map(([name, value]) => ` ${name}="${value}"`).join('');
-  const iconHtml = svg ? uiIcon(svg, { size: 'lg', flipRtl: back }) : '';
-  const hidden = external ? '<span class="visually-hidden"> (opens in a new tab)</span>' : '';
-
-  return {
-    html: `<a href="${href}"${classes.length ? ` class="${classes.join(' ')}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}${extra}>${atStart ? iconHtml : ''}${label}${hidden}${atStart ? '' : iconHtml}</a>`,
-    twig: twigCall('ui:Link', {
-      href, icon: svg && !back ? icon : undefined, iconPosition: svg && !back ? iconPosition : undefined, back, external, ...attributes,
-    }, DEFAULTS, [markup(label)]),
-  };
-};
 
 const caption = (text) => `<span class="d-block small text-body-secondary mt-1">${text}</span>`;
 const row = (html, text) => `<div class="mb-3">${html}${text ? caption(text) : ''}</div>`;

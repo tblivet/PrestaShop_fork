@@ -36,7 +36,7 @@ const listing = (title, columns, rows) => `
   </div>`;
 
 // A page: its head, then its content
-const page = (head, content) => boLayout(content, { head });
+const page = (head, content, current) => boLayout(content, { head, current });
 
 const dashboard = pageHead({
   title: 'Dashboard',
@@ -80,7 +80,7 @@ export const AttributesListing = {
     pagesLabel: 'Attributes & Features',
     actions: [{ label: 'Add new attribute', icon: 'add', href: '#new-attribute' }, { label: 'Add new value', icon: 'add', href: '#new-value' }],
     help: HELP,
-  }).html, listing('Attributes', ['ID', 'Name', 'Values', 'Position'], [[1, 'Size', 4, 1], [2, 'Color', 14, 2], [3, 'Dimension', 3, 3], [4, 'Paper Type', 4, 4]]) + attributesShowcase),
+  }).html, listing('Attributes', ['ID', 'Name', 'Values', 'Position'], [[1, 'Size', 4, 1], [2, 'Color', 14, 2], [3, 'Dimension', 3, 3], [4, 'Paper Type', 4, 4]]) + attributesShowcase, 'Attributes & Features'),
   play: ({ canvasElement }) => {
     window.bootstrap.Modal.getOrCreateInstance(canvasElement.querySelector('[data-ps-ref="showcase-modal"]')).show();
   },
@@ -94,22 +94,23 @@ export const ContactsListing = {
     pagesLabel: 'Contact',
     actions: [{ label: 'Add new contact', icon: 'add', href: '#new-contact' }],
     help: HELP,
-  }).html, listing('Contacts', ['ID', 'Title', 'Email address', 'Description'], [[1, 'Webmaster', 'admin@prestashop.com', 'If a technical problem occurs on this website'], [2, 'Customer service', 'admin@prestashop.com', 'For any question about a product, an order']])),
+  }).html, listing('Contacts', ['ID', 'Title', 'Email address', 'Description'], [[1, 'Webmaster', 'admin@prestashop.com', 'If a technical problem occurs on this website'], [2, 'Customer service', 'admin@prestashop.com', 'For any question about a product, an order']]), 'Contact'),
 };
 
 // A settings page: the centred container, no action but Help
 export const SettingsCentred = {
   render: () => page(pageHead({ title: 'Product Settings', help: HELP }).html,
-    '<div class="card"><div class="card-body"><h2 class="h5">General</h2><p>Settings form goes here.</p></div></div>'),
+    '<div class="card"><div class="card-body"><h2 class="h5">General</h2><p>Settings form goes here.</p></div></div>', 'Product Settings'),
 };
 
-// Multistore on, in a shop's context: the band above the page head names it, the side menu repeats it above View my
-// shop (from lg), so it is still on screen at the long form's Save once the band has scrolled away
+// Multistore on, in a shop's context: the band above the page head names it and stays at the top of a long form,
+// the side menu repeats it above View my shop (from lg)
 const longSettings = `<div class="card"><div class="card-body">${Array.from({ length: 14 }, (_, index) => `<div class="mb-4"><label class="form-label" for="setting-${index}">Setting ${index + 1}</label><input class="form-control" id="setting-${index}" value="Value"></div>`).join('')}</div><div class="card-footer text-end"><button class="btn btn-primary ps-button" type="button">Save</button></div></div>`;
 
 export const Multistore = {
   render: () => boLayout(longSettings, {
     head: pageHead({ title: 'Order settings', help: HELP }).html,
+    current: 'Order Settings',
     multistore: {
       context: 'shop',
       name: 'UI seed shop 1',
