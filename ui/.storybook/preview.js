@@ -86,6 +86,15 @@ initScrollFade();
 initStickyState();
 initFormChanges();
 
+// Storybook's <base target="_parent"> would open a link to a part of the page in the whole tab: it stays in the story
+document.addEventListener('click', ({ target }) => {
+  const link = target instanceof Element ? target.closest('a[href^="#"]:not([target])') : null;
+
+  if (link) {
+    link.target = '_self';
+  }
+}, true);
+
 // Docs pages put each story in a transformed box that clips: a modal opened there would stay in it. It goes to <body>
 // while open, as in the back office, and back to its place once closed.
 document.addEventListener('show.bs.modal', ({ target }) => {

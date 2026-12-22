@@ -17,12 +17,14 @@
 {% trans_default_domain 'Admin.International.Feature' %}
 
 {% block content %}
-  {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxGrid}) }}
-
-  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field -#}
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field, announced under the list it follows -#}
   {% if ui_kit and ui_kit_renders_form(taxOptionsForm) %}
+    <twig:ui:JumpLink target="tax-options_title" :label="'Tax options'|trans({}, 'Admin.International.Feature')">
+      {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxGrid}) }}
+    </twig:ui:JumpLink>
     {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/Ui/options.html.twig') }}
   {% else %}
+    {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: taxGrid}) }}
     {{ include('@PrestaShop/Admin/Improve/International/Tax/Blocks/tax_options.html.twig') }}
   {% endif %}
 {% endblock %}

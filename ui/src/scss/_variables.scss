@@ -519,6 +519,12 @@ $ps-content-max-width: 75rem;
 // The padding of the content area, which the page head's band covers to reach the header; on a phone, at its sides,
 // less, so the fields keep most of the screen's width
 $ps-content-padding: 1.5rem;
+// Between a page's blocks (a list, a settings card): the layout's body, and a list wrapped with its JumpLink
+$ps-page-gap: 2rem; // two spacers ($spacer is set by Bootstrap after this file)
+// What the focus or a link reaches stops this far from the bars stuck over the content (_layout.scss): a card's action
+// bar or a jump link at the bottom, a grid's bulk bar at the top
+$ps-scroll-room-bottom: 5.5rem;
+$ps-scroll-room-bulk: 4rem;
 $ps-content-padding-inline-xs: .75rem;
 $ps-page-head-padding-block-xs: 1rem;
 // The room the page title keeps beside the actions; narrower, the actions go under it

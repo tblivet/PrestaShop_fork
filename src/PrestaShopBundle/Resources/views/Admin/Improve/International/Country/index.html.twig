@@ -15,12 +15,15 @@
     {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/change_countries_zone_modal.html.twig') }}
   {% endif %}
 
-  {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: countryGrid}) }}
-
-  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field (not yet in a multistore context) -#}
+  {#- With PS_UI_KIT on, a kit settings card when the kit renders every field, announced
+      under the list it follows -#}
   {% if ui_kit and ui_kit_renders_form(countryOptionsForm) %}
+    <twig:ui:JumpLink target="country-options_title" :label="'Country options'|trans({}, 'Admin.International.Feature')">
+      {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: countryGrid}) }}
+    </twig:ui:JumpLink>
     {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/Ui/options.html.twig') }}
   {% else %}
+    {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: countryGrid}) }}
     {{ form_start(countryOptionsForm, {attr: {class: 'form', id: 'configuration_country_options_form'}, action: path('admin_countries_save_options')}) }}
       {{ include('@PrestaShop/Admin/Improve/International/Country/Blocks/options.html.twig') }}
     {{ form_end(countryOptionsForm) }}

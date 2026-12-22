@@ -26,6 +26,17 @@ const bottoms = new IntersectionObserver((entries) => {
   document.documentElement.style.setProperty('--ps-sticky-bottom', `${Math.max(0, ...heights)}px`);
 });
 
+// The nearest box that scrolls around an element (the layout's content), else the page
+const scrollerOf = (element: Element): HTMLElement => {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(box).overflowY)) {
+      return box;
+    }
+  }
+
+  return document.documentElement;
+};
+
 const observer = new IntersectionObserver((entries) =>
   entries.forEach((entry) => {
     const element = sentinels.get(entry.target);
@@ -34,13 +45,15 @@ const observer = new IntersectionObserver((entries) =>
       return;
     }
     const edge = (element instanceof HTMLElement && element.dataset.psDataSticky === 'top' ? 'top' : 'bottom') as Edge;
-    const bounds = entry.rootBounds ?? { top: 0, bottom: window.innerHeight };
+    const scroller = scrollerOf(element);
     // Out of view past the edge the element sticks to: it is stuck. Out of view on the other side: its block has gone.
-    // At the top, the line scrolls out of an area that scrolls under a fixed bar (the layout's content under the
-    // header), above the element, not above the window: compared with the element
+    // At the bottom, the edge of the box that scrolls, not the window's (a box that ends higher: a story, a dialog's
+    // body). At the top, the line scrolls out of an area that scrolls under a fixed bar (the layout's content under the
+    // header), above the element: compared with the element
     const past =
       edge === 'bottom'
-        ? entry.boundingClientRect.top >= bounds.bottom
+        ? entry.boundingClientRect.top >=
+          (scroller === document.documentElement ? window.innerHeight : scroller.getBoundingClientRect().bottom)
         : entry.boundingClientRect.top < element.getBoundingClientRect().top;
 
     setState(element, 'stuck', !entry.isIntersecting && past);
@@ -63,17 +76,6 @@ const resized = new ResizeObserver((entries) =>
       });
   })
 );
-
-// The nearest box that scrolls around an element (the layout's content), else the page
-const scrollerOf = (element: Element): HTMLElement => {
-  for (let box = element.parentElement; box; box = box.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(box).overflowY)) {
-      return box;
-    }
-  }
-
-  return document.documentElement;
-};
 
 // A bar that sticks to the top (the multistore band) says how tall it is to what scrolls with it, --ps-sticky-top on its
 // scrolling box: what sticks to the top too (a form section's title, a grid's bulk bar) stays under it, whatever its

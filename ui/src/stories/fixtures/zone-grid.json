@@ -1,0 +1,79 @@
+{
+  "variable": "zoneGrid",
+  "id": "zone",
+  "name": "Zones",
+  "form_prefix": "zone",
+  "action": "/improve/international/zones/filter",
+  "reset_url": "/common/reset_search/zone",
+  "redirect_url": "/improve/international/zones",
+  "columns": [
+    {
+      "id": "id_zone",
+      "name": "ID",
+      "type": "data",
+      "options": {
+        "field": "id_zone",
+        "sortable": false
+      }
+    },
+    {
+      "id": "name",
+      "name": "Zone",
+      "type": "data",
+      "options": {
+        "field": "name",
+        "sortable": false
+      }
+    }
+  ],
+  "filters": [],
+  "filter_data": {},
+  "records": [
+    {
+      "id_zone": 1,
+      "name": "Europe"
+    },
+    {
+      "id_zone": 2,
+      "name": "North America"
+    },
+    {
+      "id_zone": 3,
+      "name": "Asia"
+    },
+    {
+      "id_zone": 4,
+      "name": "Africa"
+    },
+    {
+      "id_zone": 5,
+      "name": "Oceania"
+    },
+    {
+      "id_zone": 6,
+      "name": "South America"
+    },
+    {
+      "id_zone": 7,
+      "name": "Europe (non-EU)"
+    },
+    {
+      "id_zone": 8,
+      "name": "Central America/Antilla"
+    }
+  ],
+  "records_total": 8,
+  "pagination": {
+    "offset": 0,
+    "limit": 50
+  },
+  "sorting": {
+    "order_by": "id_zone",
+    "order_way": "asc"
+  },
+  "is_empty_state": false,
+  "view_options": {},
+  "bulk_actions": [],
+  "grid_actions": [],
+  "query": ""
+}
