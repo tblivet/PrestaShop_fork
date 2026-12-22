@@ -9,10 +9,11 @@
    actionGetAdminToolbarButtons) and Help. displayDashboardToolbarTopMenu is not rendered: its HTML could not go in the
    phone menu. No breadcrumb: the side menu says where the page is (DECISIONS.md #40). displayDashboardTop opens the
    page's container, under it (default_layout.html.twig). An edit page's status (layoutStatus) beside the title #}
-{#- With multistore, the shop context's band joined above it: one head, the page's gap under it -#}
-<div class="ps-layout__head">
-  {{ component('MultistoreHeader', {sharedPage: this.multistoreShared, sharedExceptMarked: this.multistoreSharedExceptMarked}) }}
+{#- With multistore, the shop context's band above it, outside the head so it can stick to the top of the scrolling
+    content (only its block bounds a sticky element); the head then the page's gap under it -#}
+{{ component('MultistoreHeader', {sharedPage: this.multistoreShared, sharedExceptMarked: this.multistoreSharedExceptMarked}) }}
 
+<div class="ps-layout__head">
   <twig:ui:PageHead
     :title="this.kitTitle"
     :icon="this.kitIcon"

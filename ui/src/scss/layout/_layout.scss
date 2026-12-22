@@ -60,8 +60,8 @@ $component-name: ps-layout;
     background-color: var(--#{$prefix}primary-50);
   }
 
-  // The multistore band and the page head under it, touching: each band keeps the content area's sides itself
-  // (_page-head.scss, _multistore-header.scss)
+  // The page head, under the multistore band (its own block before it, so it can stick to the top): each band keeps the
+  // content area's sides itself (_page-head.scss, _multistore-header.scss)
   &__head {
     display: flex;
     flex-shrink: 0;

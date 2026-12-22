@@ -50,7 +50,9 @@
 {%- else -%}
   {%- set id = 'ps-multistore-switcher' -%}
 
-  <section{{ attributes.defaults({class: 'ps-multistore-header ps-multistore-header--' ~ context ~ (lock ? ' ps-multistore-header--locked'), 'aria-label': 'Shop context'|trans({}, domain)}|merge(rootStyle)|merge({'data-ps-ref': 'multistore-header'})) }}>
+  {#- The layout's band sticks to the top while the page scrolls, the same as in place (sticky-state.ts, _multistore-header.scss) -#}
+  {%- set stickyAttributes = sticky ? {'data-ps-action': 'sticky-state', 'data-ps-data-sticky': 'top'} : {} -%}
+  <section{{ attributes.defaults({class: 'ps-multistore-header ps-multistore-header--' ~ context ~ (lock ? ' ps-multistore-header--locked') ~ (sticky ? ' ps-multistore-header--sticky'), 'aria-label': 'Shop context'|trans({}, domain)}|merge(rootStyle)|merge({'data-ps-ref': 'multistore-header'})|merge(stickyAttributes)) }}>
     <div class="ps-multistore-header__summary">
       <p class="ps-multistore-header__context">{{ contextLine }}</p>
 
@@ -60,7 +62,7 @@
           <twig:ui:Icon name="lock" size="lg" class="ps-multistore-header__lock-icon"/>
           <span class="ps-multistore-header__lock-text">
           {%- if lock == 'page' -%}
-            {{ 'Changes on this page apply to all shops.'|trans({}, domain) }}
+            {{ 'Changes apply to all shops.'|trans({}, domain) }}
           {%- elseif context == 'group' -%}
             {{ 'You can only work in this group.'|trans({}, domain) }}
           {%- else -%}
@@ -73,9 +75,9 @@
           {%- if context == 'all' -%}
             {{ 'Changes apply to all shops.'|trans({}, domain) }}
           {%- elseif sharedExceptMarked -%}
-            {{ (context == 'group' ? 'Changes on this page apply to all shops, except the settings marked for this group.' : 'Changes on this page apply to all shops, except the settings marked for this shop.')|trans({}, domain) }}
+            {{ (context == 'group' ? 'Changes apply to all shops, except settings marked for this group.' : 'Changes apply to all shops, except settings marked for this shop.')|trans({}, domain) }}
           {%- elseif context == 'group' -%}
-            {{ 'Changes apply to every shop in this group.'|trans({}, domain) }}
+            {{ 'Changes apply to all shops in this group.'|trans({}, domain) }}
           {%- else -%}
             {{ 'Changes apply to this shop only.'|trans({}, domain) }}
           {%- endif -%}

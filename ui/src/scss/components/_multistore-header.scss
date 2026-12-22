@@ -100,6 +100,22 @@ $component-name: ps-multistore-header;
     align-items: center;
   }
 
+  // The layout's band (sticky): it stays at the top of the page's scrolling area, over what scrolls under it, the same
+  // as in place: its scope says what a save changes, when it is made at the end of a long page
+  &--sticky {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: $zindex-sticky;
+    flex-shrink: 0;
+
+    // Stuck, what scrolls under it: a surface over it, with its shadow ($ps-sticky-box-shadow-down)
+    @include transition(box-shadow var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+
+    &[data-ps-state~="stuck"] {
+      box-shadow: $ps-sticky-box-shadow-down;
+    }
+  }
+
   // The switcher: the Help panel's width, the whole screen on a phone
   &__panel {
     --#{$prefix}offcanvas-width: 100%;

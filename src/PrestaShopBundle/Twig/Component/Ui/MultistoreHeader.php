@@ -63,6 +63,9 @@ final class MultistoreHeader
      * options): the scope sentence says so in a shop or group context */
     public bool $sharedExceptMarked = false;
 
+    /** The layout's band: it sticks to the top of the page's scrolling area, the same as in place (sticky-state.ts) */
+    public bool $sticky = false;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -82,6 +85,7 @@ final class MultistoreHeader
                 'sideMenu' => false,
                 'staysOnAllShops' => false,
                 'sharedExceptMarked' => false,
+                'sticky' => false,
             ])
             ->setAllowedValues('context', self::CONTEXTS)
             ->setAllowedTypes('name', 'string')
@@ -97,6 +101,7 @@ final class MultistoreHeader
             ->setAllowedTypes('sideMenu', 'bool')
             ->setAllowedTypes('staysOnAllShops', 'bool')
             ->setAllowedTypes('sharedExceptMarked', 'bool')
+            ->setAllowedTypes('sticky', 'bool')
         ;
 
         return $resolver->resolve($data) + $data;

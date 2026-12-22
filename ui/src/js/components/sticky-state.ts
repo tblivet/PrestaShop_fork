@@ -35,9 +35,13 @@ const observer = new IntersectionObserver((entries) =>
     }
     const edge = (element instanceof HTMLElement && element.dataset.psDataSticky === 'top' ? 'top' : 'bottom') as Edge;
     const bounds = entry.rootBounds ?? { top: 0, bottom: window.innerHeight };
-    // Out of view past the edge the element sticks to: it is stuck. Out of view on the other side: its block has gone
+    // Out of view past the edge the element sticks to: it is stuck. Out of view on the other side: its block has gone.
+    // At the top, the line scrolls out of an area that scrolls under a fixed bar (the layout's content under the
+    // header), above the element, not above the window: compared with the element
     const past =
-      edge === 'bottom' ? entry.boundingClientRect.top >= bounds.bottom : entry.boundingClientRect.bottom <= bounds.top;
+      edge === 'bottom'
+        ? entry.boundingClientRect.top >= bounds.bottom
+        : entry.boundingClientRect.top < element.getBoundingClientRect().top;
 
     setState(element, 'stuck', !entry.isIntersecting && past);
   })
@@ -60,6 +64,28 @@ const resized = new ResizeObserver((entries) =>
   })
 );
 
+// The nearest box that scrolls around an element (the layout's content), else the page
+const scrollerOf = (element: Element): HTMLElement => {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(box).overflowY)) {
+      return box;
+    }
+  }
+
+  return document.documentElement;
+};
+
+// A bar that sticks to the top (the multistore band) says how tall it is to what scrolls with it, --ps-sticky-top on its
+// scrolling box: what sticks to the top too (a form section's title, a grid's bulk bar) stays under it, whatever its
+// height (a wrapped line, a translation)
+const tops = new ResizeObserver((entries) =>
+  entries.forEach((entry) => {
+    if (entry.target instanceof HTMLElement) {
+      scrollerOf(entry.target).style.setProperty('--ps-sticky-top', `${entry.target.getBoundingClientRect().height}px`);
+    }
+  })
+);
+
 const watch = (root: Node): void => {
   const elements: Element[] = root instanceof Element && root.matches(selectors.stickyState) ? [root] : [];
 
@@ -76,7 +102,9 @@ const watch = (root: Node): void => {
       sentinel.className = 'ps-sticky-sentinel';
       sentinel.setAttribute('aria-hidden', 'true');
       if (element instanceof HTMLElement && element.dataset.psDataSticky === 'top') {
+        sentinel.classList.add('ps-sticky-sentinel--top');
         element.before(sentinel);
+        tops.observe(element);
       } else {
         element.after(sentinel);
         bottoms.observe(element);

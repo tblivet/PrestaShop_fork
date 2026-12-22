@@ -24,8 +24,9 @@ const withContext = (sidebar, multistore) => {
 };
 
 export const boLayout = (content, { head = '', fluid = false, bare = false, multistore = null } = {}) => {
-  const band = multistore ? multistoreHeader(multistore).html : '';
-  const top = band || head ? `<div class="ps-layout__head">${band}${head}</div>` : '';
+  // The band before the head, as toolbar.html.twig, so it sticks to the top of the content while it scrolls
+  const band = multistore ? multistoreHeader({ sticky: true, ...multistore }).html : '';
+  const top = band + (head ? `<div class="ps-layout__head">${head}</div>` : '');
 
   return `
   <a class="btn btn-primary visually-hidden-focusable ps-layout__skip-link" href="#main-content">Skip to main content</a>

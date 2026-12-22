@@ -32,6 +32,7 @@ export const MULTISTORE_HEADER_DEFAULTS = {
   sideMenu: false,
   staysOnAllShops: false,
   sharedExceptMarked: false,
+  sticky: false,
 };
 
 export const MULTISTORE_CONTEXTS = ['all', 'group', 'shop'];
@@ -48,17 +49,17 @@ const ICON = { all: apps, group: stacks, shop: storefront };
 const KIND = { all: 'All shops', group: 'Shop group', shop: 'Shop' };
 const SCOPE = {
   all: 'Changes apply to all shops.',
-  group: 'Changes apply to every shop in this group.',
+  group: 'Changes apply to all shops in this group.',
   shop: 'Changes apply to this shop only.',
 };
 
 // sharedExceptMarked: what every shop shares, but for the settings marked for this shop or group (a country)
 const SHARED_EXCEPT_MARKED = {
-  group: 'Changes on this page apply to all shops, except the settings marked for this group.',
-  shop: 'Changes on this page apply to all shops, except the settings marked for this shop.',
+  group: 'Changes apply to all shops, except settings marked for this group.',
+  shop: 'Changes apply to all shops, except settings marked for this shop.',
 };
 const LOCK = {
-  page: 'Changes on this page apply to all shops.',
+  page: 'Changes apply to all shops.',
   access: { group: 'You can only work in this group.', shop: 'You can only work in this shop.' },
 };
 
@@ -146,7 +147,7 @@ const panel = ({ allShopsUrl, allShopsCurrent, groups, staysOnAllShops }) => {
 export default function multistoreHeader(props) {
   const p = { ...MULTISTORE_HEADER_DEFAULTS, ...props };
   const { context, name, color, colorUrl, lock: locked } = p;
-  const modifiers = [`ps-multistore-header--${context}`, locked && 'ps-multistore-header--locked'].filter(Boolean).join(' ');
+  const modifiers = [`ps-multistore-header--${context}`, locked && 'ps-multistore-header--locked', p.sticky && 'ps-multistore-header--sticky'].filter(Boolean).join(' ');
   const setColor = colorUrl && !validColor(color) && context !== 'all'
     ? `<a class="icon-link ps-multistore-header__set-color" href="${colorUrl}" aria-label="Set a color for ${escape(name)}">${uiIcon(palette, { size: 'lg' })}Set a color</a>`
     : '';
@@ -162,7 +163,7 @@ export default function multistoreHeader(props) {
     : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${p.sharedExceptMarked && context !== 'all' ? SHARED_EXCEPT_MARKED[context] : SCOPE[context]}</p>`;
   const actions = change ? `<div class="ps-multistore-header__actions">${change}</div>` : '';
 
-  const html = `<section class="ps-multistore-header ${modifiers}" aria-label="Shop context"${colorStyle(context === 'all' ? null : color)} data-ps-ref="multistore-header">`
+  const html = `<section class="ps-multistore-header ${modifiers}" aria-label="Shop context"${colorStyle(context === 'all' ? null : color)} data-ps-ref="multistore-header"${p.sticky ? ' data-ps-action="sticky-state" data-ps-data-sticky="top"' : ''}>`
     + '<div class="ps-multistore-header__summary">'
     + `<p class="ps-multistore-header__context">${contextLine(p)}</p>`
     + `${scope}${setColor}</div>${actions}</section>`
