@@ -20,7 +20,14 @@ class FormTest extends TestCase
     {
         $view = new FormView();
 
-        $this->assertEquals(['form' => $view, 'route' => 'admin_countries_save_options', 'routeParams' => []], (new Form())->preMount(['form' => $view, 'route' => 'admin_countries_save_options']));
+        $this->assertEquals(['form' => $view, 'route' => 'admin_countries_save_options', 'routeParams' => [], 'trackChanges' => true], (new Form())->preMount(['form' => $view, 'route' => 'admin_countries_save_options']));
+    }
+
+    public function testRejectsATrackChangesThatIsNotABoolean(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        (new Form())->preMount(['form' => new FormView(), 'trackChanges' => 'no']);
     }
 
     public function testWithoutARouteTheFormIsSentToThePage(): void

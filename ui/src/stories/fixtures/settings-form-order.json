@@ -1,0 +1,19 @@
+{
+  "variable": "orderOptionsForm",
+  "kind": "form",
+  "name": "order-options",
+  "fields": [
+    {
+      "name": "enable_guest_checkout",
+      "type": "switch",
+      "options": {
+        "required": false,
+        "label": "Allow guest checkout",
+        "help": "Customers can order without creating an account."
+      }
+    }
+  ],
+  "data": {
+    "enable_guest_checkout": true
+  }
+}

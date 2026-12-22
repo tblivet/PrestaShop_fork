@@ -11,7 +11,13 @@ import selectors from '../selectors';
 export interface AnnounceOptions {
   // An error: read at once, interrupting what the screen reader says
   urgent?: boolean;
+  // Said after a message set just before (what the same act changed), which it would otherwise replace
+  after?: boolean;
 }
+
+// A message set less than this ago may not have been read yet
+const JUST_SAID = 1000;
+let saidAt = 0;
 
 const regions = (): Element => {
   let element = document.querySelector(selectors.announcer);
@@ -33,17 +39,36 @@ const regions = (): Element => {
 /**
  * @param {string} message translated text, read once
  */
-export const announce = (message: string, { urgent = false }: AnnounceOptions = {}): void => {
+export const announce = (message: string, { urgent = false, after = false }: AnnounceOptions = {}): void => {
   const element = regions().querySelector(urgent ? selectors.announcerAlert : selectors.announcerStatus);
 
   if (!element) {
     return;
+  }
+  if (after && !urgent && Date.now() - saidAt < JUST_SAID) {
+    requestAnimationFrame(() => {
+      element.textContent = `${element.textContent} ${message}`.trim();
+    });
+
+    return;
+  }
+  if (!urgent) {
+    saidAt = Date.now();
   }
   // Emptied, then filled on the next frame: the same message twice in a row is read again
   element.textContent = '';
   requestAnimationFrame(() => {
     element.textContent = message;
   });
+};
+
+// A status no longer true: a screen reader that goes through the page does not find it
+export const unannounce = (message: string): void => {
+  const element = document.querySelector(selectors.announcerStatus);
+
+  if (element && message !== '' && element.textContent?.includes(message)) {
+    element.textContent = element.textContent.replace(message, '').trim();
+  }
 };
 
 // For scripts outside the kit bundle (new-theme pages, modules):

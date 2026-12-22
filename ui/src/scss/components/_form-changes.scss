@@ -1,0 +1,21 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// While a change of its form is not saved (form-changes.ts, the form's data-ps-state "changed"), a card's action bar
+// says it: an orange line down its start edge (_card.scss) and these words at its start, "Unsaved changes". On a
+// phone the words are for screen readers only, so the bar keeps one line whatever the translation; the line shows it
+$component-name: ps-form-changes;
+
+.#{$component-name} {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: $form-text-font-size;
+  font-weight: $font-weight-semibold;
+  color: var(--#{$prefix}body-color);
+
+  // Down from sm (mobile first would undo the hiding): the words leave the bar's line to its buttons
+  @include media-breakpoint-down(sm) {
+    @include visually-hidden();
+  }
+}

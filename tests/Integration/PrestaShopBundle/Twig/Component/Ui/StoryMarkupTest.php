@@ -29,7 +29,7 @@ class StoryMarkupTest extends KernelTestCase
      * @dataProvider provideStories
      *
      * @param array{flashes?: array<string, string[]>} $session
-     * @param array{name: string, override?: array}|null $fixture a grid or a form of ui/src/stories/fixtures the Twig code reads
+     * @param array{name: string, override?: array}|list<array{name: string, override?: array}>|null $fixture the grids or forms of ui/src/stories/fixtures the Twig code reads
      */
     public function testTheStoryShowsWhatTheComponentRenders(string $twig, string $html, array $session, ?array $fixture = null): void
     {
@@ -47,11 +47,12 @@ class StoryMarkupTest extends KernelTestCase
         $container->get('request_stack')->push($request);
 
         $context = [];
-        if (null !== $fixture) {
-            $data = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/' . $fixture['name'] . '.json'), true, 512, JSON_THROW_ON_ERROR);
+        // One fixture, or a list of them (a story with two forms)
+        foreach (null === $fixture ? [] : (isset($fixture['name']) ? [$fixture] : $fixture) as $one) {
+            $data = json_decode(file_get_contents(__DIR__ . '/../../../../../../ui/src/stories/fixtures/' . $one['name'] . '.json'), true, 512, JSON_THROW_ON_ERROR);
             $context[$data['variable']] = 'form' === ($data['kind'] ?? null)
-                ? FormFixture::build($container->get('form.factory'), $fixture['name'])
-                : GridFixture::present($container->get('form.factory'), $fixture['name'], $fixture['override'] ?? []);
+                ? FormFixture::build($container->get('form.factory'), $one['name'])
+                : GridFixture::present($container->get('form.factory'), $one['name'], $one['override'] ?? []);
         }
 
         $rendered = $container->get('twig')->createTemplate($twig)->render($context);

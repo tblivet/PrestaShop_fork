@@ -76,6 +76,29 @@ $component-name: ps-card;
     }
   }
 
+  // A change of its form is not saved (form-changes.ts): the words at the bar's start, the buttons at its end (at the
+  // end of their own line once wrapped), and a status's line down its start edge, as an alert's, over the card's border
+  @at-root [data-ps-state~="changed"] .#{$component-name}__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2);
+    align-items: center;
+
+    > :last-child {
+      flex-grow: 1;
+    }
+
+    &::after {
+      position: absolute;
+      inset-block: calc(-1 * var(--#{$prefix}card-border-width));
+      inset-inline-start: calc(-1 * var(--#{$prefix}card-border-width));
+      inline-size: $ps-status-line-width;
+      pointer-events: none;
+      content: "";
+      background: map-get(map-get($ps-alert-colors, "warning"), "border");
+    }
+  }
+
   // layout="sections": a card made of <twig:ui:CardSection>s (components/_card-section.scss). They reach the body's
   // edges, each with its own padding, and the body is the container whose width places them side by side; the action
   // bar's buttons line up with their fields. A container takes no width from its content: in a row (a Cluster) the card
