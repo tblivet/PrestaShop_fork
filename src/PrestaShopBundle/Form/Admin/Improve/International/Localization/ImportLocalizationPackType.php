@@ -73,7 +73,7 @@ class ImportLocalizationPackType extends TranslatorAwareType
                 'choice_translation_domain' => false,
                 'constraints' => [
                     new NotBlank([
-                        'message' => $this->trans('Please select at least one item to import.', 'Admin.International.Notification'),
+                        'message' => $this->trans('Select at least one item to import.', 'Admin.International.Notification'),
                     ]),
                 ],
             ])
@@ -83,7 +83,7 @@ class ImportLocalizationPackType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'Downloads the pack from prestashop.com. When off, the file in your shop\'s localization folder is used.',
+                    'From prestashop.com. When off, your shop\'s localization folder is used.',
                     'Admin.International.Help'
                 ),
                 'data' => 1,

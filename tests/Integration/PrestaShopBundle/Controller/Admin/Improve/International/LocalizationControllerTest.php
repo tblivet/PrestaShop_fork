@@ -73,7 +73,7 @@ class LocalizationControllerTest extends WebTestCase
         $crawler = $this->client->submit($form);
 
         $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('Please select at least one item to import.', $crawler->filter('form[name="import_localization_pack"]')->text());
+        $this->assertStringContainsString('Select at least one item to import.', $crawler->filter('form[name="import_localization_pack"]')->text());
         $this->assertCount(1, $crawler->filter('#form-configuration-save-button'), 'the other forms are still on the page');
     }
 

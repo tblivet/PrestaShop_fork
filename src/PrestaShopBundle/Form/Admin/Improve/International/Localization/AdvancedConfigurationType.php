@@ -29,7 +29,7 @@ class AdvancedConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The ISO 639-1 identifier for the language of the country where your web server is located (en, fr, sp, ru, pl, nl, etc.).',
+                    'Two-letter ISO code, such as EN or FR.',
                     'Admin.International.Help'
                 ),
                 'constraints' => [
@@ -44,7 +44,7 @@ class AdvancedConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The ISO 3166-1 alpha-2 identifier for the country/region where your web server is located, in lowercase (us, gb, fr, sp, ru, pl, nl, etc.).',
+                    'Two-letter ISO code, such as US or FR.',
                     'Admin.International.Help'
                 ),
                 'constraints' => [

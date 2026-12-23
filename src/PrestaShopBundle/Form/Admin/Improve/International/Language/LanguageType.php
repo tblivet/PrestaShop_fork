@@ -70,7 +70,7 @@ class LanguageType extends TranslatorAwareType
                     'maxLength' => 2,
                 ],
                 'label' => $this->trans('ISO code', 'Admin.International.Feature'),
-                'help' => $this->trans('Two-letter ISO code (e.g. FR, EN, DE).', 'Admin.International.Help'),
+                'help' => $this->trans('Two-letter ISO code, such as EN or FR.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
@@ -85,7 +85,7 @@ class LanguageType extends TranslatorAwareType
                     'maxLength' => 5,
                 ],
                 'label' => $this->trans('Language code', 'Admin.International.Feature'),
-                'help' => $this->trans('IETF language tag (e.g. en-us, pt-br) in lower case.', 'Admin.International.Help'),
+                'help' => $this->trans('For example, en-us or pt-br.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
