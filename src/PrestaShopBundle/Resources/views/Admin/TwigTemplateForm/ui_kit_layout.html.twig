@@ -219,6 +219,26 @@
   {{- block('choice_widget_expanded') -}}
 {%- endblock material_choice_table_widget -%}
 
+{# A file field, after the image it replaces when the page gives its URL: form_row(form.logo, {current_image: logoUrl}).
+ # Checked empty on submit only where the server checks it, as a text field #}
+{%- block file_widget -%}
+  {%- set clientCheck = required and required_message is not null -%}
+  {%- if clientCheck -%}
+    {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_client_error')|trim}) -%}
+  {%- endif -%}
+  {%- set input -%}{{- block('form_widget_simple') -}}{%- endset -%}
+  <twig:ui:FileField :image="current_image ?? null">{{ input }}</twig:ui:FileField>
+  {%- if clientCheck -%}
+    {{- block('client_error_slot') -}}
+  {%- endif -%}
+{%- endblock file_widget -%}
+
+{# A TextPreviewType, a value to read: Bootstrap's plain text field, posted as before #}
+{%- block text_preview_widget -%}
+  {%- set attr = attr|merge({class: ((attr.class ?? '') ~ ' form-control-plaintext')|trim, readonly: true}) -%}
+  <input type="text" {{ block('widget_attributes') }} value="{{ value }}">
+{%- endblock text_preview_widget -%}
+
 {# Every password field gets the show/hide button (DECISIONS.md #25: the block maps the field to a kit component) #}
 {%- block password_widget -%}
   {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_client_error')|trim}) -%}

@@ -1740,3 +1740,22 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Feature: "Select the countries from which your store is accessible" → "Countries that can access your shop"; new "Get the database from MaxMind".
 - Admin.International.Notification: "Country selection is invalid." → "Select at least one country."
 - Admin.International.Help: the two help boxes of the cards' titles → the sections' descriptions, "These settings apply only when geolocation is on." and "These addresses can always access your shop, for example those of Google's bots."; new "Finds the country of your visitors from their IP address." and, under the whitelist, how to write a range.
+
+## Localization: the language form — 2026-12-23
+
+`Language/create.html.twig`, `Language/edit.html.twig`, `Language/Blocks/Ui/form.html.twig`, `LanguageType`, `LanguageController`, the kit form theme.
+
+**Markup**
+- `#language-form` holds one card with the sections General, Display, Images and Shops. `#save-button` and the field ids do not change. A form with a field the kit cannot render keeps its old card.
+- New in the kit: `<twig:ui:FileField>`, which the form theme renders for any `FileType` (`.custom-file` is gone), and a `TextPreviewType` as a read-only `input.form-control-plaintext` (it was a hidden input and a `.text-preview`). A file field with a `download_url`, or a preview with a prefix, a suffix or HTML, keeps the form on its old markup.
+- `language.bundle.js` and `pagination.js` are no longer loaded with the kit.
+
+**Behaviour**
+- Creating a language without its flag or its "No-picture" image says so under the field, in both themes. The browser alone checked it: without its check, the page failed with an error 500.
+- On edit, the current flag and "No-picture" image show next to their field. The locale shows on edit only: the server works it out.
+
+**Strings**
+- Admin.Global: "Store association" → "Shop association"; "Status" → "Enabled"; new "Current image".
+- Admin.International.Feature: "RTL language" → "Right-to-left language".
+- Admin.International.Help: "Activate this language." → "Customers can choose this language in your shop."; "Enable if this language is read from right to left." and "(Experimental: your theme must be compliant with RTL languages)." → "Your theme must support right-to-left languages."; "Short date format (e.g., Y-m-d)." → "PHP date format, such as Y-m-d for 2026-12-31." and the same for the full one; "Upload the country flag from your computer." → "Shown next to the language."; "Image is displayed when no picture is found." → "Shown when a product, a category or a brand has no image."; new "GIF, JPG, PNG or WebP.", "Leave empty to keep the current image." and the sections' descriptions.
+- Admin.Notifications.Error: new "Choose an image."

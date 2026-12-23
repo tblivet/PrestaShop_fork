@@ -1,0 +1,43 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The language form: one card of sections (its status first), Cancel and Save at the end of the card's action bar, an
+    error of the whole form above the card. A field placed in no section (one a module adds) comes last. The two images
+    are given on edit only (flagUrl, noPictureUrl), as the locale, which the server works out when it creates the
+    language -#}
+{%- set locale = languageForm.locale -%}
+<twig:ui:Form :form="languageForm" id="language-form">
+  <twig:ui:Layout:Stack>
+    {{ form_errors(languageForm) }}
+    <twig:ui:Card id="language" layout="sections">
+      <twig:ui:CardSection id="language-general" :title="'General'|trans({}, 'Admin.Global')" :description="'The name and the codes of the language.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(languageForm.is_active) }}
+        {{ form_row(languageForm.name) }}
+        {{ form_row(languageForm.iso_code) }}
+        {{ form_row(languageForm.tag_ietf) }}
+        {% if locale.vars.value is not empty %}
+          {{ form_row(languageForm.locale) }}
+        {% else %}
+          {% do locale.setRendered() %}
+        {% endif %}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="language-display" :title="'Display'|trans({}, 'Admin.Global')" :description="'How dates and text appear in this language.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(languageForm.short_date_format) }}
+        {{ form_row(languageForm.full_date_format) }}
+        {{ form_row(languageForm.is_rtl) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="language-images" :title="'Images'|trans({}, 'Admin.Global')" :description="'The flag of the language, and the image used when a picture is missing.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(languageForm.flag_image, {current_image: flagUrl ?? null}) }}
+        {{ form_row(languageForm.no_picture_image, {current_image: noPictureUrl ?? null}) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: languageForm, id: 'language-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_languages_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>

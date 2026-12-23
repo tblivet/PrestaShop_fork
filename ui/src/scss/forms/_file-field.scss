@@ -1,0 +1,21 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:FileField> (Admin/Component/Ui/file_field.html.twig): a file input, after the image it replaces
+$component-name: ps-file-field;
+
+.#{$component-name} {
+  display: flex;
+  gap: map-get($spacers, 2);
+  align-items: center;
+
+  // A flag stays at its own size, a photo is no larger than this
+  &__image {
+    flex-shrink: 0;
+    max-inline-size: 4rem;
+    max-block-size: 4rem;
+    border: $input-border-width solid $input-border-color;
+  }
+}

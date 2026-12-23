@@ -143,6 +143,8 @@ class LanguageController extends PrestaShopAdminController
             return $this->redirectToRoute('admin_languages_index');
         }
 
+        $isoCode = $languageForm->get('iso_code')->getData();
+
         try {
             $languageForm->handleRequest($request);
             $result = $languageFormHandler->handleFor((int) $languageId, $languageForm);
@@ -165,6 +167,8 @@ class LanguageController extends PrestaShopAdminController
 
         return $this->render('@PrestaShop/Admin/Improve/International/Language/edit.html.twig', [
             'languageForm' => $languageForm->createView(),
+            'flagUrl' => $this->getImageUrl('l/' . $languageId . '.jpg'),
+            'noPictureUrl' => $this->getImageUrl('p/' . $isoCode . '.jpg'),
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
             'enableSidebar' => true,
             'layoutTitle' => $this->trans(
@@ -175,6 +179,12 @@ class LanguageController extends PrestaShopAdminController
                 'Admin.Navigation.Menu'
             ),
         ]);
+    }
+
+    /** The date in the URL shows a new image at once, past the browser's cache */
+    private function getImageUrl(string $path): ?string
+    {
+        return is_file(_PS_IMG_DIR_ . $path) ? $this->getShopContext()->getPhysicalUri() . 'img/' . $path . '?' . filemtime(_PS_IMG_DIR_ . $path) : null;
     }
 
     /**

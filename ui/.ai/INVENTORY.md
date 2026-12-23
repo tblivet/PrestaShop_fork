@@ -22,13 +22,13 @@ Every visible form block gets a Bootstrap 5 version in `src/PrestaShopBundle/Res
 | F10 | - [ ] | `material_choice_table_widget`, `material_multiple_choice_table_widget` | `ui:ChoiceTable` | |
 | F11 | - [x] | `form_modify_all_shops`, `shop_restriction_checkbox_widget`, `shop_selector_widget`, `shop_option_*` | `ui:MultistoreField` | Multistore checkboxes and selector. Done 2026-12-14 for a setting's `multistore_<field>` box (with `ui:MultistoreShops`, `ui:ShopTree`); left: a single-shop page notice, `modify_all_shops_*` (Product), `*_is_restricted_to_shop` (Design > Theme), `shop_selector_*` (DECISIONS.md #63) |
 | F12 | - [ ] | `date_widget`, `time_widget`, `datetime_widget`, `birthday_widget`, `date_picker_widget`, `date_range_widget` | `ui:DatePicker` (new) | |
-| F13 | - [ ] | `file_widget`, `image_preview_widget`, `image_with_preview_widget`, `avatar_url_row` | `ui:FileUpload` | With preview |
+| F13 | - [ ] | `file_widget`, `image_preview_widget`, `image_with_preview_widget`, `avatar_url_row` | `ui:FileField`, `ui:FileUpload` | `file_widget` is `ui:FileField` (2026-12-23), with the image it replaces (`current_image`); the previews and a file to download (`download_url`) are not on the kit yet |
 | F14 | - [ ] | `button_widget`, `icon_button_widget`, `button_collection_widget`, `submittable_input_widget`, `submittable_input_button_widget` | `ui:Button`, `ui:IconButton`, `ui:Layout:Cluster` | |
 | F15 | - [ ] | `entity_search_input_widget`, `entity_item_*`, `entity_search_*_layout`, `searched_customer_row` | `ui:EntitySearch` | |
 | F16 | - [ ] | `collection_widget`, `tagged_item_collection_widget`, `tagged_item_collection_entry_row` | `ui:CollectionEditor`, `ui:Tag` | Keeps Symfony's prototype mechanism |
 | F17 | - [ ] | `delta_quantity_widget`, `delta_quantity_*`, `submittable_delta_quantity_delta_widget` | `ui:DeltaQuantity` (new) | Stock fields |
 | F18 | - [ ] | `card_row`, `accordion_widget`, `navigation_tab_widget` | `ui:Card`, `ui:Collapse`, `ui:Nav` | Form grouping: placed by `ui:Layout:FormSection` |
-| F19 | - [ ] | `enriched_choice_widget`, `color_picker_widget`, `link_preview_widget`, `text_preview_widget`, `custom_content_widget`, `unavailable_widget`, `change_password_row` | `ui:ChoiceCards`, `ui:ColorPicker`, `ui:Link`, `ui:PasswordField` | Rarer types |
+| F19 | - [ ] | `enriched_choice_widget`, `color_picker_widget`, `link_preview_widget`, `text_preview_widget`, `custom_content_widget`, `unavailable_widget`, `change_password_row` | `ui:ChoiceCards`, `ui:ColorPicker`, `ui:Link`, `ui:PasswordField` | Rarer types. `text_preview_widget` is Bootstrap's plain text field (2026-12-23), without its `prefix`, `suffix` and `allow_html` |
 | F20 | - [ ] | `search_and_reset_widget`, `integer_min_max_filter_widget`, `number_min_max_filter_widget`, `date_range_widget` (filters) | `ui:Grid` filters | With the new grid |
 
 ## Backlog
