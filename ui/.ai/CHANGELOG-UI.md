@@ -1717,7 +1717,7 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 
 **Strings**
 - Admin.Notifications.Success: "Update successful" → "Successful update."
-- Admin.International.Feature: "Change the behavior of the price display for groups" → "Price display for customer groups (tax included or excluded)"; new "Country and time zone".
-- Admin.International.Help: "If set to yes then the localization pack will be downloaded from prestashop.com. […]" → "Downloads the pack from prestashop.com. When off, the file in your shop's localization folder is used."; new, the description of each section, and for the import, with a shop or a group selected: "States, taxes and price display always apply to all shops."
+- Admin.International.Feature: "Change the behavior of the price display for groups" → "Price display for customer groups (tax included or excluded)"; new "Country and time zone" and "Importing...", said to screen readers while the import runs.
+- Admin.International.Help: "If set to yes then the localization pack will be downloaded from prestashop.com. […]" → "Downloads the pack from prestashop.com. When off, the file in your shop's localization folder is used."; new, the description of each section, "Adding a new language can take a minute or more." for the import, and with a shop or a group selected: "States, taxes and price display always apply to all shops."
 - Admin.International.Notification: "Before changing the default currency, […]" (never translated) → "Your prices are not converted: after this change, you need to update the price of each product and combination. Turn on maintenance mode first."
 - Admin.Notifications.Info: new "You don't have permission to import a localization pack."

@@ -4,7 +4,8 @@
  #}
 {#- The localization pack import, a kit card (DECISIONS.md #54). Its changes are not tracked: nothing to save or to lose.
     With a shop or a group selected, the band says the changes apply to it: the description says what does not -#}
-{%- set importDescription = 'Set up your shop for a country in one go, with its taxes, currency, language and units.'|trans({}, 'Admin.International.Help') -%}
+{%- set importDescription = 'Set up your shop for a country in one go, with its taxes, currency, language and units.'|trans({}, 'Admin.International.Help')
+  ~ ' ' ~ 'Adding a new language can take a minute or more.'|trans({}, 'Admin.International.Help') -%}
 {%- if hasSelectedShops -%}
   {%- set importDescription = importDescription ~ ' ' ~ 'States, taxes and price display always apply to all shops.'|trans({}, 'Admin.International.Help') -%}
 {%- endif -%}
@@ -21,7 +22,7 @@
     <twig:block name="footer">
       {%- if canSave -%}
         <twig:ui:Layout:Cluster justify="end">
-          <twig:ui:Button type="submit" id="form-import-localization-save-button">{{ 'Import'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="form-import-localization-save-button" :busyLabel="'Importing...'|trans({}, 'Admin.International.Feature')">{{ 'Import'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
         </twig:ui:Layout:Cluster>
       {%- else -%}
         <p class="ps-card__note">{{ 'You don\'t have permission to import a localization pack.'|trans({}, 'Admin.Notifications.Info') }}</p>

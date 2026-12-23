@@ -61,6 +61,8 @@ class LocalizationControllerTest extends WebTestCase
         if ($kit) {
             $description = $crawler->filter('#localization-import .ps-card-section__description')->text();
             $this->assertStringContainsString('Set up your shop for a country in one go', $description);
+            $this->assertStringContainsString('Adding a new language can take a minute or more.', $description);
+            $this->assertSame('Importing...', $crawler->filter('#form-import-localization-save-button')->attr('data-ps-data-busy-label'));
             $this->assertStringNotContainsString('always apply to all shops', $description, 'said only with a shop or a group selected');
         }
 
