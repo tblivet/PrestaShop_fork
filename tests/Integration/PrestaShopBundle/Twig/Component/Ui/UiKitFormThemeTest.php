@@ -12,8 +12,10 @@ use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
 use PrestaShopBundle\Form\Admin\Type\TextWithRecommendedLengthType;
 use PrestaShopBundle\Form\Admin\Type\TranslatableType;
+use PrestaShopBundle\Twig\Component\Ui\Form;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -283,6 +285,48 @@ class UiKitFormThemeTest extends KernelTestCase
         return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, ['restrict' => true, 'multistore_restrict' => $own], ['csrf_protection' => false])
             ->add('restrict', SwitchType::class, ['required' => false, 'label' => 'Only offer countries your carriers deliver to', 'help' => 'Customers see only countries covered by an active carrier.', 'attr' => ['disabled' => !$own]] + ($group ? ['multistore_dropdown' => ''] : []))
             ->add('multistore_restrict', CheckboxType::class, ['required' => false, 'label' => false, 'multistore_shared_value' => '0', 'attr' => ['material_design' => true, 'class' => 'multistore-checkbox']])
+            ->getForm();
+    }
+
+    public function testAnExpandedMultipleChoiceIsAGroupOfChecksUnderItsLegend(): void
+    {
+        $form = $this->checksForm();
+        $form->get('content')->addError(new FormError('Select at least one item.'));
+        $html = $this->render($form);
+
+        $this->assertMatchesRegularExpression('#<div class="ps-form-row"><div class="ps-form-row__control">\s*<fieldset class="ps-check-group" id="options_content" aria-describedby="options_content_error options_content_help">\s*<legend class="form-label ps-check-group__legend">Content to import</legend>#', $html);
+        $this->assertMatchesRegularExpression('#type="checkbox" id="options_content_0" name="options\[content\]\[\]" value="taxes" checked><label class="form-check-label ps-check__label" for="options_content_0">Taxes</label>#', $html);
+        $this->assertMatchesRegularExpression('#id="options_content_1" name="options\[content\]\[\]" value="states" data-kept="yes"><label#', $html);
+        $this->assertStringContainsString('<div id="options_content_error" class="invalid-feedback ps-form-row__error">', $html);
+        $this->assertSame(2, substr_count($html, 'type="checkbox"'), 'each box is printed once');
+        $this->assertStringNotContainsString('ps-form-row__label', $html);
+    }
+
+    public function testTheKitRendersAFormWithAGroupOfChecksButNotOneOfRadios(): void
+    {
+        $this->assertTrue(Form::renders($this->checksForm()->createView()));
+        $this->assertFalse(Form::renders($this->checksForm(false)->createView()));
+    }
+
+    private function checksForm(bool $multiple = true): FormInterface
+    {
+        self::bootKernel();
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        static::getContainer()->get('request_stack')->push($request);
+
+        return static::getContainer()->get('form.factory')->createNamedBuilder('options', FormType::class, ['content' => $multiple ? ['taxes'] : 'taxes'], ['csrf_protection' => false])
+            ->add('content', ChoiceType::class, [
+                'label' => 'Content to import',
+                'help' => 'What you already have is kept.',
+                'required' => false,
+                'placeholder' => false,
+                'expanded' => true,
+                'multiple' => $multiple,
+                'choices' => ['Taxes' => 'taxes', 'States' => 'states'],
+                'choice_attr' => ['States' => ['data-kept' => 'yes']],
+                'choice_translation_domain' => false,
+            ])
             ->getForm();
     }
 

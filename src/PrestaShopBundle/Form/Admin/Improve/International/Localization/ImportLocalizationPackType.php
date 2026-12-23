@@ -11,6 +11,7 @@ use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -70,6 +71,11 @@ class ImportLocalizationPackType extends TranslatorAwareType
                     LocalizationPackImportConfigInterface::CONTENT_UNITS,
                 ],
                 'choice_translation_domain' => false,
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('Please select at least one item to import.', 'Admin.International.Notification'),
+                    ]),
+                ],
             ])
             ->add('download_pack_data', SwitchType::class, [
                 'label' => $this->trans(
@@ -77,7 +83,7 @@ class ImportLocalizationPackType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'If set to yes then the localization pack will be downloaded from prestashop.com. Otherwise the local xml file found in the localization folder of your PrestaShop installation will be used.',
+                    'Downloads the pack from prestashop.com. When off, the file in your shop\'s localization folder is used.',
                     'Admin.International.Help'
                 ),
                 'data' => 1,
@@ -97,7 +103,7 @@ class ImportLocalizationPackType extends TranslatorAwareType
             $this->trans('Currencies', 'Admin.Global') => LocalizationPackImportConfigInterface::CONTENT_CURRENCIES,
             $this->trans('Languages', 'Admin.Global') => LocalizationPackImportConfigInterface::CONTENT_LANGUAGES,
             $this->trans('Units (e.g. weight, volume, distance)', 'Admin.International.Feature') => LocalizationPackImportConfigInterface::CONTENT_UNITS,
-            $this->trans('Change the behavior of the price display for groups', 'Admin.International.Feature') => LocalizationPackImportConfigInterface::CONTENT_GROUPS,
+            $this->trans('Price display for customer groups (tax included or excluded)', 'Admin.International.Feature') => LocalizationPackImportConfigInterface::CONTENT_GROUPS,
         ];
     }
 }

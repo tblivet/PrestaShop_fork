@@ -90,12 +90,21 @@ final class Form
                     return false;
                 }
             }
+            if (self::isCheckGroup($child)) {
+                continue;
+            }
             if (!self::renders($child, $pageTypes)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /** A choice of several, expanded: its boxes are rendered with it (<twig:ui:CheckGroup>) */
+    private static function isCheckGroup(FormView $field): bool
+    {
+        return ($field->vars['expanded'] ?? false) && ($field->vars['multiple'] ?? false);
     }
 
     /** A setting's multistore_<field> checkbox, next to its field: the field's kit row renders it */

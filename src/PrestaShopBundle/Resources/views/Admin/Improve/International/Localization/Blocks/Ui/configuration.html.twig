@@ -1,0 +1,57 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The shop's default language, country, time zone and currency, a kit settings card (DECISIONS.md #54). Changing the
+    currency shows what to do about it under the field, before saving (change-warning.ts) -#}
+{%- set canSave = is_route_granted('admin_localization_configuration_save') -%}
+<twig:ui:Form :form="configurationForm" route="admin_localization_configuration_save" id="localization-configuration-form">
+  <twig:ui:Layout:Stack>
+    {{ form_errors(configurationForm) }}
+    <twig:ui:Card layout="sections">
+      <twig:ui:CardSection
+        id="localization-language"
+        :title="'Language'|trans({}, 'Admin.Global')"
+        :description="'The language customers see first.'|trans({}, 'Admin.International.Help')"
+      >
+        <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+          {{ form_row(configurationForm.default_language) }}
+          {{ form_row(configurationForm.detect_language_from_browser) }}
+        </twig:ui:Layout:Stack></fieldset>
+      </twig:ui:CardSection>
+      <twig:ui:CardSection
+        id="localization-country"
+        :title="'Country and time zone'|trans({}, 'Admin.International.Feature')"
+        :description="'Where your shop is based, and the time it uses.'|trans({}, 'Admin.International.Help')"
+      >
+        <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+          {{ form_row(configurationForm.default_country) }}
+          {{ form_row(configurationForm.detect_country_from_browser) }}
+          {{ form_row(configurationForm.timezone) }}
+        </twig:ui:Layout:Stack></fieldset>
+      </twig:ui:CardSection>
+      <twig:ui:CardSection
+        id="localization-currency"
+        :title="'Currency'|trans({}, 'Admin.Global')"
+        :description="'The currency of your prices.'|trans({}, 'Admin.International.Help')"
+      >
+        <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+          {{ form_row(configurationForm.default_currency) }}
+          <twig:ui:Alert type="warning" hidden data-ps-ref="change-warning" :data-ps-data-for="configurationForm.default_currency.vars.id">
+            <p>{{ 'Your prices are not converted: after this change, you need to update the price of each product and combination. Turn on maintenance mode first.'|trans({}, 'Admin.International.Notification') }}</p>
+          </twig:ui:Alert>
+        </twig:ui:Layout:Stack></fieldset>
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: configurationForm, id: 'localization-more'}) }}
+      <twig:block name="footer">
+        {%- if canSave -%}
+          <twig:ui:Layout:Cluster justify="end">
+            <twig:ui:Button type="submit" id="form-configuration-save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          </twig:ui:Layout:Cluster>
+        {%- else -%}
+          <p class="ps-card__note">{{ 'You can view these settings but not change them.'|trans({}, 'Admin.Notifications.Info') }}</p>
+        {%- endif -%}
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>

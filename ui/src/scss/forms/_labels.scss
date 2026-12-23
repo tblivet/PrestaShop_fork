@@ -3,3 +3,10 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 // Override Bootstrap labels — https://getbootstrap.com/docs/5.3/forms/form-control/#sizing
+
+// Also a group's legend (nothing changes for a label): Bootstrap's reboot makes a legend float, full width and large
+.form-label {
+  float: none;
+  width: auto;
+  font-size: inherit;
+}

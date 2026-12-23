@@ -1,0 +1,21 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// <twig:ui:CheckGroup> (Admin/Component/Ui/check_group.html.twig): checkboxes under one legend. Bootstrap's reboot takes
+// the fieldset's border and padding away; the gap is between the checks only, a legend is outside the flex layout and
+// keeps .form-label's margin
+$component-name: ps-check-group;
+
+.#{$component-name} {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($spacers, 2);
+
+  // "Required" in words, as FormRow's mark: Bootstrap's .form-text gives its size and colour
+  &__required {
+    margin-inline-start: map-get($spacers, 1);
+    font-weight: $font-weight-normal;
+  }
+}

@@ -1699,3 +1699,25 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Help: new, the modal says that the rates entered by hand are replaced.
 - Admin.International.Notification: "Only active languages are available to customers in the front office. […]" and "If you switch from a single-language shop to a multi-language setup, […]" → one message, "Customers only see enabled languages, but you can edit content in all of them. Enabling a second language may change your shop's URLs, depending on your URL settings."; "When you delete a language, […]" → "All the content in this language will be deleted. You can't undo this." (and "these languages"), in the confirmation.
 - Admin.International.Help: "Check the [a]developer documentation[/a] for setup instructions." → "Learn how to update rates automatically".
+
+## Localization: the Localization page — 2026-12-23
+
+`Localization/index.html.twig` and `Localization/Blocks/Ui/*.html.twig`, `ImportLocalizationPackType`, `LocalizationController`, the kit form theme.
+
+**Markup**
+- Each form is a kit card, `#localization-import-form`, `#localization-configuration-form`, `#localization-units-form` and `#localization-advanced-form`. The buttons `#form-import-localization-save-button` and `#form-configuration-save-button` keep their ids; new `#form-local-units-save-button` and `#form-advanced-save-button`. Field ids do not change.
+- A form the kit cannot render whole (a module's field) keeps its old card; the others stay on the kit.
+- `localization.bundle.js` is no longer loaded with the kit.
+- New in the kit: `<twig:ui:CheckGroup>`, which the form theme renders for any `ChoiceType` with `expanded` and `multiple`, and `data-ps-ref="change-warning"` (`change-warning.ts`).
+
+**Behaviour**
+- An import with nothing ticked, or an expired token, shows the page again with the error on the form (status 422, on the `import-pack` URL, which a GET sends back to the page). It was a flash after a redirect, and the token was not checked.
+- Currencies: the exchange rates modal speaks of the selected shops only with multistore on; it did on a single shop too.
+- Changing the default currency no longer opens a browser `alert()`: a warning shows under the field until the value is back or saved.
+
+**Strings**
+- Admin.Notifications.Success: "Update successful" → "Successful update."
+- Admin.International.Feature: "Change the behavior of the price display for groups" → "Price display for customer groups (tax included or excluded)"; new "Country and time zone" and "Importing...", said to screen readers while the import runs.
+- Admin.International.Help: "If set to yes then the localization pack will be downloaded from prestashop.com. […]" → "Downloads the pack from prestashop.com. When off, the file in your shop's localization folder is used."; new, the description of each section, "Adding a new language can take a minute or more." for the import, and with a shop or a group selected: "States, taxes and price display always apply to all shops."
+- Admin.International.Notification: "Before changing the default currency, […]" (never translated) → "Your prices are not converted: after this change, you need to update the price of each product and combination. Turn on maintenance mode first."
+- Admin.Notifications.Info: new "You don't have permission to import a localization pack."

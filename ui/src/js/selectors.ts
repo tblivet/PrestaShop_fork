@@ -204,6 +204,8 @@ export default {
   // The fields a fieldset holds
   formControls: 'input, select, textarea',
   // A form row that applies only while a switch or a checkbox is on (field-dependency.ts)
+  // What changing a list means, shown under it while its value is not saved (change-warning.ts)
+  changeWarning: '[data-ps-ref="change-warning"]',
   fieldDependent: '[data-ps-ref="field-dependent"]',
   // A form row whose select lists the choices of another field's value (dependent-choices.ts)
   dependentChoices: '[data-ps-ref="dependent-choices"]',

@@ -5,25 +5,46 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 {% trans_default_domain 'Admin.International.Feature' %}
 
+{#- With PS_UI_KIT on, each form the kit renders whole is a kit card; the others keep their old one -#}
+{% set kitConfiguration = ui_kit and ui_kit_renders_form(configurationForm) %}
+
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/import_localization_pack_block.html.twig') }}
+  {% if ui_kit and ui_kit_renders_form(localizationPackImportForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/Ui/import.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/import_localization_pack_block.html.twig') }}
+  {% endif %}
 
-  {{ form_start(configurationForm, {action: path('admin_localization_configuration_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/configuration.html.twig') }}
-  {{ form_end(configurationForm) }}
+  {% if kitConfiguration %}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/Ui/configuration.html.twig') }}
+  {% else %}
+    {{ form_start(configurationForm, {action: path('admin_localization_configuration_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/configuration.html.twig') }}
+    {{ form_end(configurationForm) }}
+  {% endif %}
 
-  {{ form_start(localUnitsForm, {action: path('admin_localization_local_units_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/local_units.html.twig') }}
-  {{ form_end(localUnitsForm) }}
+  {% if ui_kit and ui_kit_renders_form(localUnitsForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/Ui/local_units.html.twig') }}
+  {% else %}
+    {{ form_start(localUnitsForm, {action: path('admin_localization_local_units_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/local_units.html.twig') }}
+    {{ form_end(localUnitsForm) }}
+  {% endif %}
 
-  {{ form_start(advancedForm, {action: path('admin_localization_advanced_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/advanced_configuration.html.twig') }}
-  {{ form_end(advancedForm) }}
-
+  {% if ui_kit and ui_kit_renders_form(advancedForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/Ui/advanced_configuration.html.twig') }}
+  {% else %}
+    {{ form_start(advancedForm, {action: path('admin_localization_advanced_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Localization/Blocks/advanced_configuration.html.twig') }}
+    {{ form_end(advancedForm) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/localization.bundle.js') }}"></script>
+  {#- The old currency warning; the kit's is its own (ui.js) -#}
+  {% if not kitConfiguration %}
+    <script src="{{ asset('themes/new-theme/public/localization.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}

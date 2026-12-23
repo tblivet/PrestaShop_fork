@@ -30,7 +30,7 @@
   {% if exchangeRatesModal %}
     {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: currencyGrid}) }}
     {% if is_route_granted('admin_currencies_refresh_exchange_rates') %}
-      {{ include('@PrestaShop/Admin/Improve/International/Currency/Blocks/Ui/exchange_rates_modal.html.twig', {form: currencySettingsForm, ratesOfSelectedShops: not isAllShopContext}) }}
+      {{ include('@PrestaShop/Admin/Improve/International/Currency/Blocks/Ui/exchange_rates_modal.html.twig', {form: currencySettingsForm, ratesOfSelectedShops: hasSelectedShops}) }}
     {% endif %}
   {% else %}
     {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: currencyGrid}) }}

@@ -89,7 +89,7 @@ class CurrencyController extends PrestaShopAdminController
         return $this->render('@PrestaShop/Admin/Improve/International/Currency/index.html.twig', [
             'currencyGrid' => $this->presentGrid($currencyGrid),
             'currencySettingsForm' => $settingsForm->createView(),
-            'isAllShopContext' => $this->getShopContext()->isAllShopContext(),
+            'hasSelectedShops' => $this->getShopContext()->isMultiShopUsed() && !$this->getShopContext()->isAllShopContext(),
             'enableSidebar' => true,
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
         ]);

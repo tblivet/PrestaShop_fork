@@ -13,16 +13,13 @@ $component-name: ps-shop-tree;
   flex-direction: column;
   gap: map-get($spacers, 2);
 
-  // A label with its icon (.form-label gives its weight): Bootstrap's reboot makes a legend float, full width and large.
-  // Closer to its groups than a row's label to its field: they are a list under it
+  // A label with its icon (.form-label in _labels.scss). Closer to its groups than a row's label to its field: they
+  // are a list under it
   &__legend {
     display: flex;
     gap: map-get($spacers, 2);
     align-items: center;
-    float: none;
-    width: auto;
     margin-block-end: map-get($spacers, 1);
-    font-size: inherit;
   }
 
   &__legend-icon {
