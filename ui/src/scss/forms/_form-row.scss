@@ -42,6 +42,14 @@ $component-name: ps-form-row;
     padding-inline-start: divide($form-check-padding-start, divide($form-text-font-size, 1em));
   }
 
+  // Under a list of boxes: as far as the boxes are from each other, or it reads as the last box's
+  .ps-check-group + &__error,
+  .ps-check-group + &__help,
+  .ps-shop-tree + &__error,
+  .ps-shop-tree + &__help {
+    margin-block-start: map-get($spacers, 2);
+  }
+
   // What saving does not change for the other shops (<twig:ui:MultistoreShops>), set apart from the field and its help
   &__control > .ps-multistore-shops {
     margin-block-start: map-get($spacers, 3);

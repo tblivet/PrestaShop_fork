@@ -30,7 +30,8 @@ admin_localization_advanced_save:
 
 admin_localization_import_pack:
   path: /import-pack
-  methods: [ POST ]
+  # GET: the page shows again here after an error; reopening its URL goes back to the index
+  methods: [ GET, POST ]
   defaults:
     _controller: PrestaShopBundle\Controller\Admin\Improve\International\LocalizationController::importPackAction
     _legacy_controller: AdminLocalization

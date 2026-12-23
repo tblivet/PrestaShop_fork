@@ -110,7 +110,9 @@
 {%- block form_row -%}
   {%- set siblings = form.parent ? form.parent.children : {} -%}
   {%- if not (name starts with multistore_field_prefix and siblings[name|slice(multistore_field_prefix|length)] is defined) -%}
-    {%- set rowLabel = 'switch' in block_prefixes or label is same as(false) ? null : block('field_label_text')|trim -%}
+    {#- A group of checkboxes says its label in its legend -#}
+    {%- set isCheckGroup = (expanded ?? false) and (multiple ?? false) -%}
+    {%- set rowLabel = 'switch' in block_prefixes or isCheckGroup or label is same as(false) ? null : block('field_label_text')|trim -%}
     {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
     {%- set override = siblings[multistore_field_prefix ~ name] ?? null -%}
     {#- Worked out here: inside a component's content, block() reads the component's template -#}
@@ -178,6 +180,37 @@
     {{ ...inputAttr }}
   />
 {%- endblock switch_widget -%}
+
+{# A choice of several, expanded: <twig:ui:CheckGroup>. The boxes are built first: inside a component's content, a
+ # variable is the component's #}
+{%- block choice_widget_expanded -%}
+  {%- if multiple -%}
+    {%- set describedBy = block('described_by')|trim -%}
+    {%- set checks -%}
+      {%- for child in form -%}
+        {%- set box = child.vars -%}
+        <twig:ui:Check
+          :id="box.id"
+          :name="box.full_name"
+          :value="box.value"
+          :checked="box.checked"
+          :disabled="disabled or box.disabled or (box.attr.disabled ?? false)"
+          :label="choice_translation_domain is same as(false) ? box.label : box.label|trans(box.label_translation_parameters, choice_translation_domain)"
+          {{ ...box.attr|filter((value, name) => name starts with 'data-' or name starts with 'aria-') }}
+        />
+        {%- do child.setRendered() -%}
+      {%- endfor -%}
+    {%- endset -%}
+    <twig:ui:CheckGroup
+      :id="id"
+      :legend="label is same as(false) ? name|humanize : block('field_label_text')|trim"
+      :required="required"
+      {{ ...(describedBy is not empty ? {'aria-describedby': describedBy} : {}) }}
+    >{{ checks }}</twig:ui:CheckGroup>
+  {%- else -%}
+    {{- parent() -}}
+  {%- endif -%}
+{%- endblock choice_widget_expanded -%}
 
 {# Every password field gets the show/hide button (DECISIONS.md #25: the block maps the field to a kit component) #}
 {%- block password_widget -%}

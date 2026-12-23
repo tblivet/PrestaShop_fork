@@ -14,6 +14,7 @@ use PrestaShopBundle\Form\Admin\Improve\International\Localization\ImportLocaliz
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use PrestaShopBundle\Security\Attribute\DemoRestricted;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,13 +41,28 @@ class LocalizationController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.admin.localization.advanced.form_handler')]
         FormHandlerInterface $advancedFormHandler
     ): Response {
+        return $this->renderPage(
+            $request,
+            $this->createForm(ImportLocalizationPackType::class),
+            $configurationFormHandler,
+            $localUnitsFormHandler,
+            $advancedFormHandler
+        );
+    }
+
+    private function renderPage(
+        Request $request,
+        FormInterface $localizationPackImportForm,
+        FormHandlerInterface $configurationFormHandler,
+        FormHandlerInterface $localUnitsFormHandler,
+        FormHandlerInterface $advancedFormHandler
+    ): Response {
         $legacyController = $request->attributes->get('_legacy_controller');
 
         if (!extension_loaded('openssl')) {
             $this->addFlash('warning', $this->trans('Importing a new language may fail without the OpenSSL module. Please enable "openssl.so" on your server configuration.', [], 'Admin.International.Notification'));
         }
 
-        $localizationPackImportForm = $this->createForm(ImportLocalizationPackType::class);
         $configurationForm = $configurationFormHandler->getForm();
         $localUnitsForm = $localUnitsFormHandler->getForm();
         $advancedForm = $advancedFormHandler->getForm();
@@ -60,6 +76,7 @@ class LocalizationController extends PrestaShopAdminController
             'localUnitsForm' => $localUnitsForm->createView(),
             'advancedForm' => $advancedForm->createView(),
             'localizationPackImportForm' => $localizationPackImportForm->createView(),
+            'hasSelectedShops' => $this->getShopContext()->isMultiShopUsed() && !$this->getShopContext()->isAllShopContext(),
         ]);
     }
 
@@ -152,7 +169,7 @@ class LocalizationController extends PrestaShopAdminController
             $saveErrors = $formHandler->save($data);
 
             if (0 === count($saveErrors)) {
-                $this->addFlash('success', $this->trans('Update successful', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
             } else {
                 $this->addFlashErrors($saveErrors);
             }
@@ -162,20 +179,32 @@ class LocalizationController extends PrestaShopAdminController
     }
 
     /**
-     * Handles localization pack import.
-     *
-     * @param Request $request
-     *
-     * @return RedirectResponse
+     * Handles localization pack import. A form with an error is shown again, with the rest of the page.
      */
     #[DemoRestricted(redirectRoute: 'admin_localization_index')]
     #[AdminSecurity("is_granted('update', request.get('_legacy_controller')) && is_granted('create', request.get('_legacy_controller')) && is_granted('delete', request.get('_legacy_controller'))", message: 'You do not have permission to edit this.', redirectRoute: 'admin_localization_index')]
     public function importPackAction(
         Request $request,
-        LocalizationPackImporter $localizationPackImporter
-    ): RedirectResponse {
+        LocalizationPackImporter $localizationPackImporter,
+        #[Autowire(service: 'prestashop.admin.localization.configuration.form_handler')]
+        FormHandlerInterface $configurationFormHandler,
+        #[Autowire(service: 'prestashop.admin.localization.local_units.form_handler')]
+        FormHandlerInterface $localUnitsFormHandler,
+        #[Autowire(service: 'prestashop.admin.localization.advanced.form_handler')]
+        FormHandlerInterface $advancedFormHandler
+    ): Response {
         $localizationPackImportForm = $this->createForm(ImportLocalizationPackType::class);
         $localizationPackImportForm->handleRequest($request);
+
+        if ($localizationPackImportForm->isSubmitted() && !$localizationPackImportForm->isValid()) {
+            return $this->renderPage(
+                $request,
+                $localizationPackImportForm,
+                $configurationFormHandler,
+                $localUnitsFormHandler,
+                $advancedFormHandler
+            )->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         if ($localizationPackImportForm->isSubmitted()) {
             $data = $localizationPackImportForm->getData();
