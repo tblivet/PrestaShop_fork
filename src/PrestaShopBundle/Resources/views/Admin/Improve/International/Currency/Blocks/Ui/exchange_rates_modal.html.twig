@@ -1,0 +1,18 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- Opened from the page head. No change to follow: one action, nothing to save. A module's fields come at the form's end -#}
+<twig:ui:Modal id="exchange-rates-modal" :title="'Update exchange rates'|trans({}, 'Admin.International.Feature')">
+  <twig:ui:Form :form="form" route="admin_currencies_refresh_exchange_rates" id="exchange-rates-form" :trackChanges="false">
+    <p>{{ 'Get the latest rates for all your currencies. They replace the rates you entered yourself.'|trans({}, 'Admin.International.Help') }}</p>
+    {%- if ratesOfSelectedShops -%}
+      <p>{{ 'Each shop has its own rates: only those of the shops you selected are updated.'|trans({}, 'Admin.International.Help') }}</p>
+    {%- endif -%}
+    <p><twig:ui:Link href="https://devdocs.prestashop-project.org/9/faq/pricing/#refresh-exchange-rates" external icon="open_in_new" iconPosition="end">{{ 'Learn how to update rates automatically'|trans({}, 'Admin.International.Help') }}</twig:ui:Link></p>
+  </twig:ui:Form>
+  <twig:block name="footer">
+    <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+    <twig:ui:Button type="submit" form="exchange-rates-form" id="update-exchange-rates-button">{{ 'Update rates'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+  </twig:block>
+</twig:ui:Modal>
