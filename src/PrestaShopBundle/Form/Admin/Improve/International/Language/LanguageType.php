@@ -97,11 +97,12 @@ class LanguageType extends TranslatorAwareType
             ])
             ->add('locale', TextPreviewType::class, [
                 'label' => $this->trans('Locale', 'Admin.International.Feature'),
-                'help' => $this->trans('IETF language tag (e.g. en-US, pt-BR).', 'Admin.International.Help'),
+                'help' => $this->trans('Set from the language. You cannot change it.', 'Admin.International.Help'),
+                'required' => false,
             ])
             ->add('short_date_format', TextType::class, [
                 'label' => $this->trans('Date format', 'Admin.International.Feature'),
-                'help' => $this->trans('Short date format (e.g., Y-m-d).', 'Admin.International.Help'),
+                'help' => $this->trans('PHP date format, such as Y-m-d for 2026-12-31.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
@@ -117,7 +118,7 @@ class LanguageType extends TranslatorAwareType
             ])
             ->add('full_date_format', TextType::class, [
                 'label' => $this->trans('Date format (full)', 'Admin.International.Feature'),
-                'help' => $this->trans('Full date format (e.g., Y-m-d H:i:s).', 'Admin.International.Help'),
+                'help' => $this->trans('PHP date format, such as Y-m-d H:i:s for 2026-12-31 14:30:00.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
@@ -129,50 +130,28 @@ class LanguageType extends TranslatorAwareType
                 ],
             ])
             ->add('flag_image', FileType::class, [
-                'attr' => [
-                    'class' => 'type-file',
-                ],
                 'label' => $this->trans('Flag', 'Admin.International.Feature'),
-                'help' => $this->trans('Upload the country flag from your computer.', 'Admin.International.Help'),
-                'required' => !$options['is_for_editing'],
-                'constraints' => [
-                    new Image([
-                        'mimeTypesMessage' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
-                    ]),
-                ],
-            ])
+                'help' => $this->getImageHelp($this->trans('Shown next to the language.', 'Admin.International.Help'), $options['is_for_editing']),
+            ] + $this->getImageOptions($options['is_for_editing']))
             ->add('no_picture_image', FileType::class, [
                 'label' => $this->trans('"No-picture" image', 'Admin.International.Feature'),
-                'help' => $this->trans('Image is displayed when no picture is found.', 'Admin.International.Help'),
-                'required' => !$options['is_for_editing'],
-                'constraints' => [
-                    new Image([
-                        'mimeTypesMessage' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
-                    ]),
-                ],
-            ])
+                'help' => $this->getImageHelp($this->trans('Shown when a product, a category or a brand has no image.', 'Admin.International.Help'), $options['is_for_editing']),
+            ] + $this->getImageOptions($options['is_for_editing']))
             ->add('is_rtl', SwitchType::class, [
-                'label' => $this->trans('RTL language', 'Admin.International.Feature'),
-                'help' => $this->trans(
-                    'Enable if this language is read from right to left.',
-                    'Admin.International.Help'
-                ) . $this->trans(
-                    '(Experimental: your theme must be compliant with RTL languages).',
-                    'Admin.International.Help'
-                ),
+                'label' => $this->trans('Right-to-left language', 'Admin.International.Feature'),
+                'help' => $this->trans('Your theme must support right-to-left languages.', 'Admin.International.Help'),
                 'required' => false,
             ])
             ->add('is_active', SwitchType::class, [
-                'label' => $this->trans('Status', 'Admin.Global'),
-                'help' => $this->trans('Activate this language.', 'Admin.International.Help'),
+                'label' => $this->trans('Enabled', 'Admin.Global'),
+                'help' => $this->trans('Customers can choose this language in your shop.', 'Admin.International.Help'),
                 'required' => false,
             ])
         ;
 
         if ($this->isMultistoreFeatureActive) {
             $builder->add('shop_association', ShopChoiceTreeType::class, [
-                'label' => $this->trans('Store association', 'Admin.Global'),
-                'required' => false,
+                'label' => $this->trans('Shop association', 'Admin.Global'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
@@ -195,5 +174,33 @@ class LanguageType extends TranslatorAwareType
             ])
             ->setAllowedTypes('is_for_editing', 'bool')
         ;
+    }
+
+    private function getImageHelp(string $usage, bool $isForEditing): string
+    {
+        $formats = $this->trans('GIF, JPG, PNG or WebP.', 'Admin.International.Help');
+
+        return $usage . ' ' . $formats . ($isForEditing ? ' ' . $this->trans('Leave empty to keep the current image.', 'Admin.International.Help') : '');
+    }
+
+    /** A new language needs its two images: the server cannot create it without them */
+    private function getImageOptions(bool $isForEditing): array
+    {
+        $constraints = [
+            new Image([
+                'mimeTypesMessage' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+            ]),
+        ];
+        if (!$isForEditing) {
+            $constraints[] = new NotBlank([
+                'message' => $this->trans('Choose an image.', 'Admin.Notifications.Error'),
+            ]);
+        }
+
+        return [
+            'attr' => ['accept' => 'image/gif,image/jpeg,image/png,image/webp'],
+            'required' => !$isForEditing,
+            'constraints' => $constraints,
+        ];
     }
 }

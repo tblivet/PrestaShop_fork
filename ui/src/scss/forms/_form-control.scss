@@ -4,6 +4,11 @@
  */
 // Override Bootstrap form-control — https://getbootstrap.com/docs/5.3/forms/form-control/
 
+// A value to read: the fill of a disabled field, but it can be selected and is sent. Bootstrap 5.3 has no readonly look
+.form-control[readonly] {
+  background-color: $input-disabled-bg;
+}
+
 .form-control {
   // Chrome/Safari autofill applies a UA background that background-color cannot
   // override — repaint every autofill state with an inset box-shadow. Dark contexts
@@ -74,8 +79,9 @@
   }
 }
 
-// The same when the field sits in an input group (a <twig:ui:PasswordField>) and the message follows the group
-.input-group:has(> .form-control[aria-invalid="true"]) ~ .invalid-feedback:not(:empty) {
+// The same when the field sits in an input group (a <twig:ui:PasswordField>) or a <twig:ui:FileField> and the message
+// follows it
+:is(.input-group, .ps-file-field):has(> .form-control[aria-invalid="true"]) ~ .invalid-feedback:not(:empty) {
   display: block;
 }
 

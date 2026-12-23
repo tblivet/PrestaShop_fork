@@ -1,0 +1,15 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:FileField>: the image already saved, then the file input given as content. The markup matches
+    ui/src/stories/file-field.js -#}
+<div{{ attributes.defaults({class: 'ps-file-field'}) }}>
+  {%- if image -%}
+    <div class="ps-file-field__current">
+      <span class="ps-file-field__frame"><img class="ps-file-field__image" src="{{ image }}" alt=""></span>
+      <span class="ps-file-field__caption">{{ 'Current image'|trans({}, 'Admin.Global') }}</span>
+    </div>
+  {%- endif -%}
+  {%- block content %}{% endblock -%}
+</div>
