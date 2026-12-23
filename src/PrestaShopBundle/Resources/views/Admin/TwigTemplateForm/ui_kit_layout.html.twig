@@ -122,7 +122,7 @@
       {#- Not disabled itself (MultistoreCheckboxEnabler's attr): its fieldset is, until the box is ticked -#}
       {%- set widgetAttr = attr|merge({disabled: false, 'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_multistore_hint')|trim}) -%}
     {%- endif -%}
-    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required" :switch="'switch' in block_prefixes" {{ ...rowAttr }}>
+    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required and not (attr.readonly ?? false)" :switch="'switch' in block_prefixes" {{ ...rowAttr }}>
       {%- if override -%}
         <twig:ui:MultistoreField
           :id="override.vars.id"
@@ -219,7 +219,7 @@
   {{- block('choice_widget_expanded') -}}
 {%- endblock material_choice_table_widget -%}
 
-{# A file field, after the image it replaces when the page gives its URL: form_row(form.logo, {current_image: logoUrl}).
+{# A file field, under the image it replaces when the page gives its URL: form_row(form.logo, {current_image: logoUrl}).
  # Checked empty on submit only where the server checks it, as a text field #}
 {%- block file_widget -%}
   {%- set clientCheck = required and required_message is not null -%}
@@ -233,9 +233,9 @@
   {%- endif -%}
 {%- endblock file_widget -%}
 
-{# A TextPreviewType, a value to read: Bootstrap's plain text field, posted as before #}
+{# A TextPreviewType, a value to read: a field in the look of a disabled one, posted as before #}
 {%- block text_preview_widget -%}
-  {%- set attr = attr|merge({class: ((attr.class ?? '') ~ ' form-control-plaintext')|trim, readonly: true}) -%}
+  {%- set attr = attr|merge({class: ((attr.class ?? '') ~ ' form-control')|trim, readonly: true}) -%}
   <input type="text" {{ block('widget_attributes') }} value="{{ value }}">
 {%- endblock text_preview_widget -%}
 

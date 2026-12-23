@@ -20,7 +20,7 @@ class FileFieldComponentTest extends KernelTestCase
     public function testTheImageItReplacesComesFirst(): void
     {
         $this->assertSame(
-            '<div class="ps-file-field"><img class="ps-file-field__image" src="/img/l/1.jpg?1" alt="Current image"><input type="file" id="flag"></div>',
+            '<div class="ps-file-field"><div class="ps-file-field__current"><span class="ps-file-field__frame"><img class="ps-file-field__image" src="/img/l/1.jpg?1" alt=""></span><span class="ps-file-field__caption">Current image</span></div><input type="file" id="flag"></div>',
             $this->render('image="/img/l/1.jpg?1"')
         );
     }
@@ -29,8 +29,8 @@ class FileFieldComponentTest extends KernelTestCase
     {
         self::bootKernel();
 
-        return trim(static::getContainer()->get('twig')->createTemplate(
+        return preg_replace('#>\s+<#', '><', trim(static::getContainer()->get('twig')->createTemplate(
             '<twig:ui:FileField ' . $attributes . '><input type="file" id="flag"></twig:ui:FileField>'
-        )->render());
+        )->render()));
     }
 }

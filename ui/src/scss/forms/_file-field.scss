@@ -3,19 +3,42 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 
-// <twig:ui:FileField> (Admin/Component/Ui/file_field.html.twig): a file input, after the image it replaces
+// <twig:ui:FileField> (Admin/Component/Ui/file_field.html.twig): a file input, under the image it replaces
 $component-name: ps-file-field;
 
 .#{$component-name} {
   display: flex;
+  flex-direction: column;
   gap: map-get($spacers, 2);
-  align-items: center;
 
-  // A flag stays at its own size, a photo is no larger than this
+  &__current {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+  }
+
+  // One height for every image, so rows look alike; a wide logo widens it, up to 12rem
+  &__frame {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 4rem;
+    block-size: 4rem;
+    padding: $thumbnail-padding;
+    background-color: $thumbnail-bg;
+    border: $thumbnail-border-width solid $thumbnail-border-color;
+  }
+
+  // Never enlarged nor cropped, no larger than the inside of the frame
   &__image {
     flex-shrink: 0;
-    max-inline-size: 4rem;
-    max-block-size: 4rem;
-    border: $input-border-width solid $input-border-color;
+    max-inline-size: 11.375rem;
+    max-block-size: 3.375rem;
+  }
+
+  &__caption {
+    font-size: $form-text-font-size;
+    color: $form-text-color;
   }
 }

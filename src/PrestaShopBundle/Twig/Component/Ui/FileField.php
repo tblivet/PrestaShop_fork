@@ -13,7 +13,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 /**
- * A file input with the image it replaces beside it; mirrors ui/src/stories/forms/FileField.stories.js.
+ * A file input under the image it replaces; mirrors ui/src/stories/forms/FileField.stories.js.
  * The kit form theme renders every FileType through it: form_row(form.logo, {current_image: logoUrl}). By hand:
  * <twig:ui:FileField :image="logoUrl"><input type="file" id="logo" class="form-control"></twig:ui:FileField>
  */

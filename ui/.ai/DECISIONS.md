@@ -467,3 +467,9 @@ Do not propose these again without a page that needs them.
 | Finding the welcome block again once closed | No page with one is on the kit yet, and the Help panel already shows the same documentation |
 
 A new behaviour for every page goes first through the `ui-product-manager` agent, at the plan checkpoint of `ui-rework`: who needs it, how often, what already covers it. When the value is unclear, the answer is no.
+
+## 74. A value to read in a form is a field in the look of a disabled one — 2026-12-23
+
+A read-only field (`readonly`, a `TextPreviewType`) keeps the border and the height of the others and takes the fill of a disabled one. It is not marked "Required", and its help says why it cannot change. It is `readonly`, never `disabled`, so it can be selected and is still sent.
+
+Why: Bootstrap's plain text (`form-control-plaintext`) looked like a lost field among bordered ones, and its `readonly` field looked editable.

@@ -6,7 +6,10 @@
     ui/src/stories/file-field.js -#}
 <div{{ attributes.defaults({class: 'ps-file-field'}) }}>
   {%- if image -%}
-    <img class="ps-file-field__image" src="{{ image }}" alt="{{ 'Current image'|trans({}, 'Admin.Global') }}">
+    <div class="ps-file-field__current">
+      <span class="ps-file-field__frame"><img class="ps-file-field__image" src="{{ image }}" alt=""></span>
+      <span class="ps-file-field__caption">{{ 'Current image'|trans({}, 'Admin.Global') }}</span>
+    </div>
   {%- endif -%}
   {%- block content %}{% endblock -%}
 </div>

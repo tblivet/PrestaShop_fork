@@ -1878,7 +1878,7 @@
   "Forms/FileField/Disabled": {
     "component": "ui:FileField",
     "twig": "<twig:ui:FileField image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\">\n  <input type=\"file\" id=\"file_disabled\" name=\"file_disabled\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\" disabled>\n</twig:ui:FileField>",
-    "html": "<div class=\"ps-file-field\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\" alt=\"Current image\"><input type=\"file\" id=\"file_disabled\" name=\"file_disabled\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\" disabled></div>",
+    "html": "<div class=\"ps-file-field\"><div class=\"ps-file-field__current\"><span class=\"ps-file-field__frame\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\" alt=\"\"></span><span class=\"ps-file-field__caption\">Current image</span></div><input type=\"file\" id=\"file_disabled\" name=\"file_disabled\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\" disabled></div>",
     "session": {}
   },
   "Forms/FileField/WithError": {
@@ -1890,13 +1890,19 @@
   "Forms/FileField/WithImage": {
     "component": "ui:FileField",
     "twig": "<twig:ui:FileField image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\">\n  <input type=\"file\" id=\"file_flag\" name=\"file_flag\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\">\n</twig:ui:FileField>",
-    "html": "<div class=\"ps-file-field\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\" alt=\"Current image\"><input type=\"file\" id=\"file_flag\" name=\"file_flag\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\"></div>",
+    "html": "<div class=\"ps-file-field\"><div class=\"ps-file-field__current\"><span class=\"ps-file-field__frame\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11'%3E%3Cpath fill='%23fff' d='M0 0h16v11H0z'/%3E%3Cpath fill='%23002395' d='M0 0h5.3v11H0z'/%3E%3Cpath fill='%23ed2939' d='M10.7 0H16v11h-5.3z'/%3E%3C/svg%3E\" alt=\"\"></span><span class=\"ps-file-field__caption\">Current image</span></div><input type=\"file\" id=\"file_flag\" name=\"file_flag\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\"></div>",
     "session": {}
   },
   "Forms/FileField/WithLargeImage": {
     "component": "ui:FileField",
     "twig": "<twig:ui:FileField image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cpath fill='%23ddd' d='M0 0h250v250H0z'/%3E%3C/svg%3E\">\n  <input type=\"file\" id=\"file_photo\" name=\"file_photo\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\">\n</twig:ui:FileField>",
-    "html": "<div class=\"ps-file-field\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cpath fill='%23ddd' d='M0 0h250v250H0z'/%3E%3C/svg%3E\" alt=\"Current image\"><input type=\"file\" id=\"file_photo\" name=\"file_photo\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\"></div>",
+    "html": "<div class=\"ps-file-field\"><div class=\"ps-file-field__current\"><span class=\"ps-file-field__frame\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cpath fill='%23ddd' d='M0 0h250v250H0z'/%3E%3C/svg%3E\" alt=\"\"></span><span class=\"ps-file-field__caption\">Current image</span></div><input type=\"file\" id=\"file_photo\" name=\"file_photo\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\"></div>",
+    "session": {}
+  },
+  "Forms/FileField/WithWideImage": {
+    "component": "ui:FileField",
+    "twig": "<twig:ui:FileField image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100'%3E%3Cpath fill='%23ccc' d='M0 0h400v100H0z'/%3E%3C/svg%3E\">\n  <input type=\"file\" id=\"file_logo\" name=\"file_logo\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\">\n</twig:ui:FileField>",
+    "html": "<div class=\"ps-file-field\"><div class=\"ps-file-field__current\"><span class=\"ps-file-field__frame\"><img class=\"ps-file-field__image\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100'%3E%3Cpath fill='%23ccc' d='M0 0h400v100H0z'/%3E%3C/svg%3E\" alt=\"\"></span><span class=\"ps-file-field__caption\">Current image</span></div><input type=\"file\" id=\"file_logo\" name=\"file_logo\" accept=\"image/gif,image/jpeg,image/png\" class=\"form-control\"></div>",
     "session": {}
   },
   "Forms/Form/NotTracked": {

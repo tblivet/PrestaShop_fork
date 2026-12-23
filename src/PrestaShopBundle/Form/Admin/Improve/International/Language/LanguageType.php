@@ -97,7 +97,7 @@ class LanguageType extends TranslatorAwareType
             ])
             ->add('locale', TextPreviewType::class, [
                 'label' => $this->trans('Locale', 'Admin.International.Feature'),
-                'help' => $this->trans('IETF language tag (e.g. en-US, pt-BR).', 'Admin.International.Help'),
+                'help' => $this->trans('Set from the language. You cannot change it.', 'Admin.International.Help'),
                 'required' => false,
             ])
             ->add('short_date_format', TextType::class, [

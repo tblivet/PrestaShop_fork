@@ -74,7 +74,7 @@ class LanguageFormTest extends WebTestCase
 
         $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
         $this->assertSame('en-US', $crawler->filter('#language_locale')->attr('value'));
-        $this->assertCount($kit ? 1 : 0, $crawler->filter('#language_locale.form-control-plaintext[readonly]'));
+        $this->assertCount($kit ? 1 : 0, $crawler->filter('#language_locale.form-control[readonly]'));
         $this->assertStringNotContainsString('Choose an image.', $crawler->filter('form[name="language"]')->html());
         $this->assertStringContainsString('Leave empty to keep the current image.', $crawler->filter('form[name="language"]')->text());
     }

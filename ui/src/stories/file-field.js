@@ -9,7 +9,7 @@ import { twigCall } from './twig-snippet';
 export const FILE_FIELD_DEFAULTS = { image: null };
 
 export default function fileField({ image = null }, input) {
-  const imageHtml = image ? `<img class="ps-file-field__image" src="${image}" alt="Current image">` : '';
+  const imageHtml = image ? `<div class="ps-file-field__current"><span class="ps-file-field__frame"><img class="ps-file-field__image" src="${image}" alt=""></span><span class="ps-file-field__caption">Current image</span></div>` : '';
 
   return {
     html: `<div class="ps-file-field">${imageHtml}${input.html}</div>`,

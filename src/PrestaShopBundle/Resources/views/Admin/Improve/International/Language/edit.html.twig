@@ -4,6 +4,9 @@
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
+{# The kit page head: the item's name alone, its document title keeping the action (its status, layoutStatus, from the controller) #}
+{% set layoutHeading = languageName %}
+
 {#- A language is shared by every shop it is available in: the kit's multistore band says changes apply to all shops
     (DECISIONS.md #63) -#}
 {% set multistoreShared = true %}
