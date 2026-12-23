@@ -1678,3 +1678,24 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 **Strings**
 - New: "Unsaved changes" (Admin.Global), "Leave this page?" and "Your changes are not saved. They will be lost if you leave." (Admin.Notifications.Warning), "Leave page" (Admin.Actions).
 - Admin.Navigation.Header: "Changes on this page apply to all shops." → "Changes apply to all shops."; "Changes on this page apply to all shops, except the settings marked for this shop." → "Changes apply to all shops, except settings marked for this shop." (the same for "this group"); "Changes apply to every shop in this group." → "Changes apply to all shops in this group.".
+
+## Localization: the Languages and Currencies lists — 2026-12-23
+
+`Language/index.html.twig`, `Currency/index.html.twig`, `Currency/Blocks/Ui/exchange_rates_modal.html.twig`, their grid definitions and controllers.
+
+**Markup**
+- The exchange rates card under the list is now a modal, `#exchange-rates-modal`, opened by "Update exchange rates" in the page head. Its form is `#exchange-rates-form`; the button that sends it keeps `#update-exchange-rates-button`. A test opens the modal first. An employee who may not update the rates sees neither.
+- `language.bundle.js`, `currency.bundle.js` and `pagination.js` are no longer loaded on the two lists. With the second one goes the Ajax save of a `.js-live-exchange-rate` switch, a field the core removed: a module that adds it back saves it with its own script.
+- The template blocks `language_listing`, `exchange_rates_block` and `currency_settings` are only in the old markup.
+
+**Behaviour**
+- Bulk actions have icons (#64). Deleting asks "Delete this language?" or "Delete this currency?". For a language, the confirmation says its content is deleted (it was in the list of advice under the grid).
+- Languages: the multistore tip is gone, the band says it. Currencies: the band says "Changes apply to all shops.", and with a shop or a group selected the modal says that only their rates are updated.
+- The Currencies grid no longer declares its delete action twice.
+
+**Strings**
+- Admin.Notifications.Success: "Successful creation", "Successful update" and "Successful deletion" → the same with a period.
+- Admin.International.Feature: "Exchange rate" (title) → "Update exchange rates"; the button "Update" → "Update rates"; "Live exchange rates" is no longer shown.
+- Admin.International.Help: new, the modal says that the rates entered by hand are replaced.
+- Admin.International.Notification: "Only active languages are available to customers in the front office. […]" and "If you switch from a single-language shop to a multi-language setup, […]" → one message, "Customers only see enabled languages, but you can edit content in all of them. Enabling a second language may change your shop's URLs, depending on your URL settings."; "When you delete a language, […]" → "All the content in this language will be deleted. You can't undo this." (and "these languages"), in the confirmation.
+- Admin.International.Help: "Check the [a]developer documentation[/a] for setup instructions." → "Learn how to update rates automatically".

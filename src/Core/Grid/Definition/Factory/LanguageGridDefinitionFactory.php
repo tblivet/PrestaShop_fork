@@ -70,6 +70,7 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
                         'field' => 'id_lang',
+                        'width' => 'narrow',
                     ])
             )
             ->add(
@@ -155,7 +156,12 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
                                     'admin_languages_delete',
                                     'languageId',
                                     'id_lang',
-                                    Request::METHOD_DELETE
+                                    Request::METHOD_DELETE,
+                                    [],
+                                    [
+                                        'confirm_message' => $this->trans('All the content in this language will be deleted. You can\'t undo this.', [], 'Admin.International.Notification'),
+                                        'modal_options' => ['title' => $this->trans('Delete this language?', [], 'Admin.International.Feature')],
+                                    ]
                                 )
                             ),
                     ])
@@ -288,6 +294,7 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('enable_selection'))
                     ->setName($this->trans('Enable selection', [], 'Admin.Actions'))
+                    ->setIcon('check_circle')
                     ->setOptions([
                         'submit_route' => 'admin_languages_bulk_toggle_status',
                         'route_params' => [
@@ -298,6 +305,7 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
             ->add(
                 (new SubmitBulkAction('disable_selection'))
                     ->setName($this->trans('Disable selection', [], 'Admin.Actions'))
+                    ->setIcon('cancel')
                     ->setOptions([
                         'submit_route' => 'admin_languages_bulk_toggle_status',
                         'route_params' => [
@@ -306,7 +314,10 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ])
             )
             ->add(
-                $this->buildBulkDeleteAction('admin_languages_bulk_delete')
+                $this->buildBulkDeleteAction('admin_languages_bulk_delete', [
+                    'confirm_message' => $this->trans('All the content in these languages will be deleted. You can\'t undo this.', [], 'Admin.International.Notification'),
+                    'modal_options' => ['title' => $this->trans('Delete the selected languages?', [], 'Admin.International.Feature')],
+                ], 'delete_selection', $this->trans('Delete selection', [], 'Admin.Actions'))->setIcon('delete')
             );
     }
 }

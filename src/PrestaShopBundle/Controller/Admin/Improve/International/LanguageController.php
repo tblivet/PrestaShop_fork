@@ -97,7 +97,7 @@ class LanguageController extends PrestaShopAdminController
             $result = $languageFormHandler->handle($languageForm);
 
             if (null !== $result->getIdentifiableObjectId()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_languages_index');
             }
@@ -150,7 +150,7 @@ class LanguageController extends PrestaShopAdminController
             if ($result->isSubmitted() && $result->isValid()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful update', [], 'Admin.Notifications.Success')
+                    $this->trans('Successful update.', [], 'Admin.Notifications.Success')
                 );
 
                 return $this->redirectToRoute('admin_languages_index');
@@ -191,7 +191,7 @@ class LanguageController extends PrestaShopAdminController
         try {
             $this->dispatchCommand(new DeleteLanguageCommand((int) $languageId));
 
-            $this->addFlash('success', $this->trans('Successful deletion', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful deletion.', [], 'Admin.Notifications.Success'));
         } catch (LanguageException $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
         }

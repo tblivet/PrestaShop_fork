@@ -89,6 +89,7 @@ class CurrencyController extends PrestaShopAdminController
         return $this->render('@PrestaShop/Admin/Improve/International/Currency/index.html.twig', [
             'currencyGrid' => $this->presentGrid($currencyGrid),
             'currencySettingsForm' => $settingsForm->createView(),
+            'isAllShopContext' => $this->getShopContext()->isAllShopContext(),
             'enableSidebar' => true,
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
         ]);
@@ -115,7 +116,7 @@ class CurrencyController extends PrestaShopAdminController
         try {
             $result = $currencyFormHandler->handle($currencyForm);
             if (null !== $result->getIdentifiableObjectId()) {
-                $this->addFlash('success', $this->trans('Successful creation', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful creation.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_currencies_index');
             }
@@ -155,7 +156,7 @@ class CurrencyController extends PrestaShopAdminController
             $result = $currencyFormHandler->handleFor($currencyId, $currencyForm);
 
             if ($result->isSubmitted() && $result->isValid()) {
-                $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('admin_currencies_index');
             }
@@ -250,7 +251,7 @@ class CurrencyController extends PrestaShopAdminController
             return $this->redirectToRoute('admin_currencies_index');
         }
 
-        $this->addFlash('success', $this->trans('Successful deletion', [], 'Admin.Notifications.Success'));
+        $this->addFlash('success', $this->trans('Successful deletion.', [], 'Admin.Notifications.Success'));
 
         return $this->redirectToRoute('admin_currencies_index');
     }
@@ -343,7 +344,7 @@ class CurrencyController extends PrestaShopAdminController
         try {
             $this->dispatchCommand(new RefreshExchangeRatesCommand());
 
-            $this->addFlash('success', $this->trans('Successful update', [], 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
         } catch (CannotRefreshExchangeRatesException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
