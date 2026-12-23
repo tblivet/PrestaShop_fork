@@ -188,7 +188,7 @@ class LanguageType extends TranslatorAwareType
     {
         $constraints = [
             new Image([
-                'mimeTypesMessage' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                'mimeTypesMessage' => $this->trans('Choose a GIF, JPG, PNG or WebP image.', 'Admin.Notifications.Error'),
             ]),
         ];
         if (!$isForEditing) {

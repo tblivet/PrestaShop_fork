@@ -1785,3 +1785,17 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Help: the help of the list, the ISO code and the exchange rate reworded; new help for the symbol, the decimals and the sections.
 - Admin.International.Notification: new "The currency data did not load. Choose the currency again.", "The default settings did not load. Try again.", "The default settings are filled in. Save to apply them." and the question of "Restore default settings".
 - Admin.Notifications.Error: new "Choose a currency."
+
+## Localization: fixes of the full tour — 2026-12-23
+
+`ui_kit_layout.html.twig`, `LocalUnitsType`, `AdvancedConfigurationType`, `LocalizationConfigurationType`, `CurrencyType`, `LanguageType`, `LocalizationController`, `CurrencyController`, `_grid.scss`.
+
+**Behaviour**
+- A required number field is checked empty on submit, as a text field (`checked_field` block of the kit form theme).
+- In both themes, the server refuses an empty unit, an empty server language or country, and empty decimals of a currency. Before, the units answered "Successful update." without saving, and empty decimals were saved as 0.
+- The default currency says Required.
+- A grid image is limited in height too (3rem), so a tall flag does not make its row taller.
+
+**Strings**
+- "This field is invalid." under a language's image → "Choose a GIF, JPG, PNG or WebP image."
+- "You cannot disable the default currency" → "You cannot disable the default currency."

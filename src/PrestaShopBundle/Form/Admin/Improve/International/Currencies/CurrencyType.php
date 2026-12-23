@@ -220,6 +220,10 @@ class CurrencyType extends TranslatorAwareType
                 ),
                 'help' => $this->trans('Prices and cart totals are rounded to this number of decimals.', 'Admin.International.Help'),
                 'constraints' => [
+                    // Empty would be saved as 0: prices without their cents
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
                     new Type([
                         'type' => 'integer',
                         'message' => $this->trans('This field is invalid', 'Admin.Notifications.Error'),

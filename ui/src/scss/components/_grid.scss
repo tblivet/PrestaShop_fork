@@ -455,8 +455,9 @@ $component-name: ps-grid;
   }
 
   &__image {
+    // Both limits, so a tall image does not make its row taller than the others
     max-width: $ps-grid-image-size;
-    height: auto;
+    max-height: $ps-grid-image-size;
   }
 
   // Embedded, the footer is not a card's: the room a card footer has above it

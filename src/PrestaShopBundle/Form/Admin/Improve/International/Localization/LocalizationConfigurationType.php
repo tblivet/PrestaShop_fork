@@ -97,6 +97,7 @@ class LocalizationConfigurationType extends TranslatorAwareType
             ]
             )
             ->add('default_currency', CurrencyChoiceType::class, [
+                'required' => true,
                 'label' => $this->trans(
                     'Default currency',
                     'Admin.International.Feature'
