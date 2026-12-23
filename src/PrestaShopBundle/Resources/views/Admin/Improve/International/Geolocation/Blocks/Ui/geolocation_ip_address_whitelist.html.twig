@@ -1,0 +1,25 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{%- set canSave = is_route_granted('admin_geolocation_whitelist_save') -%}
+<twig:ui:Form :form="geolocationIpAddressWhitelistForm" route="admin_geolocation_whitelist_save" id="geolocation-whitelist-form">
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="geolocation-whitelist"
+      :title="'IP address whitelist'|trans({}, 'Admin.International.Feature')"
+      :description="'These addresses can always access your shop, for example those of Google\'s bots.'|trans({}, 'Admin.International.Help')"
+    >
+      {{ form_widget(geolocationIpAddressWhitelistForm, {ps_read_only: not canSave}) }}
+    </twig:ui:CardSection>
+    <twig:block name="footer">
+      {%- if canSave -%}
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button type="submit" id="form-geolocation-whitelist-save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      {%- else -%}
+        <p class="ps-card__note">{{ 'You can view these settings but not change them.'|trans({}, 'Admin.Notifications.Info') }}</p>
+      {%- endif -%}
+    </twig:block>
+  </twig:ui:Card>
+</twig:ui:Form>

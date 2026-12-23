@@ -205,12 +205,19 @@
       :id="id"
       :legend="label is same as(false) ? name|humanize : block('field_label_text')|trim"
       :required="required"
+      :selectAll="selectAll ?? false"
       {{ ...(describedBy is not empty ? {'aria-describedby': describedBy} : {}) }}
     >{{ checks }}</twig:ui:CheckGroup>
   {%- else -%}
     {{- parent() -}}
   {%- endif -%}
 {%- endblock choice_widget_expanded -%}
+
+{# A MaterialChoiceTableType: the same group, with "Select all", unless it has one box #}
+{%- block material_choice_table_widget -%}
+  {%- set selectAll = form|length > 1 -%}
+  {{- block('choice_widget_expanded') -}}
+{%- endblock material_choice_table_widget -%}
 
 {# Every password field gets the show/hide button (DECISIONS.md #25: the block maps the field to a kit component) #}
 {%- block password_widget -%}

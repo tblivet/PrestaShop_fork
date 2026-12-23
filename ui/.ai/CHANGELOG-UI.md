@@ -1721,3 +1721,22 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Help: "If set to yes then the localization pack will be downloaded from prestashop.com. […]" → "Downloads the pack from prestashop.com. When off, the file in your shop's localization folder is used."; new, the description of each section, "Adding a new language can take a minute or more." for the import, and with a shop or a group selected: "States, taxes and price display always apply to all shops."
 - Admin.International.Notification: "Before changing the default currency, […]" (never translated) → "Your prices are not converted: after this change, you need to update the price of each product and combination. Turn on maintenance mode first."
 - Admin.Notifications.Info: new "You don't have permission to import a localization pack."
+
+## Localization: the Geolocation page — 2026-12-23
+
+`Geolocation/index.html.twig` and `Geolocation/Blocks/Ui/*.html.twig`, the three form types, `<twig:ui:CheckGroup>`, the kit form theme.
+
+**Markup**
+- Each form is a kit card, `#geolocation-by-ip-form`, `#geolocation-options-form` and `#geolocation-whitelist-form`, each with its own save button (`#form-geolocation-by-ip-save-button`, `#form-geolocation-options-save-button`, `#form-geolocation-whitelist-save-button`). Field ids do not change. A form the kit cannot render whole keeps its old card.
+- A `MaterialChoiceTableType` is a `<twig:ui:CheckGroup selectAll>` in the kit theme: `.choice-table` and `.js-choice-table-select-all` are gone, "Select all" is `[data-ps-action="check-all"]` and has a count. `geolocation.bundle.js` is no longer loaded with the kit.
+- `<twig:ui:ShopTree>` shares that script (`shop-tree.ts` is now `check-all.ts`): `data-ps-ref="shop-tree-group"` and `"shop-tree-count"` → `"check-all-group"` and `"check-all-count"`, `data-ps-action="shop-tree-all"` → `"check-all"`, `data-ps-ref="shop-tree-shop"` is gone.
+
+**Behaviour**
+- "Select all" shows when only part of the countries are ticked. The list still scrolls in its own box.
+
+**Strings**
+- Admin.Notifications.Warning: "Since December 30, 2019, you need to register for a [1]MaxMind[/1] account […]" → "Geolocation needs the GeoLite City database. […]", with the file's name and its folder. The old theme keeps the old one.
+- Admin.Notifications.Success: "Update successful" → "Successful update."
+- Admin.International.Feature: "Select the countries from which your store is accessible" → "Countries that can access your shop"; new "Get the database from MaxMind".
+- Admin.International.Notification: "Country selection is invalid." → "Select at least one country."
+- Admin.International.Help: the two help boxes of the cards' titles → the sections' descriptions, "These settings apply only when geolocation is on." and "These addresses can always access your shop, for example those of Google's bots."; new "Finds the country of your visitors from their IP address." and, under the whitelist, how to write a range.

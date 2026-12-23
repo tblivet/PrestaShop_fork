@@ -53,7 +53,7 @@ final class GeolocationOptionsFormDataProvider implements FormDataProviderInterf
 
         if (empty($data['geolocation_countries'])) {
             $errors[] = [
-                'key' => 'Country selection is invalid.',
+                'key' => 'Select at least one country.',
                 'parameters' => [],
                 'domain' => 'Admin.International.Notification',
             ];

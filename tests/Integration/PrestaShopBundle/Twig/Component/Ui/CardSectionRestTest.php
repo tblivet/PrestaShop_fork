@@ -63,9 +63,9 @@ class CardSectionRestTest extends KernelTestCase
         $this->assertStringContainsString('<fieldset class="ps-shop-tree" id="country_shop_association" data-ps-ref="shop-tree">', $html);
         $this->assertMatchesRegularExpression('#<legend class="form-label ps-shop-tree__legend">\s*<svg[^>]*ps-shop-tree__legend-icon[^>]*>.*?</svg>Shop association</legend>#s', $html);
         $this->assertStringContainsString('aria-label="All shops in Default"', $html);
-        $this->assertStringContainsString('<span class="form-text ps-shop-tree__count" data-ps-ref="shop-tree-count" aria-hidden="true">1/2</span>', $html);
-        $this->assertMatchesRegularExpression('#id="country_shop_association_17" name="country\[shop_association\]\[\]" value="17" checked data-ps-ref="shop-tree-shop">#', $html);
-        $this->assertMatchesRegularExpression('#id="country_shop_association_18" name="country\[shop_association\]\[\]" value="18" disabled data-ps-ref="shop-tree-shop">#', $html);
+        $this->assertStringContainsString('<span class="form-text ps-shop-tree__count" data-ps-ref="check-all-count" aria-hidden="true">1/2</span>', $html);
+        $this->assertMatchesRegularExpression('#id="country_shop_association_17" name="country\[shop_association\]\[\]" value="17" checked>#', $html);
+        $this->assertMatchesRegularExpression('#id="country_shop_association_18" name="country\[shop_association\]\[\]" value="18" disabled>#', $html);
         $this->assertSame(1, substr_count($html, 'ps-shop-tree__group"'), 'a group without shops is left out');
         $this->assertStringNotContainsString('md-checkbox', $html);
         $this->assertStringNotContainsString('form-group', $html);

@@ -29,9 +29,12 @@ class GeolocationIpAddressWhitelistType extends TranslatorAwareType
                     'Whitelisted IP addresses',
                     'Admin.International.Feature'
                 ),
+                'help' => $this->trans(
+                    'Enter one address per line. To allow a range, enter the start of its addresses, such as 66.249.64. Ranges with a slash do not work.',
+                    'Admin.International.Help'
+                ),
                 'attr' => [
-                    'col' => 15,
-                    'rows' => 30,
+                    'rows' => 8,
                 ],
             ]);
 

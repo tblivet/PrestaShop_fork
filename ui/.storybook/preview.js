@@ -18,7 +18,7 @@ import initMultistoreFields from '../src/js/components/multistore-field';
 import initMultistoreHeader from '../src/js/components/multistore-header';
 import initChangeWarnings from '../src/js/components/change-warning';
 import initFieldDependencies from '../src/js/components/field-dependency';
-import initShopTrees from '../src/js/components/shop-tree';
+import initCheckAll, { syncCheckAll } from '../src/js/components/check-all';
 import initGridBulk from '../src/js/components/grid-bulk';
 import initGridFilters from '../src/js/components/grid-filters';
 import initGridPosition from '../src/js/components/grid-position';
@@ -70,7 +70,7 @@ initCharacterCount();
 initTranslatableFields();
 initChangeWarnings();
 initFieldDependencies();
-initShopTrees();
+initCheckAll();
 initQuickAccess(bootstrap.Modal);
 initModalReturnFocus();
 initPaginationJump();
@@ -190,6 +190,8 @@ const preview = {
         initKpis(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
         initAddressFormatBuilders(root);
+        // As main.ts on DOMContentLoaded: "Select all" and its count follow the boxes
+        syncCheckAll();
         // As main.ts on DOMContentLoaded, after them: the forms' changes are tracked from what they show now
         trackForms(root);
       });

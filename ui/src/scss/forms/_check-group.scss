@@ -13,6 +13,31 @@ $component-name: ps-check-group;
   flex-direction: column;
   gap: map-get($spacers, 2);
 
+  // "Select all" and how many are ticked, on one line
+  &__head {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+  }
+
+  // "237/240" never wraps: a line as high as its digits, centred on the box's label
+  &__count {
+    flex-shrink: 0;
+    margin: 0;
+    line-height: 1;
+  }
+
+  // A long list scrolls in a field of its own. Its last line is cut: a sign that there is more
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+    max-block-size: 19rem;
+    padding: $input-padding-y $input-padding-x;
+    overflow-y: auto;
+    border: $input-border-width solid $input-border-color;
+  }
+
   // "Required" in words, as FormRow's mark: Bootstrap's .form-text gives its size and colour
   &__required {
     margin-inline-start: map-get($spacers, 1);

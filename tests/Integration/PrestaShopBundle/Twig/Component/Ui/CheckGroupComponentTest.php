@@ -31,6 +31,16 @@ class CheckGroupComponentTest extends KernelTestCase
         $this->assertStringContainsString('Content to import <span class="form-text ps-check-group__required">Required</span></legend>', $html);
     }
 
+    public function testALongListHasABoxThatTicksThemAllAboveTheChecks(): void
+    {
+        $html = $this->render('selectAll');
+
+        $this->assertStringContainsString('<fieldset class="ps-check-group" id="content" data-ps-ref="check-all-group">', $html);
+        $this->assertMatchesRegularExpression('#id="content_all"[^>]* data-ps-action="check-all">#', $html);
+        $this->assertDoesNotMatchRegularExpression('#<input[^>]*id="content_all"[^>]* name=#', $html, 'it is not posted');
+        $this->assertMatchesRegularExpression('#data-ps-ref="check-all-count" aria-hidden="true"></span>\s*</div>\s*<div class="ps-check-group__list">\s*<div class="form-check ps-check">#', $html);
+    }
+
     private function render(string $attributes): string
     {
         self::bootKernel();

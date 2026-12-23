@@ -18,7 +18,7 @@ class CheckGroupTest extends TestCase
 {
     public function testDefaults(): void
     {
-        $this->assertEquals(['legend' => 'Content to import', 'required' => false], (new CheckGroup())->preMount(['legend' => 'Content to import']));
+        $this->assertEquals(['legend' => 'Content to import', 'required' => false, 'selectAll' => false, 'id' => null], (new CheckGroup())->preMount(['legend' => 'Content to import']));
     }
 
     public function testRequiresItsLegend(): void
@@ -40,5 +40,7 @@ class CheckGroupTest extends TestCase
     {
         yield 'an empty legend' => [['legend' => ' ']];
         yield 'a required string' => [['required' => 'yes']];
+        yield 'a selectAll string' => [['selectAll' => 'yes', 'id' => 'content']];
+        yield 'selectAll without an id for its box' => [['selectAll' => true]];
     }
 }

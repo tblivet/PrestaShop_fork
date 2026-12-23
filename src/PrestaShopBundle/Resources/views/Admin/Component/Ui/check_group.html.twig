@@ -2,12 +2,22 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{#- <twig:ui:CheckGroup>: its legend as a field's label, then its <twig:ui:Check>s, one under the other. The markup
-    matches ui/src/stories/check-group.js -#}
-<fieldset{{ attributes.defaults({class: 'ps-check-group'}) }}>
+{#- <twig:ui:CheckGroup>: its legend as a field's label, then its <twig:ui:Check>s, one under the other. selectAll:
+    a box that ticks them all and how many are ticked (check-all.ts fills it) above them, in a box that scrolls. The
+    markup matches ui/src/stories/check-group.js -#}
+<fieldset{{ attributes.defaults({class: 'ps-check-group'}|merge(id ? {id: id} : {})|merge(selectAll ? {'data-ps-ref': 'check-all-group'} : {})) }}>
   <legend class="form-label ps-check-group__legend">
     {{- legend -}}
     {%- if required %} <span class="form-text ps-check-group__required">{{ 'Required'|trans({}, 'Admin.Global') }}</span>{% endif -%}
   </legend>
-  {%- block content %}{% endblock -%}
+  {%- if selectAll -%}
+    {#- Not posted (no name): it only ticks the others -#}
+    <div class="ps-check-group__head">
+      <twig:ui:Check :id="id ~ '_all'" :label="'Select all'|trans({}, 'Admin.Actions')" data-ps-action="check-all"/>
+      <span class="form-text ps-check-group__count" data-ps-ref="check-all-count" aria-hidden="true"></span>
+    </div>
+    <div class="ps-check-group__list">{% block content %}{% endblock %}</div>
+  {%- else -%}
+    {{- block('content') -}}
+  {%- endif -%}
 </fieldset>

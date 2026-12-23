@@ -33,21 +33,33 @@ export default {
       description: {
         component: [
           '**Twig usage**: rendered by the kit form theme for a `ChoiceType` with `expanded` and `multiple`: a page calls `form_row(field)`. By hand: `<twig:ui:CheckGroup id="import_content" legend="{{ \'Content to import\'|trans({}, \'Admin.International.Feature\') }}"><twig:ui:Check …/><twig:ui:Check …/></twig:ui:CheckGroup>`.',
-          '**Props**: `legend` (required: the question the boxes answer, read by screen readers before each box), `required` (default `false`: "Required" in the legend; the server checks that one is ticked). Content: `<twig:ui:Check>`s. Other attributes (`id`, `aria-describedby` for its errors and help) go on the `<fieldset>`.',
-          '**Do**: a few choices (up to about ten), each a short name, in the order of the task. **Don\'t**: a group for a single yes or no (a switch), for one choice among several (a select), or for a long list such as every country.',
-          '**States**: some ticked, required with an error, disabled, with help, long labels.',
+          '**Props**: `legend` (required: the question the boxes answer, read by screen readers before each box), `required` (default `false`: "Required" in the legend; the server checks that one is ticked), `selectAll` (default `false`, needs an `id`: for a long list, a "Select all" box and how many are ticked above the checks, which scroll in a box of their own; the theme sets it for a `MaterialChoiceTableType`). Content: `<twig:ui:Check>`s. Other attributes (`id`, `aria-describedby` for its errors and help) go on the `<fieldset>`.',
+          '**Do**: a few choices (up to about ten), each a short name, in the order of the task; a long list, such as every country, in alphabetical order with `selectAll`. **Don\'t**: a group for a single yes or no (a switch), or for one choice among several (a select). No search in a long list: the browser\'s own finds its labels.',
+          '**States**: some ticked, a long list, required with an error, disabled, with help, long labels.',
         ].join('\n\n'),
       },
     },
   },
   argTypes: withDefaults({
     legend: { control: 'text', type: { name: 'string', required: true }, description: 'The question the boxes answer' },
+    id: { control: 'text', description: 'The fieldset\'s id; needed with selectAll' },
     required: { control: 'boolean', description: '"Required" in the legend' },
+    selectAll: { control: 'boolean', description: 'For a long list: "Select all" and the count, the checks scroll' },
   }, CHECK_GROUP_DEFAULTS),
-  args: { legend: 'Content to import', ...CHECK_GROUP_DEFAULTS },
+  args: { ...CHECK_GROUP_DEFAULTS, legend: 'Content to import', id: 'import_content' },
 };
 
-export const Default = withTwig((args) => checkGroup({ ...args, id: 'import_content', checks: checksOf('import_content', CONTENT) }));
+export const Default = withTwig((args) => checkGroup({ ...args, checks: checksOf('import_content', CONTENT) }));
+
+const COUNTRIES = ['Afghanistan', 'Åland Islands', 'Albania', 'Algeria', 'American Samoa', 'Andorra', 'Angola', 'Anguilla', 'Antarctica', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Aruba', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados'];
+
+export const SelectAll = withTwig(() => checkGroup({
+  id: 'countries',
+  legend: 'Countries that can access your shop',
+  required: true,
+  selectAll: true,
+  checks: checksOf('countries', COUNTRIES.map((name, index) => [`c${index}`, name, index !== 3])),
+}), fixed('A long list: "Select all" is ticked when every box is, mixed when part are, and ticks or unticks them all. The count follows.'));
 
 const inRow = ({ id, help = null, error = null, ...props }) => {
   const describedBy = [error && `${id}_error`, help && `${id}_help`].filter(Boolean).join(' ');

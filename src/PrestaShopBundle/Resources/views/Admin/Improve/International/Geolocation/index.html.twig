@@ -5,33 +5,55 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 {% trans_default_domain 'Admin.International.Feature' %}
 
+{#- With PS_UI_KIT on, each form the kit renders whole is a kit card; the others keep their old one -#}
+{% set kitOptions = ui_kit and ui_kit_renders_form(geolocationOptionsForm) %}
+
 {% block content %}
   {% if not geolocationDatabaseAvailable %}
-
-    <div class="alert alert-warning" role="alert">
-      <span class="alert-text">
-        {{ 'Since December 30, 2019, you need to register for a [1]MaxMind[/1] account to get a license key to be able to download the geolocation data. Once downloaded, extract the data using Winrar or Gzip into the /app/Resources/geoip/ directory.'|trans({'[1]': '<a href="https://dev.maxmind.com/geoip/geoip2/geolite2" target="_blank">', '[/1]': '</a>'}, 'Admin.Notifications.Warning')|raw_purified }}
-      </span>
-    </div>
-
+    {% if ui_kit %}
+      <twig:ui:Alert type="warning">
+        <p>{{ 'Geolocation needs the GeoLite City database. Download it with a free MaxMind account and extract it, then put the GeoLite2-City.mmdb file in the app/Resources/geoip folder of your shop.'|trans({}, 'Admin.Notifications.Warning') }}</p>
+        <p><twig:ui:Link href="https://dev.maxmind.com/geoip/geolite2-free-geolocation-data" external icon="open_in_new" iconPosition="end">{{ 'Get the database from MaxMind'|trans({}, 'Admin.International.Feature') }}</twig:ui:Link></p>
+      </twig:ui:Alert>
+    {% else %}
+      <div class="alert alert-warning" role="alert">
+        <span class="alert-text">
+          {{ 'Since December 30, 2019, you need to register for a [1]MaxMind[/1] account to get a license key to be able to download the geolocation data. Once downloaded, extract the data using Winrar or Gzip into the /app/Resources/geoip/ directory.'|trans({'[1]': '<a href="https://dev.maxmind.com/geoip/geoip2/geolite2" target="_blank">', '[/1]': '</a>'}, 'Admin.Notifications.Warning')|raw_purified }}
+        </span>
+      </div>
+    {% endif %}
   {% endif %}
 
-  {{ form_start(geolocationByIpAddressForm, {action: path('admin_geolocation_by_ip_address_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_by_ip_address.html.twig') }}
-  {{ form_end(geolocationByIpAddressForm) }}
+  {% if ui_kit and ui_kit_renders_form(geolocationByIpAddressForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/Ui/geolocation_by_ip_address.html.twig') }}
+  {% else %}
+    {{ form_start(geolocationByIpAddressForm, {action: path('admin_geolocation_by_ip_address_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_by_ip_address.html.twig') }}
+    {{ form_end(geolocationByIpAddressForm) }}
+  {% endif %}
 
-  {{ form_start(geolocationOptionsForm, {action: path('admin_geolocation_options_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_options.html.twig') }}
-  {{ form_end(geolocationOptionsForm) }}
+  {% if kitOptions %}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/Ui/geolocation_options.html.twig') }}
+  {% else %}
+    {{ form_start(geolocationOptionsForm, {action: path('admin_geolocation_options_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_options.html.twig') }}
+    {{ form_end(geolocationOptionsForm) }}
+  {% endif %}
 
-  {{ form_start(geolocationIpAddressWhitelistForm, {action: path('admin_geolocation_whitelist_save')}) }}
-  {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_ip_address_whitelist.html.twig') }}
-  {{ form_end(geolocationIpAddressWhitelistForm) }}
-
+  {% if ui_kit and ui_kit_renders_form(geolocationIpAddressWhitelistForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/Ui/geolocation_ip_address_whitelist.html.twig') }}
+  {% else %}
+    {{ form_start(geolocationIpAddressWhitelistForm, {action: path('admin_geolocation_whitelist_save')}) }}
+    {{ include('@PrestaShop/Admin/Improve/International/Geolocation/Blocks/geolocation_ip_address_whitelist.html.twig') }}
+    {{ form_end(geolocationIpAddressWhitelistForm) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/geolocation.bundle.js') }}"></script>
+  {#- The old "Select all"; the kit's is its own (ui.js) -#}
+  {% if not kitOptions %}
+    <script src="{{ asset('themes/new-theme/public/geolocation.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}
