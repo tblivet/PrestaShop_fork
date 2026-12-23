@@ -260,8 +260,8 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertStringContainsString('data-ps-ref="multistore-field-control"><input type="hidden"', $html);
     }
 
-    // A field rendered without its kit row leaves its box to form_rest, which prints it with the default checkbox_row:
-    // not the kit's look, but posted, so saving keeps the shop's value
+    // A field rendered without its kit row leaves its box to form_rest, which prints it alone:
+    // posted, so saving keeps the shop's value
     public function testABoxWhoseFieldWasRenderedWithoutItsRowIsStillPosted(): void
     {
         $view = $this->multistoreForm(true, false)->createView();
@@ -328,6 +328,18 @@ class UiKitFormThemeTest extends KernelTestCase
                 'choice_translation_domain' => false,
             ])
             ->getForm();
+    }
+
+    public function testACheckboxCarriesItsLabelBesideItAndItsHooks(): void
+    {
+        $html = $this->render($this->form([])->add('other', CheckboxType::class, [
+            'label' => 'Not in the list', 'data' => true, 'required' => false, 'attr' => ['material_design' => true, 'data-ps-action' => 'pick'],
+        ]));
+
+        $this->assertSame(1, substr_count($html, 'Not in the list'));
+        $this->assertStringContainsString('ps-form-row--switch', $html);
+        $this->assertMatchesRegularExpression('#<input[^>]*type="checkbox"[^>]*name="options\[other\]"[^>]*value="1"[^>]*checked[^>]*data-ps-action="pick"#', $html);
+        $this->assertStringNotContainsString('material_design', $html);
     }
 
     public function testReadOnlyTheRowsAreInADisabledFieldset(): void

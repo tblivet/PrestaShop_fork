@@ -103,7 +103,7 @@
 {%- endblock translatable_shown_id -%}
 
 {# A field's row: its label above it, then its errors, right under it, and its help (<twig:ui:FormRow>). A switch
- # carries its own label, beside it #}
+ # and a checkbox carry their own label, beside them #}
 {#- A multistore setting in a shop or group context comes with its multistore_<field> checkbox (MultistoreCheckboxEnabler):
  # the pair is one row, the box then the field in <twig:ui:MultistoreField>, which disables it until the context has
  # its own value. The box alone prints nothing: its field's row did. multistore_dropdown is false in a shop context #}
@@ -112,7 +112,8 @@
   {%- if not (name starts with multistore_field_prefix and siblings[name|slice(multistore_field_prefix|length)] is defined) -%}
     {#- A group of checkboxes says its label in its legend -#}
     {%- set isCheckGroup = (expanded ?? false) and (multiple ?? false) -%}
-    {%- set rowLabel = 'switch' in block_prefixes or isCheckGroup or label is same as(false) ? null : block('field_label_text')|trim -%}
+    {%- set isCheckbox = 'checkbox' in block_prefixes -%}
+    {%- set rowLabel = 'switch' in block_prefixes or isCheckbox or isCheckGroup or label is same as(false) ? null : block('field_label_text')|trim -%}
     {%- set rowAttr = row_attr|filter((value, name) => name != 'class' or value != 'inline-switch-widget') -%}
     {%- set override = siblings[multistore_field_prefix ~ name] ?? null -%}
     {#- Worked out here: inside a component's content, block() reads the component's template -#}
@@ -122,7 +123,7 @@
       {#- Not disabled itself (MultistoreCheckboxEnabler's attr): its fieldset is, until the box is ticked -#}
       {%- set widgetAttr = attr|merge({disabled: false, 'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_multistore_hint')|trim}) -%}
     {%- endif -%}
-    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required and not (attr.readonly ?? false)" :switch="'switch' in block_prefixes" {{ ...rowAttr }}>
+    <twig:ui:FormRow :label="rowLabel" :inputId="block('label_target_id')|trim" :required="required and not (attr.readonly ?? false)" :switch="'switch' in block_prefixes or isCheckbox" {{ ...rowAttr }}>
       {%- if override -%}
         <twig:ui:MultistoreField
           :id="override.vars.id"
@@ -180,6 +181,28 @@
     {{ ...inputAttr }}
   />
 {%- endblock switch_widget -%}
+
+{# One checkbox (CheckboxType), its label beside it: its row has no other label. A setting's multistore_<field> box left
+ # to form_rest (its field was rendered without its row) comes alone: it must be posted #}
+{%- block checkbox_row -%}
+  {{- name starts with multistore_field_prefix ? form_widget(form) : block('form_row') -}}
+{%- endblock checkbox_row -%}
+
+{%- block checkbox_widget -%}
+  {%- set describedBy = block('described_by')|trim -%}
+  {%- set inputAttr = attr|filter((value, name) => (name starts with 'data-' or name starts with 'aria-') and name != 'aria-describedby')
+    |merge(describedBy is not empty ? {'aria-describedby': describedBy} : {})
+    |merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) -%}
+  <twig:ui:Check
+    :id="id"
+    :name="full_name"
+    :value="value"
+    :checked="checked"
+    :disabled="disabled or (attr.disabled ?? false)"
+    :label="label is same as(false) ? name|humanize : block('field_label_text')|trim"
+    {{ ...inputAttr }}
+  />
+{%- endblock checkbox_widget -%}
 
 {# A choice of several, expanded: <twig:ui:CheckGroup>. The boxes are built first: inside a component's content, a
  # variable is the component's #}

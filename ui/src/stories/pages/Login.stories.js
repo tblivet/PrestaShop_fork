@@ -6,6 +6,7 @@
 import loginTemplate from '../../../../src/PrestaShopBundle/Resources/views/Admin/Login/Ui/login.html.twig?raw';
 import announcer from '../announcer';
 import button from '../button';
+import check from '../check';
 import flashMessages from '../flash-messages';
 import iconButton from '../icon-button';
 import { clusterClasses, stackClasses } from '../layouts/layout-classes';
@@ -46,7 +47,7 @@ const signInForm = ({ hidden, messages }) => form(
     field({
       id: 'passwd', type: 'password', label: 'Password', required: 'Enter your password.', placeholder: 'Password', autocomplete: 'current-password',
     }),
-    '<div class="ps-login__form-group"><div class="form-check"><input type="checkbox" id="stay_logged_in" name="stay_logged_in" class="form-check-input" value="1"><label class="form-check-label" for="stay_logged_in">Stay signed in</label></div></div>',
+    `<div class="ps-login__form-group">${check({ id: 'stay_logged_in', name: 'stay_logged_in', value: '1', label: 'Stay signed in' }).html}</div>`,
     button({ label: 'Sign in', type: 'submit', id: 'submit_login', name: 'submit_login' }).html,
     `<div class="ps-login__form-group text-end">${button({
       label: 'Forgot your password?', variant: 'link', id: 'forgot-password-link', class: 'link-secondary small p-0', 'aria-controls': 'forgot_password_form', 'data-ps-action': 'show-forgot-password',

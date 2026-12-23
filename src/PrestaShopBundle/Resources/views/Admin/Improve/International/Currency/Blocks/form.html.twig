@@ -55,6 +55,7 @@
 
           {% set symbolsClass = currencyForm.symbols.vars.errors|length ? '' : 'd-none' %}
           {{ form_row(currencyForm.symbols, {row_attr: {class: symbolsClass}}) }}
+          {{ form_row(currencyForm.transformations, {row_attr: {class: 'd-none'}}) }}
           {{ form_widget(currencyForm) }}
         </div>
       </div>
