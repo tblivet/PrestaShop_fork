@@ -78,7 +78,7 @@ class GeolocationOptionsType extends TranslatorAwareType
             ])
             ->add('geolocation_countries', MaterialChoiceTableType::class, [
                 'label' => $this->trans(
-                    'Select the countries from which your store is accessible',
+                    'Countries that can access your shop',
                     'Admin.International.Feature'
                 ),
                 'choices' => $this->countryChoices,

@@ -3,7 +3,7 @@
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
 {#- <twig:ui:ShopTree>: its legend as a label with an icon, then per group its box as its heading (it ticks its shops,
-    "some" when only part are, shop-tree.ts) with how many are ticked and a button that folds its shops (open when part
+    "some" when only part are, check-all.ts) with how many are ticked and a button that folds its shops (open when part
     are ticked), then its shops' boxes. The groups' legends are for screen readers. The markup matches
     ui/src/stories/shop-tree.js -#}
 <fieldset{{ attributes.defaults({class: 'ps-shop-tree', id: id, 'data-ps-ref': 'shop-tree'}) }}>
@@ -18,7 +18,7 @@
     {%- set ticked = enabled|filter(shop => shop.checked)|length -%}
     {#- Folded unless part of it is ticked: there is something to check there -#}
     {%- set open = ticked > 0 and ticked < enabled|length -%}
-    <fieldset class="ps-shop-tree__group" data-ps-ref="shop-tree-group">
+    <fieldset class="ps-shop-tree__group" data-ps-ref="check-all-group">
       <legend class="visually-hidden">{{ group.name }}</legend>
       <div class="ps-shop-tree__group-head">
         {#- Not posted (no name): it only ticks its group's shops -#}
@@ -28,10 +28,10 @@
           :checked="enabled is not empty and ticked == enabled|length"
           :disabled="enabled is empty"
           :aria-label="'All shops in %group%'|trans({'%group%': group.name}, 'Admin.Global')"
-          data-ps-action="shop-tree-all"
+          data-ps-action="check-all"
           :aria-controls="groupId ~ '_shops'"
         />
-        <span class="form-text ps-shop-tree__count" data-ps-ref="shop-tree-count" aria-hidden="true">{{ group.shops|filter(shop => shop.checked)|length }}/{{ group.shops|length }}</span>
+        <span class="form-text ps-shop-tree__count" data-ps-ref="check-all-count" aria-hidden="true">{{ group.shops|filter(shop => shop.checked)|length }}/{{ group.shops|length }}</span>
         {#- Bootstrap's collapse: it keeps aria-expanded in step -#}
         <twig:ui:IconButton
           icon="keyboard_arrow_down"
@@ -48,7 +48,7 @@
       <ul class="collapse ps-shop-tree__shops{{ open ? ' show' }}" id="{{ groupId }}_shops">
         {%- for shop in group.shops -%}
           <li>
-            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.name" :checked="shop.checked" :disabled="shop.disabled" data-ps-ref="shop-tree-shop"/>
+            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.name" :checked="shop.checked" :disabled="shop.disabled"/>
           </li>
         {%- endfor -%}
       </ul>

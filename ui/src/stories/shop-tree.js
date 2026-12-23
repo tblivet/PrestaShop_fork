@@ -37,16 +37,16 @@ export default function shopTree({
       checked: enabled.length > 0 && ticked === enabled.length,
       disabled: enabled.length === 0,
       'aria-label': `All shops in ${group.name}`,
-      'data-ps-action': 'shop-tree-all',
+      'data-ps-action': 'check-all',
       'aria-controls': `${groupId}_shops`,
     });
     const count = `${group.shops.filter((shop) => shop.checked).length}/${group.shops.length}`;
     const shops = group.shops.map((shop) => `<li>${check({
-      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.name, checked: !!shop.checked, disabled: !!shop.disabled, 'data-ps-ref': 'shop-tree-shop',
+      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.name, checked: !!shop.checked, disabled: !!shop.disabled,
     }).html}</li>`).join('');
 
-    return `<fieldset class="ps-shop-tree__group" data-ps-ref="shop-tree-group"><legend class="visually-hidden">${escape(group.name)}</legend>`
-      + `<div class="ps-shop-tree__group-head">${all.html}<span class="form-text ps-shop-tree__count" data-ps-ref="shop-tree-count" aria-hidden="true">${count}</span>${toggle}</div>`
+    return `<fieldset class="ps-shop-tree__group" data-ps-ref="check-all-group"><legend class="visually-hidden">${escape(group.name)}</legend>`
+      + `<div class="ps-shop-tree__group-head">${all.html}<span class="form-text ps-shop-tree__count" data-ps-ref="check-all-count" aria-hidden="true">${count}</span>${toggle}</div>`
       + `<ul class="collapse ps-shop-tree__shops${open ? ' show' : ''}" id="${groupId}_shops">${shops}</ul></fieldset>`;
   }).join('');
   const requiredHtml = required ? ' <span class="form-text ps-shop-tree__required">Required</span>' : '';

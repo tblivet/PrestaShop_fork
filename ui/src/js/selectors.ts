@@ -216,11 +216,11 @@ export default {
   characterCountShown: '[data-ps-target="character-count-shown"]',
   characterCountLeft: '[data-ps-target="character-count-left"]',
   characterCountCurrent: '[data-ps-target="character-count-current"]',
-  // <twig:ui:ShopTree> (shop-tree.ts)
-  shopTreeGroup: '[data-ps-ref="shop-tree-group"]',
-  shopTreeAll: '[data-ps-action~="shop-tree-all"]',
-  shopTreeShop: '[data-ps-ref~="shop-tree-shop"]',
-  shopTreeCount: '[data-ps-ref~="shop-tree-count"]',
+  // A box that ticks all the others of its group (check-all.ts): <twig:ui:CheckGroup selectAll>, <twig:ui:ShopTree>
+  checkAllGroup: '[data-ps-ref~="check-all-group"]',
+  checkAll: '[data-ps-action~="check-all"]',
+  checkAllBox: '[type="checkbox"]:not([data-ps-action~="check-all"])',
+  checkAllCount: '[data-ps-ref~="check-all-count"]',
   quickAccessErrorMessage: '[data-ps-ref="quick-access-error-message"]',
   quickAccessRemove: '[data-ps-ref="quick-access-remove"]',
   quickAccessRemoveMessage: '[data-ps-ref="quick-access-remove-message"]',
