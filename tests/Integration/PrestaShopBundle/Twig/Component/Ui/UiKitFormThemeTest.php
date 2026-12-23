@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
 use PrestaShopBundle\Form\Admin\Type\TextWithRecommendedLengthType;
@@ -76,6 +77,21 @@ class UiKitFormThemeTest extends KernelTestCase
 
         $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" aria-describedby="options_name_client_error options_name_help" class="form-control" />#', $html);
         $this->assertMatchesRegularExpression('#<div\s+class="invalid-feedback"\s+id="options_name_client_error"\s+role="status"\s+data-ps-target="client-error"\s+data-ps-data-required="This field cannot be empty."#', $html);
+    }
+
+    #[DataProvider('provideNumberTypes')]
+    public function testANumberFieldTheServerRequiresIsCheckedEmpty(string $type): void
+    {
+        $html = $this->render($this->unitForm(['required' => true, 'constraints' => [new NotBlank(['message' => 'This field cannot be empty.'])]], $type));
+
+        $this->assertStringContainsString('aria-describedby="options_rate_client_error options_rate_help"', $html);
+        $this->assertStringContainsString('id="options_rate_client_error"', $html);
+    }
+
+    public static function provideNumberTypes(): iterable
+    {
+        yield 'a number' => [NumberType::class];
+        yield 'a whole number' => [IntegerType::class];
     }
 
     public function testATextFieldTheServerDoesNotRequireIsNotChecked(): void

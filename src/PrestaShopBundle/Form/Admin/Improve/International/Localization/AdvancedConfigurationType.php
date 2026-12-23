@@ -9,6 +9,7 @@ namespace PrestaShopBundle\Form\Admin\Improve\International\Localization;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * Class AdvancedConfigurationType is responsible for building 'Improve > International > Localization' page
@@ -28,9 +29,14 @@ class AdvancedConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The ISO 639-1 identifier for the language of the country where your web server is located (en, fr, sp, ru, pl, nl, etc.).',
+                    'Two-letter ISO code, such as EN or FR.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ])
             ->add('country_identifier', TextType::class, [
                 'label' => $this->trans(
@@ -38,9 +44,14 @@ class AdvancedConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The ISO 3166-1 alpha-2 identifier for the country/region where your web server is located, in lowercase (us, gb, fr, sp, ru, pl, nl, etc.).',
+                    'Two-letter ISO code, such as US or FR.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ]);
     }
 }

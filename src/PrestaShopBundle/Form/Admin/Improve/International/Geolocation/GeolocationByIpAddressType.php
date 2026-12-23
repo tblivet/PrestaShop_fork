@@ -28,7 +28,7 @@ class GeolocationByIpAddressType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'This option allows you, among other things, to restrict access to your shop for certain countries. See below.',
+                    'Lets you limit access to your shop by country.',
                     'Admin.International.Help'
                 ),
             ]);

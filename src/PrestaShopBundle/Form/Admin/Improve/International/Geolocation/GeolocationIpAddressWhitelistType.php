@@ -30,7 +30,7 @@ class GeolocationIpAddressWhitelistType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'Enter one address per line. To allow a range, enter the start of its addresses, such as 66.249.64. Ranges with a slash do not work.',
+                    'One address per line. For a range, enter only its start, such as 66.249.64, without a slash.',
                     'Admin.International.Help'
                 ),
                 'attr' => [

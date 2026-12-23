@@ -164,7 +164,9 @@ class LocalizationController extends PrestaShopAdminController
         $form = $formHandler->getForm();
         $form->handleRequest($request);
 
-        if ($form->isSubmitted()) {
+        if ($form->isSubmitted() && !$form->isValid()) {
+            $this->addFlashFormErrors($form, true);
+        } elseif ($form->isSubmitted()) {
             $data = $form->getData();
             $saveErrors = $formHandler->save($data);
 

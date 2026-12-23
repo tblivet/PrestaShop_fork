@@ -1785,3 +1785,38 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Help: the help of the list, the ISO code and the exchange rate reworded; new help for the symbol, the decimals and the sections.
 - Admin.International.Notification: new "The currency data did not load. Choose the currency again.", "The default settings did not load. Try again.", "The default settings are filled in. Save to apply them." and the question of "Restore default settings".
 - Admin.Notifications.Error: new "Choose a currency."
+
+## Localization: fixes of the full tour — 2026-12-23
+
+`ui_kit_layout.html.twig`, `LocalUnitsType`, `AdvancedConfigurationType`, `LocalizationConfigurationType`, `CurrencyType`, `LanguageType`, `LocalizationController`, `CurrencyController`, `_grid.scss`.
+
+**Behaviour**
+- A required number field is checked empty on submit, as a text field (`checked_field` block of the kit form theme).
+- In both themes, the server refuses an empty unit, an empty server language or country, and empty decimals of a currency. Before, the units answered "Successful update." without saving, and empty decimals were saved as 0.
+- The default currency says Required.
+- A grid image is limited in height too (3rem), so a tall flag does not make its row taller.
+
+**Strings**
+- "This field is invalid." under a language's image → "Choose a GIF, JPG, PNG or WebP image."
+- "You cannot disable the default currency" → "You cannot disable the default currency."
+- "The default language used in your shop." → "Used when the visitor's language is not available."
+- "Set browser language as default language." → "Shows your shop in the language of the visitor's browser."
+- "The default country used in your shop." → "Used when the visitor's country is unknown."
+- "Set country corresponding to browser language." → "Finds the country from the language of the visitor's browser."
+- "The default currency used in your shop." → "Your prices and exchange rates are based on it."
+- "The default weight unit for your shop (e.g. "kg" for kilograms, "lbs" for pound-mass, etc.)." → "For example, kg or lb."
+- "The default distance unit for your shop (e.g. "km" for kilometer, "mi" for mile, etc.)." → "For example, km or mi."
+- "The default volume unit for your shop (e.g. "L" for liter, "gal" for gallon, etc.)." → "For example, L or gal."
+- "The default dimension unit for your shop (e.g. "cm" for centimeter, "in" for inch, etc.)." → "For example, cm or in."
+- "The ISO 639-1 identifier for the language of the country where your web server is located (en, fr, sp, ru, pl, nl, etc.)." → "Two-letter ISO code, such as EN or FR."
+- "The ISO 3166-1 alpha-2 identifier for the country/region where your web server is located, in lowercase (us, gb, fr, sp, ru, pl, nl, etc.)." → "Two-letter ISO code, such as US or FR."
+- "Downloads the pack from prestashop.com. When off, the file in your shop's localization folder is used." → "From prestashop.com. When off, your shop's localization folder is used."
+- "Please select at least one item to import." → "Select at least one item to import."
+- "This option allows you, among other things, to restrict access to your shop for certain countries. See below." → "Lets you limit access to your shop by country."
+- "Enter one address per line. To allow a range, enter the start of its addresses, such as 66.249.64. Ranges with a slash do not work." → "One address per line. For a range, enter only its start, such as 66.249.64, without a slash."
+- "Two-letter ISO code (e.g. FR, EN, DE)." → "Two-letter ISO code, such as EN or FR."
+- "IETF language tag (e.g. en-us, pt-br) in lower case." → "For example, en-us or pt-br."
+- "The value of 1 unit of your default currency in this currency. For example, 1.20 if 1 EUR is 1.20 USD." → "The value of 1 unit of your default currency. For example, 1.20 if 1 EUR is 1.20 USD."
+- "Prices and cart totals are rounded to this number of decimals." → "Used to round prices and cart totals."
+- "This field is invalid, it must contain numeric values" → "Enter a number."
+- "Please enter a positive value" and "This field is invalid" (decimals) → "Enter a whole number."; the empty exchange rate → "This field cannot be empty."

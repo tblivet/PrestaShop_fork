@@ -613,7 +613,7 @@ class CurrencyController extends PrestaShopAdminController
                 'Admin.International.Notification'
             ),
             CannotDisableDefaultCurrencyException::class => $this->trans(
-                'You cannot disable the default currency',
+                'You cannot disable the default currency.',
                 [],
                 'Admin.International.Notification'
             ),

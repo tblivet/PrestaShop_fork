@@ -184,18 +184,12 @@ class CurrencyType extends TranslatorAwareType
                     'Exchange rate',
                     'Admin.International.Feature'
                 ),
-                'help' => $this->trans('The value of 1 unit of your default currency in this currency. For example, 1.20 if 1 EUR is 1.20 USD.', 'Admin.International.Help')
+                'help' => $this->trans('The value of 1 unit of your default currency. For example, 1.20 if 1 EUR is 1.20 USD.', 'Admin.International.Help')
                     . ($this->isShopFeatureEnabled ? ' ' . $this->trans('Saving sets this rate in all shops.', 'Admin.International.Help') : ''),
                 'scale' => 6,
                 'constraints' => [
                     new NotBlank([
-                        'message' => $this->trans(
-                            'The %s field is required.',
-                            'Admin.Notifications.Error',
-                            [
-                                sprintf('"%s"', $this->trans('Exchange rate', 'Admin.International.Feature')),
-                            ]
-                        ),
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
                     ]),
                     new GreaterThan([
                         'value' => 0,
@@ -209,7 +203,7 @@ class CurrencyType extends TranslatorAwareType
                     ]),
                 ],
                 'invalid_message' => $this->trans(
-                    'This field is invalid, it must contain numeric values',
+                    'Enter a number.',
                     'Admin.Notifications.Error'
                 ),
             ])
@@ -218,11 +212,15 @@ class CurrencyType extends TranslatorAwareType
                     'Decimals',
                     'Admin.International.Feature'
                 ),
-                'help' => $this->trans('Prices and cart totals are rounded to this number of decimals.', 'Admin.International.Help'),
+                'help' => $this->trans('Used to round prices and cart totals.', 'Admin.International.Help'),
                 'constraints' => [
+                    // Empty would be saved as 0: prices without their cents
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
                     new Type([
                         'type' => 'integer',
-                        'message' => $this->trans('This field is invalid', 'Admin.Notifications.Error'),
+                        'message' => $this->trans('Enter a whole number.', 'Admin.Notifications.Error'),
                     ]),
                     new GreaterThanOrEqual([
                         'value' => 0,
@@ -250,10 +248,7 @@ class CurrencyType extends TranslatorAwareType
                         ),
                     ]),
                 ],
-                'invalid_message' => $this->trans(
-                    'Please enter a positive value',
-                    'Admin.Orderscustomers.Notification'
-                ),
+                'invalid_message' => $this->trans('Enter a whole number.', 'Admin.Notifications.Error'),
             ])
             ->add('active', SwitchType::class, [
                 'label' => $this->trans(

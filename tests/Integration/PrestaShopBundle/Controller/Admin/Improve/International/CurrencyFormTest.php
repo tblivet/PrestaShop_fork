@@ -110,6 +110,18 @@ class CurrencyFormTest extends WebTestCase
         $this->assertTrue($this->client->getResponse()->isRedirect($this->url('admin_currencies_index')), $this->client->getResponse()->getContent());
     }
 
+    #[DataProvider('provideThemes')]
+    public function testEmptyDecimalsAreRefusedNotSavedAsZero(bool $kit): void
+    {
+        $this->openBackOffice($kit);
+        $crawler = $this->client->request('GET', $this->url('admin_currencies_edit', ['currencyId' => 1]));
+
+        $crawler = $this->client->submit($crawler->filter('#save-button')->form(['currency[precision]' => '']));
+
+        $this->assertFalse($this->client->getResponse()->isRedirect());
+        $this->assertStringContainsString('This field cannot be empty.', $crawler->filter('#currency_form')->text());
+    }
+
     private function url(string $route, array $parameters = []): string
     {
         return self::$kernel->getContainer()->get('router')->generate($route, $parameters);
