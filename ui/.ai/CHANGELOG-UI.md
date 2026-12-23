@@ -1761,3 +1761,27 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - Admin.International.Feature: "RTL language" → "Right-to-left language".
 - Admin.International.Help: "Activate this language." → "Customers can choose this language in your shop."; "Enable if this language is read from right to left." and "(Experimental: your theme must be compliant with RTL languages)." → "Your theme must support right-to-left languages."; "Short date format (e.g., Y-m-d)." → "PHP date format, such as Y-m-d for 2026-12-31." and the same for the full one; "Upload the country flag from your computer." → "Shown next to the language."; "Image is displayed when no picture is found." → "Shown when a product, a category or a brand has no image."; the locale's help → "Set from the language. You cannot change it."; new "GIF, JPG, PNG or WebP.", "Leave empty to keep the current image." and the sections' descriptions.
 - Admin.Notifications.Error: new "Choose an image."
+
+## Localization: the currency form — 2026-12-23
+
+`Currency/create.html.twig`, `Currency/edit.html.twig`, `Currency/Blocks/Ui/form.html.twig`, `CurrencyType`, `CurrencyController`, `PriceFormatPreview` (new), the kit form theme.
+
+**Markup**
+- `#currency_form` holds one card with the sections General, Price display, Exchange rate and Shops. The field ids, `#save-button` and `#currency_reset_default_settings` do not change.
+- With the kit, `currency_form.bundle.js` is not loaded: no Vue app (`#currency_formatter`), no table of languages, no "Customize symbol and format" modal, no `#currency_loading_data_modal`. `currency-form.ts` (ui.js) fills the form.
+- In both themes, `currency_transformations_<language>` is a `<select>` (it was a hidden input), with the same values.
+- Kit: `checkbox_widget` renders `<twig:ui:Check>`. `field-dependency.ts` has a new effect, `hide-when-on`. The browser's required check skips a row it hides. `load-error.ts` is shared by `dependent-choices.ts` and `currency-form.ts`: the message under the select no longer has a `dependent-choices-error` hook.
+
+**Behaviour**
+- Symbol and Format are two fields per language in the page. Each format is a real price, and follows the symbol typed. Empty, they mean the language's own.
+- On add, "My currency is not in the list" replaces the list with the ISO code. A line says the data is loading, a failure is said under the list and empties the form.
+- The server creates the currency chosen in the list, whatever the ISO code field holds: after a failed load, the old form could create the one chosen before. With nothing chosen, it says "Choose a currency."
+- "Restore default settings" asks first.
+- The edit page is titled with the currency's name and its status.
+
+**Strings**
+- Admin.Global: "Status" → "Enabled"; "Store association" → "Shop association"; "Select a currency" (Admin.International.Feature) → "Currency".
+- Admin.International.Feature: "Create an alternative currency" → "My currency is not in the list"; new "Choose a currency", "Format", "Price display", "%price% (default)", "Symbol on the left" and its three variants, "Loading the name and the exchange rate...", "Restore default settings?".
+- Admin.International.Help: the help of the list, the ISO code and the exchange rate reworded; new help for the symbol, the decimals and the sections.
+- Admin.International.Notification: new "The currency data did not load. Choose the currency again.", "The default settings did not load. Try again.", "The default settings are filled in. Save to apply them." and the question of "Restore default settings".
+- Admin.Notifications.Error: new "Choose a currency."

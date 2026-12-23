@@ -1,0 +1,77 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The currency form: one card of sections, Cancel and Save at the end of the card's action bar, an error of the whole
+    form above the card. On add, a known currency is chosen in a list, which fills the form (currency-form.ts), or the
+    employee says it is not in the list and gives its ISO code. On edit, the symbol and the format of each language, as
+    prices (CurrencyController::showPriceFormats()); without the languages' data (languageDataError), the formats keep
+    their names. A field placed in no section (one a module adds) comes last -#}
+{%- set isNew = currencyForm.selected_iso_code is defined -%}
+{%- set notListedId = currencyForm.unofficial.vars.id -%}
+{%- set isOfficial = not isNew and not currencyForm.vars.data.unofficial -%}
+{%- set dataUrl = path('admin_currencies_get_reference_data', {currencyIsoCode: 'CURRENCY_ISO_CODE'})|replace({CURRENCY_ISO_CODE: '{value}'}) -%}
+<twig:ui:Form
+  :form="currencyForm"
+  id="currency_form"
+  data-ps-ref="currency-form"
+  data-ps-data-url="{{ dataUrl }}"
+  data-ps-data-error-message="{{ isNew ? 'The currency data did not load. Choose the currency again.'|trans({}, 'Admin.International.Notification') : 'The default settings did not load. Try again.'|trans({}, 'Admin.International.Notification') }}"
+  data-ps-data-restored-message="{{ 'The default settings are filled in. Save to apply them.'|trans({}, 'Admin.International.Notification') }}"
+>
+  <twig:ui:Layout:Stack>
+    {{ form_errors(currencyForm) }}
+    {% if languageDataError ?? null %}
+      <twig:ui:Alert type="warning">{{ 'Could not display symbol and format customization:'|trans({}, 'Admin.International.Notification') }} {{ languageDataError }}</twig:ui:Alert>
+    {% endif %}
+    <twig:ui:Card id="currency" layout="sections">
+      <twig:ui:CardSection id="currency-general" :title="'General'|trans({}, 'Admin.Global')" :description="'The currency and its name in your shop.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(currencyForm.active) }}
+        {% if isNew %}
+          {{ form_row(currencyForm.selected_iso_code, {
+            attr: {'data-ps-action': 'currency-choice'},
+            row_attr: {'data-ps-ref': 'field-dependent', 'data-ps-data-controlled-by': notListedId, 'data-ps-data-effect': 'hide-when-on'}|merge(currencyForm.unofficial.vars.checked ? {hidden: 'hidden'} : {}),
+          }) }}
+          <p class="form-text ps-form-row__help" data-ps-ref="currency-loading" hidden>{{ 'Loading the name and the exchange rate...'|trans({}, 'Admin.International.Feature') }}</p>
+          {{ form_row(currencyForm.unofficial, {attr: {'data-ps-action': 'currency-not-listed'}}) }}
+          {{ form_row(currencyForm.iso_code, {
+            row_attr: {'data-ps-ref': 'field-dependent currency-field', 'data-ps-data-key': 'isoCode', 'data-ps-data-controlled-by': notListedId, 'data-ps-data-effect': 'hide'}|merge(currencyForm.unofficial.vars.checked ? {} : {hidden: 'hidden'}),
+          }) }}
+        {% else %}
+          {{ form_row(currencyForm.iso_code, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'isoCode'}}) }}
+        {% endif %}
+        {{ form_row(currencyForm.names, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'names'}}) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="currency-display" :title="'Price display'|trans({}, 'Admin.International.Feature')" :description="'How prices in this currency look in each language.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(currencyForm.symbols, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'symbols'}}) }}
+        {% if isNew %}
+          {#- Chosen once the currency exists, among its prices -#}
+          {% do currencyForm.transformations.setRendered() %}
+        {% else %}
+          {{ form_row(currencyForm.transformations, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'formats'}}) }}
+        {% endif %}
+        {{ form_row(currencyForm.precision, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'precision'}}) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="currency-rate" :title="'Exchange rate'|trans({}, 'Admin.International.Feature')" :description="'Converts your prices into this currency.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(currencyForm.exchange_rate, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'exchangeRate'}}) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: currencyForm, id: 'currency-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          {% if isOfficial %}
+            <twig:ui:Button
+              variant="link"
+              id="currency_reset_default_settings"
+              data-ps-action="currency-restore"
+              data-ps-confirm="{{ 'The name, symbol, format, decimals and exchange rate go back to their default values. Nothing changes in your shop until you save.'|trans({}, 'Admin.International.Notification') }}"
+              data-ps-data-confirm-title="{{ 'Restore default settings?'|trans({}, 'Admin.International.Feature') }}"
+              data-ps-data-confirm-label="{{ 'Restore'|trans({}, 'Admin.Actions') }}"
+            >{{ 'Restore default settings'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
+          {% endif %}
+          <twig:ui:Button variant="secondary" :href="path('admin_currencies_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>
