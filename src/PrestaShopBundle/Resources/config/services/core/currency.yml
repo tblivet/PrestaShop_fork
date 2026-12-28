@@ -35,6 +35,9 @@ services:
 
   PrestaShop\PrestaShop\Core\Localization\Currency\PatternTransformer: ~
 
+  PrestaShop\PrestaShop\Core\Localization\Currency\PriceFormatPreview:
+    autowire: true
+
   prestashop.core.localization.currency.pattern_transformer:
     alias: PrestaShop\PrestaShop\Core\Localization\Currency\PatternTransformer
     deprecated:

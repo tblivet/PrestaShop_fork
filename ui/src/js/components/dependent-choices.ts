@@ -3,7 +3,7 @@
  * docs/licenses/LICENSE.txt file that was distributed with this source code.
  */
 import selectors from '../selectors';
-import { announce } from './announcer';
+import { setLoadError } from './load-error';
 
 // A form row whose select lists the choices of another field's value (a country's states): data-ps-ref="dependent-choices"
 // on the row, data-ps-data-controlled-by the id of that field, data-ps-data-url the JSON list of the choices with
@@ -34,33 +34,6 @@ const fill = (select: HTMLSelectElement, items: Item[], valueKey: string, labelK
   select.selectedIndex = 0;
 };
 
-// The message under the select, made once per row, as the kit theme's errors (invalid-feedback, described by it)
-const setError = (row: HTMLElement, select: HTMLSelectElement, message: string | null): void => {
-  let error = row.querySelector<HTMLElement>(selectors.dependentChoicesError);
-
-  if (!message) {
-    error?.remove();
-    select.removeAttribute('aria-invalid');
-    select.setAttribute('aria-describedby', (select.getAttribute('aria-describedby') ?? '').replace(`${select.id}_load_error`, '').trim());
-    if (select.getAttribute('aria-describedby') === '') {
-      select.removeAttribute('aria-describedby');
-    }
-
-    return;
-  }
-  if (!error) {
-    error = document.createElement('div');
-    error.id = `${select.id}_load_error`;
-    error.className = 'invalid-feedback d-block';
-    error.dataset.psRef = 'dependent-choices-error';
-    select.after(error);
-    select.setAttribute('aria-describedby', `${error.id} ${select.getAttribute('aria-describedby') ?? ''}`.trim());
-  }
-  error.textContent = message;
-  select.setAttribute('aria-invalid', 'true');
-  announce(message, { urgent: true });
-};
-
 const load = async (row: HTMLElement): Promise<void> => {
   const controller = controllerOf(row);
   const select = row.querySelector<HTMLSelectElement>(selectors.dependentChoicesField);
@@ -72,7 +45,7 @@ const load = async (row: HTMLElement): Promise<void> => {
   const value = controller.value;
 
   row.dataset.psDataLoadedFor = value;
-  setError(row, select, null);
+  setLoadError(select, null);
   // The choices of the other value are gone at once: none can be picked for this one
   fill(select, [], '', '');
   if (value === '') {
@@ -112,7 +85,7 @@ const load = async (row: HTMLElement): Promise<void> => {
       return;
     }
     row.hidden = false;
-    setError(row, select, row.dataset.psDataErrorMessage ?? '');
+    setLoadError(select, row.dataset.psDataErrorMessage ?? '');
   } finally {
     if (loading.get(row) === abort) {
       loading.delete(row);

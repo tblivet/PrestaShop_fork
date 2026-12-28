@@ -41,6 +41,8 @@ class LanguageFormTest extends WebTestCase
     {
         $_ENV['PS_UI_KIT'] = $kit ? '1' : '0';
         $this->client = self::createClient();
+        // One session for the page and its form's token
+        $this->client->disableReboot();
         $this->loginUser($this->client);
     }
 
@@ -77,6 +79,18 @@ class LanguageFormTest extends WebTestCase
         $this->assertCount($kit ? 1 : 0, $crawler->filter('#language_locale.form-control[readonly]'));
         $this->assertStringNotContainsString('Choose an image.', $crawler->filter('form[name="language"]')->html());
         $this->assertStringContainsString('Leave empty to keep the current image.', $crawler->filter('form[name="language"]')->text());
+    }
+
+    #[DataProvider('provideThemes')]
+    public function testALanguageIsSavedWithoutANewImage(bool $kit): void
+    {
+        $this->openBackOffice($kit);
+        $crawler = $this->client->request('GET', $this->url('admin_languages_edit', ['languageId' => 1]));
+
+        // As it is: the next tests find the same language
+        $this->client->submit($crawler->filter('#save-button')->form());
+
+        $this->assertTrue($this->client->getResponse()->isRedirect($this->url('admin_languages_index')), $this->client->getResponse()->getContent());
     }
 
     private function url(string $route, array $parameters = []): string

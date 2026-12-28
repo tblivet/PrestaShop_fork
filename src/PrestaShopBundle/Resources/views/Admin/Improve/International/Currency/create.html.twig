@@ -4,11 +4,25 @@
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
+{#- A currency's name, symbol, format, decimals and status are shared by every shop, and saving the form sets its rate in
+    all of them: the kit's multistore band says changes apply to all shops (DECISIONS.md #63) -#}
+{% set multistoreShared = true %}
+
+{#- With PS_UI_KIT on, the kit's form when the kit renders every field; "My currency is not in the list" is a checkbox -#}
+{% set kitForm = ui_kit and ui_kit_renders_form(currencyForm, ['checkbox']) %}
+
 {% block content %}
-  {{ include('@PrestaShop/Admin/Improve/International/Currency/Blocks/form.html.twig', {currencyForm: currencyForm, languages: []}) }}
+  {% if kitForm %}
+    {{ include('@PrestaShop/Admin/Improve/International/Currency/Blocks/Ui/form.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Currency/Blocks/form.html.twig', {currencyForm: currencyForm, languages: []}) }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
-  <script src="{{ asset('themes/new-theme/public/currency_form.bundle.js') }}"></script>
+  {#- The old form's scripts; the kit's form has its own (ui.js) -#}
+  {% if not kitForm %}
+    <script src="{{ asset('themes/new-theme/public/currency_form.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}

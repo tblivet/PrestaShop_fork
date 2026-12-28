@@ -5,7 +5,8 @@
 import selectors from '../selectors';
 
 // A form row that only applies while a switch or a checkbox is on (data-ps-data-controlled-by, that box's id): off, the
-// row is disabled (data-ps-data-effect="disable", the default: a disabled field is not posted) or hidden ("hide")
+// row is disabled (data-ps-data-effect="disable", the default: a disabled field is not posted) or hidden ("hide").
+// "hide-when-on" is the opposite: a row that applies until the box is ticked. The fields of a hidden row are still posted
 const sync = (dependent: HTMLElement): void => {
   const controllerId = dependent.dataset.psDataControlledBy;
   const controller = controllerId ? document.getElementById(controllerId) : null;
@@ -14,8 +15,8 @@ const sync = (dependent: HTMLElement): void => {
     return;
   }
 
-  if (dependent.dataset.psDataEffect === 'hide') {
-    dependent.hidden = !controller.checked;
+  if (dependent.dataset.psDataEffect === 'hide' || dependent.dataset.psDataEffect === 'hide-when-on') {
+    dependent.hidden = controller.checked === (dependent.dataset.psDataEffect === 'hide-when-on');
 
     return;
   }

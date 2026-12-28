@@ -66,7 +66,11 @@ export default function initFormValidation(): void {
         .map((slot) => ({ slot, field: form.querySelector<Field>(`[aria-describedby~="${slot.id}"]`) }))
         // A disabled field (its own attribute or a disabled fieldset, a multistore setting left shared) is not posted,
         // so the server does not check it either
-        .filter(({ slot, field }) => field && !field.matches(':disabled') && !check(field, slot))
+        // A row that does not apply (field-dependency.ts) is hidden: its error would be too, the server has the last word
+        .filter(
+          ({ slot, field }) =>
+            field && !field.matches(':disabled') && !field.closest(selectors.notApplicable) && !check(field, slot)
+        )
         .map(({ field }) => field);
 
       if (invalid.length > 0) {

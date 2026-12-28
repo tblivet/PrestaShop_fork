@@ -38,13 +38,18 @@ use PrestaShop\PrestaShop\Core\Language\LanguageRepositoryInterface;
 use PrestaShop\PrestaShop\Core\Localization\CLDR\ComputingPrecision;
 use PrestaShop\PrestaShop\Core\Localization\CLDR\LocaleRepository as CldrLocaleRepository;
 use PrestaShop\PrestaShop\Core\Localization\Currency\PatternTransformer;
+use PrestaShop\PrestaShop\Core\Localization\Currency\PriceFormatPreview;
 use PrestaShop\PrestaShop\Core\Localization\Locale\RepositoryInterface as LocaleRepositoryInterface;
+use PrestaShop\PrestaShop\Core\Localization\Number\Formatter;
+use PrestaShop\PrestaShop\Core\Localization\Specification\Price as PriceSpecification;
 use PrestaShop\PrestaShop\Core\Search\Filters\CurrencyFilters;
 use PrestaShop\PrestaShop\Core\Security\Permission;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use PrestaShopBundle\Security\Attribute\DemoRestricted;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\ChoiceList\View\ChoiceView;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,6 +67,7 @@ class CurrencyController extends PrestaShopAdminController
             LocaleRepositoryInterface::class => LocaleRepositoryInterface::class,
             CldrLocaleRepository::class => CldrLocaleRepository::class,
             PatternTransformer::class => PatternTransformer::class,
+            PriceFormatPreview::class => PriceFormatPreview::class,
         ];
     }
 
@@ -149,6 +155,9 @@ class CurrencyController extends PrestaShopAdminController
         FormHandlerInterface $currencyFormHandler,
     ): Response {
         $currencyForm = $currencyFormBuilder->getFormFor($currencyId);
+        // As saved, whatever is submitted
+        $savedCurrency = $currencyForm->getData();
+        $currencyName = $savedCurrency['names'][$this->getLanguageContext()->getId()];
 
         try {
             $currencyForm->handleRequest($request);
@@ -167,10 +176,12 @@ class CurrencyController extends PrestaShopAdminController
         $templateVars = [
             'isShopFeatureEnabled' => $this->getShopContext()->isMultiShopUsed(),
             'currencyForm' => $currencyForm->createView(),
+            'currencyName' => $currencyName,
+            'layoutStatus' => (bool) $savedCurrency['active'],
             'layoutTitle' => $this->trans(
                 'Editing currency %name%',
                 [
-                    '%name%' => $currencyForm->getData()['names'][$this->getLanguageContext()->getId()],
+                    '%name%' => $currencyName,
                 ],
                 'Admin.Navigation.Menu'
             ),
@@ -178,6 +189,7 @@ class CurrencyController extends PrestaShopAdminController
         try {
             $languageData = $this->getLanguagesData($currencyForm->getData()['iso_code']);
             $templateVars['languages'] = $languageData;
+            $this->showPriceFormats($templateVars['currencyForm'], $languageData);
         } catch (Exception $e) {
             $templateVars['languageDataError'] = $e->getMessage();
             $templateVars['languages'] = [];
@@ -202,6 +214,8 @@ class CurrencyController extends PrestaShopAdminController
         $cldrLocaleRepository = $this->container->get(CldrLocaleRepository::class);
         /** @var PatternTransformer $transformer */
         $transformer = $this->container->get(PatternTransformer::class);
+        /** @var PriceFormatPreview $priceFormatPreview */
+        $priceFormatPreview = $this->container->get(PriceFormatPreview::class);
 
         $languagesData = [];
         /** @var LanguageInterface $language */
@@ -209,6 +223,7 @@ class CurrencyController extends PrestaShopAdminController
             $locale = $localeRepository->getLocale($language->getLocale());
             $cldrLocale = $cldrLocaleRepository->getLocale($language->getLocale());
             $cldrCurrency = $cldrLocale->getCurrency($currencyIsoCode);
+            /** @var PriceSpecification $priceSpecification */
             $priceSpecification = $locale->getPriceSpecification($currencyIsoCode);
 
             $transformations = [];
@@ -226,10 +241,40 @@ class CurrencyController extends PrestaShopAdminController
                 'currencySymbol' => null !== $cldrCurrency ? $cldrCurrency->getSymbol() : $currencyIsoCode,
                 'priceSpecification' => $priceSpecification->toArray(),
                 'transformations' => $transformations,
+                'prices' => $priceFormatPreview->getPrices($priceSpecification, $cldrLocale->getCurrencyPattern()),
             ];
         }
 
         return $languagesData;
+    }
+
+    /**
+     * Names each format of the form with a real price in its language, and shows the default symbol in the empty symbol
+     * fields. data-ps-data-price keeps the symbol's place, for the script that follows the symbol typed.
+     */
+    private function showPriceFormats(FormView $currencyForm, array $languagesData): void
+    {
+        foreach ($languagesData as $language) {
+            $symbolField = $currencyForm['symbols'][$language['id']] ?? null;
+            $formatField = $currencyForm['transformations'][$language['id']] ?? null;
+            if (null === $symbolField || null === $formatField) {
+                continue;
+            }
+
+            $symbolField->vars['attr']['placeholder'] = $language['currencySymbol'];
+            $symbol = $symbolField->vars['value'] ?: $language['currencySymbol'];
+            $prices = $language['prices'];
+            $prices[''] = $this->trans('%price% (default)', ['%price%' => $prices['']], 'Admin.International.Feature');
+            $labels = str_replace(Formatter::CURRENCY_SYMBOL_PLACEHOLDER, $symbol, $prices);
+
+            $formatField->vars['placeholder'] = $labels[''];
+            $formatField->vars['placeholder_attr'] = ['data-ps-data-price' => $prices['']];
+            // Symfony gives every language the same ChoiceView objects: each needs its own
+            $formatField->vars['choices'] = array_map(
+                fn (ChoiceView $choice): ChoiceView => new ChoiceView($choice->data, $choice->value, $labels[$choice->value], ['data-ps-data-price' => $prices[$choice->value]] + $choice->attr),
+                array_filter($formatField->vars['choices'], fn (ChoiceView $choice): bool => isset($prices[$choice->value]))
+            );
+        }
     }
 
     /**

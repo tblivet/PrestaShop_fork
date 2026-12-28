@@ -206,11 +206,19 @@ export default {
   // A form row that applies only while a switch or a checkbox is on (field-dependency.ts)
   // What changing a list means, shown under it while its value is not saved (change-warning.ts)
   changeWarning: '[data-ps-ref="change-warning"]',
-  fieldDependent: '[data-ps-ref="field-dependent"]',
+  fieldDependent: '[data-ps-ref~="field-dependent"]',
+  notApplicable: '[data-ps-ref~="field-dependent"][hidden]',
   // A form row whose select lists the choices of another field's value (dependent-choices.ts)
   dependentChoices: '[data-ps-ref="dependent-choices"]',
   dependentChoicesField: 'select',
-  dependentChoicesError: '[data-ps-ref="dependent-choices-error"]',
+  // The currency form: its rows filled with a known currency's data, what it says meanwhile, and the button that restores
+  // the default values (currency-form.ts)
+  currencyForm: '[data-ps-ref="currency-form"]',
+  currencyFields: '[data-ps-ref~="currency-field"]',
+  currencyChoice: '[data-ps-action~="currency-choice"]',
+  currencyNotListed: '[data-ps-action~="currency-not-listed"]',
+  currencyLoading: '[data-ps-ref="currency-loading"]',
+  currencyRestore: '[data-ps-action~="currency-restore"]',
   // The character count under a field (character-count.ts, the kit theme's character_count block)
   characterCount: '[data-ps-ref="character-count"]',
   characterCountShown: '[data-ps-target="character-count-shown"]',
