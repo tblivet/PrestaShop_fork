@@ -14,6 +14,7 @@ $component-name: ps-grid;
     display: flex;
     gap: map-get($spacers, 2);
     align-items: center;
+    @include ps-card-header-min-height();
 
     &--actions-only {
       background-color: transparent;

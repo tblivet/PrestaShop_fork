@@ -5,13 +5,15 @@
 // The markup <twig:ui:Button> renders (button.html.twig) and its Twig call, for its story and the page examples
 import add from '../../icons/material-symbols/add.svg?raw';
 import arrowForward from '../../icons/material-symbols/arrow-forward.svg?raw';
+import collapseAll from '../../icons/material-symbols/collapse-all.svg?raw';
 import deleteIcon from '../../icons/material-symbols/delete.svg?raw';
 import download from '../../icons/material-symbols/download.svg?raw';
+import expandAll from '../../icons/material-symbols/expand-all.svg?raw';
 import { markup, twigCall } from './twig-snippet';
 import uiIcon from './ui-icon';
 
 // Some <twig:ui:Icon> names a button can show; any icon works (Content/Icons)
-export const BUTTON_ICONS = { add, arrow_forward: arrowForward, delete: deleteIcon, download };
+export const BUTTON_ICONS = { add, arrow_forward: arrowForward, collapse_all: collapseAll, delete: deleteIcon, download, expand_all: expandAll };
 
 // Button.php defaults
 export const BUTTON_DEFAULTS = { variant: 'primary', size: 'md', href: null, type: 'button', icon: null, iconPosition: 'start', loading: false, busyLabel: null, disabled: false };

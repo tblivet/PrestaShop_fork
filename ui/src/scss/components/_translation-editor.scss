@@ -189,10 +189,10 @@ $component-name: ps-translation-editor;
       grid-template-columns: 18rem minmax(0, 1fr);
     }
 
-    // In view while the translations go on beside it, under the bar stuck to the top of the page. 16rem: the header, the
+    // In view while the translations go on beside it, under the bar stuck to the top of the page. 17rem: the header, the
     // card's title and its two lines above the tree, the space under it
     &__domains {
-      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 16rem);
+      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 17rem);
 
       position: sticky;
       inset-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 3)});

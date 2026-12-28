@@ -1968,3 +1968,10 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 **Markup**
 - Kit: "Back to translations" is the main button of the page head (`layoutHeaderToolbarBtn`, `#page-header-desc-configuration-translations`); it was a link at the top of the page's content.
 - An icon link is as wide as its text, never as its container.
+
+## Card header height — 2026-12-28
+
+`_card.scss`, `_grid.scss`, `<twig:ui:TranslationEditor>`.
+
+- The header of a card and of a grid is at least as tall as with a button in it, so the cards and the grids of the back office have the same header.
+- Translation editor: Expand all and Collapse all have an icon.

@@ -60,7 +60,7 @@ export default function translationEditor({
   id, treeUrl, locale, theme = null, readonly = false, ...attributes
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
-  const link = (label, action) => button({ label, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
+  const link = (label, icon, action) => button({ label, icon, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
 
   const domains = card({
     id: `${id}_domains`,
@@ -68,7 +68,7 @@ export default function translationEditor({
     class: 'ps-translation-editor__domains',
     content: `<div class="${clusterClasses({ justify: 'between' })}">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
-        <div class="${clusterClasses({})}">${link('Expand all', 'translation-expand')}${link('Collapse all', 'translation-collapse')}</div>
+        <div class="${clusterClasses({})}">${link('Expand all', 'expand_all', 'translation-expand')}${link('Collapse all', 'collapse_all', 'translation-collapse')}</div>
       </div>
       <ul class="ps-translation-editor__tree ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>`,
   });
