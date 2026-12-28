@@ -81,6 +81,15 @@ $component-name: ps-translation-editor;
     overflow-y: auto;
   }
 
+  // The domains of the last search, until those of the new one come
+  &__tree {
+    @include transition(opacity var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+
+    &[data-ps-state~="loading"] {
+      opacity: $btn-disabled-opacity;
+    }
+  }
+
   &__domain {
     display: flex;
     gap: map-get($spacers, 2);

@@ -396,14 +396,10 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     return json.data.tree;
   };
 
-  const drawResults = (total: number): void => {
-    const query = terms.join('" + "');
-    const text = (total === 1 ? words.psDataResultsOne : words.psDataResults) ?? '';
-    const none = (words.psDataNoResult ?? '').replace('%s', () => query);
-
+  // At once, before the answer: the words searched, their results on the way, and the tree of the last search faded
+  const drawSearch = (): void => {
     part(selectors.translationResults).hidden = terms.length === 0;
-    part(selectors.translationResultsText).textContent =
-      total === 0 ? '' : text.replace('%d', String(total)).replace('%s', () => query);
+    part(selectors.translationResultsText).textContent = part(selectors.translationLoading).textContent?.trim() ?? '';
     part(selectors.translationTerms).replaceChildren(
       ...terms.map((term) => {
         const item = copy(selectors.translationTermTemplate);
@@ -413,6 +409,22 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         return item;
       })
     );
+  };
+
+  const setTreeLoading = (loading: boolean): void => {
+    const tree = part(selectors.translationTree);
+
+    setState(tree, 'loading', loading);
+    tree.inert = loading;
+  };
+
+  const drawResults = (total: number): void => {
+    const query = terms.join('" + "');
+    const text = (total === 1 ? words.psDataResultsOne : words.psDataResults) ?? '';
+    const none = (words.psDataNoResult ?? '').replace('%s', () => query);
+
+    part(selectors.translationResultsText).textContent =
+      total === 0 ? '' : text.replace('%d', String(total)).replace('%s', () => query);
     part(selectors.translationNoneText).textContent = terms.length > 0 ? none : '';
   };
 
@@ -425,6 +437,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     rows = [];
     refreshChanges();
     show('loading');
+    drawSearch();
+    setTreeLoading(true);
 
     try {
       const tree = await fetchTree();
@@ -432,6 +446,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       if (request !== treeRequest) {
         return;
       }
+      setTreeLoading(false);
       domains = childrenOf(tree);
       drawSummary(part(selectors.translationSummary), tree);
       drawResults(tree.total_translations);
@@ -458,6 +473,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       await loadCatalogue({ focus });
     } catch (error) {
       if (request === treeRequest) {
+        setTreeLoading(false);
+        part(selectors.translationResultsText).textContent = '';
         retry = () => void loadTree({ focus: true });
         showLoadError(error);
       }

@@ -1976,3 +1976,4 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - The header of a card and of a grid is at least as tall as with a button in it, so the cards and the grids of the back office have the same header.
 - Translation editor: Expand all and Collapse all have an icon.
 - Translation editor: the totals show what is missing in the colour of the Missing badge, and arrows part the names of the domain in the title (were `>`).
+- Translation editor: a word searched or removed shows at once, with "Loading..." for its results and the tree faded (`data-ps-state="loading"`, `inert`) until the answer.
