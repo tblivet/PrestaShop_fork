@@ -52,9 +52,14 @@ class MultistoreHeaderComponentTest extends KernelTestCase
         $this->assertStringContainsString('Changes apply to all shops.', $this->render('context="all" sharedExceptMarked'));
     }
 
-    public function testAPageThatStaysOnAllShopsSaysSoInTheSwitcher(): void
+    public function testAPageThatForcesAllShopsHasNoChangeAndSaysWhatTheOtherPagesStayOn(): void
     {
-        $this->assertStringContainsString('This page stays on All shops.', $this->render('context="all" lock="page" staysOnAllShops'));
+        $html = $this->render('context="all" lock="all_shops" keptContext="Paris &amp; co"');
+
+        $this->assertStringContainsString('This page always applies to all shops. The other pages stay on Paris &amp;amp; co.', $html);
+        $this->assertStringNotContainsString('id="ps-multistore-switcher"', $html);
+        $this->assertStringNotContainsString('aria-label="Change shop context"', $html);
+        $this->assertStringNotContainsString('The other pages', $this->render('context="all" lock="all_shops"'));
     }
 
     public function testTheSwitcherCountsItsGroupsAndShopsAndAnInactiveShopHasNoView(): void

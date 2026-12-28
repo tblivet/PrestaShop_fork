@@ -16,8 +16,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 /**
  * The shop context a kit page edits, mirrors ui/src/stories/components/MultistoreHeader.stories.js: a band joined above
  * the page head that names the context in words (its colour only a stripe and a square, never behind text), then the
- * switcher, a Bootstrap offcanvas listing every group and its shops. A lock says why the context does not matter (page:
- * changes on the page apply to all shops; Change stays) or cannot change (access: nothing else to switch to, no switcher). Fed by the kit branch of
+ * switcher, a Bootstrap offcanvas listing every group and its shops. A lock (LOCKS) says why the context does not
+ * matter, or cannot change. Fed by the kit branch of
  * Layout/multistore_header.html.twig from the MultistoreHeader component's data; with sideMenu, only the context's line
  * for the side menu's footer.
  */
@@ -25,7 +25,7 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 final class MultistoreHeader
 {
     public const CONTEXTS = ['all', 'group', 'shop'];
-    public const LOCKS = ['page', 'access'];
+    public const LOCKS = ['page', 'all_shops', 'access'];
 
     /** all, group or shop */
     public string $context;
@@ -42,7 +42,7 @@ final class MultistoreHeader
     /** With sideMenu: the shop its View my shop link opens */
     public ?string $viewUrl = null;
 
-    /** null, page or access: why the context cannot change */
+    /** page: its changes apply to all shops, Change stays; all_shops: the page forces All shops; access: nothing else to switch to */
     public ?string $lock = null;
 
     /** The All shops row; none hides it */
@@ -56,8 +56,8 @@ final class MultistoreHeader
     /** Only the context's line, for the side menu's footer */
     public bool $sideMenu = false;
 
-    /** The page forces All shops (controllers_all_shop_context): the switcher says it stays there, the choice goes on */
-    public bool $staysOnAllShops = false;
+    /** With the all_shops lock: the shop or group the other pages stay on */
+    public ?string $keptContext = null;
 
     /** The page edits what every shop shares, but for a few settings marked for this shop (a country: its shops, the
      * options): the scope sentence says so in a shop or group context */
@@ -83,7 +83,7 @@ final class MultistoreHeader
                 'allShopsCurrent' => false,
                 'groups' => [],
                 'sideMenu' => false,
-                'staysOnAllShops' => false,
+                'keptContext' => null,
                 'sharedExceptMarked' => false,
                 'sticky' => false,
             ])
@@ -99,7 +99,7 @@ final class MultistoreHeader
             ->setAllowedTypes('groups', 'array')
             ->setNormalizer('groups', fn (Options $options, array $groups): array => array_map(self::group(...), array_values($groups)))
             ->setAllowedTypes('sideMenu', 'bool')
-            ->setAllowedTypes('staysOnAllShops', 'bool')
+            ->setAllowedTypes('keptContext', ['null', 'string'])
             ->setAllowedTypes('sharedExceptMarked', 'bool')
             ->setAllowedTypes('sticky', 'bool')
         ;
@@ -107,10 +107,10 @@ final class MultistoreHeader
         return $resolver->resolve($data) + $data;
     }
 
-    /** Change and the switcher: always, unless the employee has nothing else to switch to (a page lock keeps them) */
+    /** Change and the switcher: not where another context would change nothing, or when there is none */
     public function isSwitchable(): bool
     {
-        return 'access' !== $this->lock;
+        return !in_array($this->lock, ['all_shops', 'access'], true);
     }
 
     /** The groups and shops the switcher lists ("%total% shops and groups"), the current one and those with no URL too, so

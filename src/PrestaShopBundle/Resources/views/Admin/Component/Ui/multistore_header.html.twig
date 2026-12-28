@@ -63,6 +63,10 @@
           <span class="ps-multistore-header__lock-text">
           {%- if lock == 'page' -%}
             {{ 'Changes apply to all shops.'|trans({}, domain) }}
+          {%- elseif lock == 'all_shops' and keptContext -%}
+            {{ 'This page always applies to all shops. The other pages stay on %name%.'|trans({'%name%': keptContext}, domain) }}
+          {%- elseif lock == 'all_shops' -%}
+            {{ 'This page always applies to all shops.'|trans({}, domain) }}
           {%- elseif context == 'group' -%}
             {{ 'You can only work in this group.'|trans({}, domain) }}
           {%- else -%}
@@ -115,9 +119,7 @@
       </div>
       <div class="ps-multistore-header__filter" role="search">
         <p class="ps-multistore-header__intro" id="{{ id }}-intro">
-          {{- staysOnAllShops
-            ? 'This page stays on All shops. The other pages open in the shop or group you choose.'|trans({}, domain)
-            : 'The page reloads for the shop or group you choose.'|trans({}, domain) -}}
+          {{- 'The page reloads for the shop or group you choose.'|trans({}, domain) -}}
         </p>
         <label class="form-label" for="{{ id }}-filter">{{ 'Filter by shop or group name'|trans({}, domain) }}</label>
         <input type="search" class="form-control" id="{{ id }}-filter" autocomplete="off" aria-describedby="{{ id }}-count" data-ps-action="multistore-filter">

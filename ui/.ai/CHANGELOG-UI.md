@@ -1946,3 +1946,17 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - "You must select at least one translation type to export translations." → "Select what to export." (both themes, `Admin.International.Notification`)
 - "Keep the same arguments as the original (%d, %s…), and no HTML that runs a script." → "Keep the codes of the original text, such as %d or %s. Scripts are not allowed."
 - New: "No translations found", and the help of the export's theme list when the shop has only the core themes.
+
+## Shop band on the pages that force All shops — 2026-12-28
+
+`<twig:ui:MultistoreHeader>`, `MultistoreHeader.php`. Pages of `prestashop.controllers_all_shop_context`: Languages, Translations, Order statuses, Security, Profiles, Permissions, Feature flags, Catalog price rules.
+
+**Markup**
+- `#ps-multistore-switcher` and its Change button are not on these pages, as before the kit.
+
+**Behaviour**
+- The band names the shop or group chosen before, which the other pages stay on. Change stays on the pages where the shop is kept but its data is shared (Currencies, Zones, Taxes).
+
+**Strings** (`Admin.Navigation.Header`)
+- New: "This page always applies to all shops.", "This page always applies to all shops. The other pages stay on %name%."
+- Removed: "This page stays on All shops. The other pages open in the shop or group you choose."

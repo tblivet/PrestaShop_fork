@@ -4,8 +4,8 @@
  #}
 {#- The kit branch of Layout/multistore_header.html.twig: <twig:ui:MultistoreHeader> fed from the MultistoreHeader
     component's data (this), or MultistoreProductHeader's on the product page: no All shops row, groups as plain labels,
-    only the product's shops, and Select shops. Deleted shops are left out, rows sorted by name. A page locked to all
-    shops, or an employee with nothing else to switch to, gets the lock and no switcher. With this.sideMenu, only the
+    only the product's shops, and Select shops. Deleted shops are left out, rows sorted by name. A page that
+    forces All shops, or an employee with nothing else to switch to, gets the lock and no switcher. With this.sideMenu, only the
     context's line, for the side menu -#}
 {%- if this.isMultistoreUsed -%}
   {%- set product = this.productId is defined -%}
@@ -48,11 +48,10 @@
     {%- for group in groups -%}
       {%- set targets = targets + ((group.url and not group.current) ? 1 : 0) + group.shops|filter(shop => shop.url and not shop.current)|length -%}
     {%- endfor -%}
-    {#- A page locked to All shops, or one that edits what every shop shares (multistoreShared, a state): the same lock,
-        "Changes apply to all shops." -#}
-    {%- set lockedToAllShops = (this.lockedToAllShopContext is defined and this.lockedToAllShopContext) or (this.sharedPage is defined and this.sharedPage) -%}
-    {#- Nothing else to switch to wins: no Change then, its sentence says why -#}
-    {%- set lock = targets == 0 ? 'access' : (lockedToAllShops ? 'page' : null) -%}
+    {#- A page that forces All shops (controllers_all_shop_context), then nothing else to switch to: no Change, the
+        sentence says why. A page that edits what every shop shares (multistoreShared, a state) keeps it -#}
+    {%- set forcesAllShops = this.lockedToAllShopContext is defined and this.lockedToAllShopContext -%}
+    {%- set lock = forcesAllShops ? 'all_shops' : (targets == 0 ? 'access' : ((this.sharedPage is defined and this.sharedPage) ? 'page' : null)) -%}
 
     {#- No colour yet: a link to set one, for an employee who may. A shop has no menu entry of its own: it is edited under
         Multistore, the AdminShopGroup tab, whose rights cover it -#}
@@ -77,7 +76,7 @@
       :color="color"
       :colorUrl="colorUrl"
       :lock="lock"
-      :staysOnAllShops="this.lockedToAllShopContext is defined and this.lockedToAllShopContext"
+      :keptContext="forcesAllShops ? this.keptContextName : null"
       :sharedExceptMarked="this.sharedExceptMarked is defined and this.sharedExceptMarked"
       :allShopsUrl="allShopsUrl"
       :allShopsCurrent="context == 'all'"

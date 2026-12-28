@@ -12,9 +12,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use PrestaShop\PrestaShop\Adapter\LegacyContext;
 use PrestaShop\PrestaShop\Core\Context\EmployeeContext;
 use PrestaShop\PrestaShop\Core\Context\ShopContext;
+use PrestaShop\PrestaShop\Core\Domain\Shop\ValueObject\ShopConstraint;
 use PrestaShop\PrestaShop\Core\Util\ColorBrightnessCalculator;
+use PrestaShopBundle\Entity\Shop;
 use PrestaShopBundle\Entity\ShopGroup;
+use PrestaShopBundle\Security\Admin\TokenAttributes;
 use PrestaShopBundle\Twig\Layout\MenuBuilder;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -39,6 +43,7 @@ class MultistoreHeader extends AbstractMultistoreHeader
         ColorBrightnessCalculator $colorBrightnessCalculator,
         LegacyContext $legacyContext,
         EmployeeContext $employeeContext,
+        protected readonly Security $security,
     ) {
         parent::__construct(
             $shopContext,
@@ -60,8 +65,8 @@ class MultistoreHeader extends AbstractMultistoreHeader
         }
 
         parent::doMount();
-        // The switcher's groups: on every page but the side menu's line, a locked one keeps Change
-        if (!$sideMenu) {
+        // The switcher's groups: the side menu's line and a page that forces All shops have no switcher
+        if (!$sideMenu && !$this->isLockedToAllShopContext()) {
             $this->groupList = array_filter(
                 $this->entityManager->getRepository(ShopGroup::class)->findBy(['active' => true]),
                 function (ShopGroup $shopGroup) {
@@ -85,5 +90,21 @@ class MultistoreHeader extends AbstractMultistoreHeader
         $controllerName = $this->menuBuilder->getLegacyControllerClassName();
 
         return in_array($controllerName, $this->controllersLockedToAllShopContext);
+    }
+
+    /** On a page that forces All shops, the shop or group the other pages stay on */
+    public function getKeptContextName(): ?string
+    {
+        $token = $this->security->getToken();
+        $kept = $token?->hasAttribute(TokenAttributes::SHOP_CONSTRAINT) ? $token->getAttribute(TokenAttributes::SHOP_CONSTRAINT) : null;
+
+        if (!$kept instanceof ShopConstraint) {
+            return null;
+        }
+        if ($kept->getShopId()) {
+            return $this->entityManager->find(Shop::class, $kept->getShopId()->getValue())?->getName();
+        }
+
+        return $kept->getShopGroupId() ? $this->entityManager->find(ShopGroup::class, $kept->getShopGroupId()->getValue())?->getName() : null;
     }
 }

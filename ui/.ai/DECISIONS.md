@@ -140,7 +140,6 @@ Why: `ps-login` alone does not say it is the page wrapper (it could be a form or
 Refines #26 for `ui/src/scss/pages/` only: a page is one block by default (parts as flattened elements), split into one partial per sub-block when a part has its own elements, or uses a `$selectors` map of its own blocks when one partial reads better. Components and layouts keep one block and `$component-name`. Stylelint checks the map values. Rules in `CONVENTIONS.md`, "Classes".
 Why: unlike a component, a page can style many parts and sub-parts; one fixed form does not fit every page size.
 
-
 ## 29. Button focus rings use the button color at 50% — 2026-11-04
 
 Every `.btn` focus ring is a 2px gap in the page color, then the button's own color at 50% (`rgba(var(--bs-btn-focus-shadow-rgb), .5)`, `components/_buttons.scss`), warning and light included. Other focus rings use `$focus-ring-color`, the brand at 50% (3.3:1 on white).
@@ -331,7 +330,6 @@ Help (the page head's icon button, or its item in "More actions" on a phone) ope
 
 Why: a new tab took the employee away from the page they needed help with; the old theme already showed the help beside the page. A pushed panel would have narrowed the page and reflowed it at every opening. Without a backdrop the page stayed usable, but the panel then sat over a live page with no clear way out by the mouse and no focus kept in it; the backdrop says it is a moment apart, closed by a click beside it. Bootstrap's body scrolling with the backdrop was tried: a kit page scrolls its content area (`.ps-layout__content`), not the document, so the wheel stops on the backdrop and the option did nothing; letting the wheel through the backdrop would have made a click beside the panel act on the page instead of closing it.
 
-
 ## 61. The shop context: a band above the page head, its line in the side menu — 2026-12-14 ("Not sticky" replaced by #68)
 
 With multistore on, `<twig:ui:MultistoreHeader>` names the context ("UI seed shop 1" after the shop's icon, whose accessible name says "Shop"; "All shops") in a band of its own joined above `<twig:ui:PageHead>` (`ps-layout__head`), with a sentence on its scope. Its colour is a stripe on top and the context's icon (storefront, stacks), never behind text: the icon takes it with its OKLCH lightness capped (`oklch(from … min(l, .6) c h)`), so a light colour keeps its hue and 3:1 on the white band, and none leaves it grey. Change (secondary) opens the switcher, Bootstrap's offcanvas on the end side as Help (#60): a filter (every word, accents ignored), then All shops and each group with its shops, sorted by name, the current one not a link, with the headings' mark and a Current badge. A page whose changes apply to all shops gets a sentence saying so and keeps Change (for the next pages); an employee with nothing else to switch to gets a sentence saying why and no switcher. The band's only action is Change: View my shop is in the side menu's footer, which shows the context's line in its place, or in a shop context one link with the shop's icon and name that opens it.
@@ -481,3 +479,9 @@ On kit pages, International > Translations > Modify is `<twig:ui:TranslationEdit
 A form filled and saved by a script (`trackOwnForm` in `form-changes.ts`) follows its changes like the others, and asks with its own dialog, where Save is possible.
 
 The missing translations come first in the API, so a page saved in full is filled again by the next ones: Next then loads the same page number. Original and translation stay one above the other, and pages stay at 20: side by side, long texts would wrap badly, and a longer page means more unsaved work.
+
+## 76. No Change on a page that forces All shops — 2026-12-28
+
+Replaces the part of #61 that kept it. On these pages (`controllers_all_shop_context`) the band has the `all_shops` lock, no switcher, and names the shop or group chosen before, which PrestaShop keeps for the other pages. A page that edits shared data in the shop's own context (`multistoreShared`) keeps Change.
+
+Why: choosing a shop there changed nothing on screen, so the button looked broken. The old note ("your context has just switched") said that the shop was lost, which is wrong.
