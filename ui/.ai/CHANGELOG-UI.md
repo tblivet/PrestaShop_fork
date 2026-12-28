@@ -1981,6 +1981,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - Translation editor: while the domains load with none on screen (page opened, Try again, after a search without results), their shape shows (Bootstrap's `.placeholder-wave`, as the KPIs). The texts of a domain do the same, in place of the spinner.
 - Translation editor: the dialog on changes not saved is the one of every kit form: "Leave this page?", Cancel (focused) and Leave page in red. Save and Leave anyway are gone (`translation-leave-anyway`, `translation-leave-save`); `translation-leave-accept` is new.
 - Translation editor: Restore default (was Reset) and the Missing badge keep their place while they are hidden, so typing never moves a field.
+- Grids: the icon of a No or a Disabled (`ps-grid__state--off`) is grey, not red: it is a fact, not an error. The text of these cells lines up with the rest of the row.
 
 **Strings** (both themes, to translate again)
 - "Domains" → "Categories" (kit only).
