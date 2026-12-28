@@ -17,26 +17,33 @@
   data-ps-ref="currency-form"
   data-ps-data-url="{{ dataUrl }}"
   data-ps-data-error-message="{{ isNew ? 'The currency data did not load. Choose the currency again.'|trans({}, 'Admin.International.Notification') : 'The default settings did not load. Try again.'|trans({}, 'Admin.International.Notification') }}"
+  data-ps-data-filled-message="{{ 'The name, symbol, decimals and exchange rate are filled in.'|trans({}, 'Admin.International.Notification') }}"
   data-ps-data-restored-message="{{ 'The default settings are filled in. Save to apply them.'|trans({}, 'Admin.International.Notification') }}"
 >
   <twig:ui:Layout:Stack>
     {{ form_errors(currencyForm) }}
     {% if languageDataError ?? null %}
-      <twig:ui:Alert type="warning">{{ 'Could not display symbol and format customization:'|trans({}, 'Admin.International.Notification') }} {{ languageDataError }}</twig:ui:Alert>
+      <twig:ui:Alert type="warning">{{ 'The price previews did not load. You can still choose a format by its name.'|trans({}, 'Admin.International.Notification') }}</twig:ui:Alert>
     {% endif %}
     <twig:ui:Card id="currency" layout="sections">
       <twig:ui:CardSection id="currency-general" :title="'General'|trans({}, 'Admin.Global')" :description="'The currency and its name in your shop.'|trans({}, 'Admin.International.Help')">
         {{ form_row(currencyForm.active) }}
         {% if isNew %}
+          {#- While its data loads, the wait takes the place of the help (currency-form.ts) -#}
+          {% set choiceHelp %}<span data-ps-ref="currency-help">{{ currencyForm.selected_iso_code.vars.help }}</span><span data-ps-ref="currency-loading" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Loading the name and the exchange rate...'|trans({}, 'Admin.International.Feature') }}</span>{% endset %}
+          {#- Asked for as long as it shows: the form type cannot know, its box below may replace it -#}
           {{ form_row(currencyForm.selected_iso_code, {
+            required: true,
+            help: choiceHelp,
+            help_html: true,
             attr: {'data-ps-action': 'currency-choice'},
             row_attr: {'data-ps-ref': 'field-dependent', 'data-ps-data-controlled-by': notListedId, 'data-ps-data-effect': 'hide-when-on'}|merge(currencyForm.unofficial.vars.checked ? {hidden: 'hidden'} : {}),
           }) }}
-          <p class="form-text ps-form-row__help" data-ps-ref="currency-loading" hidden>{{ 'Loading the name and the exchange rate...'|trans({}, 'Admin.International.Feature') }}</p>
           {{ form_row(currencyForm.unofficial, {attr: {'data-ps-action': 'currency-not-listed'}}) }}
+          {#- Hidden, its errors are not those of what was filled in -#}
           {{ form_row(currencyForm.iso_code, {
             row_attr: {'data-ps-ref': 'field-dependent currency-field', 'data-ps-data-key': 'isoCode', 'data-ps-data-controlled-by': notListedId, 'data-ps-data-effect': 'hide'}|merge(currencyForm.unofficial.vars.checked ? {} : {hidden: 'hidden'}),
-          }) }}
+          }|merge(currencyForm.unofficial.vars.checked ? {} : {errors: []})) }}
         {% else %}
           {{ form_row(currencyForm.iso_code, {row_attr: {'data-ps-ref': 'currency-field', 'data-ps-data-key': 'isoCode'}}) }}
         {% endif %}
@@ -68,8 +75,11 @@
               data-ps-data-confirm-label="{{ 'Restore'|trans({}, 'Admin.Actions') }}"
             >{{ 'Restore default settings'|trans({}, 'Admin.International.Feature') }}</twig:ui:Button>
           {% endif %}
-          <twig:ui:Button variant="secondary" :href="path('admin_currencies_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          {#- Together on a phone, where the bar takes two lines -#}
+          <twig:ui:Layout:Cluster>
+            <twig:ui:Button variant="secondary" :href="path('admin_currencies_index')">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          </twig:ui:Layout:Cluster>
         </twig:ui:Layout:Cluster>
       </twig:block>
     </twig:ui:Card>

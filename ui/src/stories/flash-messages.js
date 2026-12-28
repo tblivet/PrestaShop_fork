@@ -37,7 +37,7 @@ export default function flashMessages({ types = [], dismissible = true, flashes 
     const [alertType, icon] = TYPES[type];
 
     return alert({
-      type: alertType, icon, dismissible, 'data-ps-ref': 'flash-alert', content: flashes[type].map((message) => `<p>${message}</p>`).join(''),
+      type: alertType, icon, dismissible, 'data-ps-ref': 'flash-alert', content: flashes[type].map((message) => `<div class="ps-flash-messages__message">${message}</div>`).join(''),
     }).html;
   });
 

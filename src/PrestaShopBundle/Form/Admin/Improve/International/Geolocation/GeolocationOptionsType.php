@@ -55,7 +55,7 @@ class GeolocationOptionsType extends TranslatorAwareType
         $builder
             ->add('geolocation_behaviour', ChoiceType::class, [
                 'label' => $this->trans(
-                    'Geolocation behavior for restricted countries',
+                    'Visitors from countries not selected below',
                     'Admin.International.Feature'
                 ),
                 'choices' => [
@@ -66,7 +66,7 @@ class GeolocationOptionsType extends TranslatorAwareType
             ])
             ->add('geolocation_na_behaviour', ChoiceType::class, [
                 'label' => $this->trans(
-                    'Geolocation behavior for other countries',
+                    'Visitors whose country is unknown',
                     'Admin.International.Feature'
                 ),
                 'choices' => [

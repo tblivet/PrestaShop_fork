@@ -42,7 +42,7 @@ export default {
       description: {
         component: [
           '**Twig usage**: rendered by the kit form theme for a ShopChoiceTreeType (shop association), in a "Shops" section of the card (`card_section_rest`): a page does not call it. `<twig:ui:ShopTree id="country_shop_association" name="country[shop_association][]" legend="Shop association" :groups="groups"/>`.',
-          '**Props**: `id` (required: the fieldset; each shop\'s box is `<id>_<shop id>`), `name` (required: posted once per ticked shop), `legend` (required: the field\'s label), `required` (default `false`: "Required" in the legend), `groups` (required: each `{name, shops}`, each shop `{id, name, checked, disabled}`; a group with no shop is left out). Other attributes go on the root fieldset: `aria-describedby` for its errors and help (the kit theme passes it).',
+          '**Props**: `id` (required: the fieldset; each shop\'s box is `<id>_<shop id>`), `name` (required: posted once per ticked shop), `legend` (required: the field\'s label), `required` (default `false`: "Required" in the legend), `invalid` (default `false`: every box marked `aria-invalid`, so the page starts on the first one after a refused save; the kit theme sets it), `groups` (required: each `{name, shops}`, each shop `{id, name, checked, disabled}`; a group with no shop is left out). Other attributes go on the root fieldset: `aria-describedby` for its errors and help (the kit theme passes it).',
           '**Behaviour** (`shop-tree.ts`): a group\'s box ticks or unticks its shops (a disabled one stays as it is); it is ticked when all are, shows "some" (mixed) when only part are, and its count follows. Each group folds with its chevron (Bootstrap\'s collapse): open on load when part of it is ticked. Only the shops are posted.',
           '**Do**: the shops by group, all of them. **Don\'t**: a tree without its legend, or a group box that posts a value.',
         ].join('\n\n'),
@@ -54,6 +54,7 @@ export default {
     name: { control: 'text', type: { name: 'string', required: true }, description: 'Posted once per ticked shop' },
     legend: { control: 'text', type: { name: 'string', required: true }, description: 'The field\'s label' },
     required: { control: 'boolean', description: '"Required" in the legend' },
+    invalid: { control: 'boolean', description: 'In error: every box is marked' },
     groups: { control: 'object', type: { name: 'array', required: true }, description: 'The shops by group' },
   }, SHOP_TREE_DEFAULTS),
   args: { ...props(SEED), ...SHOP_TREE_DEFAULTS },
@@ -78,7 +79,7 @@ export const LongNames = withTwig(() => shopTree(props([
 
 export const RequiredWithError = withTwig(() => {
   const tree = shopTree(props(ticked(false), {
-    id: 'zone_shop_association', name: 'zone[shop_association][]', required: true, 'aria-describedby': 'zone_shop_association_error',
+    id: 'zone_shop_association', name: 'zone[shop_association][]', required: true, invalid: true, 'aria-describedby': 'zone_shop_association_error',
   }));
   const error = '<div id="zone_shop_association_error" class="invalid-feedback ps-form-row__error" style="display: block"><span class="ps-form-row__message">This value should not be blank.</span></div>';
 

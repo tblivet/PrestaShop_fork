@@ -54,7 +54,7 @@ final class GeolocationWhitelistFormDataProvider implements FormDataProviderInte
         $errors = [];
         if (!$this->validator->isCleanHtml($data['geolocation_whitelist'])) {
             $errors[] = [
-                'key' => 'Invalid whitelist',
+                'key' => 'Remove the HTML code from the whitelist.',
                 'parameters' => [],
                 'domain' => 'Admin.International.Notification',
             ];

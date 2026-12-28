@@ -217,6 +217,7 @@ export default {
   currencyFields: '[data-ps-ref~="currency-field"]',
   currencyChoice: '[data-ps-action~="currency-choice"]',
   currencyNotListed: '[data-ps-action~="currency-not-listed"]',
+  currencyHelp: '[data-ps-ref="currency-help"]',
   currencyLoading: '[data-ps-ref="currency-loading"]',
   currencyRestore: '[data-ps-action~="currency-restore"]',
   // The character count under a field (character-count.ts, the kit theme's character_count block)

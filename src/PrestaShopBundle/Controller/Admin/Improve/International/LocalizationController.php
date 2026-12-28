@@ -60,7 +60,7 @@ class LocalizationController extends PrestaShopAdminController
         $legacyController = $request->attributes->get('_legacy_controller');
 
         if (!extension_loaded('openssl')) {
-            $this->addFlash('warning', $this->trans('Importing a new language may fail without the OpenSSL module. Please enable "openssl.so" on your server configuration.', [], 'Admin.International.Notification'));
+            $this->addFlash('warning', $this->trans('Importing a new language may fail: the OpenSSL extension of PHP is off. Turn it on, or ask your hosting provider.', [], 'Admin.International.Notification'));
         }
 
         $configurationForm = $configurationFormHandler->getForm();

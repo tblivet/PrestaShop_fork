@@ -4,6 +4,15 @@
  */
 // Override Bootstrap form-check — https://getbootstrap.com/docs/5.3/forms/checks-radios/
 
+// aria-invalid looks like Bootstrap's .is-invalid, as the other fields (_form-control.scss)
+.form-check-input[aria-invalid="true"] {
+  border-color: var(--#{$prefix}form-invalid-border-color);
+
+  &:focus {
+    box-shadow: 0 0 $input-btn-focus-blur $input-focus-width rgba(var(--#{$prefix}danger-rgb), $input-btn-focus-color-opacity);
+  }
+}
+
 // ── Switch ────────────────────────────────────────────────────────────────────
 // A white knob; off: a dark grey track, on: a green one (_variables.scss). The
 // track is taller than a checkbox: 1.25em, centred on the label's first line.

@@ -311,8 +311,8 @@ class UiKitFormThemeTest extends KernelTestCase
         $html = $this->render($form);
 
         $this->assertMatchesRegularExpression('#<div class="ps-form-row"><div class="ps-form-row__control">\s*<fieldset class="ps-check-group" id="options_content" aria-describedby="options_content_error options_content_help">\s*<legend class="form-label ps-check-group__legend">Content to import</legend>#', $html);
-        $this->assertMatchesRegularExpression('#type="checkbox" id="options_content_0" name="options\[content\]\[\]" value="taxes" checked><label class="form-check-label ps-check__label" for="options_content_0">Taxes</label>#', $html);
-        $this->assertMatchesRegularExpression('#id="options_content_1" name="options\[content\]\[\]" value="states" data-kept="yes"><label#', $html);
+        $this->assertMatchesRegularExpression('#type="checkbox" id="options_content_0" name="options\[content\]\[\]" value="taxes" checked aria-invalid="true"><label class="form-check-label ps-check__label" for="options_content_0">Taxes</label>#', $html);
+        $this->assertMatchesRegularExpression('#id="options_content_1" name="options\[content\]\[\]" value="states" data-kept="yes" aria-invalid="true"><label#', $html);
         $this->assertStringContainsString('<div id="options_content_error" class="invalid-feedback ps-form-row__error">', $html);
         $this->assertSame(2, substr_count($html, 'type="checkbox"'), 'each box is printed once');
         $this->assertStringNotContainsString('ps-form-row__label', $html);

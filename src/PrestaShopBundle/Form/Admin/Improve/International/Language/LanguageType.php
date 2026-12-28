@@ -62,6 +62,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new TypedRegex([
                         'type' => 'generic_name',
+                        'message' => $this->trans('Remove these characters: < > { }', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -77,6 +78,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new TypedRegex([
                         'type' => 'language_iso_code',
+                        'message' => $this->trans('Enter a two-letter code, such as EN.', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -92,6 +94,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new TypedRegex([
                         'type' => 'language_code',
+                        'message' => $this->trans('Enter a language code, such as en-us.', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -112,7 +115,7 @@ class LanguageType extends TranslatorAwareType
                         // because this is a string and you can write whatever you want in it.
                         // That's why only < et > are forbidden (HTML).
                         'pattern' => '/^[^<>]+$/',
-                        'message' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                        'message' => $this->trans('Remove these characters: < >', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -125,7 +128,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new Regex([
                         'pattern' => '/^[^<>]+$/',
-                        'message' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                        'message' => $this->trans('Remove these characters: < >', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])

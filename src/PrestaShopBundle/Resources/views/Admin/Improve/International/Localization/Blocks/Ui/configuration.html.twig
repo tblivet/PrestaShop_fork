@@ -12,7 +12,7 @@
       <twig:ui:CardSection
         id="localization-language"
         :title="'Language'|trans({}, 'Admin.Global')"
-        :description="'The language customers see first.'|trans({}, 'Admin.International.Help')"
+        :description="'How your shop chooses the language of each visitor.'|trans({}, 'Admin.International.Help')"
       >
         <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
           {{ form_row(configurationForm.default_language) }}

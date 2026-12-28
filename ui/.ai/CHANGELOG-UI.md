@@ -1820,3 +1820,35 @@ Every page on the kit gets these from the components; `DECISIONS.md` #66 to #73.
 - "Prices and cart totals are rounded to this number of decimals." → "Used to round prices and cart totals."
 - "This field is invalid, it must contain numeric values" → "Enter a number."
 - "Please enter a positive value" and "This field is invalid" (decimals) → "Enter a whole number."; the empty exchange rate → "This field cannot be empty."
+
+## Localization: fixes of the screen review — 2026-12-28
+
+The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMessages>`, `<twig:ui:ShopTree>`, the kit form theme.
+
+**Markup**
+- A flash message is a `<div class="ps-flash-messages__message">` in its alert (was a `<p>`, which cannot hold a list).
+- A group of checkboxes or a shop tree in error has `aria-invalid="true"` on each box, so the page starts on the first one. `<twig:ui:ShopTree>` has a new prop, `invalid`.
+- The currency form: "Loading the name and the exchange rate..." takes the place of the list's help while it loads (`data-ps-ref` `currency-help`, `currency-loading`).
+- The languages list: the Flag column has the `narrow` width.
+
+**Behaviour**
+- Save is busy while the data of a currency loads. Screen readers hear when the fields are filled in.
+- The currency list says Required. The hidden ISO code no longer shows an old error once its box is ticked.
+
+**Strings**
+- "Geolocation behavior for restricted countries" → "Visitors from countries not selected below"; "Geolocation behavior for other countries" → "Visitors whose country is unknown".
+- "Oops... it looks like this ISO code already exists. If you are: …" → "%isoCode% is the code of an official currency. Choose it in the list, or enter another code."
+- "The %s field is not valid" (currencies) → "The %s field is invalid."
+- "The object cannot be loaded (or found)." → "This language does not exist." / "This currency does not exist."
+- "%currency% is the default currency for shop %shop_name%, and therefore cannot be removed from shop association" / "… cannot be disabled" → "%currency% is the default currency of %shop_name%. You cannot remove it from this shop." / "… You cannot disable it."
+- "You cannot delete the default currency" → "You cannot delete the default currency."
+- "An error occurred while deleting this selection.: …" / "An error occurred while updating the status.: …" (currencies) → "These currencies were not deleted: %names%." / "The status of these currencies was not updated: %names%."
+- "You must select at least one element to delete." (languages) → "You must select at least one item to perform a bulk action."
+- "%s is invalid" and "This field is invalid." on the language and currency forms → "Remove these characters: < > { }", "Remove these characters: < >", "Enter a two-letter code, such as EN.", "Enter a language code, such as en-us.", "Enter 2 or 3 letters."
+- "This value should be greater than %value%" → "Enter a number greater than %value%."; the two limits of the decimals → "Enter a whole number from %min% to %max%."
+- "Could not display symbol and format customization:" and the technical message (kit) → "The price previews did not load. You can still choose a format by its name."
+- "Invalid whitelist" → "Remove the HTML code from the whitelist."; "The geolocation database is unavailable." → "Geolocation is still off: the GeoLite City database is missing. Add it, then try again."
+- "Importing a new language may fail without the OpenSSL module. …" → "Importing a new language may fail: the OpenSSL extension of PHP is off. Turn it on, or ask your hosting provider."
+- "Your .htaccess file must be writable." → "Your shop cannot change its .htaccess file. Make the file writable, or ask your hosting provider."
+- "The language customers see first." → "How your shop chooses the language of each visitor."; "Learn how to update rates automatically" → "Learn how to automate updates".
+- New: "The name, symbol, decimals and exchange rate are filled in."

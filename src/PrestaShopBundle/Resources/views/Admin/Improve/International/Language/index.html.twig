@@ -13,20 +13,18 @@
 
 {% block content %}
   {% if ui_kit %}
-    <twig:ui:Layout:Stack>
-      {% if not isHtaccessFileWriter %}
-        <twig:ui:Alert type="warning">{{ 'Your .htaccess file must be writable.'|trans({}, 'Admin.International.Notification') }}</twig:ui:Alert>
-      {% endif %}
-      {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: languageGrid}) }}
-      {#- What deleting a language does is said when it is asked (its confirmation) -#}
-      <twig:ui:Alert type="info">{{ 'Customers only see enabled languages, but you can edit content in all of them. Enabling a second language may change your shop\'s URLs, depending on your URL settings.'|trans({}, 'Admin.International.Notification') }}</twig:ui:Alert>
-    </twig:ui:Layout:Stack>
+    {% if not isHtaccessFileWriter %}
+      <twig:ui:Alert type="warning">{{ 'Your shop cannot change its .htaccess file. Make the file writable, or ask your hosting provider.'|trans({}, 'Admin.International.Notification') }}</twig:ui:Alert>
+    {% endif %}
+    {{ include('@PrestaShop/Admin/Common/Grid/Ui/grid_panel.html.twig', {grid: languageGrid}) }}
+    {#- What deleting a language does is said when it is asked (its confirmation) -#}
+    <twig:ui:Alert type="info">{{ 'Customers only see enabled languages, but you can edit content in all of them. Enabling a second language may change your shop\'s URLs, depending on your URL settings.'|trans({}, 'Admin.International.Notification') }}</twig:ui:Alert>
   {% else %}
     {{ include('@PrestaShop/Admin/Common/multistore-infotip.html.twig') }}
 
     {% if not isHtaccessFileWriter %}
       <div class="alert alert-info" role="alert">
-        <p class="alert-text">{{ 'Your .htaccess file must be writable.'|trans({}, 'Admin.International.Notification') }}</p>
+        <p class="alert-text">{{ 'Your shop cannot change its .htaccess file. Make the file writable, or ask your hosting provider.'|trans({}, 'Admin.International.Notification') }}</p>
       </div>
     {% endif %}
 

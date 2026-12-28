@@ -66,6 +66,21 @@ class LocalizationFormsTest extends WebTestCase
         $this->assertNotSame('', $crawler->filter('#form_weight_unit')->attr('value'));
     }
 
+    public function testARefusedImportMarksItsBoxesSoThePageStartsOnThem(): void
+    {
+        $this->openBackOffice(true);
+        $crawler = $this->client->request('GET', $this->url('admin_localization_index'));
+        $form = $crawler->filter('input[name="import_localization_pack[content_to_import][]"]')->first()->closest('form')->form();
+        $values = $form->getPhpValues();
+        unset($values['import_localization_pack']['content_to_import']);
+
+        $crawler = $this->client->request($form->getMethod(), $form->getUri(), $values);
+
+        $boxes = 'input[name="import_localization_pack[content_to_import][]"]';
+        $this->assertStringContainsString('Select at least one item to import.', $crawler->text());
+        $this->assertCount($crawler->filter($boxes)->count(), $crawler->filter($boxes . '[aria-invalid="true"]'));
+    }
+
     private function url(string $route, array $parameters = []): string
     {
         return self::$kernel->getContainer()->get('router')->generate($route, $parameters);

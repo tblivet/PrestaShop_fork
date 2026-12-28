@@ -319,9 +319,9 @@ class LanguageController extends PrestaShopAdminController
 
         return [
             LanguageNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This language does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             CannotDisableDefaultLanguageException::class => $this->trans(
                 'You cannot change the status of the default language.',
@@ -388,7 +388,7 @@ class LanguageController extends PrestaShopAdminController
                     'Admin.International.Notification'
                 ),
                 LanguageConstraintException::EMPTY_BULK_DELETE => $this->trans(
-                    'You must select at least one element to delete.',
+                    'You must select at least one item to perform a bulk action.',
                     [],
                     'Admin.Notifications.Error'
                 ),

@@ -21,7 +21,7 @@ export const setLoadError = (select: HTMLSelectElement, message: string | null):
     if (!error) {
       error = document.createElement('div');
       error.id = id;
-      error.className = 'invalid-feedback d-block';
+      error.className = 'invalid-feedback';
       select.after(error);
     }
     error.textContent = message;

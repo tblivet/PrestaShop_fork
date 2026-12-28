@@ -78,6 +78,7 @@ final class LanguageGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ->setName($this->trans('Flag', [], 'Admin.International.Feature'))
                     ->setOptions([
                         'src_field' => 'flag',
+                        'width' => 'narrow',
                     ])
             )
             ->add(

@@ -219,7 +219,7 @@
           :checked="box.checked"
           :disabled="disabled or box.disabled or (box.attr.disabled ?? false)"
           :label="choice_translation_domain is same as(false) ? box.label : box.label|trans(box.label_translation_parameters, choice_translation_domain)"
-          {{ ...box.attr|filter((value, name) => name starts with 'data-' or name starts with 'aria-') }}
+          {{ ...box.attr|filter((value, name) => name starts with 'data-' or name starts with 'aria-')|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) }}
         />
         {%- do child.setRendered() -%}
       {%- endfor -%}
@@ -586,6 +586,7 @@
     :name="full_name ~ '[]'"
     :legend="label is same as(false) ? name|humanize : block('field_label_text')|trim"
     :required="required"
+    :invalid="errors|length > 0"
     :groups="groups"
     {{ ...(describedBy is not empty ? {'aria-describedby': describedBy} : {}) }}
   />

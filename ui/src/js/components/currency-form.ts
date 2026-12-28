@@ -6,6 +6,7 @@ import selectors from '../selectors';
 import { announce } from './announcer';
 import { setButtonBusy } from './busy-button';
 import { setLoadError } from './load-error';
+import { hasState } from './state';
 import { showToast } from './toast';
 
 // The currency form (Currency/Blocks/Ui/form.html.twig). On add, choosing a known currency fills the form with its name,
@@ -108,11 +109,23 @@ const load = async (form: HTMLFormElement, isoCode: string): Promise<ReferenceDa
   }
 };
 
+// Nothing is saved meanwhile: the fields are empty, about to be filled in
+const setSaveBusy = (form: HTMLFormElement, busy: boolean): void => {
+  const save = form.querySelector<HTMLElement>('[type="submit"]');
+
+  if (save && hasState(save, 'loading') !== busy) {
+    setButtonBusy(save, busy);
+  }
+};
+
 const setLoading = (form: HTMLFormElement, on: boolean): void => {
   const status = form.querySelector<HTMLElement>(selectors.currencyLoading);
+  const help = form.querySelector<HTMLElement>(selectors.currencyHelp);
 
-  if (status) {
+  setSaveBusy(form, on);
+  if (status && help) {
     status.hidden = !on;
+    help.hidden = on;
     if (on) {
       announce(status.textContent.trim());
     }
@@ -138,6 +151,7 @@ const choose = async (form: HTMLFormElement, choice: HTMLSelectElement): Promise
       return;
     }
     fill(form, data);
+    announce(form.dataset.psDataFilledMessage ?? '');
   } catch {
     choice.value = '';
     setLoadError(choice, form.dataset.psDataErrorMessage ?? '');
@@ -147,6 +161,7 @@ const choose = async (form: HTMLFormElement, choice: HTMLSelectElement): Promise
 };
 
 const restore = async (form: HTMLFormElement, button: HTMLElement): Promise<void> => {
+  setSaveBusy(form, true);
   setButtonBusy(button, true);
 
   try {
@@ -163,6 +178,7 @@ const restore = async (form: HTMLFormElement, button: HTMLElement): Promise<void
   } catch {
     showToast({ type: 'danger', message: form.dataset.psDataErrorMessage ?? '' });
   } finally {
+    setSaveBusy(form, false);
     setButtonBusy(button, false);
   }
 };

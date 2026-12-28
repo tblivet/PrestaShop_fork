@@ -119,7 +119,7 @@ class CurrencyType extends TranslatorAwareType
                 'label' => $this->trans('Currency name', 'Admin.International.Feature'),
                 'type' => TextType::class,
                 'constraints' => [
-                    new DefaultLanguage(),
+                    new DefaultLanguage(['fieldName' => $this->trans('Currency name', 'Admin.International.Feature')]),
                 ],
                 'options' => [
                     'constraints' => [
@@ -176,6 +176,7 @@ class CurrencyType extends TranslatorAwareType
                     ]),
                     new TypedRegex([
                         'type' => TypedRegex::TYPE_CURRENCY_ISO_CODE,
+                        'message' => $this->trans('Enter 2 or 3 letters.', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -193,13 +194,7 @@ class CurrencyType extends TranslatorAwareType
                     ]),
                     new GreaterThan([
                         'value' => 0,
-                        'message' => $this->trans(
-                            'This value should be greater than %value%',
-                            'Admin.Notifications.Error',
-                            [
-                                '%value%' => 0,
-                            ]
-                        ),
+                        'message' => $this->trans('Enter a number greater than %value%.', 'Admin.Notifications.Error', ['%value%' => 0]),
                     ]),
                 ],
                 'invalid_message' => $this->trans(
@@ -224,13 +219,7 @@ class CurrencyType extends TranslatorAwareType
                     ]),
                     new GreaterThanOrEqual([
                         'value' => 0,
-                        'message' => $this->trans(
-                            'This value should be greater than or equal to %value%',
-                            'Admin.Notifications.Error',
-                            [
-                                '%value%' => 0,
-                            ]
-                        ),
+                        'message' => $this->trans('Enter a whole number from %min% to %max%.', 'Admin.Notifications.Error', ['%min%' => 0, '%max%' => 20]),
                     ]),
                     /*
                      * I added this constraint because if range is too big it causes an "out of range" error in Vue.
@@ -239,13 +228,7 @@ class CurrencyType extends TranslatorAwareType
                      */
                     new LessThanOrEqual([
                         'value' => 20,
-                        'message' => $this->trans(
-                            'This value should be less than or equal to %value%.',
-                            'Admin.Notifications.Error',
-                            [
-                                '%value%' => 20,
-                            ]
-                        ),
+                        'message' => $this->trans('Enter a whole number from %min% to %max%.', 'Admin.Notifications.Error', ['%min%' => 0, '%max%' => 20]),
                     ]),
                 ],
                 'invalid_message' => $this->trans('Enter a whole number.', 'Admin.Notifications.Error'),

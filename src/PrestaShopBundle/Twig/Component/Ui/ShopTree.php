@@ -34,6 +34,9 @@ final class ShopTree
 
     public bool $required = false;
 
+    /** The field is in error: every box is marked, so the page starts on the first one */
+    public bool $invalid = false;
+
     /** @var list<array{name: string, shops: list<array{id: int, name: string, checked: bool, disabled: bool}>}> */
     public array $groups;
 
@@ -44,8 +47,9 @@ final class ShopTree
         $resolver
             ->setIgnoreUndefined()
             ->setRequired(['id', 'name', 'legend', 'groups'])
-            ->setDefaults(['required' => false])
+            ->setDefaults(['required' => false, 'invalid' => false])
             ->setAllowedTypes('required', 'bool')
+            ->setAllowedTypes('invalid', 'bool')
             ->setAllowedTypes('groups', 'array')
             ->setNormalizer('groups', fn (Options $options, array $groups): array => array_values(array_filter(
                 array_map(self::group(...), $groups),

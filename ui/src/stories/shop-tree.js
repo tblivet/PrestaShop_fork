@@ -10,7 +10,7 @@ import uiIcon from './ui-icon';
 import { twigCall } from './twig-snippet';
 
 // ShopTree.php defaults; id, name, legend and groups are required
-export const SHOP_TREE_DEFAULTS = { required: false };
+export const SHOP_TREE_DEFAULTS = { required: false, invalid: false };
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -19,10 +19,11 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quo
  *   disabled}]}); other attributes (aria-describedby) go on the root fieldset
  */
 export default function shopTree({
-  id, name, legend, required = false, groups, ...attributes
+  id, name, legend, required = false, invalid = false, groups, ...attributes
 }) {
   const shown = groups.filter((group) => group.shops.length > 0);
   const extra = Object.entries(attributes).map(([attribute, value]) => ` ${attribute}="${escape(value)}"`).join('');
+  const invalidAttribute = invalid ? { 'aria-invalid': 'true' } : {};
   const groupsHtml = shown.map((group, index) => {
     const groupId = `${id}_g${index + 1}`;
     const enabled = group.shops.filter((shop) => !shop.disabled);
@@ -39,10 +40,11 @@ export default function shopTree({
       'aria-label': `All shops in ${group.name}`,
       'data-ps-action': 'check-all',
       'aria-controls': `${groupId}_shops`,
+      ...invalidAttribute,
     });
     const count = `${group.shops.filter((shop) => shop.checked).length}/${group.shops.length}`;
     const shops = group.shops.map((shop) => `<li>${check({
-      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.name, checked: !!shop.checked, disabled: !!shop.disabled,
+      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.name, checked: !!shop.checked, disabled: !!shop.disabled, ...invalidAttribute,
     }).html}</li>`).join('');
 
     return `<fieldset class="ps-shop-tree__group" data-ps-ref="check-all-group"><legend class="visually-hidden">${escape(group.name)}</legend>`
@@ -55,7 +57,7 @@ export default function shopTree({
     html: `<fieldset class="ps-shop-tree" id="${id}" data-ps-ref="shop-tree"${extra}>`
       + `<legend class="form-label ps-shop-tree__legend">${uiIcon(storefront, { class: 'ps-shop-tree__legend-icon' })}${escape(legend)}${requiredHtml}</legend>${groupsHtml}</fieldset>`,
     twig: twigCall('ui:ShopTree', {
-      id, name, legend, required, groups, ...attributes,
+      id, name, legend, required, invalid, groups, ...attributes,
     }, SHOP_TREE_DEFAULTS),
   };
 }

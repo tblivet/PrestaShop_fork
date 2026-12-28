@@ -27,6 +27,7 @@ class ShopTreeTest extends TestCase
 
         $this->assertSame([['name' => 'Default', 'shops' => [['id' => 17, 'name' => 'UI seed shop 1', 'checked' => false, 'disabled' => false]]]], $this->sortedKeys($data['groups']));
         $this->assertFalse($data['required']);
+        $this->assertFalse($data['invalid']);
     }
 
     public function testRequiresItsName(): void
@@ -55,6 +56,7 @@ class ShopTreeTest extends TestCase
     {
         yield 'an empty legend' => [['legend' => '']];
         yield 'a shop id that is not a number or a string' => [['groups' => [['name' => 'Default', 'shops' => [['id' => [17], 'name' => 'Paris']]]]]];
+        yield 'an invalid string' => [['invalid' => 'yes']];
         yield 'a required string' => [['required' => 'yes']];
         yield 'a group that is not an array' => [['groups' => ['Default']]];
         yield 'a shop that is not an array' => [['groups' => [['name' => 'Default', 'shops' => ['Paris']]]]];
