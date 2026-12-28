@@ -32,6 +32,13 @@ $component-name: ps-translation-editor;
     margin: 0;
   }
 
+  // The title of the domain, then its totals
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+  }
+
   // The colour of the Missing badge, for the totals only: on every domain of the tree it would lose its meaning
   &__summary-missing {
     font-weight: $font-weight-semibold;
