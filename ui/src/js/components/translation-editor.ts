@@ -145,6 +145,15 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const summary = (node: Pick<DomainNode, 'total_translations' | 'total_missing_translations'>): string =>
     [totalText(node.total_translations), missingText(node.total_missing_translations)].filter(Boolean).join(', ');
 
+  // What is missing in the colour of the Missing badge
+  const drawSummary = (target: HTMLElement, node: Pick<DomainNode, 'total_translations' | 'total_missing_translations'>): void => {
+    const missing = document.createElement('span');
+
+    missing.className = 'ps-translation-editor__summary-missing';
+    missing.textContent = missingText(node.total_missing_translations);
+    target.replaceChildren(totalText(node.total_translations), ...(missing.textContent ? [', ', missing] : []));
+  };
+
   // Signed out, trying again changes nothing: say so. What is typed stays in the page
   const showFailure = (error: unknown, message = ''): void =>
     showToast({ type: 'danger', message: (error instanceof SignedOutError && words.psDataSignedOut) || message });
@@ -238,7 +247,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     if (!current) {
       return;
     }
-    part(selectors.translationDomainSummary).textContent = summary(current);
+    drawSummary(part(selectors.translationDomainSummary), current);
     part(selectors.translationPages).hidden = lastPage <= 1;
     const last = part(selectors.translationLastPage);
 
@@ -357,7 +366,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
       const title = part(selectors.translationTitle);
 
-      title.textContent = rows[0]?.translation.tree_domain.join(' > ') ?? current.full_name;
+      title.replaceChildren(
+        ...(rows[0]?.translation.tree_domain ?? [current.full_name]).flatMap((name, index) =>
+          index === 0 ? [name] : [copy(selectors.translationSeparatorTemplate), name]
+        )
+      );
       drawHeading();
       show('catalogue');
       if (focus) {
@@ -420,7 +433,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         return;
       }
       domains = childrenOf(tree);
-      part(selectors.translationSummary).textContent = summary(tree);
+      drawSummary(part(selectors.translationSummary), tree);
       drawResults(tree.total_translations);
       current = firstDomain(domains) ?? null;
       page = 1;
@@ -464,7 +477,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         return;
       }
       domains = childrenOf(tree);
-      part(selectors.translationSummary).textContent = summary(tree);
+      drawSummary(part(selectors.translationSummary), tree);
       current = (current && findDomain(domains, current.full_name)) ?? current;
       drawTree();
       drawHeading();

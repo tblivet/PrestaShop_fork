@@ -32,6 +32,17 @@ $component-name: ps-translation-editor;
     margin: 0;
   }
 
+  // The colour of the Missing badge, for the totals only: on every domain of the tree it would lose its meaning
+  &__summary-missing {
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}warning-text-emphasis);
+  }
+
+  &__separator {
+    margin-inline: map-get($spacers, 1);
+    color: var(--#{$prefix}secondary-color);
+  }
+
   // As tall as its text, from one line; two lines where the browser does not know field-sizing
   &__field textarea {
     field-sizing: content;

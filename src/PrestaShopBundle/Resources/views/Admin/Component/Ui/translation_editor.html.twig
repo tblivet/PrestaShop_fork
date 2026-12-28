@@ -133,6 +133,11 @@
     </twig:block>
   </twig:ui:Modal>
 
+  {#- Between the parents of a domain in its title: an arrow, a comma for screen readers -#}
+  <template data-ps-ref="translation-separator-template">
+    <span class="ps-translation-editor__separator"><twig:ui:Icon name="chevron_right" flipRtl/><span class="visually-hidden">, </span></span>
+  </template>
+
   <template data-ps-ref="translation-term-template">
     <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span><twig:ui:Icon name="close" size="lg"/><span class="visually-hidden">{{ 'Remove'|trans({}, 'Admin.Actions') }}</span></button></li>
   </template>

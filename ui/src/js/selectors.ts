@@ -260,6 +260,7 @@ export default {
   translationResults: '[data-ps-ref="translation-results"]',
   translationResultsText: '[data-ps-target="translation-results-text"]',
   translationTerms: '[data-ps-target="translation-terms"]',
+  translationSeparatorTemplate: '[data-ps-ref="translation-separator-template"]',
   translationTermTemplate: '[data-ps-ref="translation-term-template"]',
   translationTerm: '[data-ps-ref="translation-term"]',
   translationRemoveTerm: '[data-ps-action~="translation-remove-term"]',

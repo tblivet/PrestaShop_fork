@@ -147,6 +147,9 @@ export default function translationEditor({
     </form>
   </div>
   ${leave.html}
+  <template data-ps-ref="translation-separator-template">
+    <span class="ps-translation-editor__separator">${uiIcon(chevronRight, { flipRtl: true })}<span class="visually-hidden">, </span></span>
+  </template>
   <template data-ps-ref="translation-term-template">
     <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span>${uiIcon(close, { size: 'lg' })}<span class="visually-hidden">Remove</span></button></li>
   </template>
