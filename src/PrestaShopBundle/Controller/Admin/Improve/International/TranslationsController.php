@@ -8,6 +8,7 @@ namespace PrestaShopBundle\Controller\Admin\Improve\International;
 
 use PrestaShop\PrestaShop\Adapter\LegacyContext;
 use PrestaShop\PrestaShop\Adapter\Translations\TranslationRouteFinder;
+use PrestaShop\PrestaShop\Core\Addon\Theme\Theme;
 use PrestaShop\PrestaShop\Core\Form\ChoiceProvider\TranslationTypeChoiceProvider;
 use PrestaShop\PrestaShop\Core\Form\FormHandlerInterface;
 use PrestaShop\PrestaShop\Core\Kpi\Row\HookableKpiRowFactory;
@@ -75,8 +76,8 @@ class TranslationsController extends PrestaShopAdminController
             'layoutHeading' => sprintf('%s: %s', $name ?: $title, $language?->getName() ?? strtoupper($lang)),
             'canEdit' => $this->isGranted(Permission::CREATE, self::CONTROLLER_NAME) || $this->isGranted(Permission::UPDATE, self::CONTROLLER_NAME),
             'locale' => $request->query->getString('locale') ?: $language?->getLocale() ?? $lang,
-            // The theme the translations are saved for, none for the others
-            'translatedTheme' => $isTheme ? $selected : null,
+            // The theme the translations are saved for. The API reads those of a core theme as the core's own, without a theme
+            'translatedTheme' => $isTheme && !in_array($selected, Theme::CORE_THEMES, true) ? $selected : null,
         ]);
     }
 

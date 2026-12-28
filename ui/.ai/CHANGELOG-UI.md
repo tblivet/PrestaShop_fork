@@ -1910,6 +1910,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - Kit: a refused translation keeps its text, with the reason under it. The old page says that everything is saved.
 - Kit: the buttons of the leave dialog work (they did nothing), and leaving the page with unsaved changes asks too.
 - Kit: Reset works on a module's translations.
+- Kit: a translation of a core theme (Hummingbird, Classic) is saved without the theme's name, as the API reads it. The old page saves it with the name, then no longer shows it and cannot reset it.
 - Kit: Save and Reset are hidden from an employee who can only read.
 - Both themes: without a type or a language, the address goes to the Translations page.
 

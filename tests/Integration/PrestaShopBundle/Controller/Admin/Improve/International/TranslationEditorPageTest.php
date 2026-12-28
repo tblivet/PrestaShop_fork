@@ -60,8 +60,9 @@ class TranslationEditorPageTest extends WebTestCase
     {
         yield 'back office' => ['back', '', '', 'Back office translations: '];
         yield 'front office, no theme' => ['themes', '0', '', 'Front office Translations: '];
-        yield 'a theme' => ['themes', 'classic', 'classic', 'classic: '];
-        // The API reads a module's translations without a theme
+        // The API reads the translations of a core theme, as those of a module, without a theme
+        yield 'a core theme' => ['themes', 'classic', '', 'classic: '];
+        yield 'another theme' => ['themes', 'mytheme', 'mytheme', 'mytheme: '];
         yield 'a module' => ['modules', 'ps_banner', '', 'ps_banner: '];
     }
 
