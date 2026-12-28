@@ -63,8 +63,13 @@
 
       <twig:ui:Card>
         <div class="ps-translation-editor__loading" data-ps-ref="translation-loading">
-          <span class="spinner-border" aria-hidden="true"></span>
           <span class="visually-hidden">{{ 'Loading...'|trans({}, 'Admin.Global') }}</span>
+          {#- The shape of a domain: its title, its totals, its first texts -#}
+          <div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true">
+            <span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span>
+            {%- for row in 1..8 %}<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="ps-translation-editor__skeleton-input"></span></span>{% endfor %}
+
+          </div>
         </div>
 
         <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>

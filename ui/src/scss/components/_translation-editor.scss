@@ -183,10 +183,39 @@ $component-name: ps-translation-editor;
     color: var(--#{$prefix}secondary-color);
   }
 
-  &__loading {
-    padding-block: map-get($spacers, 5);
-    margin: 0;
-    text-align: center;
+  // The shape of a domain while it loads, each part where the real one comes
+  &__shape,
+  &__skeleton-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__shape {
+    gap: map-get($spacers, 2);
+  }
+
+  &__skeleton-title {
+    width: 14rem;
+    height: calc(#{$ps-card-title-font-size} * #{$headings-line-height});
+  }
+
+  // The line of text of the totals, then the one of a label with its Reset
+  &__shape > &__summary-skeleton {
+    margin-block-end: .3125rem;
+  }
+
+  &__skeleton-field {
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  &__skeleton-label {
+    width: 10rem;
+    margin-block: .25rem .90625rem;
+  }
+
+  &__skeleton-input {
+    height: calc(#{$input-line-height * 1rem + $input-padding-y * 2} + 2 * #{$input-border-width});
+    border: $input-border-width solid $input-border-color;
   }
 
   &__catalogue,
