@@ -15,7 +15,8 @@
     {% for alert in alerts %}
       <twig:ui:Alert :type="alert.type" :icon="alert.icon" :dismissible="dismissible" data-ps-ref="flash-alert">
         {% for message in alert.messages %}
-          <p>{{ message|raw_purified }}</p>
+          {#- Not a paragraph: a message may hold a list -#}
+          <div class="ps-flash-messages__message">{{ message|raw_purified }}</div>
         {% endfor %}
       </twig:ui:Alert>
     {% endfor %}

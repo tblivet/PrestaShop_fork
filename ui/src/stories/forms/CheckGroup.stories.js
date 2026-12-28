@@ -77,9 +77,9 @@ export const WithHelp = withTwig(() => inRow({
 export const RequiredWithError = withTwig(() => inRow({
   id: 'import_content_error',
   required: true,
-  checks: checksOf('import_content_error', CONTENT.map(([value, label]) => [value, label, false])),
-  error: 'Please select at least one item to import.',
-}), fixed('Nothing ticked in a required group after saving: the error under the group, linked to it.'));
+  checks: checksOf('import_content_error', CONTENT.map(([value, label]) => [value, label, false]), { 'aria-invalid': 'true' }),
+  error: 'Select at least one item to import.',
+}), fixed('Nothing ticked in a required group after saving: the error under the group, linked to it. Each box is marked `aria-invalid`, so the page starts on the first one.'));
 
 export const Disabled = withTwig(() => checkGroup({
   id: 'import_content_disabled', legend: 'Content to import', checks: checksOf('import_content_disabled', CONTENT, { disabled: true }),

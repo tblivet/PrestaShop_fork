@@ -6,6 +6,7 @@
     "some" when only part are, check-all.ts) with how many are ticked and a button that folds its shops (open when part
     are ticked), then its shops' boxes. The groups' legends are for screen readers. The markup matches
     ui/src/stories/shop-tree.js -#}
+{%- set invalidAttr = invalid ? {'aria-invalid': 'true'} : {} -%}
 <fieldset{{ attributes.defaults({class: 'ps-shop-tree', id: id, 'data-ps-ref': 'shop-tree'}) }}>
   <legend class="form-label ps-shop-tree__legend">
     <twig:ui:Icon name="storefront" class="ps-shop-tree__legend-icon"/>
@@ -30,6 +31,7 @@
           :aria-label="'All shops in %group%'|trans({'%group%': group.name}, 'Admin.Global')"
           data-ps-action="check-all"
           :aria-controls="groupId ~ '_shops'"
+          {{ ...invalidAttr }}
         />
         <span class="form-text ps-shop-tree__count" data-ps-ref="check-all-count" aria-hidden="true">{{ group.shops|filter(shop => shop.checked)|length }}/{{ group.shops|length }}</span>
         {#- Bootstrap's collapse: it keeps aria-expanded in step -#}
@@ -48,7 +50,7 @@
       <ul class="collapse ps-shop-tree__shops{{ open ? ' show' }}" id="{{ groupId }}_shops">
         {%- for shop in group.shops -%}
           <li>
-            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.name" :checked="shop.checked" :disabled="shop.disabled"/>
+            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.active ? shop.name : '%name% (inactive)'|trans({'%name%': shop.name}, 'Admin.Global')" :checked="shop.checked" :disabled="shop.disabled" {{ ...invalidAttr }}/>
           </li>
         {%- endfor -%}
       </ul>

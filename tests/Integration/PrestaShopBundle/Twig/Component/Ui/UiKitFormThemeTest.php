@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
 use PrestaShopBundle\Form\Admin\Type\TextWithRecommendedLengthType;
@@ -76,6 +77,21 @@ class UiKitFormThemeTest extends KernelTestCase
 
         $this->assertMatchesRegularExpression('#id="options_name" name="options\[name\]" required="required" aria-describedby="options_name_client_error options_name_help" class="form-control" />#', $html);
         $this->assertMatchesRegularExpression('#<div\s+class="invalid-feedback"\s+id="options_name_client_error"\s+role="status"\s+data-ps-target="client-error"\s+data-ps-data-required="This field cannot be empty."#', $html);
+    }
+
+    #[DataProvider('provideNumberTypes')]
+    public function testANumberFieldTheServerRequiresIsCheckedEmpty(string $type): void
+    {
+        $html = $this->render($this->unitForm(['required' => true, 'constraints' => [new NotBlank(['message' => 'This field cannot be empty.'])]], $type));
+
+        $this->assertStringContainsString('aria-describedby="options_rate_client_error options_rate_help"', $html);
+        $this->assertStringContainsString('id="options_rate_client_error"', $html);
+    }
+
+    public static function provideNumberTypes(): iterable
+    {
+        yield 'a number' => [NumberType::class];
+        yield 'a whole number' => [IntegerType::class];
     }
 
     public function testATextFieldTheServerDoesNotRequireIsNotChecked(): void
@@ -224,7 +240,7 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertStringContainsString('<label class="form-label ps-form-row__label" for="options_country_2" id="options_country_2_label">Country', $html);
         $this->assertMatchesRegularExpression('#id="options_country_2" name="options\[country\]\[2\]" data-ps-ref="translatable-input" data-ps-data-locale="fr" aria-labelledby="options_country_2_label options_country_locale" aria-describedby="options_country_error" aria-invalid="true" class="form-control is-invalid" value="Frankreich" />#', $html);
         $this->assertMatchesRegularExpression('#id="options_country_1" [^>]*aria-describedby="options_country_error" aria-required="true" hidden="hidden"#', $html);
-        $this->assertStringContainsString('<span data-ps-ref="translatable-current">FR</span>', $html);
+        $this->assertStringContainsString('<span class="ps-translatable__current" data-ps-ref="translatable-current">FR</span>', $html);
         $this->assertStringContainsString('aria-current="true" data-ps-action="translatable-locale" data-ps-data-locale="fr"', $html);
         // Described by the row's errors only: no id of its own that is not rendered
         $this->assertStringNotContainsString('options_country_2_error', $html);
@@ -295,8 +311,8 @@ class UiKitFormThemeTest extends KernelTestCase
         $html = $this->render($form);
 
         $this->assertMatchesRegularExpression('#<div class="ps-form-row"><div class="ps-form-row__control">\s*<fieldset class="ps-check-group" id="options_content" aria-describedby="options_content_error options_content_help">\s*<legend class="form-label ps-check-group__legend">Content to import</legend>#', $html);
-        $this->assertMatchesRegularExpression('#type="checkbox" id="options_content_0" name="options\[content\]\[\]" value="taxes" checked><label class="form-check-label ps-check__label" for="options_content_0">Taxes</label>#', $html);
-        $this->assertMatchesRegularExpression('#id="options_content_1" name="options\[content\]\[\]" value="states" data-kept="yes"><label#', $html);
+        $this->assertMatchesRegularExpression('#type="checkbox" id="options_content_0" name="options\[content\]\[\]" value="taxes" checked aria-invalid="true"><label class="form-check-label ps-check__label" for="options_content_0">Taxes</label>#', $html);
+        $this->assertMatchesRegularExpression('#id="options_content_1" name="options\[content\]\[\]" value="states" data-kept="yes" aria-invalid="true"><label#', $html);
         $this->assertStringContainsString('<div id="options_content_error" class="invalid-feedback ps-form-row__error">', $html);
         $this->assertSame(2, substr_count($html, 'type="checkbox"'), 'each box is printed once');
         $this->assertStringNotContainsString('ps-form-row__label', $html);

@@ -8,9 +8,17 @@
 $component-name: ps-form-row;
 
 .#{$component-name} {
+  // The space before "Required" is a gap: on a line of its own, the word starts where the label does
+  &__label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    column-gap: map-get($spacers, 2);
+    align-items: baseline;
+  }
+
   // "Required" after the label: Bootstrap's .form-text gives its size and colour, the label's weight is taken back
   &__required {
-    margin-inline-start: map-get($spacers, 1);
+    margin-block-start: 0;
     font-weight: $font-weight-normal;
   }
 
@@ -65,5 +73,11 @@ $component-name: ps-form-row;
 // An employee who may only read: Bootstrap dims a disabled check's label to half; it stays as readable as the other
 // fields' labels, the disabled box says it cannot change
 .ps-form-fields:disabled .ps-check__label {
+  opacity: 1;
+}
+
+// An empty box at half opacity almost disappears: the fill of the other disabled fields says it as well
+.ps-form-fields:disabled .ps-check__input:not(:checked, :indeterminate, [role="switch"]) {
+  --#{$prefix}form-check-bg: #{$input-disabled-bg};
   opacity: 1;
 }

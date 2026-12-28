@@ -55,7 +55,7 @@ final class GeolocationByIpAddressFormDataProvider implements FormDataProviderIn
 
         if ($data['geolocation_enabled'] && !$this->geoLiteCityChecker->isAvailable()) {
             $errors[] = [
-                'key' => 'The geolocation database is unavailable.',
+                'key' => 'Geolocation is still off: the GeoLite City database is missing. Add it, then try again.',
                 'parameters' => [],
                 'domain' => 'Admin.International.Notification',
             ];

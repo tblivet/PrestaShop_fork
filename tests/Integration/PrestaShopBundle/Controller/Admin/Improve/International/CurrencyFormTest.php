@@ -65,6 +65,48 @@ class CurrencyFormTest extends WebTestCase
 
         $this->assertLessThan(500, $this->client->getResponse()->getStatusCode());
         $this->assertStringContainsString('Choose a currency.', $crawler->filter('#currency_form')->text());
+        $this->assertStringContainsString('The field Currency name is required', $crawler->filter('#currency_form')->text());
+        if ($kit) {
+            $this->assertCount(0, $crawler->filter('.ps-form-row[hidden] .invalid-feedback:not(:empty)'), 'the hidden ISO code shows no error once its box is ticked');
+        }
+    }
+
+    public function testTheListIsRequiredAndSaysWhenItsDataLoads(): void
+    {
+        $this->openBackOffice(true);
+        $crawler = $this->client->request('GET', $this->url('admin_currencies_create'));
+
+        $this->assertCount(1, $crawler->filter('label[for="currency_selected_iso_code"] .ps-form-row__required'));
+        $this->assertCount(1, $crawler->filter('#currency_selected_iso_code_help [data-ps-ref="currency-help"]:not([hidden])'));
+        $this->assertCount(1, $crawler->filter('#currency_selected_iso_code_help [data-ps-ref="currency-loading"][hidden] .spinner-border'));
+    }
+
+    public function testAnOfficialCodeIsRefusedWithTheWayOut(): void
+    {
+        $this->openBackOffice(true);
+        $crawler = $this->client->request('GET', $this->url('admin_currencies_create'));
+
+        $crawler = $this->client->submit($crawler->filter('#save-button')->form([
+            'currency[unofficial]' => '1', 'currency[iso_code]' => 'JPY', 'currency[names][1]' => 'Test', 'currency[exchange_rate]' => '1', 'currency[precision]' => '2',
+        ]));
+
+        $this->assertFalse($this->client->getResponse()->isRedirect());
+        $this->assertStringContainsString('JPY is the code of an official currency. Choose it in the list, or enter another code.', $crawler->filter('.ps-flash-messages')->text());
+    }
+
+    public function testWithoutThePricePreviewsTheFormSaysItStillWorks(): void
+    {
+        $this->openBackOffice(true);
+        $this->client->request('GET', $this->url('admin_currencies_edit', ['currencyId' => 1]));
+        self::getContainer()->get('request_stack')->push($this->client->getRequest());
+        $form = $this->client->getContainer()->get('prestashop.core.form.builder.currency_form_builder')->getFormFor(1);
+
+        $html = self::getContainer()->get('twig')->render('@PrestaShop/Admin/Improve/International/Currency/Blocks/Ui/form.html.twig', [
+            'currencyForm' => $form->createView(), 'languageDataError' => 'CLDR failure',
+        ]);
+
+        $this->assertStringContainsString('The price previews did not load. You can still choose a format by its name.', $html);
+        $this->assertStringNotContainsString('CLDR failure', $html);
     }
 
     #[DataProvider('provideThemes')]
@@ -108,6 +150,18 @@ class CurrencyFormTest extends WebTestCase
         $this->client->submit($crawler->filter('#save-button')->form());
 
         $this->assertTrue($this->client->getResponse()->isRedirect($this->url('admin_currencies_index')), $this->client->getResponse()->getContent());
+    }
+
+    #[DataProvider('provideThemes')]
+    public function testEmptyDecimalsAreRefusedNotSavedAsZero(bool $kit): void
+    {
+        $this->openBackOffice($kit);
+        $crawler = $this->client->request('GET', $this->url('admin_currencies_edit', ['currencyId' => 1]));
+
+        $crawler = $this->client->submit($crawler->filter('#save-button')->form(['currency[precision]' => '']));
+
+        $this->assertFalse($this->client->getResponse()->isRedirect());
+        $this->assertStringContainsString('This field cannot be empty.', $crawler->filter('#currency_form')->text());
     }
 
     private function url(string $route, array $parameters = []): string

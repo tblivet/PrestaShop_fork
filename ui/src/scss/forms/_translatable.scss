@@ -1,0 +1,24 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// A translatable field (translatable_widget of the kit form theme): a field per language in Bootstrap's input group, one
+// shown, then the menu of the languages. Nothing moves when another language is shown
+$component-name: ps-translatable;
+
+.#{$component-name} {
+  // Bootstrap pulls every child but the first over its neighbour's border: here the fields before it are hidden. Its
+  // selector is seven classes long, hence !important
+  > .form-control,
+  > .form-select {
+    margin-inline-start: 0 !important; // stylelint-disable-line declaration-no-important
+  }
+
+  // As wide for "FR" as for "EN", so the field's end does not move either
+  &__current {
+    display: inline-block;
+    min-width: 1.75em;
+    text-align: center;
+  }
+}

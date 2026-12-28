@@ -536,28 +536,28 @@ class CurrencyController extends PrestaShopAdminController
         return [
             CurrencyConstraintException::class => [
                 CurrencyConstraintException::INVALID_ISO_CODE => $this->trans(
-                    'The %s field is not valid',
+                    'The %s field is invalid.',
                     [
                         sprintf('"%s"', $this->trans('ISO code', [], 'Admin.International.Feature')),
                     ],
                     'Admin.Notifications.Error'
                 ),
                 CurrencyConstraintException::INVALID_NUMERIC_ISO_CODE => $this->trans(
-                    'The %s field is not valid',
+                    'The %s field is invalid.',
                     [
                         sprintf('"%s"', $this->trans('Numeric ISO code', [], 'Admin.International.Feature')),
                     ],
                     'Admin.Notifications.Error'
                 ),
                 CurrencyConstraintException::INVALID_EXCHANGE_RATE => $this->trans(
-                    'The %s field is not valid',
+                    'The %s field is invalid.',
                     [
                         sprintf('"%s"', $this->trans('Exchange rate', [], 'Admin.International.Feature')),
                     ],
                     'Admin.Notifications.Error'
                 ),
                 CurrencyConstraintException::INVALID_NAME => $this->trans(
-                    'The %s field is not valid',
+                    'The %s field is invalid.',
                     [
                         sprintf('"%s"', $this->trans('Currency name', [], 'Admin.International.Feature')),
                     ],
@@ -581,7 +581,7 @@ class CurrencyController extends PrestaShopAdminController
             ],
             DefaultCurrencyInMultiShopException::class => [
                 DefaultCurrencyInMultiShopException::CANNOT_REMOVE_CURRENCY => $this->trans(
-                    '%currency% is the default currency for shop %shop_name%, and therefore cannot be removed from shop association',
+                    '%currency% is the default currency of %shop_name%. You cannot remove it from this shop.',
                     [
                         '%currency%' => $e instanceof DefaultCurrencyInMultiShopException ? $e->getCurrencyName() : '',
                         '%shop_name%' => $e instanceof DefaultCurrencyInMultiShopException ? $e->getShopName() : '',
@@ -589,7 +589,7 @@ class CurrencyController extends PrestaShopAdminController
                     'Admin.International.Notification'
                 ),
                 DefaultCurrencyInMultiShopException::CANNOT_DISABLE_CURRENCY => $this->trans(
-                    '%currency% is the default currency for shop %shop_name%, and therefore cannot be disabled',
+                    '%currency% is the default currency of %shop_name%. You cannot disable it.',
                     [
                         '%currency%' => $e instanceof DefaultCurrencyInMultiShopException ? $e->getCurrencyName() : '',
                         '%shop_name%' => $e instanceof DefaultCurrencyInMultiShopException ? $e->getShopName() : '',
@@ -598,9 +598,9 @@ class CurrencyController extends PrestaShopAdminController
                 ),
             ],
             CurrencyNotFoundException::class => $this->trans(
-                'The object cannot be loaded (or found).',
+                'This currency does not exist.',
                 [],
-                'Admin.Notifications.Error'
+                'Admin.International.Feature'
             ),
             CannotToggleCurrencyException::class => $this->trans(
                 'An error occurred while updating the status.',
@@ -608,43 +608,29 @@ class CurrencyController extends PrestaShopAdminController
                 'Admin.Notifications.Error'
             ),
             CannotDeleteDefaultCurrencyException::class => $this->trans(
-                'You cannot delete the default currency',
+                'You cannot delete the default currency.',
                 [],
                 'Admin.International.Notification'
             ),
             CannotDisableDefaultCurrencyException::class => $this->trans(
-                'You cannot disable the default currency',
+                'You cannot disable the default currency.',
                 [],
                 'Admin.International.Notification'
             ),
             InvalidUnofficialCurrencyException::class => $this->trans(
-                'Oops... it looks like this ISO code already exists. If you are: [1][2]trying to create an alternative currency, you must type a different ISO code[/2][2]trying to modify the currency with ISO code %isoCode%, make sure you did not check the creation box[/2][/1]',
-                [
-                    '%isoCode%' => $isoCode,
-                    '[1]' => '<ul>',
-                    '[/1]' => '</ul>',
-                    '[2]' => '<li>',
-                    '[/2]' => '</li>',
-                ],
+                '%isoCode% is the code of an official currency. Choose it in the list, or enter another code.',
+                ['%isoCode%' => $isoCode],
                 'Admin.International.Notification'
             ),
-            BulkDeleteCurrenciesException::class => sprintf(
-                '%s: %s',
-                $this->trans(
-                    'An error occurred while deleting this selection.',
-                    [],
-                    'Admin.Notifications.Error'
-                ),
-                $e instanceof BulkDeleteCurrenciesException ? implode(', ', $e->getCurrenciesNames()) : ''
+            BulkDeleteCurrenciesException::class => $this->trans(
+                'These currencies were not deleted: %names%.',
+                ['%names%' => $e instanceof BulkDeleteCurrenciesException ? implode(', ', $e->getCurrenciesNames()) : ''],
+                'Admin.International.Notification'
             ),
-            BulkToggleCurrenciesException::class => sprintf(
-                '%s: %s',
-                $this->trans(
-                    'An error occurred while updating the status.',
-                    [],
-                    'Admin.Notifications.Error'
-                ),
-                $e instanceof BulkToggleCurrenciesException ? implode(', ', $e->getCurrenciesNames()) : ''
+            BulkToggleCurrenciesException::class => $this->trans(
+                'The status of these currencies was not updated: %names%.',
+                ['%names%' => $e instanceof BulkToggleCurrenciesException ? implode(', ', $e->getCurrenciesNames()) : ''],
+                'Admin.International.Notification'
             ),
         ];
     }

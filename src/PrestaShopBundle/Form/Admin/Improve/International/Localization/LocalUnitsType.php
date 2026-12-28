@@ -9,6 +9,7 @@ namespace PrestaShopBundle\Form\Admin\Improve\International\Localization;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * Class LocalUnitsType is responsible for building 'Improve > International > Localization' page
@@ -28,9 +29,14 @@ class LocalUnitsType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default weight unit for your shop (e.g. "kg" for kilograms, "lbs" for pound-mass, etc.).',
+                    'For example, kg or lb.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ])
             ->add('distance_unit', TextType::class, [
                 'label' => $this->trans(
@@ -38,9 +44,14 @@ class LocalUnitsType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default distance unit for your shop (e.g. "km" for kilometer, "mi" for mile, etc.).',
+                    'For example, km or mi.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ])
             ->add('volume_unit', TextType::class, [
                 'label' => $this->trans(
@@ -48,9 +59,14 @@ class LocalUnitsType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default volume unit for your shop (e.g. "L" for liter, "gal" for gallon, etc.).',
+                    'For example, L or gal.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ])
             ->add('dimension_unit', TextType::class, [
                 'label' => $this->trans(
@@ -58,9 +74,14 @@ class LocalUnitsType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default dimension unit for your shop (e.g. "cm" for centimeter, "in" for inch, etc.).',
+                    'For example, cm or in.',
                     'Admin.International.Help'
                 ),
+                'constraints' => [
+                    new NotBlank([
+                        'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ]);
     }
 }

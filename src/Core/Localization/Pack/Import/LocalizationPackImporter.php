@@ -111,7 +111,7 @@ final class LocalizationPackImporter implements LocalizationPackImporterInterfac
         }
 
         if (empty($config->getContentToImport())) {
-            $error = $this->trans('Please select at least one item to import.', 'Admin.International.Notification');
+            $error = $this->trans('Select at least one item to import.', 'Admin.International.Notification');
 
             return [$error];
         }

@@ -19,7 +19,7 @@ export default {
           '**Twig usage**: `<twig:ui:FlashMessages/>` prints the session\'s flash messages, one `<twig:ui:Alert>` per type with messages, in the order error, failure, success, warning, info. Reading a type empties it, so each message shows once; with no message it renders nothing.',
           '**Props**: `types` (flash types to print, default all), `dismissible` (default `true`). Other attributes go on the wrapper.',
           '**Do**: place it once per page, where the layout gives it a slot (under the page or form title). **Don\'t**: give it margins or read the flash bag yourself in a template; a second `<twig:ui:FlashMessages/>` on the same page prints nothing.',
-          '**States**: every type stacked in display order (spaced by the component), one type, not dismissible; the info message shows a first sentence in `<strong>`.',
+          '**States**: every type stacked in display order (spaced by the component), one type, a message with a list, not dismissible; the info message shows a first sentence in `<strong>`.',
         ].join('\n\n'),
       },
     },
@@ -36,6 +36,11 @@ export default {
 };
 
 export const Default = withTwig((args) => flashMessages(args));
+
+// Not allowed in a paragraph: each message has a box of its own
+export const WithAList = withTwig(() => messages({
+  flashes: { error: ['The pack was not imported:<ul><li>The file is empty.</li><li>The country is unknown.</li></ul>', 'Try again later.'] },
+}), { parameters: { controls: { disable: true }, docs: { description: { story: 'Two messages of one type, the first with a list, as a module may send.' } } } });
 
 export const OneType = {
   args: { types: ['error'] },

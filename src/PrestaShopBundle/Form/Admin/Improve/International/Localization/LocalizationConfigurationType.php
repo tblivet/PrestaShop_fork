@@ -57,7 +57,7 @@ class LocalizationConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default language used in your shop.',
+                    'Used when the visitor\'s language is not available.',
                     'Admin.International.Help'
                 ),
                 'choices' => $this->languageChoices,
@@ -70,7 +70,7 @@ class LocalizationConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'Set browser language as default language.',
+                    'Shows your shop in the language of the visitor\'s browser.',
                     'Admin.International.Help'
                 ),
             ])
@@ -80,7 +80,7 @@ class LocalizationConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default country used in your shop.',
+                    'Used when the visitor\'s country is unknown.',
                     'Admin.International.Help'
                 ),
                 'autocomplete' => true,
@@ -91,18 +91,19 @@ class LocalizationConfigurationType extends TranslatorAwareType
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'Set country corresponding to browser language.',
+                    'Finds the country from the language of the visitor\'s browser.',
                     'Admin.International.Help'
                 ),
             ]
             )
             ->add('default_currency', CurrencyChoiceType::class, [
+                'required' => true,
                 'label' => $this->trans(
                     'Default currency',
                     'Admin.International.Feature'
                 ),
                 'help' => $this->trans(
-                    'The default currency used in your shop.',
+                    'Your prices and exchange rates are based on it.',
                     'Admin.International.Help'
                 ),
                 'autocomplete' => true,

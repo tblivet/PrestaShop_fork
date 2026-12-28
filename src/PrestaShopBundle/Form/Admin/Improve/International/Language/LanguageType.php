@@ -62,6 +62,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new TypedRegex([
                         'type' => 'generic_name',
+                        'message' => $this->trans('Remove these characters: < > { }', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -70,13 +71,14 @@ class LanguageType extends TranslatorAwareType
                     'maxLength' => 2,
                 ],
                 'label' => $this->trans('ISO code', 'Admin.International.Feature'),
-                'help' => $this->trans('Two-letter ISO code (e.g. FR, EN, DE).', 'Admin.International.Help'),
+                'help' => $this->trans('Two-letter ISO code, such as EN or FR.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
                     ]),
                     new TypedRegex([
                         'type' => 'language_iso_code',
+                        'message' => $this->trans('Enter a two-letter code, such as EN.', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -85,13 +87,14 @@ class LanguageType extends TranslatorAwareType
                     'maxLength' => 5,
                 ],
                 'label' => $this->trans('Language code', 'Admin.International.Feature'),
-                'help' => $this->trans('IETF language tag (e.g. en-us, pt-br) in lower case.', 'Admin.International.Help'),
+                'help' => $this->trans('For example, en-us or pt-br.', 'Admin.International.Help'),
                 'constraints' => [
                     new NotBlank([
                         'message' => $this->trans('This field cannot be empty.', 'Admin.Notifications.Error'),
                     ]),
                     new TypedRegex([
                         'type' => 'language_code',
+                        'message' => $this->trans('Enter a language code, such as en-us.', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -112,7 +115,7 @@ class LanguageType extends TranslatorAwareType
                         // because this is a string and you can write whatever you want in it.
                         // That's why only < et > are forbidden (HTML).
                         'pattern' => '/^[^<>]+$/',
-                        'message' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                        'message' => $this->trans('Remove these characters: < >', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -125,7 +128,7 @@ class LanguageType extends TranslatorAwareType
                     ]),
                     new Regex([
                         'pattern' => '/^[^<>]+$/',
-                        'message' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                        'message' => $this->trans('Remove these characters: < >', 'Admin.Notifications.Error'),
                     ]),
                 ],
             ])
@@ -188,7 +191,7 @@ class LanguageType extends TranslatorAwareType
     {
         $constraints = [
             new Image([
-                'mimeTypesMessage' => $this->trans('This field is invalid.', 'Admin.Notifications.Error'),
+                'mimeTypesMessage' => $this->trans('Choose a GIF, JPG, PNG or WebP image.', 'Admin.Notifications.Error'),
             ]),
         ];
         if (!$isForEditing) {

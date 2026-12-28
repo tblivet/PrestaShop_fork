@@ -11,6 +11,15 @@ $component-name: ps-flash-messages;
   display: grid;
   gap: 0.5rem;
 
+  // Two messages of a type in one alert; what a message holds (a list, paragraphs) ends without a space of its own
+  &__message + &__message {
+    margin-block-start: map-get($spacers, 2);
+  }
+
+  &__message > :last-child {
+    margin-block-end: 0;
+  }
+
   // Closing the last alert (or a page script removing them) leaves the wrapper empty: hidden, it takes no gap in its layout
   &:not(:has(.ps-alert)) {
     display: none;

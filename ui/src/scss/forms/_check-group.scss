@@ -38,9 +38,17 @@ $component-name: ps-check-group;
     border: $input-border-width solid $input-border-color;
   }
 
+  // As a FormRow's label: on a line of its own, "Required" starts where the legend does
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: map-get($spacers, 2);
+    align-items: baseline;
+  }
+
   // "Required" in words, as FormRow's mark: Bootstrap's .form-text gives its size and colour
   &__required {
-    margin-inline-start: map-get($spacers, 1);
+    margin-block-start: 0;
     font-weight: $font-weight-normal;
   }
 }
