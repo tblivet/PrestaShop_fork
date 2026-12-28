@@ -50,6 +50,14 @@ class ShopTreeComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('name="zone[shop_association][]" value="1" checked disabled data-ps-action', $html, 'a group box posts nothing');
     }
 
+    public function testAShopTurnedOffSaysSoAndCanStillBeTicked(): void
+    {
+        $html = $this->render('', "[{name: 'Default', shops: [{id: 1, name: 'Paris'}, {id: 2, name: 'Outlet', active: false}]}]");
+
+        $this->assertMatchesRegularExpression('#value="2"><label [^>]*>Outlet \(inactive\)</label>#', $html);
+        $this->assertStringNotContainsString('Paris (inactive)', $html);
+    }
+
     private function render(string $attributes, string $groups): string
     {
         return $this->twig->createTemplate(

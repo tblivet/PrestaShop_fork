@@ -576,7 +576,7 @@
     {%- set shops = [] -%}
     {%- for shop in node[choice_children] ?? [] -%}
       {%- set shopId = shop[choice_value] ~ '' -%}
-      {%- set shops = shops|merge([{id: shopId, name: shop[choice_label], checked: shopId in selected, disabled: disabled or shopId in disabledIds}]) -%}
+      {%- set shops = shops|merge([{id: shopId, name: shop[choice_label], checked: shopId in selected, disabled: disabled or shopId in disabledIds, active: shop.active ?? true}]) -%}
     {%- endfor -%}
     {%- set groups = groups|merge([{name: node[choice_label], shops: shops}]) -%}
   {%- endfor -%}

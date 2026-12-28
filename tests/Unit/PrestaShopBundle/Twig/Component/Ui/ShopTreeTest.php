@@ -25,7 +25,7 @@ class ShopTreeTest extends TestCase
             ['name' => 'Empty'],
         ]]);
 
-        $this->assertSame([['name' => 'Default', 'shops' => [['id' => 17, 'name' => 'UI seed shop 1', 'checked' => false, 'disabled' => false]]]], $this->sortedKeys($data['groups']));
+        $this->assertSame([['name' => 'Default', 'shops' => [['id' => 17, 'name' => 'UI seed shop 1', 'checked' => false, 'disabled' => false, 'active' => true]]]], $this->sortedKeys($data['groups']));
         $this->assertFalse($data['required']);
         $this->assertFalse($data['invalid']);
     }
@@ -64,6 +64,6 @@ class ShopTreeTest extends TestCase
 
     private function sortedKeys(array $groups): array
     {
-        return array_map(fn (array $group): array => ['name' => $group['name'], 'shops' => array_map(fn (array $shop): array => ['id' => $shop['id'], 'name' => $shop['name'], 'checked' => $shop['checked'], 'disabled' => $shop['disabled']], $group['shops'])], $groups);
+        return array_map(fn (array $group): array => ['name' => $group['name'], 'shops' => array_map(fn (array $shop): array => ['id' => $shop['id'], 'name' => $shop['name'], 'checked' => $shop['checked'], 'disabled' => $shop['disabled'], 'active' => $shop['active']], $group['shops'])], $groups);
     }
 }

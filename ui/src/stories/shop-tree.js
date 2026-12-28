@@ -44,7 +44,7 @@ export default function shopTree({
     });
     const count = `${group.shops.filter((shop) => shop.checked).length}/${group.shops.length}`;
     const shops = group.shops.map((shop) => `<li>${check({
-      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.name, checked: !!shop.checked, disabled: !!shop.disabled, ...invalidAttribute,
+      id: `${id}_${shop.id}`, name, value: String(shop.id), label: shop.active === false ? `${shop.name} (inactive)` : shop.name, checked: !!shop.checked, disabled: !!shop.disabled, ...invalidAttribute,
     }).html}</li>`).join('');
 
     return `<fieldset class="ps-shop-tree__group" data-ps-ref="check-all-group"><legend class="visually-hidden">${escape(group.name)}</legend>`

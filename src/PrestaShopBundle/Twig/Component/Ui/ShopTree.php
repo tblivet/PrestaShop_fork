@@ -37,7 +37,7 @@ final class ShopTree
     /** The field is in error: every box is marked, so the page starts on the first one */
     public bool $invalid = false;
 
-    /** @var list<array{name: string, shops: list<array{id: int, name: string, checked: bool, disabled: bool}>}> */
+    /** @var list<array{name: string, shops: list<array{id: int, name: string, checked: bool, disabled: bool, active: bool}>}> */
     public array $groups;
 
     #[PreMount]
@@ -88,12 +88,13 @@ final class ShopTree
 
         return (new OptionsResolver())
             ->setRequired(['id', 'name'])
-            ->setDefaults(['checked' => false, 'disabled' => false])
+            ->setDefaults(['checked' => false, 'disabled' => false, 'active' => true])
             ->setAllowedTypes('id', ['int', 'string'])
             ->setNormalizer('id', fn (Options $options, int|string $id): int => (int) $id)
             ->setAllowedTypes('name', 'string')
             ->setAllowedTypes('checked', 'bool')
             ->setAllowedTypes('disabled', 'bool')
+            ->setAllowedTypes('active', 'bool')
             ->resolve($shop);
     }
 }

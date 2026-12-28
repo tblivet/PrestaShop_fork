@@ -50,7 +50,7 @@
       <ul class="collapse ps-shop-tree__shops{{ open ? ' show' }}" id="{{ groupId }}_shops">
         {%- for shop in group.shops -%}
           <li>
-            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.name" :checked="shop.checked" :disabled="shop.disabled" {{ ...invalidAttr }}/>
+            <twig:ui:Check :id="id ~ '_' ~ shop.id" :name="name" :value="shop.id" :label="shop.active ? shop.name : '%name% (inactive)'|trans({'%name%': shop.name}, 'Admin.Global')" :checked="shop.checked" :disabled="shop.disabled" {{ ...invalidAttr }}/>
           </li>
         {%- endfor -%}
       </ul>

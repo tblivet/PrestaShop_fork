@@ -46,6 +46,7 @@ final class ShopTreeChoiceProvider implements FormChoiceProviderInterface
                 $shopGroupChoices['children'][] = [
                     'name' => $shop['name'],
                     'id_shop' => $shop['id_shop'],
+                    'active' => (bool) $shop['active'],
                 ];
             }
 

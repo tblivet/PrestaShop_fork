@@ -1830,6 +1830,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - A group of checkboxes or a shop tree in error has `aria-invalid="true"` on each box, so the page starts on the first one. `<twig:ui:ShopTree>` has a new prop, `invalid`.
 - The currency form: "Loading the name and the exchange rate..." takes the place of the list's help while it loads (`data-ps-ref` `currency-help`, `currency-loading`).
 - The languages list: the Flag column has the `narrow` width.
+- `<twig:ui:ShopTree>` says "(inactive)" after the name of a shop turned off (new key `active` of a shop, also in `ShopTreeChoiceProvider`), on every form with a shop association.
 - A translatable field: the language on its button is in `.ps-translatable__current`. The field no longer moves when another language is shown.
 
 **Behaviour**
