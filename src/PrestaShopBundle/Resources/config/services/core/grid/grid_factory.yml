@@ -39,7 +39,7 @@ services:
     arguments:
       - '@prestashop.core.grid.definition.factory.email_body_template'
       - '@prestashop.core.grid.data_factory.email_body_template'
-      - '@prestashop.core.grid.filter.form_factory'
+      - '@prestashop.core.grid.filter.email_body_template_form_factory'
       - '@prestashop.core.hook.dispatcher'
 
   prestashop.core.grid.factory.webservice_key:

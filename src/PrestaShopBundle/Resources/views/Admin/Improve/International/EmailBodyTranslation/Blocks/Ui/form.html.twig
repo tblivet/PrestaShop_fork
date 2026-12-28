@@ -1,0 +1,27 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The email's form: its HTML and its text version, Cancel and Save at the end of the card's action bar. An email holds
+    names in braces, not the %s of the other translations -#}
+<twig:ui:Form :form="emailBodyTemplateEditForm" id="email-body-template-form">
+  <twig:ui:Layout:Stack>
+    <twig:ui:Alert type="info">{{ 'Keep the words in braces, such as %example%. They are replaced when the email is sent.'|trans({'%example%': '{shop_name}'}, 'Admin.International.Help') }}</twig:ui:Alert>
+    {{ form_errors(emailBodyTemplateEditForm) }}
+    <twig:ui:Card id="email-body-template" layout="sections">
+      <twig:ui:CardSection id="email-body-template-html" :title="'HTML version'|trans({}, 'Admin.International.Feature')" :description="'What most customers see.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(emailBodyTemplateEditForm.html_content) }}
+      </twig:ui:CardSection>
+      <twig:ui:CardSection id="email-body-template-text" :title="'Text version'|trans({}, 'Admin.International.Feature')" :description="'Shown when an email app cannot display HTML.'|trans({}, 'Admin.International.Help')">
+        {{ form_row(emailBodyTemplateEditForm.txt_content) }}
+      </twig:ui:CardSection>
+      {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: emailBodyTemplateEditForm, id: 'email-body-template-more'}) }}
+      <twig:block name="footer">
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button variant="secondary" :href="path('admin_email_body_translation_index', {locale: locale})">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button type="submit" id="save-button">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:block>
+    </twig:ui:Card>
+  </twig:ui:Layout:Stack>
+</twig:ui:Form>

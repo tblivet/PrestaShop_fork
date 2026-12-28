@@ -1,0 +1,396 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+
+// TinyMCE (ui/src/js/components/rich-text.ts), looking like the kit's fields, menus and modals. The shop's TinyMCE skin
+// only gives its icons and a few colours: the layout is here. TinyMCE places its menus and windows itself and measures
+// them as content boxes. The rules on .mce-tinymce, .mce-floatpanel or with !important win over the skin, loaded later
+
+%mce-box {
+  box-sizing: content-box;
+  padding: 0;
+  margin: 0;
+  font-size: $dropdown-font-size;
+  font-weight: $font-weight-normal;
+  line-height: 1.25rem;
+  color: var(--#{$prefix}body-color);
+  text-align: start;
+  white-space: nowrap;
+  cursor: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.mce-container,
+.mce-container *,
+.mce-widget,
+.mce-widget * {
+  @extend %mce-box;
+}
+
+.mce-widget button {
+  box-sizing: border-box;
+}
+
+.mce-container,
+.mce-container-body {
+  display: block;
+}
+
+// ── The editor ───────────────────────────────────────────────────────────────
+.mce-tinymce.mce-container {
+  // TinyMCE hides it until its skin gives this
+  visibility: visible !important; // stylelint-disable-line declaration-no-important
+  background: var(--#{$prefix}body-bg);
+  border: $input-border-width solid $input-border-color !important; // stylelint-disable-line declaration-no-important
+
+  // The text is in a frame, whose focus :focus-within does not see
+  &:focus-within,
+  &[data-ps-state~="focused"] {
+    box-shadow: $input-btn-focus-box-shadow;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--#{$prefix}form-invalid-border-color) !important; // stylelint-disable-line declaration-no-important
+
+    ~ .invalid-feedback:not(:empty) {
+      display: block;
+    }
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+  }
+
+  .mce-toolbar-grp {
+    padding: map-get($spacers, 1);
+    background: $card-cap-bg;
+    border-block-end: $border-width solid $border-color !important; // stylelint-disable-line declaration-no-important
+  }
+
+  .mce-container-body .mce-flow-layout {
+    padding: 0;
+    white-space: normal;
+    border: 0;
+  }
+}
+
+.mce-flow-layout-item,
+.mce-btn-group > div {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.mce-btn-group:not(:first-child) {
+  margin-inline-start: map-get($spacers, 2);
+}
+
+// ── Buttons ──────────────────────────────────────────────────────────────────
+.mce-btn {
+  position: relative;
+  display: inline-block;
+
+  button {
+    display: inline-flex;
+    gap: .25rem;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: .375rem;
+    cursor: pointer;
+  }
+
+  &:hover,
+  &.mce-active {
+    background-color: var(--#{$prefix}secondary-bg) !important; // stylelint-disable-line declaration-no-important
+  }
+
+  // TinyMCE gives the focus to the button's box
+  &:focus,
+  button:focus-visible {
+    outline: 0;
+    box-shadow: $input-btn-focus-box-shadow;
+  }
+
+  &.mce-disabled button {
+    cursor: default;
+    opacity: $btn-disabled-opacity;
+  }
+
+  &.mce-primary {
+    background-color: var(--#{$prefix}primary) !important; // stylelint-disable-line declaration-no-important
+
+    button,
+    .mce-txt {
+      color: $white;
+    }
+  }
+
+  &.mce-listbox button {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+.mce-splitbtn button {
+  display: inline-flex;
+}
+
+.mce-splitbtn .mce-open {
+  min-width: 1rem;
+  padding-inline: .125rem;
+}
+
+.mce-caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-block-start: .25rem solid currentcolor;
+  border-inline: .25rem solid transparent;
+
+  .mce-menu-item & {
+    margin-inline-start: auto;
+    border-block: .25rem solid transparent;
+    border-inline-start: .25rem solid currentcolor;
+    border-inline-end: 0;
+  }
+}
+
+:is(.mce-container, .mce-widget, .mce-menu-item) .mce-ico {
+  font-size: 1rem;
+  line-height: 1;
+  color: inherit !important; // stylelint-disable-line declaration-no-important
+}
+
+.mce-splitbtn,
+.mce-btn button {
+  vertical-align: middle;
+}
+
+// A button with an image (the colours): TinyMCE gives it as a background
+.mce-btn .mce-i-none {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+}
+
+// ── Menus and tooltips ───────────────────────────────────────────────────────
+.mce-floatpanel {
+  position: absolute;
+  background: var(--#{$prefix}body-bg);
+  box-shadow: $dropdown-box-shadow;
+
+  &.mce-fixed {
+    position: fixed;
+  }
+}
+
+.mce-menu.mce-floatpanel {
+  min-width: 10rem;
+  max-height: 25rem;
+  padding-block: $dropdown-padding-y;
+  overflow: auto;
+  border: $dropdown-border-width solid $border-color !important; // stylelint-disable-line declaration-no-important
+}
+
+.mce-menu-item {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  padding: $dropdown-item-padding-y $dropdown-item-padding-x;
+  cursor: pointer;
+
+  &:hover,
+  &:focus,
+  &.mce-selected {
+    background-color: var(--#{$prefix}secondary-bg);
+    outline: 0;
+  }
+
+  &.mce-active {
+    font-weight: $font-weight-semibold;
+  }
+
+  &.mce-disabled {
+    cursor: default;
+    opacity: $btn-disabled-opacity;
+  }
+}
+
+.mce-menu-item-sep {
+  height: $border-width;
+  padding: 0;
+  margin-block: $dropdown-padding-y;
+  background-color: $border-color;
+}
+
+.mce-tooltip {
+  position: absolute;
+  padding: .25rem;
+  pointer-events: none;
+}
+
+.mce-tooltip-inner {
+  padding: $tooltip-padding-y $tooltip-padding-x;
+  font-size: $tooltip-font-size;
+  color: $tooltip-color;
+  background-color: $tooltip-bg;
+}
+
+// The table size grid
+.mce-grid td > * {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border: $border-width solid $border-color;
+
+  &.mce-active {
+    background-color: var(--#{$prefix}secondary-bg);
+    border-color: var(--#{$prefix}body-color);
+  }
+}
+
+// ── Windows (link, image, table, source code) ────────────────────────────────
+[id="mce-modal-block"] {
+  position: fixed;
+  inset: 0;
+  background: $modal-backdrop-bg;
+  opacity: $modal-backdrop-opacity;
+}
+
+.mce-window {
+  position: fixed;
+  max-width: 100vw;
+  // TinyMCE gives its windows a fixed width: on a phone, the rest scrolls
+  overflow: auto;
+  background: var(--#{$prefix}body-bg);
+  box-shadow: $modal-content-box-shadow-sm-up;
+
+  iframe {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The window's Ok and Cancel
+.mce-foot .mce-btn button {
+  padding-inline: .75rem;
+}
+
+.mce-window-head {
+  position: relative;
+  padding: .75rem 1rem;
+
+  .mce-title {
+    padding-inline-end: 2rem;
+    font-size: $h5-font-size;
+    font-weight: $headings-font-weight;
+  }
+
+  .mce-close {
+    position: absolute;
+    inset-block-start: .5rem;
+    inset-inline-end: .5rem;
+    width: 2rem;
+    height: 2rem;
+    line-height: 2rem;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .mce-dragh {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 3rem;
+    cursor: move;
+  }
+}
+
+.mce-abs-layout {
+  position: relative;
+}
+
+body .mce-abs-layout-item,
+.mce-abs-end {
+  position: absolute;
+}
+
+.mce-abs-end {
+  width: 1px;
+  height: 1px;
+}
+
+// TinyMCE sizes a text box for 4px on each side, and above and under a text area
+.mce-textbox {
+  padding-inline: 4px;
+  line-height: 1.75rem;
+  white-space: pre-wrap;
+  background: $input-bg;
+  border: $input-border-width solid $input-border-color !important; // stylelint-disable-line declaration-no-important
+
+  &:focus {
+    outline: 0;
+    box-shadow: $input-btn-focus-box-shadow;
+  }
+
+  &.mce-multiline {
+    padding-block: 4px;
+    overflow: auto;
+    font-family: $font-family-monospace;
+    line-height: 1.25rem;
+    resize: none;
+  }
+}
+
+.mce-window :is(.mce-listbox, .mce-colorbox, .mce-combobox .mce-btn) {
+  border: $input-border-width solid $input-border-color !important; // stylelint-disable-line declaration-no-important
+}
+
+.mce-combobox {
+  display: inline-block;
+
+  .mce-textbox {
+    width: 100%;
+  }
+}
+
+.mce-checkbox {
+  cursor: pointer;
+
+  // The skin draws it with an icon font the kit does not load
+  .mce-i-checkbox.mce-ico {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-inline-end: .375rem;
+    text-indent: 0;
+    vertical-align: middle;
+    border: $form-check-input-border;
+
+    &::before {
+      content: none !important; // stylelint-disable-line declaration-no-important
+    }
+  }
+
+  &.mce-checked .mce-i-checkbox.mce-ico {
+    background: $form-check-input-checked-bg-color escape-svg($form-check-input-checked-bg-image) center / contain no-repeat;
+  }
+
+  &:focus .mce-i-checkbox.mce-ico {
+    box-shadow: $input-btn-focus-box-shadow;
+  }
+}
+
+.mce-tab {
+  display: inline-block;
+  padding: .5rem .75rem;
+  cursor: pointer;
+
+  &.mce-active {
+    font-weight: $font-weight-semibold;
+    border-block-end: 2px solid currentcolor;
+  }
+}

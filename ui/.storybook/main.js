@@ -15,8 +15,8 @@ const config = {
   },
   // Static files in public/ are served at / in both dev and built Storybook.
   // src/playground/assets/ is served at /playground/ — for playground-only images (not part of dist).
-  // The showcase illustrations from the back office (ShowcaseModal stories)
-  staticDirs: ['../public', { from: '../src/playground/assets', to: '/playground' }, { from: '../../admin-dev/themes/new-theme/public/helper-card', to: '/helper-card' }],
+  // From the back office: the showcase illustrations (ShowcaseModal stories), TinyMCE (RichText stories)
+  staticDirs: ['../public', { from: '../src/playground/assets', to: '/playground' }, { from: '../../admin-dev/themes/new-theme/public/helper-card', to: '/helper-card' }, { from: '../../js/tiny_mce', to: '/tiny_mce' }],
   core: {
     disableTelemetry: true,
   },

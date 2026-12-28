@@ -37,7 +37,8 @@ const fieldOf = (counter: HTMLElement): CountedField | null => {
 
 // Updates the count; returns whether it should be announced
 const update = (counter: HTMLElement, field: CountedField): boolean => {
-  const { length } = field.value;
+  // A rich text field gives the length of its text, without its HTML (rich-text.ts)
+  const length = Number(field.dataset.psDataLength ?? field.value.length);
   const recommended = Number(counter.dataset.psDataRecommended);
   let state: string | null;
   let near: boolean;
@@ -110,6 +111,8 @@ export default function initCharacterCount(): void {
 
   // Another language shown (translatable-field.ts)
   document.addEventListener('ps:translatable-shown', updateAll);
+  // The length of a rich text field, once its editor is there (rich-text.ts)
+  document.addEventListener('ps:length-known', updateAll);
   // The server counted characters, the browser counts UTF-16 units as maxlength does; a page back from the history may
   // have restored another value
   document.addEventListener('DOMContentLoaded', updateAll);

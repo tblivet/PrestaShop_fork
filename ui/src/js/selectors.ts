@@ -225,6 +225,10 @@ export default {
   characterCountShown: '[data-ps-target="character-count-shown"]',
   characterCountLeft: '[data-ps-target="character-count-left"]',
   characterCountCurrent: '[data-ps-target="character-count-current"]',
+  // A rich text field (rich-text.ts, the kit theme's formatted_textarea_widget block)
+  richText: '[data-ps-ref~="rich-text"]',
+  // TinyMCE's own class: its buttons have no hook
+  richTextButton: '.mce-btn[aria-label]',
   // A box that ticks all the others of its group (check-all.ts): <twig:ui:CheckGroup selectAll>, <twig:ui:ShopTree>
   checkAllGroup: '[data-ps-ref~="check-all-group"]',
   checkAll: '[data-ps-action~="check-all"]',

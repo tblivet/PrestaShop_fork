@@ -18,6 +18,7 @@ use PrestaShop\PrestaShop\Core\Domain\MailTemplate\QueryResult\EditableEmailBody
 use PrestaShop\PrestaShop\Core\Domain\MailTemplate\ValueObject\EmailTemplateSource;
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\EmailBodyTemplateDefinitionFactory;
 use PrestaShop\PrestaShop\Core\Grid\GridFactoryInterface;
+use PrestaShop\PrestaShop\Core\Language\LanguageRepositoryInterface;
 use PrestaShop\PrestaShop\Core\Search\Filters\EmailBodyTemplateFilters;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Form\Admin\Improve\Design\MailTheme\EmailBodyTemplateEditType;
@@ -36,6 +37,7 @@ class EmailBodyTranslationController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.core.grid.factory.email_body_template')]
         GridFactoryInterface $gridFactory,
         EmailBodyTemplateFilters $filters,
+        LanguageRepositoryInterface $languageRepository,
     ): Response {
         $currentFilters = $filters->getFilters() ?? [];
         $currentFilters['locale'] = $locale;
@@ -46,7 +48,7 @@ class EmailBodyTranslationController extends PrestaShopAdminController
         return $this->render('@PrestaShop/Admin/Improve/International/EmailBodyTranslation/index.html.twig', [
             'enableSidebar' => true,
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
-            'layoutTitle' => $this->trans('Email body templates — %locale%', ['%locale%' => $locale], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $this->trans('Email body templates: %language%', ['%language%' => $this->getLanguageName($locale, $languageRepository)], 'Admin.Navigation.Menu'),
             'emailBodyTemplateGrid' => $this->presentGrid($grid),
             'locale' => $locale,
         ]);
@@ -58,6 +60,7 @@ class EmailBodyTranslationController extends PrestaShopAdminController
         string $locale,
         string $source,
         string $templateName,
+        LanguageRepositoryInterface $languageRepository,
     ): Response {
         $sourceObject = $this->parseSource($source);
 
@@ -115,6 +118,7 @@ class EmailBodyTranslationController extends PrestaShopAdminController
             ),
             'emailBodyTemplateEditForm' => $form->createView(),
             'templateName' => $templateName,
+            'languageName' => $this->getLanguageName($locale, $languageRepository),
             'locale' => $locale,
             'source' => $source,
         ]);
@@ -134,6 +138,11 @@ class EmailBodyTranslationController extends PrestaShopAdminController
             'admin_email_body_translation_index',
             ['locale'],
         );
+    }
+
+    private function getLanguageName(string $isoCode, LanguageRepositoryInterface $languageRepository): string
+    {
+        return $languageRepository->getOneByIsoCode($isoCode)?->getName() ?? strtoupper($isoCode);
     }
 
     private function parseSource(string $source): EmailTemplateSource

@@ -67,6 +67,15 @@ class FormTest extends TestCase
         $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shop' => 'shop_selector'])));
     }
 
+    public function testRendersARichTextButNotOnePerLanguage(): void
+    {
+        $this->assertTrue(Form::renders(self::form(['content' => 'formatted_textarea'])));
+
+        $form = self::form(['content' => 'translatable']);
+        $form->children['content']->children = self::form(['en' => 'formatted_textarea'])->children;
+        $this->assertFalse(Form::renders($form));
+    }
+
     public function testRendersTheTypesThePageThemes(): void
     {
         $form = self::form(['zone' => 'choice', 'address_format' => 'address_format_builder']);
