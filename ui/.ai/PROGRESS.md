@@ -246,6 +246,39 @@ Fixed on 2026-12-16 after the review: read-only rows in a disabled ps-form-field
 
 None.
 
+### Translations — 2026-12-28
+
+- **major** Editor pager: the arrow that leads nowhere looks active, and the arrows are not the kit's (Editor action bar, 375 and 1280)
+- **major** Export card: the empty required Theme or Module gets no message (settings-export-fields, 375 and 1280; src/PrestaShopBundle/Resources/views/Admin/TwigTemplateForm/ui_kit_layout.html.twig:242)
+- **major** Editor leave dialog: the focus is lost after Cancel or Escape (editor-leave-dialog, 375 and 1280; ui/src/js/components/translation-editor.ts:169 and 677)
+- **minor** On a phone, toasts cover the page controls of the action bar (Editor after a save (saved, refused, failed), 375)
+- **minor** Long translations are cut in a two-row field (Editor fields, 375 and 1280)
+- **minor** No result: a bare sentence instead of the kit's empty state (Editor, search without a result and type without any text, 375 and 1280)
+- **minor** The domain tree is cut with no sign that it scrolls (Editor, Domains card, 375 (and 1280 once expanded))
+- **minor** Default margins break the spacing rhythm of the editor (Editor heading and search results, 375 and 1280)
+- **minor** Theme translations in the export card: an empty list that does not say why (settings-export-fields, 375 and 1280; Blocks/Ui/export_language.html.twig:37-41)
+- **minor** A refused translation is explained with "arguments", a developer's word (editor-refused-translation, 375 and 1280; translation_editor.html.twig:152)
+- **minor** The email list shows raw values and bare signs (email-list-rest, 375 and 1280; EmailBodyTemplateGridDataFactory.php:36-37)
+- **minor** 'Try again' loses the focus when the domain list reloads (editor-load-failed (tree request), 1280 and 375; ui/src/js/components/translation-editor.ts:380-417)
+- **minor** All the editor's pages have the same browser title (editor-rest and editor-other-types; src/PrestaShopBundle/Controller/Admin/Improve/International/TranslationsController.php:75 and 142)
+- **minor** The language of the original texts and of the emails is not declared (translation_editor.html.twig:143; EmailBodyTranslation/Blocks/Ui/form.html.twig:13-16; ui/src/js/components/rich-text.ts:75-90)
+- **minor** A search during a Reset can leave the spinner on for good (ui/src/js/components/translation-editor.ts:349-358, 380-391, 412-415, 538)
+- **minor** The editor's page field rejects a number without showing why (editor-last-page, 1280 and 375; ui/src/js/components/translation-editor.ts:548-555)
+- **minor** The action bar stays usable while translations load (editor-loading, 375 and 1280; ui/src/js/components/translation-editor.ts:153-160)
+- **minor** Read-only editor with one page: an empty action bar is left (no-permission (ps_banner), 375 and 1280; translation_editor.html.twig:89-108)
+- **minor** 'File manager' is hard-coded in English in the rich text field (ui/src/js/components/rich-text.ts:129)
+- **suggestion** At 1280 the last button of the rich text toolbar sits alone on a second line (Edit an email, HTML content, 1280)
+- **suggestion** The same types of translation have different names in Modify and Export (settings-modify-dependent-fields and settings-export-fields, 375 and 1280; TranslationTypeChoiceProvider.php:38-39; export_language.html.twig:26)
+- **suggestion** Success messages differ from one card and page to the next (TranslationsController.php:213 and 359; EmailBodyTranslationController.php:102; translation_editor.html.twig:27)
+- **suggestion** When the rich text editor does not load, raw code shows with no explanation (email-edit-no-tinymce, 375 and 1280; ui/src/js/components/rich-text.ts:171-173)
+- **suggestion** Every Reset button has the same name (editor-unsaved-changes, 375 and 1280; translation_editor.html.twig:147)
+- **suggestion** No way to skip the domain tree with the keyboard (editor-rest and editor-tree-expanded, 1280; translation_editor.html.twig:48-61)
+- **suggestion** The editor's partial styles the Card's own elements (ui/src/scss/components/_translation-editor.scss:50 and 157)
+- **suggestion** Rich text: after an update, browsers may keep an old alignment button with no name (email-edit-rest and email-edit-refused; ui/src/js/components/rich-text.ts:83-85 and 120)
+- **suggestion** Unused hook, classes and untyped lookups in the new editor (ui/src/js/selectors.ts:271; translation_editor.html.twig:70,81,90,125,141; ui/src/js/components/translation-editor.ts:107,625)
+- **suggestion** The editor's column and tree sizes have no reason given (ui/src/scss/components/_translation-editor.scss:10, 168, 173, 182)
+- **suggestion** The loading spinner is not announced (editor-loading, 375 and 1280; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/translation_editor.html.twig:65-68)
+
 ### zone-form — 2026-12-16
 
 - **minor** Title icon is centred on the middle line of a wrapped title (Edit zone with a 64-letter name at 375 and 768; ui/src/scss/components/_page-head.scss:35)
@@ -258,8 +291,8 @@ Every other finding of the 2026-12-02 review fixed on 2026-12-03 (CHANGELOG-UI.m
 
 ## Kit components
 
-Twig components (45): `ui:AddressFormatBuilder`, `ui:Alert`, `ui:Announcer`, `ui:Badge`, `ui:Button`, `ui:Card`, `ui:CardSection`, `ui:Check`, `ui:CheckGroup`, `ui:Cluster`, `ui:ConfirmDialog`, `ui:Dropdown`, `ui:DropdownMenu`, `ui:EmptyState`, `ui:FileField`, `ui:FlashMessages`, `ui:Form`, `ui:FormRow`, `ui:Gap`, `ui:Grid`, `ui:Header`, `ui:HeaderAction`, `ui:HeaderSearch`, `ui:HelpPanel`, `ui:Icon`, `ui:IconButton`, `ui:JumpLink`, `ui:Kpi`, `ui:Link`, `ui:Modal`, `ui:MultistoreField`, `ui:MultistoreHeader`, `ui:MultistoreShops`, `ui:Nav`, `ui:NavPane`, `ui:PageHead`, `ui:Pagination`, `ui:PasswordField`, `ui:ShopTree`, `ui:ShowcaseModal`, `ui:SideMenu`, `ui:Stack`, `ui:Tiles`, `ui:Toast`, `ui:ToastStack`.
+Twig components (46): `ui:AddressFormatBuilder`, `ui:Alert`, `ui:Announcer`, `ui:Badge`, `ui:Button`, `ui:Card`, `ui:CardSection`, `ui:Check`, `ui:CheckGroup`, `ui:Cluster`, `ui:ConfirmDialog`, `ui:Dropdown`, `ui:DropdownMenu`, `ui:EmptyState`, `ui:FileField`, `ui:FlashMessages`, `ui:Form`, `ui:FormRow`, `ui:Gap`, `ui:Grid`, `ui:Header`, `ui:HeaderAction`, `ui:HeaderSearch`, `ui:HelpPanel`, `ui:Icon`, `ui:IconButton`, `ui:JumpLink`, `ui:Kpi`, `ui:Link`, `ui:Modal`, `ui:MultistoreField`, `ui:MultistoreHeader`, `ui:MultistoreShops`, `ui:Nav`, `ui:NavPane`, `ui:PageHead`, `ui:Pagination`, `ui:PasswordField`, `ui:ShopTree`, `ui:ShowcaseModal`, `ui:SideMenu`, `ui:Stack`, `ui:Tiles`, `ui:Toast`, `ui:ToastStack`, `ui:TranslationEditor`.
 
-Storybook component stories (46): Accordion, AddressFormatBuilder, Alert, Announcer, Badge, Breadcrumb, Button, ButtonGroup, Card, CardSection, Carousel, CloseButton, Collapse, ConfirmDialog, Dropdown, DropdownMenu, EmptyState, FlashMessages, Grid, Header, HeaderAction, HeaderSearch, HelpPanel, Icon, IconButton, JumpLink, Kpi, Link, ListGroup, Modal, MultistoreHeader, MultistoreShops, Nav, Navbar, Offcanvas, PageHead, Pagination, PasswordField, Placeholder, Popover, Progress, ShowcaseModal, SideMenu, Spinner, Toast, Tooltip.
+Storybook component stories (47): Accordion, AddressFormatBuilder, Alert, Announcer, Badge, Breadcrumb, Button, ButtonGroup, Card, CardSection, Carousel, CloseButton, Collapse, ConfirmDialog, Dropdown, DropdownMenu, EmptyState, FlashMessages, Grid, Header, HeaderAction, HeaderSearch, HelpPanel, Icon, IconButton, JumpLink, Kpi, Link, ListGroup, Modal, MultistoreHeader, MultistoreShops, Nav, Navbar, Offcanvas, PageHead, Pagination, PasswordField, Placeholder, Popover, Progress, ShowcaseModal, SideMenu, Spinner, Toast, Tooltip, TranslationEditor.
 
 The component backlog is in [INVENTORY.md](INVENTORY.md).
