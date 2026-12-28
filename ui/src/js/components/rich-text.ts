@@ -111,6 +111,10 @@ const connect = (editor: TinyMceEditor, textarea: HTMLTextAreaElement): void => 
     textarea.dispatchEvent(new CustomEvent('ps:edit-start', { bubbles: true }));
   });
   editor.on('blur', () => setState(editor.getContainer(), 'focused', false));
+  // Its windows put Ok first: Cancel comes first in the kit's modals, for the keyboard too
+  editor.on('OpenWindow', () => {
+    document.querySelectorAll(selectors.richTextWindowAccept).forEach((accept) => accept.parentElement?.append(accept));
+  });
 };
 
 const start = (textarea: HTMLTextAreaElement): void => {

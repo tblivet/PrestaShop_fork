@@ -229,6 +229,7 @@ export default {
   richText: '[data-ps-ref~="rich-text"]',
   // TinyMCE's own class: its buttons have no hook
   richTextButton: '.mce-btn[aria-label]',
+  richTextWindowAccept: '.mce-window .mce-foot .mce-primary',
   // A box that ticks all the others of its group (check-all.ts): <twig:ui:CheckGroup selectAll>, <twig:ui:ShopTree>
   checkAllGroup: '[data-ps-ref~="check-all-group"]',
   checkAll: '[data-ps-action~="check-all"]',
