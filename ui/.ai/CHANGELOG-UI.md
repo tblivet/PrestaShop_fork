@@ -1960,3 +1960,11 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 **Strings** (`Admin.Navigation.Header`)
 - New: "This page always applies to all shops.", "This page always applies to all shops. The other pages stay on %name%."
 - Removed: "This page stays on All shops. The other pages open in the shop or group you choose."
+
+## "Back to translations" in the page head — 2026-12-28
+
+The translation editor, the list of the email translations, `_icon-link.scss`.
+
+**Markup**
+- Kit: "Back to translations" is the main button of the page head (`layoutHeaderToolbarBtn`, `#page-header-desc-configuration-translations`); it was a link at the top of the page's content.
+- An icon link is as wide as its text, never as its container.

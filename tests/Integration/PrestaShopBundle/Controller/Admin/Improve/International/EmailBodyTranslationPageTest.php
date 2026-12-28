@@ -58,6 +58,7 @@ class EmailBodyTranslationPageTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('/email-body/en/search', (string) $crawler->filter('form#email_body_template_filter_form')->attr('action'));
+        $this->assertCount($kit ? 1 : 0, $crawler->filter('.ps-page-head__main-action a[href*="/translations/settings"]'));
         // Words, not the values of the code
         $table = $crawler->filter('table')->text();
         $this->assertStringContainsString('Core', $table);
