@@ -20,7 +20,7 @@ class FormTest extends TestCase
     {
         $view = new FormView();
 
-        $this->assertEquals(['form' => $view, 'route' => 'admin_countries_save_options', 'routeParams' => [], 'trackChanges' => true], (new Form())->preMount(['form' => $view, 'route' => 'admin_countries_save_options']));
+        $this->assertEquals(['form' => $view, 'route' => 'admin_countries_save_options', 'routeParams' => [], 'trackChanges' => true, 'download' => false], (new Form())->preMount(['form' => $view, 'route' => 'admin_countries_save_options']));
     }
 
     public function testRejectsATrackChangesThatIsNotABoolean(): void
@@ -28,6 +28,13 @@ class FormTest extends TestCase
         $this->expectException(InvalidOptionsException::class);
 
         (new Form())->preMount(['form' => new FormView(), 'trackChanges' => 'no']);
+    }
+
+    public function testRejectsADownloadThatIsNotABoolean(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        (new Form())->preMount(['form' => new FormView(), 'download' => 'zip']);
     }
 
     public function testWithoutARouteTheFormIsSentToThePage(): void
@@ -55,6 +62,7 @@ class FormTest extends TestCase
         $this->assertTrue(Form::renders(self::form(['name' => 'translatable', 'zone' => 'choice', 'call_prefix' => 'integer'])));
         $this->assertTrue(Form::renders(self::form(['id_country' => 'configurable_country_choice', 'country' => 'country_choice', 'id_zone' => 'zone_choice'])));
         $this->assertTrue(Form::renders(self::form(['shop_mode' => 'enum'])));
+        $this->assertTrue(Form::renders(self::form(['language' => 'locale_choice'])));
         $this->assertTrue(Form::renders(self::form(['restrict' => 'switch', 'shops' => 'shop_choice_tree'])));
         $this->assertFalse(Form::renders(self::form(['restrict' => 'switch', 'shop' => 'shop_selector'])));
     }

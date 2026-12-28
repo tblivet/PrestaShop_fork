@@ -1854,3 +1854,23 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - "Your .htaccess file must be writable." → "Your shop cannot change its .htaccess file. Make the file writable, or ask your hosting provider."
 - "The language customers see first." → "How your shop chooses the language of each visitor."; "Learn how to update rates automatically" → "Learn how to automate updates".
 - New: "The name, symbol, decimals and exchange rate are filled in."
+
+## Translations page — 2026-12-28
+
+`Improve/International/Translations/translations_settings.html.twig`, its cards in `Blocks/Ui/`; `TranslationsController`, `<twig:ui:Form>`, `field-dependency.ts`, `ui_kit_layout.html.twig`.
+
+**Markup**
+- One kit card per form: `#translations-modify-form`, `#translations-add-update-form`, `#translations-export-form`, `#translations-copy-form`. The field names and ids are kept, `#form-export-language-button` too. The `js-*` classes of the rows (`.js-email-form-group`, `.js-theme-form-group`, `.js-module-form-group`) are gone: a row that depends on a list has `data-ps-ref="field-dependent"` and `data-ps-data-when="{list id}={value}"`.
+- Export: the three radios (`core_type`, `themes_type`, `modules_type`) are one list, `#translations-export-type` (`core`, `themes`, `modules`); each choice posts the field its radio did.
+- `translation_settings.bundle.js` is not loaded once the kit renders the Modify and Export forms.
+- `<twig:ui:Form>` has a `download` prop, for a form whose answer is a file: its button does not wait.
+- A required list with an empty first option is checked on submit, where the server checks it (a `NotBlank`) or the page gives its words (`required_message`).
+
+**Behaviour**
+- Export is no longer disabled until something is chosen: the field to fill says so, and the server refuses an export with no box ticked, as before.
+- Modify without a language says "Select a language." (both themes; it failed before).
+
+**Strings**
+- "Type of translation" stays. "Select the type of email content" → "Email content"; "Select your theme" → "Theme"; "Select your module" → "Module"; "Select your language" and "Please select the language you want to add or update" → "Language".
+- "Add / Update a language" → "Add or update a language"; its button → "Add or update". "Copy" (title) → "Copy translations"; "From", "To" → "Source language", "Source theme", "Destination language", "Destination theme".
+- "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces all the translations of the destination language."

@@ -5,6 +5,10 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 {% trans_default_domain 'Admin.International.Feature' %}
 
+{#- With PS_UI_KIT on, each form the kit renders whole is a kit card; the others keep their old one -#}
+{% set kitModify = ui_kit and ui_kit_renders_form(modifyTranslationsForm) %}
+{% set kitExport = ui_kit and ui_kit_renders_form(exportCataloguesForm, ['radio_with_choice_children', 'radio']) %}
+
 {% block content %}
   {% block translations_kpis_row %}
     {% if kpiRow is not null %}
@@ -15,15 +19,36 @@
     {% endif %}
   {% endblock %}
 
-  {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/modify_translations.html.twig') }}
-  {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/add_update_language.html.twig') }}
-  {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/export_language.html.twig') }}
-  {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/copy_language.html.twig') }}
+  {% if kitModify %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/Ui/modify_translations.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/modify_translations.html.twig') }}
+  {% endif %}
 
+  {% if ui_kit and ui_kit_renders_form(addUpdateLanguageForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/Ui/add_update_language.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/add_update_language.html.twig') }}
+  {% endif %}
+
+  {% if kitExport %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/Ui/export_language.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/export_language.html.twig') }}
+  {% endif %}
+
+  {% if ui_kit and ui_kit_renders_form(copyLanguageForm) %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/Ui/copy_language.html.twig') }}
+  {% else %}
+    {{ include('@PrestaShop/Admin/Improve/International/Translations/Blocks/copy_language.html.twig') }}
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
-  <script src="{{ asset('themes/new-theme/public/translation_settings.bundle.js') }}"></script>
+  {#- The old cards' fields shown by type; the kit's are its own (ui.js) -#}
+  {% if not (kitModify and kitExport) %}
+    <script src="{{ asset('themes/new-theme/public/translation_settings.bundle.js') }}"></script>
+  {% endif %}
 {% endblock %}
