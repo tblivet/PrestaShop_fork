@@ -12,8 +12,32 @@ const toggleOf = (trigger: EventTarget | null | undefined): HTMLElement | null =
   return menu?.parentElement?.querySelector<HTMLElement>(':scope > [data-bs-toggle="dropdown"]') ?? null;
 };
 
+// A modal a script opens (show() with no trigger): Bootstrap gives the focus back to nothing. It goes back to the element
+// that had it, before the listeners of the modal's owner run, so they can still move it.
+const openers = new WeakMap<EventTarget, HTMLElement>();
+
 export default function initModalReturnFocus(): void {
   let toggle: HTMLElement | null = null;
+
+  document.addEventListener('show.bs.modal', (event) => {
+    const { activeElement } = document;
+
+    if (event.target && !(event as Modal.Event).relatedTarget && activeElement instanceof HTMLElement && activeElement !== document.body) {
+      openers.set(event.target, activeElement);
+    }
+  });
+  document.addEventListener(
+    'hidden.bs.modal',
+    ({ target }) => {
+      const opener = target && openers.get(target);
+
+      if (target && opener) {
+        openers.delete(target);
+        opener.focus();
+      }
+    },
+    { capture: true }
+  );
 
   document.addEventListener('show.bs.modal', (event) => {
     toggle = toggleOf((event as Modal.Event).relatedTarget);

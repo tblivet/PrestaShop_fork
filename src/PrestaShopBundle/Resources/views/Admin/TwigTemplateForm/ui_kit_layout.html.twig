@@ -239,7 +239,9 @@
 {# A list with an empty first option: checked empty on submit where the server checks it, or where the page gives its
  # words: form_row(form.language, {required_message: …}) #}
 {%- block choice_widget_collapsed -%}
-  {%- set clientCheck = required and placeholder is not none and (required_message ?? null) is not null -%}
+  {#- The empty option is the placeholder, or the first of the choices -#}
+  {%- set hasEmptyOption = placeholder is not none or ((choices|first).value ?? null) is same as('') -%}
+  {%- set clientCheck = required and hasEmptyOption and (required_message ?? null) is not null -%}
   {%- if clientCheck -%}
     {%- set attr = attr|merge({'aria-describedby': ((attr['aria-describedby'] ?? '') ~ ' ' ~ id ~ '_client_error')|trim}) -%}
   {%- endif -%}
@@ -419,6 +421,7 @@
       'data-ps-ref': 'rich-text',
       'data-ps-data-script': asset('tiny_mce/tinymce.min.js', 'front_js'),
       'data-ps-data-filemanager': asset('filemanager/')|split('?')|first,
+      'data-ps-data-filemanager-title': 'File manager'|trans({}, 'Admin.Global'),
     }) -%}
   {%- endif -%}
   {%- if counted -%}

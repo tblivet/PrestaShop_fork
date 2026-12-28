@@ -10,6 +10,7 @@ import chevronRight from '../../icons/material-symbols/chevron-right.svg?raw';
 import error from '../../icons/material-symbols/error.svg?raw';
 import keyboardArrowDown from '../../icons/material-symbols/keyboard-arrow-down.svg?raw';
 import refresh from '../../icons/material-symbols/refresh.svg?raw';
+import searchOff from '../../icons/material-symbols/search-off.svg?raw';
 import search from '../../icons/material-symbols/search.svg?raw';
 import badge from './badge';
 import button from './button';
@@ -44,7 +45,11 @@ const WORDS = {
   'reset-failed': 'The translation was not reset. Try again.',
 };
 
-const pageArrow = (icon, label, step) => `<button class="btn btn-outline-secondary btn-sm ps-button ps-icon-button" type="button" data-ps-data-busy-label="Loading..." aria-label="${label}" data-ps-action="translation-page" data-ps-data-step="${step}">${uiIcon(icon, { size: 'lg' })}</button>`;
+const pageArrow = (step, label, icon) => {
+  const parts = [uiIcon(icon, { flipRtl: true }), `<span class="visually-hidden">${label}</span>`];
+
+  return `<button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="${step}">${(step < 0 ? parts : parts.reverse()).join('')}</button>`;
+};
 
 const count = '<span class="ps-translation-editor__name" data-ps-ref="translation-name"></span><span class="ps-translation-editor__count" data-ps-ref="translation-count"></span>';
 
@@ -55,17 +60,17 @@ export default function translationEditor({
   id, treeUrl, locale, theme = null, readonly = false, ...attributes
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
-  const link = (label, action) => button({ label, variant: 'link', size: 'sm', 'data-ps-action': action }).html;
+  const link = (label, action) => button({ label, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
 
   const domains = card({
     id: `${id}_domains`,
     title: 'Domains',
     class: 'ps-translation-editor__domains',
     content: `<div class="${clusterClasses({ justify: 'between' })}">
-        <p class="form-text" data-ps-target="translation-summary"></p>
+        <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
         <div class="${clusterClasses({})}">${link('Expand all', 'translation-expand')}${link('Collapse all', 'translation-collapse')}</div>
       </div>
-      <ul class="ps-translation-editor__tree" data-ps-target="translation-tree"></ul>`,
+      <ul class="ps-translation-editor__tree ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>`,
   });
 
   const loadError = emptyState({
@@ -75,23 +80,34 @@ export default function translationEditor({
     actions: [{ html: emptyStateButton({ label: 'Try again', variant: 'outline-secondary', icon: ['refresh', refresh] }).html.replace('>', ' data-ps-action="translation-retry">') }],
   }, { error });
 
+  const none = emptyState({
+    size: 'sm',
+    icon: 'search_off',
+    title: 'No translations found',
+    message: '<span data-ps-target="translation-none-text"></span>',
+  }, { search_off: searchOff });
+
   const catalogue = card({
     content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="spinner-border" aria-hidden="true"></span><span class="visually-hidden">Loading...</span></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
-      <p class="ps-translation-editor__none" data-ps-ref="translation-none" hidden></p>
+      <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
         <div class="ps-translation-editor__heading">
           <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-          <p class="form-text" data-ps-ref="translation-domain-summary"></p>
+          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
         </div>
+        ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
       </div>`,
     footer: {
       html: `<div class="${clusterClasses({ justify: 'between' })} ps-translation-editor__bar">
         <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
-          <div class="${clusterClasses({ wrap: false })}">${pageArrow(chevronLeft, 'Previous', -1)}
-            <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
-            ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}${pageArrow(chevronRight, 'Next', 1)}</div>
+          <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
+            <div class="ps-pagination__jump">
+              <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
+              ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
+              <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_page_error" data-ps-ref="translation-page-error" hidden></span>
+            </div>${pageArrow(1, 'Next', chevronRight)}</div>
         </nav>
         ${readonly ? '' : button({ label: 'Save', type: 'submit', class: 'ps-translation-editor__save', 'data-ps-ref': 'translation-save' }).html}
       </div>`,
@@ -119,7 +135,7 @@ export default function translationEditor({
       <button class="btn btn-primary ps-button" type="submit" data-ps-data-busy-label="Loading...">${uiIcon(search, { size: 'lg' })}<span class="ps-button__label">Search</span></button>
     </div>
     <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
-      <ul class="${clusterClasses({ as: 'ul' })}" aria-label="Words searched" data-ps-target="translation-terms"></ul>
+      <ul class="${clusterClasses({ as: 'ul' })} ps-translation-editor__terms" aria-label="Words searched" data-ps-target="translation-terms"></ul>
       <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
     </div>
   </form>
@@ -135,7 +151,7 @@ export default function translationEditor({
     <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span>${uiIcon(close, { size: 'lg' })}<span class="visually-hidden">Remove</span></button></li>
   </template>
   <template data-ps-ref="translation-group-template">
-    <li data-ps-ref="translation-group">
+    <li>
       <button type="button" class="ps-translation-editor__domain" aria-expanded="false" data-ps-action="translation-toggle">${uiIcon(keyboardArrowDown, { class: 'ps-translation-editor__chevron' })}${count}</button>
       <ul class="ps-translation-editor__tree" data-ps-target="translation-children" hidden></ul>
     </li>
@@ -146,12 +162,12 @@ export default function translationEditor({
   <template data-ps-ref="translation-field-template">
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">
       <div class="ps-translation-editor__source">
-        <label class="form-label ps-translation-editor__label" data-ps-ref="translation-label"></label>
+        <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
         ${badge({ label: 'Missing', variant: 'warning', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
-        ${readonly ? '' : button({ label: 'Reset', variant: 'link', size: 'sm', 'data-ps-action': 'translation-reset', hidden: '' }).html}
+        ${readonly ? '' : button({ label: 'Reset', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
       </div>
       <textarea class="form-control" rows="2" lang="${escape(locale)}" data-ps-ref="translation-input"${readonly ? ' readonly' : ''}></textarea>
-      <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>Keep the same arguments as the original (%d, %s…), and no HTML that runs a script.</div>
+      <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>Keep the codes of the original text, such as %d or %s. Scripts are not allowed.</div>
     </div>
   </template>
 </div>`;
@@ -211,6 +227,10 @@ const answer = (url, init) => {
   if (url.pathname.startsWith(`${PREFIX}/catalogue/`)) {
     const path = url.pathname.split('/').pop().split('.');
     const texts = find(path).filter((text) => matches(text, terms));
+    const isMissing = ([, project, user]) => !project && !user;
+
+    // As the server: the missing ones first
+    texts.sort((a, b) => isMissing(b) - isMissing(a));
     const size = Number(url.searchParams.get('page_size'));
     const from = (Number(url.searchParams.get('page_index')) - 1) * size;
 

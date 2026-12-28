@@ -479,3 +479,5 @@ Why: Bootstrap's plain text (`form-control-plaintext`) looked like a lost field 
 On kit pages, International > Translations > Modify is `<twig:ui:TranslationEditor>` and `translation-editor.ts`, not the Vue app, which the old theme keeps unchanged. Same reasons as the address format builder (#57). The translations API is unchanged.
 
 A form filled and saved by a script (`trackOwnForm` in `form-changes.ts`) follows its changes like the others, and asks with its own dialog, where Save is possible.
+
+The missing translations come first in the API, so a page saved in full is filled again by the next ones: Next then loads the same page number. Original and translation stay one above the other, and pages stay at 20: side by side, long texts would wrap badly, and a longer page means more unsaved work.

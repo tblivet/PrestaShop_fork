@@ -69,3 +69,4 @@ services:
     arguments:
       - '@PrestaShop\PrestaShop\Adapter\MailTemplate\EmailBodyTemplateRepository'
       - '@=service("PrestaShop\\PrestaShop\\Core\\Context\\LanguageContext").getIsoCode()'
+      - '@translator'

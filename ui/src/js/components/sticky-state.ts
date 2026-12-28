@@ -19,12 +19,17 @@ const sentinels = new WeakMap<Element, Element>();
 // while in view, --ps-sticky-bottom on the page's root, for what floats over that edge outside the box that scrolls (the
 // toasts)
 const inView = new Set<Element>();
-const bottoms = new IntersectionObserver((entries) => {
-  entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
+const tellBottom = (): void => {
   const heights = [...inView].filter((bar) => bar.isConnected).map((bar) => bar.getBoundingClientRect().height);
 
   document.documentElement.style.setProperty('--ps-sticky-bottom', `${Math.max(0, ...heights)}px`);
+};
+const bottoms = new IntersectionObserver((entries) => {
+  entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
+  tellBottom();
 });
+// Its content comes later or wraps (the pages of the translations)
+const bottomSizes = new ResizeObserver(tellBottom);
 
 // The nearest box that scrolls around an element (the layout's content), else the page
 const scrollerOf = (element: Element): HTMLElement => {
@@ -110,6 +115,7 @@ const watch = (root: Node): void => {
       } else {
         element.after(sentinel);
         bottoms.observe(element);
+        bottomSizes.observe(element);
       }
       sentinels.set(sentinel, element);
       sentinels.set(element, sentinel);

@@ -1920,3 +1920,29 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 
 **Old theme**
 - Its Vue editor is unchanged.
+
+## Translations: fixes of the screen review — 2026-12-28
+
+`translation-editor.ts`, `_translation-editor.scss`, `modal-return-focus.ts`, `sticky-state.ts`, `rich-text.ts`, `_pagination.scss`, `ui_kit_layout.html.twig`, `EmailBodyTemplateDefinitionFactory`, `EmailBodyTemplateGridDataFactory`.
+
+**Every kit page**
+- A modal opened by a script gives the focus back to the element that had it.
+- A required list whose first choice is empty (not a placeholder) shows its `required_message` under the field.
+- The toasts stay above the action bar when it grows (`--ps-sticky-bottom` follows its height).
+
+**Translation editor**
+- Its arrows are those of the pagination (`.page-link.ps-pagination__link`), greyed out where they lead nowhere. A number out of the pages goes to the nearest one, something else shows a message.
+- The API puts the missing translations first. Once those of a page are saved, Next shows the ones that took their place: the old page skips them.
+- In a search, the tree shows only the domains with a result, open, with their number of results.
+- A field is as tall as its text, from one line. The Missing badge follows the text.
+- No result is an `EmptyState`. The bar is hidden while a domain loads. An employee who can only read is told so.
+- The document title names the type and the language.
+- Hooks: `translation-group` is gone; new `translation-page-error` and `translation-none-text`.
+
+**Email translations**
+- Both themes: Source is "Core" or "Module" (was `core`, `module`), HTML and TXT are Yes or No (were ✓ and ✗). The grid's records have `source_label`, no more `has_html_label` nor `has_txt_label`.
+
+**Strings**
+- "You must select at least one translation type to export translations." → "Select what to export." (both themes, `Admin.International.Notification`)
+- "Keep the same arguments as the original (%d, %s…), and no HTML that runs a script." → "Keep the codes of the original text, such as %d or %s. Scripts are not allowed."
+- New: "No translations found", and the help of the export's theme list when the shop has only the core themes.

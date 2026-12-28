@@ -72,8 +72,7 @@ class TranslationsController extends PrestaShopAdminController
 
         return $this->render('@PrestaShop/Admin/Improve/International/Translations/overview.html.twig', [
             'is_shop_context' => $this->getShopContext()->getShopConstraint()->isSingleShopContext(),
-            'layoutTitle' => $title,
-            'layoutHeading' => sprintf('%s: %s', $name ?: $title, $language?->getName() ?? strtoupper($lang)),
+            'layoutTitle' => sprintf('%s: %s', $name ?: $title, $language?->getName() ?? strtoupper($lang)),
             'canEdit' => $this->isGranted(Permission::CREATE, self::CONTROLLER_NAME) || $this->isGranted(Permission::UPDATE, self::CONTROLLER_NAME),
             'locale' => $request->query->getString('locale') ?: $language?->getLocale() ?? $lang,
             // The theme the translations are saved for. The API reads those of a core theme as the core's own, without a theme
@@ -305,7 +304,7 @@ class TranslationsController extends PrestaShopAdminController
             if (empty($selections)) {
                 $this->addFlash(
                     'error',
-                    $this->trans('You must select at least one translation type to export translations.', [], 'Admin.International.Notification')
+                    $this->trans('Select what to export.', [], 'Admin.International.Notification')
                 );
 
                 return $this->redirectToRoute('admin_international_translations_show_settings');

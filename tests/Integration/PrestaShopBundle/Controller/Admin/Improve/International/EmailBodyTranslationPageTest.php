@@ -58,6 +58,11 @@ class EmailBodyTranslationPageTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('/email-body/en/search', (string) $crawler->filter('form#email_body_template_filter_form')->attr('action'));
+        // Words, not the values of the code
+        $table = $crawler->filter('table')->text();
+        $this->assertStringContainsString('Core', $table);
+        $this->assertStringContainsString('Yes', $table);
+        $this->assertStringNotContainsString('✓', $table);
     }
 
     public static function provideThemes(): iterable
@@ -72,7 +77,7 @@ class EmailBodyTranslationPageTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $form = $crawler->filter('form#email-body-template-form');
-        $this->assertCount(1, $form->filter('#email-body-template-html textarea[data-ps-ref="rich-text"]'));
+        $this->assertCount(1, $form->filter('#email-body-template-html textarea[data-ps-ref="rich-text"][lang="en"]'));
         $this->assertCount(1, $form->filter('#email-body-template-text textarea'));
         $this->assertStringContainsString('<body', $form->filter('textarea[data-ps-ref="rich-text"]')->text(null, false));
         $this->assertStringNotContainsString('email_body_translation_form.bundle.js', $this->client->getResponse()->getContent());

@@ -163,7 +163,7 @@ class UiKitFormThemeTest extends KernelTestCase
     {
         $html = $this->render($this->countForm(FormattedTextareaType::class, ['limit' => 50], '<p>A note</p>'));
 
-        $this->assertMatchesRegularExpression('#<textarea id="options_note"[^>]* data-ps-ref="rich-text" data-ps-data-script="[^"]*/js/tiny_mce/tinymce\.min\.js[^"]*" data-ps-data-filemanager="[^"?]*filemanager/" maxlength="50"#', $html);
+        $this->assertMatchesRegularExpression('#<textarea id="options_note"[^>]* data-ps-ref="rich-text" data-ps-data-script="[^"]*/js/tiny_mce/tinymce\.min\.js[^"]*" data-ps-data-filemanager="[^"?]*filemanager/" data-ps-data-filemanager-title="File manager" maxlength="50"#', $html);
         $this->assertStringContainsString('data-ps-target="character-count-shown">6/50</span>', $html);
         $this->assertStringNotContainsString('autoload_rte', $html);
     }

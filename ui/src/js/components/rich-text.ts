@@ -79,6 +79,10 @@ const connect = (editor: TinyMceEditor, textarea: HTMLTextAreaElement): void => 
     body.setAttribute('aria-label', name);
     editor.getContainer().querySelector('iframe')?.setAttribute('title', name);
   }
+  // The language of the text, for a screen reader's voice
+  if (textarea.lang) {
+    body.setAttribute('lang', textarea.lang);
+  }
   // TinyMCE names the box of a button, not the button in it
   editor.getContainer().querySelectorAll(selectors.richTextButton).forEach((box) => {
     box.querySelectorAll('button').forEach((button) => button.setAttribute('aria-label', box.getAttribute('aria-label') ?? ''));
@@ -110,7 +114,9 @@ const connect = (editor: TinyMceEditor, textarea: HTMLTextAreaElement): void => 
 };
 
 const start = (textarea: HTMLTextAreaElement): void => {
-  const { psDataFilemanager: filemanager } = textarea.dataset;
+  const { psDataFilemanager: filemanager, psDataFilemanagerTitle: filemanagerTitle, psDataScript: script } = textarea.dataset;
+  // The version of the shop's files, for the plugins and languages TinyMCE loads by itself
+  const version = script?.split('?')[1];
   const language = window.iso_user;
   const emitter = window.prestashop?.component?.EventEmitter;
   const whole = isDocument(textarea.value);
@@ -126,9 +132,10 @@ const start = (textarea: HTMLTextAreaElement): void => {
     ...(language && language !== 'en' && { language }),
     ...(filemanager && {
       external_filemanager_path: filemanager,
-      filemanager_title: 'File manager',
+      filemanager_title: filemanagerTitle,
       external_plugins: { filemanager: `${filemanager}plugin.min.js` },
     }),
+    ...(version && { cache_suffix: `?${version}` }),
     skin: 'prestashop',
     directionality: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
     browser_spellcheck: true,
