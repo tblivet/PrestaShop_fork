@@ -31,7 +31,7 @@ final class Form
     /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
     public const FIELD_TYPES = [
         'button', 'choice', 'configurable_country_choice', 'country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'file', 'hidden',
-        'integer', 'material_choice_table', 'number', 'password', 'reset', 'shop_choice_tree', 'submit', 'switch', 'text', 'text_preview', 'text_with_length_counter',
+        'integer', 'locale_choice', 'material_choice_table', 'number', 'password', 'reset', 'shop_choice_tree', 'submit', 'switch', 'text', 'text_preview', 'text_with_length_counter',
         'text_with_recommended_length', 'textarea', 'translatable', 'zone_choice',
     ];
 
@@ -49,6 +49,9 @@ final class Form
     /** Its changes not saved yet are shown in its action bar, and leaving the page asks first; off only for a form with nothing to lose */
     public bool $trackChanges = true;
 
+    /** Its answer is a file to download: the page stays, so its button never waits for the next one */
+    public bool $download = false;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -56,12 +59,13 @@ final class Form
         $resolver
             ->setIgnoreUndefined()
             ->setRequired('form')
-            ->setDefaults(['route' => null, 'routeParams' => [], 'trackChanges' => true])
+            ->setDefaults(['route' => null, 'routeParams' => [], 'trackChanges' => true, 'download' => false])
             ->setAllowedTypes('form', FormView::class)
             ->setAllowedTypes('route', ['null', 'string'])
             ->setAllowedValues('route', fn (?string $route): bool => null === $route || '' !== trim($route))
             ->setAllowedTypes('routeParams', 'array')
             ->setAllowedTypes('trackChanges', 'bool')
+            ->setAllowedTypes('download', 'bool')
         ;
 
         return $resolver->resolve($data) + $data;

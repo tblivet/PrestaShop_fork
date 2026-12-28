@@ -1,0 +1,29 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The language pack import, a kit card (DECISIONS.md #54) -#}
+{%- set canSave = is_route_granted('admin_international_translations_add_update_language') -%}
+<twig:ui:Form :form="addUpdateLanguageForm" route="admin_international_translations_add_update_language" id="translations-add-update-form" :trackChanges="false">
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="translations-add-update"
+      :title="'Add or update a language'|trans({}, 'Admin.International.Feature')"
+      :description="'Get the latest translations of a language from PrestaShop.'|trans({}, 'Admin.International.Help') ~ ' ' ~ 'Adding a new language can take a minute or more.'|trans({}, 'Admin.International.Help')"
+    >
+      <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+        {{ form_row(addUpdateLanguageForm.iso_localization_pack, {label: 'Language'|trans({}, 'Admin.Global')}) }}
+        {{ form_rest(addUpdateLanguageForm) }}
+      </twig:ui:Layout:Stack></fieldset>
+    </twig:ui:CardSection>
+    <twig:block name="footer">
+      {%- if canSave -%}
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button type="submit" :busyLabel="'Loading...'|trans({}, 'Admin.Global')">{{ 'Add or update'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      {%- else -%}
+        <p class="ps-card__note">{{ 'You don\'t have permission to add or update a language.'|trans({}, 'Admin.Notifications.Info') }}</p>
+      {%- endif -%}
+    </twig:block>
+  </twig:ui:Card>
+</twig:ui:Form>

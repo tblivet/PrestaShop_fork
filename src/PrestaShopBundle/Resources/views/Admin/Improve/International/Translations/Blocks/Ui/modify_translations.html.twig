@@ -1,0 +1,50 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- Opens the editor of the texts chosen, a kit card (DECISIONS.md #54): what to choose follows the type (field-dependency.ts) -#}
+{%- set canSave = is_route_granted('admin_international_translations_modify') -%}
+{%- set typeId = modifyTranslationsForm.translation_type.vars.id -%}
+{%- set languageMessage = 'Select a language.'|trans({}, 'Admin.International.Notification') -%}
+<twig:ui:Form :form="modifyTranslationsForm" route="admin_international_translations_modify" id="translations-modify-form" :trackChanges="false">
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="translations-modify"
+      :title="'Modify translations'|trans({}, 'Admin.International.Feature')"
+      :description="'Change any text of your shop, its emails or the back office.'|trans({}, 'Admin.International.Help')"
+    >
+      <twig:ui:Layout:Stack>
+        {{ form_row(modifyTranslationsForm.translation_type) }}
+        {{ form_row(modifyTranslationsForm.email_content_type, {
+          label: 'Email content'|trans({}, 'Admin.International.Feature'),
+          row_attr: {'data-ps-ref': 'field-dependent', 'data-ps-data-when': typeId ~ '=mails', hidden: true},
+        }) }}
+        {{ form_row(modifyTranslationsForm.theme, {
+          label: 'Theme'|trans({}, 'Admin.Global'),
+          row_attr: {'data-ps-ref': 'field-dependent', 'data-ps-data-when': typeId ~ '=themes ' ~ modifyTranslationsForm.email_content_type.vars.id ~ '=body', hidden: true},
+        }) }}
+        {{ form_row(modifyTranslationsForm.module, {
+          label: 'Module'|trans({}, 'Admin.Global'),
+          placeholder: 'Select a module'|trans({}, 'Admin.International.Feature'),
+          required_message: 'Select a module.'|trans({}, 'Admin.International.Notification'),
+          row_attr: {'data-ps-ref': 'field-dependent', 'data-ps-data-when': typeId ~ '=modules', hidden: true},
+        }) }}
+        {{ form_row(modifyTranslationsForm.language, {
+          label: 'Language'|trans({}, 'Admin.Global'),
+          placeholder: 'Select a language'|trans({}, 'Admin.International.Feature'),
+          required_message: languageMessage,
+        }) }}
+        {{ form_rest(modifyTranslationsForm) }}
+      </twig:ui:Layout:Stack>
+    </twig:ui:CardSection>
+    <twig:block name="footer">
+      {%- if canSave -%}
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button type="submit">{{ 'Modify'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      {%- else -%}
+        <p class="ps-card__note">{{ 'You don\'t have permission to modify translations.'|trans({}, 'Admin.Notifications.Info') }}</p>
+      {%- endif -%}
+    </twig:block>
+  </twig:ui:Card>
+</twig:ui:Form>

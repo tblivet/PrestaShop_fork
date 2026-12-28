@@ -136,6 +136,12 @@ class TranslationsController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.adapter.translation_route_finder')]
         TranslationRouteFinder $routeFinder
     ): RedirectResponse {
+        if (empty($request->request->all('form')['language'])) {
+            $this->addFlash('error', $this->trans('Select a language.', [], 'Admin.International.Notification'));
+
+            return $this->redirectToRoute('admin_international_translations_show_settings');
+        }
+
         try {
             $route = $routeFinder->findRoute($request);
             $routeParameters = $routeFinder->findRouteParameters($request);

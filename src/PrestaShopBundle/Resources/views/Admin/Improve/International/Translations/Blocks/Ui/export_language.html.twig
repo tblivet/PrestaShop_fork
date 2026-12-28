@@ -1,0 +1,65 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The translations as a file, a kit card (DECISIONS.md #54). One list picks what to export, instead of three radios that
+    are three fields (core_type, themes_type, modules_type): each choice posts its own (field-dependency.ts) -#}
+{%- set canSave = is_route_granted('admin_international_translations_export_catalogues') -%}
+{%- set languageMessage = 'Select a language.'|trans({}, 'Admin.International.Notification') -%}
+<twig:ui:Form :form="exportCataloguesForm" route="admin_international_translations_export_catalogues" id="translations-export-form" :trackChanges="false" :download="true">
+  <twig:ui:Card layout="sections">
+    <twig:ui:CardSection
+      id="translations-export"
+      :title="'Export a language'|trans({}, 'Admin.International.Feature')"
+      :description="'Download the translations of a language as a ZIP file.'|trans({}, 'Admin.International.Help')"
+    >
+      <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
+        {{ form_row(exportCataloguesForm.iso_code, {
+          label: 'Language'|trans({}, 'Admin.Global'),
+          placeholder: 'Select a language'|trans({}, 'Admin.International.Feature'),
+          required_message: languageMessage,
+        }) }}
+        <twig:ui:FormRow :label="'Type of translation'|trans({}, 'Admin.International.Feature')" inputId="translations-export-type" :required="true">
+          <select class="form-select" id="translations-export-type">
+            <option value="core">{{ 'PrestaShop translations'|trans({}, 'Admin.International.Feature') }}</option>
+            <option value="themes">{{ 'Theme translations'|trans({}, 'Admin.International.Feature') }}</option>
+            <option value="modules">{{ 'Installed module translations'|trans({}, 'Admin.International.Feature') }}</option>
+          </select>
+        </twig:ui:FormRow>
+        <div data-ps-ref="field-dependent" data-ps-data-when="translations-export-type=core">
+          <input type="hidden" name="{{ exportCataloguesForm.core_selectors.core_type.vars.full_name }}" value="1">
+          {% do exportCataloguesForm.core_selectors.core_type.setRendered() %}
+          {{ form_row(exportCataloguesForm.core_selectors.selected_value, {label: 'Content to export'|trans({}, 'Admin.International.Feature'), required: true}) }}
+        </div>
+        <div data-ps-ref="field-dependent" data-ps-data-when="translations-export-type=themes" hidden>
+          <input type="hidden" name="{{ exportCataloguesForm.themes_selectors.themes_type.vars.full_name }}" value="1">
+          {% do exportCataloguesForm.themes_selectors.themes_type.setRendered() %}
+          {{ form_row(exportCataloguesForm.themes_selectors.selected_value, {
+            label: 'Theme'|trans({}, 'Admin.Global'),
+            required: true,
+            required_message: 'Select a theme.'|trans({}, 'Admin.International.Notification'),
+          }) }}
+        </div>
+        <div data-ps-ref="field-dependent" data-ps-data-when="translations-export-type=modules" hidden>
+          <input type="hidden" name="{{ exportCataloguesForm.modules_selectors.modules_type.vars.full_name }}" value="1">
+          {% do exportCataloguesForm.modules_selectors.modules_type.setRendered() %}
+          {{ form_row(exportCataloguesForm.modules_selectors.selected_value, {
+            label: 'Module'|trans({}, 'Admin.Global'),
+            required: true,
+            required_message: 'Select a module.'|trans({}, 'Admin.International.Notification'),
+          }) }}
+        </div>
+        {{ form_rest(exportCataloguesForm) }}
+      </twig:ui:Layout:Stack></fieldset>
+    </twig:ui:CardSection>
+    <twig:block name="footer">
+      {%- if canSave -%}
+        <twig:ui:Layout:Cluster justify="end">
+          <twig:ui:Button type="submit" id="form-export-language-button">{{ 'Export'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      {%- else -%}
+        <p class="ps-card__note">{{ 'You don\'t have permission to export a language.'|trans({}, 'Admin.Notifications.Info') }}</p>
+      {%- endif -%}
+    </twig:block>
+  </twig:ui:Card>
+</twig:ui:Form>
