@@ -19,7 +19,15 @@ import { setState } from './state';
 // (data-ps-data-unsaved) opens with changes not saved. The employee who chooses to stay in the browser's dialog gets the
 // page back as it was: "ps:leave-cancelled" tells the scripts that had locked a form or a grid being sent.
 
-type Tracked = { form: HTMLFormElement; initial: string | null; unsaved: boolean; dirty: boolean };
+type Tracked = { form: HTMLFormElement; initial: string | null; unsaved: boolean; dirty: boolean; own?: OwnForm };
+
+// A form that a script fills and saves itself, without a new page (trackOwnForm)
+export interface OwnForm {
+  // Whether a change of it is not saved
+  isDirty: () => boolean;
+  // Asks before a link of the page is followed, in place of the page's confirm dialog
+  askToLeave: (href: string) => void;
+}
 
 const tracked = new Map<HTMLFormElement, Tracked>();
 // Leaving through the confirm dialog: the browser's dialog does not ask again
@@ -69,10 +77,10 @@ const show = (entry: Tracked, dirty: boolean): string => {
 };
 
 const update = (entry: Tracked): void => {
-  if (entry.initial === null) {
+  if (!entry.own && entry.initial === null) {
     return;
   }
-  const dirty = entry.unsaved || snapshot(entry.form) !== entry.initial;
+  const dirty = entry.own ? entry.own.isDirty() : entry.unsaved || snapshot(entry.form) !== entry.initial;
 
   if (dirty === entry.dirty) {
     return;
@@ -100,6 +108,15 @@ const track = (form: HTMLFormElement): void => {
   if (entry.unsaved) {
     show(entry, true);
   }
+};
+
+// Follows a form that knows its own changes; the function returned looks at them again, once they are saved or replaced
+export const trackOwnForm = (form: HTMLFormElement, own: OwnForm): (() => void) => {
+  const entry: Tracked = { form, initial: null, unsaved: false, dirty: false, own };
+
+  tracked.set(form, entry);
+
+  return () => update(entry);
 };
 
 // The links that leave the page: not to this page's parts, not opening elsewhere, not with a key that opens a new tab
@@ -185,6 +202,13 @@ export default function initFormChanges(): void {
       const link = entry ? leavingLink(event) : null;
 
       if (!entry || !link) {
+        return;
+      }
+      if (entry.own) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        entry.own.askToLeave(link.href);
+
         return;
       }
       const { psDataLeaveTitle = '', psDataLeaveMessage = '', psDataLeaveLabel = '' } = entry.form.dataset;

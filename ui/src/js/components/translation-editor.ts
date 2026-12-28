@@ -1,0 +1,706 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+import type { Modal as BootstrapModal } from 'bootstrap';
+import selectors from '../selectors';
+import { announce } from './announcer';
+import { setButtonBusy } from './busy-button';
+import { trackOwnForm } from './form-changes';
+import { setState } from './state';
+import { showToast } from './toast';
+
+// A <twig:ui:TranslationEditor> (translation_editor.html.twig): draws the tree of the domains and the translations of
+// the domain chosen from its templates, 20 a page, and saves the ones changed through the translations API. A field
+// shows the shop's own translation, else the one of the language pack; Reset goes back to the pack's, at once, and so
+// does a field emptied, on save. Every word searched must match. Leaving translations not saved (another domain, page
+// or search, a link of the page) asks to save them, to leave them or to stay; the form's changes are followed by
+// form-changes.ts. An answer that comes after another request started is dropped.
+
+interface DomainNode {
+  name: string;
+  full_name: string;
+  domain_catalog_link: string;
+  total_translations: number;
+  total_missing_translations: number;
+  children: DomainNode[] | Record<string, DomainNode>;
+}
+
+interface Translation {
+  default: string;
+  // The language pack's
+  project: string | null;
+  // The shop's own
+  user: string | null;
+  tree_domain: string[];
+}
+
+interface Tree {
+  data: { tree: Pick<DomainNode, 'total_translations' | 'total_missing_translations' | 'children'> };
+}
+
+interface Catalogue {
+  data: { info: { edit_url: string; reset_url: string }; data: Record<string, Translation> };
+}
+
+interface Row {
+  translation: Translation;
+  field: HTMLElement;
+  input: HTMLTextAreaElement;
+}
+
+type View = 'loading' | 'error' | 'empty' | 'catalogue';
+
+const PER_PAGE = 20;
+// Side by side with the tree from here (_translation-editor.scss)
+const SIDE_BY_SIDE = '(min-width: 992px)';
+
+const childrenOf = (node: Pick<DomainNode, 'children'>): DomainNode[] => Object.values(node.children ?? {});
+
+const shownText = ({ user, project }: Translation): string => (user || project || '').replace(/\r\n?/g, '\n');
+
+const firstDomain = (nodes: DomainNode[]): DomainNode | undefined => {
+  const node = nodes.find(({ total_translations: total }) => total > 0);
+
+  return node && childrenOf(node).length > 0 ? firstDomain(childrenOf(node)) : node;
+};
+
+const findDomain = (nodes: DomainNode[], name: string): DomainNode | undefined => {
+  for (const node of nodes) {
+    const found = node.full_name === name && childrenOf(node).length === 0 ? node : findDomain(childrenOf(node), name);
+
+    if (found) {
+      return found;
+    }
+  }
+
+  return undefined;
+};
+
+// The API answered with the sign-in page
+class SignedOutError extends Error {}
+
+const fetchJson = async <T>(url: string | URL, init?: RequestInit): Promise<{ json: T; headers: Headers }> => {
+  const response = await fetch(url, init);
+
+  if (response.redirected) {
+    throw new SignedOutError();
+  }
+  if (!response.ok) {
+    throw new Error(`${response.status} ${response.statusText}`);
+  }
+
+  return { json: (await response.json()) as T, headers: response.headers };
+};
+
+const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
+  const part = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = editor): T => {
+    const found = root.querySelector<T>(selector);
+
+    if (!found) {
+      throw new Error(`The translation editor misses ${selector}`);
+    }
+
+    return found;
+  };
+  const copy = (selector: string): HTMLElement =>
+    part<HTMLTemplateElement>(selector).content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+  const words = editor.dataset;
+  const form = part<HTMLFormElement>(selectors.translationForm);
+  const searchInput = part<HTMLInputElement>(selectors.translationSearchInput);
+  const leaveDialog = part(selectors.translationLeave);
+  const pageInput = part<HTMLInputElement>(selectors.translationPageInput);
+  const save = editor.querySelector<HTMLElement>(selectors.translationSave);
+
+  const terms: string[] = [];
+  const opened = new Set<string>();
+  let domains: DomainNode[] = [];
+  let current: DomainNode | null = null;
+  let page = 1;
+  let lastPage = 1;
+  let rows: Row[] = [];
+  let urls: Catalogue['data']['info'] | null = null;
+  // The last request of each kind: an older answer is dropped
+  let treeRequest = 0;
+  let catalogueRequest = 0;
+  let retry: () => void = () => undefined;
+  // What the leave dialog goes on with
+  let next: (() => void) | null = null;
+  let answer: 'save' | 'leave' | null = null;
+
+  const totalText = (total: number): string =>
+    total <= 1
+      ? (words.psDataTotalOne ?? '').replace('%nb_translation%', String(total))
+      : (words.psDataTotal ?? '').replace('%nb_translations%', String(total));
+  const missingText = (missing: number): string => {
+    if (missing === 0) {
+      return '';
+    }
+
+    return missing === 1 ? (words.psDataMissingOne ?? '') : (words.psDataMissing ?? '').replace('%d', String(missing));
+  };
+  const summary = (node: Pick<DomainNode, 'total_translations' | 'total_missing_translations'>): string =>
+    [totalText(node.total_translations), missingText(node.total_missing_translations)].filter(Boolean).join(', ');
+
+  // Signed out, trying again changes nothing: say so. What is typed stays in the page
+  const showFailure = (error: unknown, message = ''): void =>
+    showToast({ type: 'danger', message: (error instanceof SignedOutError && words.psDataSignedOut) || message });
+
+  const isChanged = ({ translation, input }: Row): boolean => input.value !== shownText(translation);
+  const changedRows = (): Row[] => rows.filter(isChanged);
+
+  const show = (view: View): void => {
+    part(selectors.translationLoading).hidden = view !== 'loading';
+    part(selectors.translationLoadError).hidden = view !== 'error';
+    part(selectors.translationNone).hidden = view !== 'empty';
+    part(selectors.translationCatalogue).hidden = view !== 'catalogue';
+    // Nothing to save or to page through
+    setState(form, 'empty', view === 'empty' || view === 'error');
+  };
+
+  const ask = (goOn: () => void): void => {
+    if (changedRows().length === 0) {
+      goOn();
+
+      return;
+    }
+    next = goOn;
+    Modal.getOrCreateInstance(leaveDialog).show();
+  };
+
+  const refreshChanges = trackOwnForm(form, {
+    isDirty: () => changedRows().length > 0,
+    askToLeave: (href) => ask(() => window.location.assign(href)),
+  });
+
+  // Its Reset, its Missing badge, and its error, gone once the text changes
+  const refreshRow = (row: Row): void => {
+    const reset = row.field.querySelector<HTMLElement>(selectors.translationReset);
+
+    if (reset) {
+      reset.hidden = !row.translation.user && !isChanged(row);
+    }
+    part(selectors.translationMissing, row.field).hidden = row.input.value !== '';
+  };
+
+  const setRowError = ({ field, input }: Row, invalid: boolean): void => {
+    const error = part(selectors.translationFieldError, field);
+
+    error.hidden = !invalid;
+    if (invalid) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+  };
+
+  const drawRow = (translation: Translation, index: number): Row => {
+    const field = copy(selectors.translationFieldTemplate);
+    const input = part<HTMLTextAreaElement>(selectors.translationInput, field);
+    const label = part<HTMLLabelElement>(selectors.translationLabel, field);
+    const row = { translation, field, input };
+
+    input.id = `${editor.id}_translation_${index}`;
+    label.htmlFor = input.id;
+    label.textContent = translation.default;
+    input.value = shownText(translation);
+    part(selectors.translationFieldError, field).id = `${input.id}_error`;
+    setRowError(row, false);
+    refreshRow(row);
+
+    return row;
+  };
+
+  const drawHeading = (): void => {
+    if (!current) {
+      return;
+    }
+    part(selectors.translationDomainSummary).textContent = summary(current);
+    part(selectors.translationPages).hidden = lastPage <= 1;
+    const last = part(selectors.translationLastPage);
+
+    pageInput.value = String(page);
+    last.textContent = (last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
+    editor.querySelectorAll<HTMLButtonElement>(selectors.translationPage).forEach((button) => {
+      const target = page + Number(button.dataset.psDataStep);
+
+      // aria-disabled, not disabled: the arrow just used keeps the focus on the last page
+      button.setAttribute('aria-disabled', String(target < 1 || target > lastPage));
+    });
+  };
+
+  const drawTree = (): void => {
+    const draw = (nodes: DomainNode[]): HTMLElement[] =>
+      nodes.map((node) => {
+        const children = childrenOf(node);
+        const item = copy(children.length > 0 ? selectors.translationGroupTemplate : selectors.translationDomainTemplate);
+        const button = part<HTMLButtonElement>('button', item);
+
+        part(selectors.translationName, item).textContent = node.name;
+        part(selectors.translationCount, item).textContent = missingText(node.total_missing_translations);
+        button.disabled = node.total_translations === 0;
+        button.dataset.psDataDomain = node.full_name;
+
+        if (children.length > 0) {
+          const list = part(selectors.translationChildren, item);
+          const isOpen = opened.has(node.full_name);
+
+          button.setAttribute('aria-expanded', String(isOpen));
+          list.hidden = !isOpen;
+          list.append(...draw(children));
+        } else if (node.full_name === current?.full_name) {
+          button.setAttribute('aria-current', 'true');
+        }
+
+        return item;
+      });
+    // Drawn again with the focus on one of its domains: it stays there
+    const tree = part(selectors.translationTree);
+    const focused = tree.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.psDataDomain
+      : undefined;
+
+    tree.replaceChildren(...draw(domains));
+    if (focused) {
+      [...tree.querySelectorAll('button')].find((button) => button.dataset.psDataDomain === focused)?.focus();
+    }
+  };
+
+  const openPathTo = (name: string, nodes = domains): boolean =>
+    nodes.some((node) => {
+      const children = childrenOf(node);
+
+      if (children.length === 0) {
+        return node.full_name === name;
+      }
+      const holds = openPathTo(name, children);
+
+      if (holds) {
+        opened.add(node.full_name);
+      }
+
+      return holds;
+    });
+
+  const setAllOpen = (open: boolean, nodes = domains): void =>
+    nodes.forEach((node) => {
+      if (childrenOf(node).length > 0) {
+        opened[open ? 'add' : 'delete'](node.full_name);
+        setAllOpen(open, childrenOf(node));
+      }
+    });
+
+  const showLoadError = (error: unknown): void => {
+    show('error');
+    if (error instanceof SignedOutError) {
+      showFailure(error);
+    } else {
+      announce(words.psDataLoadFailed ?? '', { urgent: true });
+    }
+  };
+
+  const loadCatalogue = async ({ focus = false } = {}): Promise<void> => {
+    if (!current) {
+      return;
+    }
+    catalogueRequest += 1;
+    const request = catalogueRequest;
+    const url = new URL(current.domain_catalog_link, window.location.href);
+
+    url.searchParams.set('page_size', String(PER_PAGE));
+    url.searchParams.set('page_index', String(page));
+    rows = [];
+    refreshChanges();
+    show('loading');
+
+    try {
+      const { json, headers } = await fetchJson<Catalogue>(url);
+
+      if (request !== catalogueRequest || !current) {
+        return;
+      }
+      urls = json.data.info;
+      lastPage = Math.max(1, Number(headers.get('Total-Pages')));
+      rows = Object.values(json.data.data).map(drawRow);
+      part(selectors.translationFields).replaceChildren(...rows.map(({ field }) => field));
+
+      const title = part(selectors.translationTitle);
+
+      title.textContent = rows[0]?.translation.tree_domain.join(' > ') ?? current.full_name;
+      drawHeading();
+      show('catalogue');
+      if (focus) {
+        title.focus({ preventScroll: true });
+        title.scrollIntoView({ block: 'start' });
+      } else {
+        announce(`${title.textContent}, ${summary(current)}`, { after: true });
+      }
+    } catch (error) {
+      if (request === catalogueRequest) {
+        retry = () => void loadCatalogue({ focus: true });
+        showLoadError(error);
+      }
+    }
+  };
+
+  const fetchTree = async (): Promise<Tree['data']['tree'] | null> => {
+    treeRequest += 1;
+    const request = treeRequest;
+    const url = new URL(words.psDataTreeUrl ?? '', window.location.href);
+
+    terms.forEach((term) => url.searchParams.append('search[]', term));
+    const { json } = await fetchJson<Tree>(url);
+
+    return request === treeRequest ? json.data.tree : null;
+  };
+
+  const drawResults = (total: number): void => {
+    const query = terms.join('" + "');
+    const text = (total === 1 ? words.psDataResultsOne : words.psDataResults) ?? '';
+    const none = (words.psDataNoResult ?? '').replace('%s', () => query);
+
+    part(selectors.translationResults).hidden = terms.length === 0;
+    part(selectors.translationResultsText).textContent =
+      total === 0 ? '' : text.replace('%d', String(total)).replace('%s', () => query);
+    part(selectors.translationTerms).replaceChildren(
+      ...terms.map((term) => {
+        const item = copy(selectors.translationTermTemplate);
+
+        part(selectors.translationTerm, item).textContent = term;
+
+        return item;
+      })
+    );
+    part(selectors.translationNone).textContent = none;
+  };
+
+  const loadTree = async (): Promise<void> => {
+    // The answer of a domain chosen before the search is no longer wanted
+    catalogueRequest += 1;
+    rows = [];
+    refreshChanges();
+    show('loading');
+
+    try {
+      const tree = await fetchTree();
+
+      if (!tree) {
+        return;
+      }
+      domains = childrenOf(tree);
+      part(selectors.translationSummary).textContent = summary(tree);
+      drawResults(tree.total_translations);
+      current = firstDomain(domains) ?? null;
+      page = 1;
+      opened.clear();
+
+      if (!current) {
+        drawTree();
+        show('empty');
+        announce(part(selectors.translationNone).textContent ?? '');
+
+        return;
+      }
+      openPathTo(current.full_name);
+      drawTree();
+      if (terms.length > 0) {
+        announce(part(selectors.translationResultsText).textContent ?? '');
+      }
+      await loadCatalogue();
+    } catch (error) {
+      retry = () => void loadTree();
+      showLoadError(error);
+    }
+  };
+
+  // The counts after a save or a reset; when they do not come, the page keeps the old ones
+  const refreshCounts = async (): Promise<void> => {
+    try {
+      const tree = await fetchTree();
+
+      if (!tree) {
+        return;
+      }
+      domains = childrenOf(tree);
+      part(selectors.translationSummary).textContent = summary(tree);
+      current = (current && findDomain(domains, current.full_name)) ?? current;
+      drawTree();
+      drawHeading();
+    } catch {
+      // The translations are saved: only the counts wait for the next request
+    }
+  };
+
+  // The API's answer for each text: false when the server refuses it
+  const send = async (url: string, sent: Row[], withText: boolean): Promise<Row[]> => {
+    if (sent.length === 0) {
+      return [];
+    }
+    const { json } = await fetchJson<Record<string, boolean>>(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        translations: sent.map(({ translation, input }) => ({
+          default: translation.default,
+          ...(withText ? { edited: input.value } : {}),
+          domain: translation.tree_domain.join(''),
+          locale: words.psDataLocale,
+          theme: words.psDataTheme || null,
+        })),
+      }),
+    });
+
+    return sent.filter(({ translation }) => json[translation.default] !== true);
+  };
+
+  const saveChanges = async (): Promise<boolean> => {
+    const changed = changedRows();
+
+    if (!urls || !save) {
+      return false;
+    }
+    if (changed.length === 0) {
+      showToast({ type: 'info', message: words.psDataUnchanged ?? '' });
+
+      return true;
+    }
+    const texts = new Map(changed.map((row) => [row, row.input.value]));
+    const edited = changed.filter((row) => texts.get(row) !== '');
+    const emptied = changed.filter((row) => texts.get(row) === '');
+    let refused: Row[] = [];
+
+    setButtonBusy(save, true);
+    try {
+      const failedEdits = await send(urls.edit_url, edited, true);
+
+      edited
+        .filter((row) => !failedEdits.includes(row))
+        .forEach((row) => {
+          row.translation.user = texts.get(row) ?? null;
+        });
+      refused = failedEdits;
+
+      const failedResets = await send(urls.reset_url, emptied.filter(({ translation }) => translation.user), false);
+
+      emptied
+        .filter((row) => !failedResets.includes(row))
+        .forEach((row) => {
+          row.translation.user = null;
+          if (row.input.value === '') {
+            row.input.value = shownText(row.translation);
+          }
+        });
+      refused = [...refused, ...failedResets];
+    } catch (error) {
+      showFailure(error, words.psDataSaveFailed);
+
+      return false;
+    } finally {
+      setButtonBusy(save, false);
+      changed.forEach((row) => {
+        setRowError(row, refused.includes(row));
+        refreshRow(row);
+      });
+      refreshChanges();
+    }
+    void refreshCounts();
+
+    if (refused.length > 0) {
+      showToast({ type: 'danger', message: words.psDataNotSaved ?? '' });
+      refused[0].input.focus();
+
+      return false;
+    }
+    showToast({ message: words.psDataSaved ?? '' });
+
+    return true;
+  };
+
+  const resetRow = async (row: Row, button: HTMLElement): Promise<void> => {
+    if (row.translation.user && urls) {
+      setButtonBusy(button, true);
+      try {
+        if ((await send(urls.reset_url, [row], false)).length > 0) {
+          throw new Error('Not reset');
+        }
+      } catch (error) {
+        showFailure(error, words.psDataResetFailed);
+
+        return;
+      } finally {
+        setButtonBusy(button, false);
+      }
+      row.translation.user = null;
+      showToast({ message: words.psDataResetDone ?? '' });
+      void refreshCounts();
+    }
+    row.input.value = shownText(row.translation);
+    setRowError(row, false);
+    // Before Reset hides, with the focus on it
+    row.input.focus();
+    refreshRow(row);
+    refreshChanges();
+  };
+
+  const goToPage = (target: number): void => {
+    if (!Number.isInteger(target) || target < 1 || target > lastPage) {
+      pageInput.value = String(page);
+      pageInput.select();
+      announce((words.psDataInvalidPage ?? '').replace('%last%', String(lastPage)), { urgent: true });
+
+      return;
+    }
+    // Staying in the leave dialog keeps the page shown
+    pageInput.value = String(page);
+    if (target !== page) {
+      ask(() => {
+        page = target;
+        void loadCatalogue({ focus: true });
+      });
+    }
+  };
+
+  const rowOf = (element: Element): Row | undefined => {
+    const field = element.closest(selectors.translationField);
+
+    return rows.find((row) => row.field === field);
+  };
+
+  const search = (change: () => void): void =>
+    ask(() => {
+      change();
+      void loadTree();
+    });
+
+  part<HTMLFormElement>(selectors.translationSearch).addEventListener('submit', (event) => {
+    const term = searchInput.value.trim();
+
+    event.preventDefault();
+    if (term === '' || terms.includes(term)) {
+      return;
+    }
+    search(() => {
+      terms.push(term);
+      searchInput.value = '';
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void saveChanges();
+  });
+
+  // Enter goes to the page typed, it does not save
+  pageInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      goToPage(Number(pageInput.value));
+    }
+  });
+
+  form.addEventListener('input', (event) => {
+    const row = event.target instanceof Element ? rowOf(event.target) : undefined;
+
+    if (row) {
+      setRowError(row, false);
+      refreshRow(row);
+    }
+  });
+
+  editor.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLElement>('button') : null;
+
+    if (!button || button.getAttribute('aria-disabled') === 'true') {
+      return;
+    }
+    if (button.matches(selectors.translationToggle)) {
+      const name = button.dataset.psDataDomain ?? '';
+      const open = !opened.has(name);
+
+      opened[open ? 'add' : 'delete'](name);
+      button.setAttribute('aria-expanded', String(open));
+      part(selectors.translationChildren, button.parentElement!).hidden = !open;
+    } else if (button.matches(selectors.translationDomain)) {
+      const node = findDomain(domains, button.dataset.psDataDomain ?? '');
+
+      if (node && node.full_name !== current?.full_name) {
+        ask(() => {
+          current = node;
+          page = 1;
+          drawTree();
+          // Under the tree on a small screen: go to them
+          void loadCatalogue({ focus: !window.matchMedia(SIDE_BY_SIDE).matches });
+        });
+      }
+    } else if (button.matches(selectors.translationPage)) {
+      goToPage(page + Number(button.dataset.psDataStep));
+    } else if (button.matches(selectors.translationGo)) {
+      goToPage(Number(pageInput.value));
+    } else if (button.matches(selectors.translationExpand) || button.matches(selectors.translationCollapse)) {
+      setAllOpen(button.matches(selectors.translationExpand));
+      drawTree();
+    } else if (button.matches(selectors.translationRemoveTerm)) {
+      const term = button.querySelector(selectors.translationTerm)?.textContent ?? '';
+
+      search(() => {
+        terms.splice(terms.indexOf(term), 1);
+        searchInput.focus();
+      });
+    } else if (button.matches(selectors.translationReset)) {
+      const row = rowOf(button);
+
+      if (row) {
+        void resetRow(row, button);
+      }
+    } else if (button.matches(selectors.translationRetry)) {
+      retry();
+    }
+  });
+
+  leaveDialog.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && target.closest(`${selectors.translationLeaveAnyway}, ${selectors.translationLeaveSave}`)) {
+      answer = target.closest(selectors.translationLeaveSave) ? 'save' : 'leave';
+      Modal.getOrCreateInstance(leaveDialog).hide();
+    }
+  });
+
+  // Bootstrap ignores hide() while the dialog fades in: it closes once shown
+  leaveDialog.addEventListener('shown.bs.modal', () => {
+    if (answer) {
+      Modal.getOrCreateInstance(leaveDialog).hide();
+    }
+  });
+
+  // Goes on once the dialog has gone, and given the focus back
+  leaveDialog.addEventListener('hidden.bs.modal', async () => {
+    const [answered, goOn] = [answer, next];
+
+    answer = null;
+    next = null;
+    if (answered === 'save' && (await saveChanges())) {
+      goOn?.();
+    } else if (answered === 'leave') {
+      rows.forEach((row) => {
+        row.input.value = shownText(row.translation);
+      });
+      refreshChanges();
+      goOn?.();
+    }
+  });
+
+  void loadTree();
+};
+
+const started = new WeakSet<Element>();
+
+export default function initTranslationEditors(Modal: typeof BootstrapModal, root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>(selectors.translationEditor).forEach((editor) => {
+    if (!started.has(editor)) {
+      started.add(editor);
+      start(editor, Modal);
+    }
+  });
+}
