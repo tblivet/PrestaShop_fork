@@ -174,7 +174,7 @@ export default function translationEditor({
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">
       <div class="ps-translation-editor__source">
         <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
-        ${badge({ label: 'Missing', variant: 'warning', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
+        ${badge({ label: 'Missing', variant: 'warning', class: 'ps-translation-editor__missing', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
         ${readonly ? '' : button({ label: 'Reset', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
       </div>
       <textarea class="form-control" rows="2" lang="${escape(locale)}" data-ps-ref="translation-input"${readonly ? ' readonly' : ''}></textarea>

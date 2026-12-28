@@ -187,15 +187,20 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     askToLeave: (href) => ask(() => window.location.assign(href)),
   });
 
-  // Its Reset, its Missing badge, and its error, gone once the text changes
+  // Its Reset and its Missing badge: "quiet" keeps the place of the one not shown, so typing never moves a field
   const refreshRow = (row: Row): void => {
     const reset = row.field.querySelector<HTMLElement>(selectors.translationReset);
 
     if (reset) {
       reset.setAttribute('aria-describedby', part(selectors.translationLabel, row.field).id);
-      reset.hidden = !row.translation.user && !isChanged(row);
+      reset.hidden = false;
+      setState(reset, 'quiet', !row.translation.user && !isChanged(row));
     }
-    part(selectors.translationMissing, row.field).hidden = row.input.value !== '';
+    const missing = part(selectors.translationMissing, row.field);
+    const isTyped = row.input.value !== '';
+
+    missing.hidden = isTyped && !isMissing(row);
+    setState(missing, 'quiet', isTyped && isMissing(row));
   };
 
   const setRowError = ({ field, input }: Row, invalid: boolean): void => {

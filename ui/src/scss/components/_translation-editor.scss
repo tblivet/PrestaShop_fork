@@ -222,6 +222,12 @@ $component-name: ps-translation-editor;
     white-space: pre-wrap;
   }
 
+  // Out of sight and of reach, their place kept (translation-editor.ts)
+  &__missing[data-ps-state~="quiet"],
+  &__reset[data-ps-state~="quiet"] {
+    visibility: hidden;
+  }
+
   // The badge follows the text; the action keeps its place at the end
   &__reset {
     flex-shrink: 0;

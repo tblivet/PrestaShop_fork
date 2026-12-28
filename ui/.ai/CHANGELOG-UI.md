@@ -1980,6 +1980,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - Translation editor: the pages are at the top, beside the domain's title (arrows and "Page 1 of 9"), and under the texts, centred as under a grid (with the field to go to a page). They left the card's footer, which holds Unsaved changes and Save; an employee who can only read has no footer. `[data-ps-ref="translation-pages"]` is now there twice; `ps-translation-editor__bar` and `__save` are gone.
 - Translation editor: while the domains load with none on screen (page opened, Try again, after a search without results), their shape shows (Bootstrap's `.placeholder-wave`, as the KPIs).
 - Translation editor: the dialog on changes not saved has two buttons, Leave anyway and Save, as in the old page; its close button and Escape stay on the page (Cancel is gone).
+- Translation editor: Reset and the Missing badge keep their place while they are hidden, so typing never moves a field.
 
 **Strings** (both themes, to translate again)
 - "Domains" → "Categories" (kit only).
