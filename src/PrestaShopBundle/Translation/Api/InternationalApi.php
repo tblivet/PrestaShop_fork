@@ -36,7 +36,7 @@ class InternationalApi extends AbstractApi
             /* %d can be 0 or 1 */
             'search_info_singular' => $this->translator->trans('%d result matches your query "%s".', [], 'Admin.Navigation.Search'),
             'search_label' => $this->translator->trans('Search translations', [], 'Admin.International.Feature'),
-            'search_placeholder' => $this->translator->trans('Search a word or expression, e.g.: "Order confirmation"', [], 'Admin.International.Help'),
+            'search_placeholder' => $this->translator->trans('Word or expression, e.g. "Order confirmation"', [], 'Admin.International.Help'),
         ];
     }
 }

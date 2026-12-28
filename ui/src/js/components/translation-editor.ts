@@ -162,13 +162,13 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const isMissing = ({ translation }: Row): boolean => shownText(translation) === '';
   const changedRows = (): Row[] => rows.filter(isChanged);
 
-  // The bar stays while another page of the same domain loads: the arrow used keeps the focus
+  // The bar stays while another page of the same domain loads, so it does not blink
   const show = (view: View, { keepBar = false } = {}): void => {
     part(selectors.translationLoading).hidden = view !== 'loading';
     part(selectors.translationLoadError).hidden = view !== 'error';
     part(selectors.translationNone).hidden = view !== 'empty';
     part(selectors.translationCatalogue).hidden = view !== 'catalogue';
-    // Nothing to save or to page through
+    // Nothing to save
     setState(form, 'empty', view !== 'catalogue' && !keepBar);
   };
 
@@ -248,9 +248,15 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return;
     }
     drawSummary(part(selectors.translationDomainSummary), current);
-    part(selectors.translationPages).hidden = lastPage <= 1;
+    editor.querySelectorAll<HTMLElement>(selectors.translationPages).forEach((pages) => {
+      pages.hidden = lastPage <= 1;
+    });
+    const position = part(selectors.translationPosition);
     const last = part(selectors.translationLastPage);
 
+    position.textContent = (position.dataset.psDataText ?? '')
+      .replace('%current%', String(page))
+      .replace('%total%', String(lastPage));
     setPageError(false);
     pageInput.value = String(page);
     last.textContent = (last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
@@ -291,6 +297,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       });
     editor.querySelectorAll<HTMLElement>(`${selectors.translationExpand}, ${selectors.translationCollapse}`).forEach((button) => {
       button.hidden = domains.length === 0;
+      (button as HTMLButtonElement).disabled = false;
     });
     // Drawn again with the focus on one of its domains: it stays there
     const tree = part(selectors.translationTree);
@@ -383,6 +390,10 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       if (request === catalogueRequest) {
         retry = () => void loadCatalogue({ focus: true });
         showLoadError(error);
+        // The arrow used is hidden with the page that did not come
+        if (focus) {
+          part(selectors.translationRetry).focus();
+        }
       }
     }
   };
@@ -411,8 +422,21 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     );
   };
 
+  // The tree of the last search stays, faded; without one, its shape
   const setTreeLoading = (loading: boolean): void => {
     const tree = part(selectors.translationTree);
+
+    if (loading && domains.length === 0) {
+      part(selectors.translationSummary).replaceChildren(copy(selectors.translationSummarySkeleton));
+      tree.replaceChildren(copy(selectors.translationTreeSkeleton));
+      // In place already, so the tree does not move when it comes
+      editor.querySelectorAll<HTMLButtonElement>(`${selectors.translationExpand}, ${selectors.translationCollapse}`).forEach((button) => {
+        button.hidden = false;
+        button.disabled = true;
+      });
+
+      return;
+    }
 
     setState(tree, 'loading', loading);
     tree.inert = loading;
@@ -474,6 +498,10 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     } catch (error) {
       if (request === treeRequest) {
         setTreeLoading(false);
+        if (domains.length === 0) {
+          part(selectors.translationSummary).textContent = '';
+          drawTree();
+        }
         part(selectors.translationResultsText).textContent = '';
         retry = () => void loadTree({ focus: true });
         showLoadError(error);

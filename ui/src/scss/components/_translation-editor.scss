@@ -56,7 +56,12 @@ $component-name: ps-translation-editor;
     min-height: calc(1lh + #{$input-padding-y * 2} + 2 * #{$input-border-width});
   }
 
-  // Above the field: the bar is at the bottom of the page
+  // Under the texts, centred as under a grid
+  &__pages {
+    align-self: center;
+  }
+
+  // Above the field: the bar stuck to the bottom of the page would hide it
   &__page-error {
     inset-block: auto 100%;
     margin-block-end: map-get($spacers, 1);
@@ -95,6 +100,29 @@ $component-name: ps-translation-editor;
     &[data-ps-state~="loading"] {
       opacity: $btn-disabled-opacity;
     }
+  }
+
+  // As tall as a domain, with names of several lengths
+  &__skeleton {
+    display: block;
+    padding: map-get($spacers, 2);
+    font-size: $font-size-sm;
+
+    > .placeholder {
+      width: 55%;
+    }
+
+    &:nth-child(3n + 2) > .placeholder {
+      width: 75%;
+    }
+
+    &:nth-child(3n) > .placeholder {
+      width: 40%;
+    }
+  }
+
+  &__summary-skeleton {
+    width: 10rem;
   }
 
   &__domain {
@@ -200,14 +228,9 @@ $component-name: ps-translation-editor;
     margin-inline-start: auto;
   }
 
-  // Nothing to save, nothing to page through
+  // Nothing to save
   &__form[data-ps-state~="empty"] .ps-card__footer {
     display: none;
-  }
-
-  // At its end, with or without the pages before it
-  &__save {
-    margin-inline-start: auto;
   }
 
   @include media-breakpoint-up(lg) {

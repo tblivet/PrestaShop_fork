@@ -173,7 +173,7 @@ class TranslationsController extends PrestaShopAdminController
             $route = $routeFinder->findRoute($request);
             $routeParameters = $routeFinder->findRouteParameters($request);
         } catch (InvalidModuleException $e) {
-            $this->addFlash('error', $this->trans('An error has occurred, this module does not exist: %s', [$e->getMessage()], 'Admin.International.Notification'));
+            $this->addFlash('error', $this->trans('This module does not exist: %s. Select another one.', [$e->getMessage()], 'Admin.International.Notification'));
 
             return $this->redirectToRoute('admin_international_translations_show_settings');
         }
@@ -209,7 +209,7 @@ class TranslationsController extends PrestaShopAdminController
             if (empty($errors)) {
                 $this->addFlash(
                     'success',
-                    $this->trans('The translations have been successfully added.', [], 'Admin.International.Notification')
+                    $this->trans('The translations are up to date.', [], 'Admin.International.Notification')
                 );
 
                 return $this->redirectToRoute('admin_international_translations_show_settings');
@@ -355,7 +355,7 @@ class TranslationsController extends PrestaShopAdminController
             } else {
                 $this->addFlash(
                     'success',
-                    $this->trans('The translation was successfully copied.', [], 'Admin.International.Notification')
+                    $this->trans('The translations were copied.', [], 'Admin.International.Notification')
                 );
             }
         }

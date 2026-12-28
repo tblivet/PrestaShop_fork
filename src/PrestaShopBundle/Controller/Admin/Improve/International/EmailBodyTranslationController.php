@@ -99,7 +99,7 @@ class EmailBodyTranslationController extends PrestaShopAdminController
 
                 $this->addFlash(
                     'success',
-                    $this->trans('Email template "%template%" has been successfully updated.', ['%template%' => $templateName], 'Admin.International.Notification')
+                    $this->trans('Successful update.', [], 'Admin.Notifications.Success')
                 );
 
                 return $this->redirectToRoute('admin_email_body_translation_index', ['locale' => $locale]);
@@ -112,8 +112,8 @@ class EmailBodyTranslationController extends PrestaShopAdminController
             'enableSidebar' => true,
             'help_link' => $this->generateSidebarLink($request->attributes->get('_legacy_controller')),
             'layoutTitle' => $this->trans(
-                'Edit email template: %template% (%locale%)',
-                ['%template%' => $templateName, '%locale%' => $locale],
+                'Edit email template: %template% (%language%)',
+                ['%template%' => $templateName, '%language%' => $this->getLanguageName($locale, $languageRepository)],
                 'Admin.Navigation.Menu'
             ),
             'emailBodyTemplateEditForm' => $form->createView(),
@@ -168,12 +168,12 @@ class EmailBodyTranslationController extends PrestaShopAdminController
                 'Admin.International.Notification'
             ),
             EmailTemplateConstraintException::class => $this->trans(
-                'The email template content is invalid. JavaScript is not allowed in HTML email templates.',
+                'The email template was not saved. Remove the JavaScript from the HTML version.',
                 [],
                 'Admin.International.Notification'
             ),
             EmailTemplateException::class => $this->trans(
-                'An error occurred while processing the email template.',
+                'The email template was not saved. Try again.',
                 [],
                 'Admin.International.Notification'
             ),

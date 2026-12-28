@@ -34,7 +34,7 @@
     <label class="form-label" for="{{ editorId }}_search">{{ 'Search translations'|trans({}, 'Admin.International.Feature') }}</label>
 
     <div class="input-group">
-      <input type="search" class="form-control" id="{{ editorId }}_search" placeholder="{{ 'Search a word or expression, e.g.: "Order confirmation"'|trans({}, 'Admin.International.Help') }}" autocomplete="off" data-ps-ref="translation-search-input">
+      <input type="search" class="form-control" id="{{ editorId }}_search" placeholder="{{ 'Word or expression, e.g. "Order confirmation"'|trans({}, 'Admin.International.Help') }}" autocomplete="off" data-ps-ref="translation-search-input">
       <twig:ui:Button type="submit" icon="search">{{ 'Search'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
     </div>
 
@@ -46,7 +46,7 @@
   </form>
 
   <div class="ps-translation-editor__columns">
-    <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Domains'|trans({}, 'Admin.International.Feature') }}" class="ps-translation-editor__domains">
+    <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Categories'|trans({}, 'Admin.Global') }}" class="ps-translation-editor__domains">
       <twig:ui:Layout:Cluster justify="between">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
         <twig:ui:Layout:Cluster>
@@ -82,52 +82,63 @@
         </div>
 
         <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
-          <div class="ps-translation-editor__heading">
-            <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-            <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-          </div>
+          <twig:ui:Layout:Cluster justify="between" align="start">
+            <div class="ps-translation-editor__heading">
+              <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
+              <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+            </div>
+            {#- The focus is on the title after a change of page: the next one is close, without the way down -#}
+            <nav class="ps-pagination" aria-label="{{ 'Pages of the translations'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-pages" hidden>
+              <div class="pagination">
+                <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="-1"><twig:ui:Icon name="chevron_left" flipRtl/><span class="visually-hidden">{{ 'Previous'|trans({}, 'Admin.Global') }}</span></button>
+                <span class="ps-pagination__position" data-ps-target="translation-position" data-ps-data-text="{{ 'Page %current% of %total%'|trans({}, 'Admin.Global') }}"></span>
+                <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="1"><span class="visually-hidden">{{ 'Next'|trans({}, 'Admin.Global') }}</span><twig:ui:Icon name="chevron_right" flipRtl/></button>
+              </div>
+            </nav>
+          </twig:ui:Layout:Cluster>
           {%- if readonly %}
 
           <p class="ps-card__note">{{ 'You don\'t have permission to modify translations.'|trans({}, 'Admin.Notifications.Info') }}</p>
           {%- endif %}
 
           <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
+
+          <nav class="ps-pagination ps-translation-editor__pages" aria-label="{{ 'Pages of the translations'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-pages" hidden>
+            {#- The arrows and the field of <twig:ui:Pagination>, as buttons: nothing here is an address -#}
+            <div class="pagination">
+              <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="-1"><twig:ui:Icon name="chevron_left" flipRtl/><span class="visually-hidden">{{ 'Previous'|trans({}, 'Admin.Global') }}</span></button>
+              {#- As <twig:ui:Pagination jumpUrl>, whose form cannot be in this one: the script goes to the page typed -#}
+              {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': '%last%'}, 'Admin.Global')|split('%field%', 2) %}
+
+              <div class="ps-pagination__jump">
+                <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text="{{ around[1] ?? '' }}"></span></label>
+                <twig:ui:Button variant="secondary" size="sm" data-ps-action="translation-go">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+                <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="{{ editorId }}_page_error" data-ps-ref="translation-page-error" hidden></span>
+              </div>
+              <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="1"><span class="visually-hidden">{{ 'Next'|trans({}, 'Admin.Global') }}</span><twig:ui:Icon name="chevron_right" flipRtl/></button>
+            </div>
+          </nav>
         </div>
 
         <twig:block name="footer">
-          <twig:ui:Layout:Cluster justify="between" class="ps-translation-editor__bar">
-            <nav class="ps-pagination" aria-label="{{ 'Pages of the translations'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-pages" hidden>
-              {#- The arrows and the field of <twig:ui:Pagination>, as buttons: nothing here is an address -#}
-              <div class="pagination">
-                <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="-1"><twig:ui:Icon name="chevron_left" flipRtl/><span class="visually-hidden">{{ 'Previous'|trans({}, 'Admin.Global') }}</span></button>
-                {#- As <twig:ui:Pagination jumpUrl>, whose form cannot be in this one: the script goes to the page typed -#}
-                {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': '%last%'}, 'Admin.Global')|split('%field%', 2) %}
+          {%- if canEdit %}
 
-                <div class="ps-pagination__jump">
-                  <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text="{{ around[1] ?? '' }}"></span></label>
-                  <twig:ui:Button variant="secondary" size="sm" data-ps-action="translation-go">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-                  <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="{{ editorId }}_page_error" data-ps-ref="translation-page-error" hidden></span>
-                </div>
-                <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="1"><span class="visually-hidden">{{ 'Next'|trans({}, 'Admin.Global') }}</span><twig:ui:Icon name="chevron_right" flipRtl/></button>
-              </div>
-            </nav>
-            {%- if canEdit %}
-
-            <twig:ui:Button type="submit" class="ps-translation-editor__save" data-ps-ref="translation-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-            {%- endif %}
-
+          <twig:ui:Layout:Cluster justify="end">
+            <twig:ui:Button type="submit" data-ps-ref="translation-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
           </twig:ui:Layout:Cluster>
+          {%- endif %}
+
         </twig:block>
       </twig:ui:Card>
     </form>
   </div>
 
-  {#- Leaving translations not saved: another domain, page or search, or a link of the page -#}
+  {#- Leaving translations not saved: another domain, page or search, or a link of the page. Two answers; its close button
+      and Escape stay -#}
   <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Save your changes?'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-leave">
     <p>{{ 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning') }}</p>
 
     <twig:block name="footer">
-      <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
       <twig:ui:Button variant="outline-secondary" data-ps-action="translation-leave-anyway">{{ 'Leave anyway'|trans({}, 'Admin.Notifications.Warning') }}</twig:ui:Button>
       <twig:ui:Button data-ps-action="translation-leave-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
     </twig:block>
@@ -136,6 +147,15 @@
   {#- Between the parents of a domain in its title: an arrow, a comma for screen readers -#}
   <template data-ps-ref="translation-separator-template">
     <span class="ps-translation-editor__separator"><twig:ui:Icon name="chevron_right" flipRtl/><span class="visually-hidden">, </span></span>
+  </template>
+
+  {#- In place of the total and the tree while they load, when there are none to keep on screen -#}
+  <template data-ps-ref="translation-summary-skeleton">
+    <span class="placeholder-wave" aria-hidden="true"><span class="placeholder ps-translation-editor__summary-skeleton"></span></span>
+  </template>
+
+  <template data-ps-ref="translation-tree-skeleton">
+    <li class="placeholder-wave" aria-hidden="true">{% for row in 1..8 %}<span class="ps-translation-editor__skeleton"><span class="placeholder"></span></span>{% endfor %}</li>
   </template>
 
   <template data-ps-ref="translation-term-template">

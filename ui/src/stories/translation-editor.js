@@ -64,7 +64,7 @@ export default function translationEditor({
 
   const domains = card({
     id: `${id}_domains`,
-    title: 'Domains',
+    title: 'Categories',
     class: 'ps-translation-editor__domains',
     content: `<div class="${clusterClasses({ justify: 'between' })}">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
@@ -92,16 +92,18 @@ export default function translationEditor({
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
-        <div class="ps-translation-editor__heading">
-          <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+        <div class="${clusterClasses({ justify: 'between', align: 'start' })}">
+          <div class="ps-translation-editor__heading">
+            <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
+            <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+          </div>
+          <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
+            <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}<span class="ps-pagination__position" data-ps-target="translation-position" data-ps-data-text="Page %current% of %total%"></span>${pageArrow(1, 'Next', chevronRight)}</div>
+          </nav>
         </div>
         ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
-      </div>`,
-    footer: {
-      html: `<div class="${clusterClasses({ justify: 'between' })} ps-translation-editor__bar">
-        <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
+        <nav class="ps-pagination ps-translation-editor__pages" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
           <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
             <div class="ps-pagination__jump">
               <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
@@ -109,8 +111,9 @@ export default function translationEditor({
               <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_page_error" data-ps-ref="translation-page-error" hidden></span>
             </div>${pageArrow(1, 'Next', chevronRight)}</div>
         </nav>
-        ${readonly ? '' : button({ label: 'Save', type: 'submit', class: 'ps-translation-editor__save', 'data-ps-ref': 'translation-save' }).html}
       </div>`,
+    footer: readonly ? null : {
+      html: `<div class="${clusterClasses({ justify: 'end' })}">${button({ label: 'Save', type: 'submit', 'data-ps-ref': 'translation-save' }).html}</div>`,
       twig: '',
     },
   });
@@ -121,7 +124,6 @@ export default function translationEditor({
     'data-ps-ref': 'translation-leave',
     body: markup('<p>Your changes are not saved. They will be lost if you leave.</p>'),
     footer: [
-      modalButton({ label: 'Cancel', variant: 'link', 'data-bs-dismiss': 'modal' }),
       modalButton({ label: 'Leave anyway', variant: 'outline-secondary', 'data-ps-action': 'translation-leave-anyway' }),
       modalButton({ label: 'Save', variant: 'primary', 'data-ps-action': 'translation-leave-save' }),
     ],
@@ -131,7 +133,7 @@ export default function translationEditor({
   <form class="ps-translation-editor__search" role="search" data-ps-action="translation-search">
     <label class="form-label" for="${id}_search">Search translations</label>
     <div class="input-group">
-      <input type="search" class="form-control" id="${id}_search" placeholder="Search a word or expression, e.g.: &quot;Order confirmation&quot;" autocomplete="off" data-ps-ref="translation-search-input">
+      <input type="search" class="form-control" id="${id}_search" placeholder="Word or expression, e.g. &quot;Order confirmation&quot;" autocomplete="off" data-ps-ref="translation-search-input">
       <button class="btn btn-primary ps-button" type="submit" data-ps-data-busy-label="Loading...">${uiIcon(search, { size: 'lg' })}<span class="ps-button__label">Search</span></button>
     </div>
     <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
@@ -149,6 +151,12 @@ export default function translationEditor({
   ${leave.html}
   <template data-ps-ref="translation-separator-template">
     <span class="ps-translation-editor__separator">${uiIcon(chevronRight, { flipRtl: true })}<span class="visually-hidden">, </span></span>
+  </template>
+  <template data-ps-ref="translation-summary-skeleton">
+    <span class="placeholder-wave" aria-hidden="true"><span class="placeholder ps-translation-editor__summary-skeleton"></span></span>
+  </template>
+  <template data-ps-ref="translation-tree-skeleton">
+    <li class="placeholder-wave" aria-hidden="true">${'<span class="ps-translation-editor__skeleton"><span class="placeholder"></span></span>'.repeat(8)}</li>
   </template>
   <template data-ps-ref="translation-term-template">
     <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span>${uiIcon(close, { size: 'lg' })}<span class="visually-hidden">Remove</span></button></li>

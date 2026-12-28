@@ -61,7 +61,7 @@ class TranslationEditorPageTest extends WebTestCase
     public static function provideTranslations(): iterable
     {
         yield 'back office' => ['back', '', '', 'Back office translations: '];
-        yield 'front office, no theme' => ['themes', '0', '', 'Front office Translations: '];
+        yield 'front office, no theme' => ['themes', '0', '', 'Front office translations: '];
         // The API reads the translations of a core theme, as those of a module, without a theme
         yield 'a core theme' => ['themes', 'classic', '', 'classic: '];
         yield 'another theme' => ['themes', 'mytheme', 'mytheme', 'mytheme: '];
