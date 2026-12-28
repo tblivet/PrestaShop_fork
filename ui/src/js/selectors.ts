@@ -303,6 +303,6 @@ export default {
   translationPosition: '[data-ps-target="translation-position"]',
   translationSave: '[data-ps-ref="translation-save"]',
   translationLeave: '[data-ps-ref="translation-leave"]',
-  translationLeaveAnyway: '[data-ps-action~="translation-leave-anyway"]',
-  translationLeaveSave: '[data-ps-action~="translation-leave-save"]',
+  translationLeaveAccept: '[data-ps-action~="translation-leave-accept"]',
+  translationLeaveCancel: '[data-ps-ref="translation-leave-cancel"]',
 } as const;

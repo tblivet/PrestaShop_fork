@@ -41,8 +41,8 @@ const WORDS = {
   saved: 'The translations were saved.',
   'not-saved': 'Some translations were not saved. Check the fields in error.',
   'save-failed': 'The translations were not saved. Try again.',
-  'reset-done': 'The translation was reset.',
-  'reset-failed': 'The translation was not reset. Try again.',
+  'reset-done': 'The default translation was restored.',
+  'reset-failed': 'The default translation was not restored. Try again.',
 };
 
 const pageArrow = (step, label, icon) => {
@@ -120,12 +120,12 @@ export default function translationEditor({
 
   const leave = modal({
     id: `${id}_leave`,
-    title: 'Save your changes?',
+    title: 'Leave this page?',
     'data-ps-ref': 'translation-leave',
     body: markup('<p>Your changes are not saved. They will be lost if you leave.</p>'),
     footer: [
-      modalButton({ label: 'Leave anyway', variant: 'outline-secondary', 'data-ps-action': 'translation-leave-anyway' }),
-      modalButton({ label: 'Save', variant: 'primary', 'data-ps-action': 'translation-leave-save' }),
+      modalButton({ label: 'Cancel', variant: 'link', 'data-bs-dismiss': 'modal', 'data-ps-ref': 'translation-leave-cancel' }),
+      modalButton({ label: 'Leave page', variant: 'destructive', 'data-ps-action': 'translation-leave-accept' }),
     ],
   });
 
@@ -175,7 +175,7 @@ export default function translationEditor({
       <div class="ps-translation-editor__source">
         <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
         ${badge({ label: 'Missing', variant: 'warning', class: 'ps-translation-editor__missing', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
-        ${readonly ? '' : button({ label: 'Reset', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
+        ${readonly ? '' : button({ label: 'Restore default', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
       </div>
       <textarea class="form-control" rows="2" lang="${escape(locale)}" data-ps-ref="translation-input"${readonly ? ' readonly' : ''}></textarea>
       <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>Keep the codes of the original text, such as %d or %s. Scripts are not allowed.</div>

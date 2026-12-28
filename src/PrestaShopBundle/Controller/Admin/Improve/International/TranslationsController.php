@@ -195,7 +195,8 @@ class TranslationsController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.admin.translations_settings.add_update_language.form_handler')]
         FormHandlerInterface $formHandler,
         #[Autowire(service: 'prestashop.adapter.language.pack.importer')]
-        LanguagePackImporterInterface $languagePackImporter
+        LanguagePackImporterInterface $languagePackImporter,
+        LanguageRepositoryInterface $languageRepository
     ): RedirectResponse {
         $addUpdateLanguageForm = $formHandler->getForm();
         $addUpdateLanguageForm->handleRequest($request);
@@ -204,12 +205,15 @@ class TranslationsController extends PrestaShopAdminController
             $data = $addUpdateLanguageForm->getData();
             $isoCode = $data['iso_localization_pack'];
 
+            $isNewLanguage = $languageRepository->getOneByIsoCode($isoCode) === null;
             $errors = $languagePackImporter->import($isoCode);
 
             if (empty($errors)) {
                 $this->addFlash(
                     'success',
-                    $this->trans('The translations are up to date.', [], 'Admin.International.Notification')
+                    $isNewLanguage
+                        ? $this->trans('The language was added.', [], 'Admin.International.Notification')
+                        : $this->trans('The translations are up to date.', [], 'Admin.International.Notification')
                 );
 
                 return $this->redirectToRoute('admin_international_translations_show_settings');

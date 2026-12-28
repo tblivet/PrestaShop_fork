@@ -12,9 +12,9 @@ import { showToast } from './toast';
 
 // A <twig:ui:TranslationEditor> (translation_editor.html.twig): draws the tree of the domains and the translations of
 // the domain chosen from its templates, 20 a page, and saves the ones changed through the translations API. A field
-// shows the shop's own translation, else the one of the language pack; Reset goes back to the pack's, at once, and so
+// shows the shop's own translation, else the one of the language pack; Restore default goes back to the pack's, at once, and so
 // does a field emptied, on save. Every word searched must match. Leaving translations not saved (another domain, page
-// or search, a link of the page) asks to save them, to leave them or to stay; the form's changes are followed by
+// or search, a link of the page) asks first, as every form of the kit; the form's changes are followed by
 // form-changes.ts. An answer that comes after another request started is dropped.
 
 interface DomainNode {
@@ -129,7 +129,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   let retry: () => void = () => undefined;
   // What the leave dialog goes on with
   let next: (() => void) | null = null;
-  let answer: 'save' | 'leave' | null = null;
+  let isLeaving = false;
 
   const totalText = (total: number): string =>
     total === 1
@@ -187,7 +187,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     askToLeave: (href) => ask(() => window.location.assign(href)),
   });
 
-  // Its Reset and its Missing badge: "quiet" keeps the place of the one not shown, so typing never moves a field
+  // Its Restore default and its Missing badge: "quiet" keeps the place of the one not shown, so typing never moves a field
   const refreshRow = (row: Row): void => {
     const reset = row.field.querySelector<HTMLElement>(selectors.translationReset);
 
@@ -558,17 +558,17 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     return sent.filter(({ translation }) => json[translation.default] !== true);
   };
 
-  const saveChanges = async (): Promise<boolean> => {
+  const saveChanges = async (): Promise<void> => {
     const changed = changedRows();
 
     // No rows: the page is still loading
     if (!urls || !save || rows.length === 0) {
-      return false;
+      return;
     }
     if (changed.length === 0) {
       showToast({ type: 'info', message: words.psDataUnchanged ?? '' });
 
-      return true;
+      return;
     }
     const texts = new Map(changed.map((row) => [row, row.input.value]));
     const edited = changed.filter((row) => texts.get(row) !== '');
@@ -600,7 +600,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     } catch (error) {
       showFailure(error, words.psDataSaveFailed);
 
-      return false;
+      return;
     } finally {
       setButtonBusy(save, false);
       changed.forEach((row) => {
@@ -615,11 +615,9 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       showToast({ type: 'danger', message: words.psDataNotSaved ?? '' });
       refused[0].input.focus();
 
-      return false;
+      return;
     }
     showToast({ message: words.psDataSaved ?? '' });
-
-    return true;
   };
 
   const resetRow = async (row: Row, button: HTMLElement): Promise<void> => {
@@ -642,7 +640,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     }
     row.input.value = shownText(row.translation);
     setRowError(row, false);
-    // Before Reset hides, with the focus on it
+    // Before the button hides, with the focus on it
     row.input.focus();
     refreshRow(row);
     refreshChanges();
@@ -782,33 +780,33 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   });
 
   leaveDialog.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && target.closest(`${selectors.translationLeaveAnyway}, ${selectors.translationLeaveSave}`)) {
-      answer = target.closest(selectors.translationLeaveSave) ? 'save' : 'leave';
+    if (target instanceof Element && target.closest(selectors.translationLeaveAccept)) {
+      isLeaving = true;
       Modal.getOrCreateInstance(leaveDialog).hide();
     }
   });
 
   // Bootstrap ignores hide() while the dialog fades in: it closes once shown
   leaveDialog.addEventListener('shown.bs.modal', () => {
-    if (answer) {
+    if (isLeaving) {
       Modal.getOrCreateInstance(leaveDialog).hide();
+    } else {
+      part(selectors.translationLeaveCancel, leaveDialog).focus();
     }
   });
 
   // Goes on once the dialog has gone, the focus given back (modal-return-focus.ts)
-  leaveDialog.addEventListener('hidden.bs.modal', async () => {
-    const [answered, goOn] = [answer, next];
+  leaveDialog.addEventListener('hidden.bs.modal', () => {
+    const goOn = isLeaving ? next : null;
 
-    answer = null;
+    isLeaving = false;
     next = null;
-    if (answered === 'save' && (await saveChanges())) {
-      goOn?.();
-    } else if (answered === 'leave') {
+    if (goOn) {
       rows.forEach((row) => {
         row.input.value = shownText(row.translation);
       });
       refreshChanges();
-      goOn?.();
+      goOn();
     }
   });
 

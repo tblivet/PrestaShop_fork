@@ -27,8 +27,8 @@
   'data-ps-data-saved': 'The translations were saved.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-not-saved': 'Some translations were not saved. Check the fields in error.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-save-failed': 'The translations were not saved. Try again.'|trans({}, 'Admin.International.Notification'),
-  'data-ps-data-reset-done': 'The translation was reset.'|trans({}, 'Admin.International.Notification'),
-  'data-ps-data-reset-failed': 'The translation was not reset. Try again.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-reset-done': 'The default translation was restored.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-reset-failed': 'The default translation was not restored. Try again.'|trans({}, 'Admin.International.Notification'),
 }) }}>
   <form class="ps-translation-editor__search" role="search" data-ps-action="translation-search">
     <label class="form-label" for="{{ editorId }}_search">{{ 'Search translations'|trans({}, 'Admin.International.Feature') }}</label>
@@ -138,14 +138,14 @@
     </form>
   </div>
 
-  {#- Leaving translations not saved: another domain, page or search, or a link of the page. Two answers; its close button
-      and Escape stay -#}
-  <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Save your changes?'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-leave">
+  {#- Leaving translations not saved (another category, page or search, a link of the page): the question of every form of
+      the kit (form.html.twig) -#}
+  <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Leave this page?'|trans({}, 'Admin.Notifications.Warning') }}" data-ps-ref="translation-leave">
     <p>{{ 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning') }}</p>
 
     <twig:block name="footer">
-      <twig:ui:Button variant="outline-secondary" data-ps-action="translation-leave-anyway">{{ 'Leave anyway'|trans({}, 'Admin.Notifications.Warning') }}</twig:ui:Button>
-      <twig:ui:Button data-ps-action="translation-leave-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      <twig:ui:Button variant="link" data-bs-dismiss="modal" data-ps-ref="translation-leave-cancel">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      <twig:ui:Button variant="destructive" data-ps-action="translation-leave-accept">{{ 'Leave page'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
     </twig:block>
   </twig:ui:Modal>
 
@@ -186,7 +186,7 @@
         <twig:ui:Badge variant="warning" class="ps-translation-editor__missing" data-ps-ref="translation-missing" hidden>{{ 'Missing'|trans({}, 'Admin.International.Feature') }}</twig:ui:Badge>
         {%- if canEdit %}
 
-        <twig:ui:Button variant="link" size="sm" class="ps-translation-editor__reset" data-ps-action="translation-reset" hidden>{{ 'Reset'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        <twig:ui:Button variant="link" size="sm" class="ps-translation-editor__reset" data-ps-action="translation-reset" hidden>{{ 'Restore default'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
         {%- endif %}
 
       </div>

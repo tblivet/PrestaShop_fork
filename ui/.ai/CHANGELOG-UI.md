@@ -1979,14 +1979,15 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - Translation editor: a word searched or removed shows at once, with "Loading..." for its results and the tree faded (`data-ps-state="loading"`, `inert`) until the answer.
 - Translation editor: the pages are at the top, beside the domain's title (arrows and "Page 1 of 9"), and under the texts, centred as under a grid (with the field to go to a page). They left the card's footer, which holds Unsaved changes and Save; an employee who can only read has no footer. `[data-ps-ref="translation-pages"]` is now there twice; `ps-translation-editor__bar` and `__save` are gone.
 - Translation editor: while the domains load with none on screen (page opened, Try again, after a search without results), their shape shows (Bootstrap's `.placeholder-wave`, as the KPIs). The texts of a domain do the same, in place of the spinner.
-- Translation editor: the dialog on changes not saved has two buttons, Leave anyway and Save, as in the old page; its close button and Escape stay on the page (Cancel is gone).
-- Translation editor: Reset and the Missing badge keep their place while they are hidden, so typing never moves a field.
+- Translation editor: the dialog on changes not saved is the one of every kit form: "Leave this page?", Cancel (focused) and Leave page in red. Save and Leave anyway are gone (`translation-leave-anyway`, `translation-leave-save`); `translation-leave-accept` is new.
+- Translation editor: Restore default (was Reset) and the Missing badge keep their place while they are hidden, so typing never moves a field.
 
 **Strings** (both themes, to translate again)
 - "Domains" → "Categories" (kit only).
+- "Reset" → "Restore default", "The translation was reset." → "The default translation was restored.", "The translation was not reset. Try again." → "The default translation was not restored. Try again." (kit only).
 - "Search a word or expression, e.g.: "Order confirmation"" → "Word or expression, e.g. "Order confirmation"".
 - "Front office Translations" → "Front office translations", "Installed modules translations" → "Installed module translations": the UI tests choose the type by these words.
-- "The translations have been successfully added." → "The translations are up to date."
+- "The translations have been successfully added." → "The language was added." for a new language, "The translations are up to date." for one already there.
 - "The translation was successfully copied." → "The translations were copied."
 - "An error has occurred, this module does not exist: %s" → "This module does not exist: %s. Select another one."
 - "Email template "%template%" has been successfully updated." → "Successful update."
