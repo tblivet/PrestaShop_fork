@@ -88,7 +88,7 @@ export default function translationEditor({
   }, { search_off: searchOff });
 
   const catalogue = card({
-    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
+    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
