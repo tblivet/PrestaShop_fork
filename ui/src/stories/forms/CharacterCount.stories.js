@@ -77,7 +77,7 @@ const translatableField = ({
     })),
   });
   const group = `<div class="input-group ps-translatable" data-ps-ref="translatable">${inputs}`
-    + `<button type="button" class="btn btn-outline-secondary" id="${id}_locale" data-bs-toggle="dropdown" aria-expanded="false"><span class="visually-hidden">Language: </span><span data-ps-ref="translatable-current">EN</span></button>${menu}</div>`;
+    + `<button type="button" class="btn btn-outline-secondary" id="${id}_locale" data-bs-toggle="dropdown" aria-expanded="false"><span class="visually-hidden">Language: </span><span class="ps-translatable__current" data-ps-ref="translatable-current">EN</span></button>${menu}</div>`;
 
   return formRow({
     label,

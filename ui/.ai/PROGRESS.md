@@ -109,11 +109,10 @@ None.
 
 ### Localization — 2026-12-28
 
-Fixed on 2026-12-28 after the review: the 3 majors, 15 of the 17 minors and 6 of the 8 suggestions (CHANGELOG-UI.md, "fixes of the screen review"). Left: the languages table is still 30px too wide at 1280 with a narrow Flag column (it scrolls; wrapping the headings would break the bulk bar, as high as one line of them); the icon after a wrapped link stays at the end of its line (only that link's text was shortened: no CSS found that keeps it with the last word without overflowing); the 1px shift; a filter in a long group of boxes is a new behaviour, for the ui-product-manager agent first.
+Fixed on 2026-12-28 after the review: the 3 majors, 15 of the 17 minors and 7 of the 8 suggestions (CHANGELOG-UI.md, "fixes of the screen review"). Left: the languages table is still 30px too wide at 1280 with a narrow Flag column (it scrolls; wrapping the headings would break the bulk bar, as high as one line of them); the icon after a wrapped link stays at the end of its line (only that link's text was shortened: no CSS found that keeps it with the last word without overflowing); a filter in a long group of boxes is a new behaviour, for the ui-product-manager agent first.
 
 - **minor** The languages table is cut at 1280: Filter and the row actions are out of view (languages-rest, languages-selection-menus and languages-notices at 1280)
 - **minor** The external link icon drifts to the far right when its text wraps (exchange-rates-modal at 375)
-- **suggestion** Translatable fields move by 1px when another language is shown (currency-edit-rest at 1280 and 375, Symbol and Format switched to FR)
 - **suggestion** 240 tab stops before the Save of the geolocation options (geolocation-rest, 375 and 1280; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/check_group.html.twig (selectAll))
 
 ### login — 2026-11-13

@@ -475,7 +475,7 @@
       {#- A menu opens: the arrow of the kit's other menu buttons (<twig:ui:Dropdown>) -#}
       <twig:ui:Button variant="outline-secondary" id="{{ id }}_locale" data-bs-toggle="dropdown" aria-expanded="false" icon="keyboard_arrow_down" iconPosition="end"
         {{ ...(change_form_language_url is defined ? {'data-ps-data-change-language-url': change_form_language_url} : {}) }}>
-        <span class="visually-hidden">{{ 'Language'|trans({}, 'Admin.Global') }}: </span><span data-ps-ref="translatable-current">{{ shownIso|upper }}</span>
+        <span class="visually-hidden">{{ 'Language'|trans({}, 'Admin.Global') }}: </span><span class="ps-translatable__current" data-ps-ref="translatable-current">{{ shownIso|upper }}</span>
       </twig:ui:Button>
       {#- The language shown is the menu's current item -#}
       <twig:ui:DropdownMenu align="end" :items="locales|map(locale => {

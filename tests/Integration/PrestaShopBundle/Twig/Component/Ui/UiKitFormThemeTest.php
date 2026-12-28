@@ -240,7 +240,7 @@ class UiKitFormThemeTest extends KernelTestCase
         $this->assertStringContainsString('<label class="form-label ps-form-row__label" for="options_country_2" id="options_country_2_label">Country', $html);
         $this->assertMatchesRegularExpression('#id="options_country_2" name="options\[country\]\[2\]" data-ps-ref="translatable-input" data-ps-data-locale="fr" aria-labelledby="options_country_2_label options_country_locale" aria-describedby="options_country_error" aria-invalid="true" class="form-control is-invalid" value="Frankreich" />#', $html);
         $this->assertMatchesRegularExpression('#id="options_country_1" [^>]*aria-describedby="options_country_error" aria-required="true" hidden="hidden"#', $html);
-        $this->assertStringContainsString('<span data-ps-ref="translatable-current">FR</span>', $html);
+        $this->assertStringContainsString('<span class="ps-translatable__current" data-ps-ref="translatable-current">FR</span>', $html);
         $this->assertStringContainsString('aria-current="true" data-ps-action="translatable-locale" data-ps-data-locale="fr"', $html);
         // Described by the row's errors only: no id of its own that is not rendered
         $this->assertStringNotContainsString('options_country_2_error', $html);

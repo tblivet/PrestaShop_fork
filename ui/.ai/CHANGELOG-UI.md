@@ -1830,6 +1830,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - A group of checkboxes or a shop tree in error has `aria-invalid="true"` on each box, so the page starts on the first one. `<twig:ui:ShopTree>` has a new prop, `invalid`.
 - The currency form: "Loading the name and the exchange rate..." takes the place of the list's help while it loads (`data-ps-ref` `currency-help`, `currency-loading`).
 - The languages list: the Flag column has the `narrow` width.
+- A translatable field: the language on its button is in `.ps-translatable__current`. The field no longer moves when another language is shown.
 
 **Behaviour**
 - Save is busy while the data of a currency loads. Screen readers hear when the fields are filled in.
