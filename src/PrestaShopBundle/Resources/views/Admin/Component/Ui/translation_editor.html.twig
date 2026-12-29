@@ -61,16 +61,20 @@
     <form class="ps-translation-editor__form" novalidate data-ps-ref="translation-form">
       <template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>{{ 'Unsaved changes'|trans({}, 'Admin.Global') }}</p></template>
 
-      {#- Its title, then the domain shown: its names and its totals (translation-editor.ts) -#}
+      {#- Its title, then the names of the domain shown (translation-editor.ts) -#}
       <twig:ui:Card id="{{ editorId }}_translations" title="{{ 'Translations'|trans({}, 'Admin.Navigation.Menu') }}">
         <twig:block name="title"><span class="ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title">{{ title }}</span></twig:block>
-        <twig:block name="actions"><p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p></twig:block>
+
+        {#- The totals and the pages, known from the tree: they stay while the texts load -#}
+        <div class="ps-translation-editor__bar" data-ps-ref="translation-bar" hidden>
+          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+          {{ include('@PrestaShop/Admin/Component/Ui/translation_editor_pages.html.twig', {id: editorId ~ '_pages_top'}, with_context: false) }}
+        </div>
 
         <div class="ps-translation-editor__loading" data-ps-ref="translation-loading">
           <span class="visually-hidden">{{ 'Loading...'|trans({}, 'Admin.Global') }}</span>
-          {#- The shape of a domain: its pages when it has several, its first texts -#}
+          {#- The shape of a domain: its first texts -#}
           <div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true">
-            <span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>
             {%- for row in 1..8 %}<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>{% endfor %}
 
           </div>
@@ -95,9 +99,6 @@
 
           <p class="ps-card__note">{{ 'You don\'t have permission to modify translations.'|trans({}, 'Admin.Notifications.Info') }}</p>
           {%- endif %}
-
-          {#- The same pages above and under the texts -#}
-          {{ include('@PrestaShop/Admin/Component/Ui/translation_editor_pages.html.twig', {id: editorId ~ '_pages_top'}, with_context: false) }}
 
           <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
 

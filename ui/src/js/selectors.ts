@@ -297,7 +297,7 @@ export default {
   translationFieldError: '[data-ps-ref="translation-field-error"]',
   translationReset: '[data-ps-action~="translation-reset"]',
   translationPages: '[data-ps-ref="translation-pages"]',
-  translationPagesSkeleton: '[data-ps-ref="translation-pages-skeleton"]',
+  translationBar: '[data-ps-ref="translation-bar"]',
   translationPage: '[data-ps-action~="translation-page"]',
   translationPageInput: '[data-ps-ref="translation-page-input"]',
   translationLastPage: '[data-ps-target="translation-last-page"]',

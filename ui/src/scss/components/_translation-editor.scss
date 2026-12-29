@@ -32,13 +32,14 @@ $component-name: ps-translation-editor;
     margin: 0;
   }
 
-  // The totals at the end of the header; under the title, at its start, where they have no room beside it
-  &__form .ps-card__header {
+  // The totals, then the pages at the end of the line; under them where they have no room beside them
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
     justify-content: space-between;
-  }
-
-  &__form .ps-card__actions {
-    margin-inline-start: 0;
+    margin-block-end: map-get($spacers, 4);
   }
 
   // The colour of the Missing badge, for the totals only: on every domain of the tree it would lose its meaning
@@ -58,9 +59,9 @@ $component-name: ps-translation-editor;
     min-height: calc(1lh + #{$input-padding-y * 2} + 2 * #{$input-border-width});
   }
 
-  // Above and under the texts, centred as under a grid
-  &__pages {
-    align-self: center;
+  // Under the texts, at the same place as above them: at the start of a phone's line
+  &__catalogue > &__pages {
+    align-self: flex-start;
   }
 
   // Above the field: the bar stuck to the bottom of the page would hide it
@@ -196,16 +197,6 @@ $component-name: ps-translation-editor;
     gap: map-get($spacers, 4);
   }
 
-  &__pages-skeleton {
-    align-self: center;
-    width: 14rem;
-    height: $ps-pagination-item-size;
-
-    &[hidden] {
-      display: none;
-    }
-  }
-
   &__skeleton-label {
     width: 10rem;
     margin-block: .25rem .90625rem;
@@ -223,6 +214,7 @@ $component-name: ps-translation-editor;
   }
 
   // These set a display, which would win over the hidden attribute
+  &__bar[hidden],
   &__catalogue[hidden],
   &__results[hidden] {
     display: none;
@@ -263,6 +255,12 @@ $component-name: ps-translation-editor;
   // Nothing to save
   &__form[data-ps-state~="empty"] .ps-card__footer {
     display: none;
+  }
+
+  @include media-breakpoint-up(sm) {
+    &__catalogue > &__pages {
+      align-self: flex-end;
+    }
   }
 
   @include media-breakpoint-up(lg) {

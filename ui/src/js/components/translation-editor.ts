@@ -282,13 +282,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     setPageError(pager, false);
   };
 
-  // The header of the card: the domain and its totals, known from the tree before its texts come
+  // The domain and its totals, known from the tree before its texts come
   const drawHeading = (domain: DomainNode | null): void => {
-    const totals = part(selectors.translationDomainSummary);
-
+    part(selectors.translationBar).hidden = !domain;
     if (!domain) {
       title.textContent = defaultTitle;
-      totals.textContent = '';
 
       return;
     }
@@ -297,7 +295,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         index === 0 ? [name] : [copy(selectors.translationSeparatorTemplate), name]
       )
     );
-    drawSummary(totals, domain);
+    drawSummary(part(selectors.translationDomainSummary), domain);
   };
 
   const drawPages = (): void => {
@@ -404,7 +402,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     hadMissing = false;
     refreshChanges();
     drawHeading(current);
-    part(selectors.translationPagesSkeleton).hidden = current.total_translations <= PER_PAGE;
+    lastPage = Math.max(1, Math.ceil(current.total_translations / PER_PAGE));
+    drawPages();
     show('loading', { keepBar });
 
     try {
