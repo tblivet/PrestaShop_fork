@@ -170,6 +170,9 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   // What the leave dialog goes on with
   let next: (() => void) | null = null;
   let isLeaving = false;
+  let isSaving = false;
+  // The last thing asked during a save
+  let afterSave: (() => void) | null = null;
 
   const totalText = (total: number): string =>
     total === 1
@@ -198,7 +201,10 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const showFailure = (error: unknown, message = ''): void =>
     showToast({ type: 'danger', message: (error instanceof SignedOutError && words.psDataSignedOut) || message });
 
-  const isChanged = ({ translation, input }: Row): boolean => input.value !== shownText(translation);
+  // Only spaces: as empty, or the shop would show a blank
+  const typedText = ({ input }: Row): string => (input.value.trim() === '' ? '' : input.value);
+  const isChanged = (row: Row): boolean =>
+    ![row.input.value, typedText(row)].includes(shownText(row.translation));
   const isMissing = ({ translation }: Row): boolean => shownText(translation) === '';
   const changedRows = (): Row[] => rows.filter(isChanged);
 
@@ -213,6 +219,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   };
 
   const ask = (goOn: () => void, { leavesPage = false } = {}): void => {
+    // Nothing is lost yet: the question, if any, once the server has answered
+    if (isSaving) {
+      afterSave = () => ask(goOn, { leavesPage });
+
+      return;
+    }
     if (changedRows().length === 0) {
       goOn();
 
@@ -240,7 +252,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       setState(reset, 'quiet', !row.translation.user && !isChanged(row));
     }
     const missing = part(selectors.translationMissing, row.field);
-    const isTyped = row.input.value !== '';
+    const isTyped = typedText(row) !== '';
 
     missing.hidden = isTyped && !isMissing(row);
     setState(missing, 'quiet', isTyped && isMissing(row));
@@ -666,11 +678,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
       return;
     }
-    const texts = new Map(changed.map((row) => [row, row.input.value]));
+    const texts = new Map(changed.map((row) => [row, typedText(row)]));
     const edited = changed.filter((row) => texts.get(row) !== '');
     const emptied = changed.filter((row) => texts.get(row) === '');
     let refused: Row[] = [];
 
+    isSaving = true;
     setButtonBusy(save, true);
     try {
       const failedEdits = await send(urls.edit_url, edited, true);
@@ -688,7 +701,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         .filter((row) => !failedResets.includes(row))
         .forEach((row) => {
           row.translation.user = null;
-          if (row.input.value === '') {
+          if (typedText(row) === '') {
             row.input.value = shownText(row.translation);
           }
         });
@@ -698,12 +711,15 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
       return;
     } finally {
+      isSaving = false;
       setButtonBusy(save, false);
       changed.forEach((row) => {
         setRowError(row, refused.includes(row));
         refreshRow(row);
       });
       refreshChanges();
+      afterSave?.();
+      afterSave = null;
     }
     const counts = refreshCounts();
 
