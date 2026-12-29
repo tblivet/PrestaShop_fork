@@ -33,6 +33,9 @@ class TranslationCatalogueBuilderTest extends TestCase
             'Second Domain Second Wording' => 'Second Domain Second Wording Default Translation',
         ],
         'AdminThirdDomain' => [],
+        'ModulesFooPersonaldata.addresses-tab' => [
+            'Address' => 'Address',
+        ],
     ];
     private static $fileTranslatedTranslations = [
         'AdminFirstDomain' => [
@@ -117,6 +120,30 @@ class TranslationCatalogueBuilderTest extends TestCase
             ],
             'data' => [],
         ], $catalogue);
+    }
+
+    public function testGetDomainCatalogueOfADomainWithAHyphen(): void
+    {
+        $catalogue = $this->translationCatalogueBuilder->getDomainCatalogue(
+            new BackofficeProviderDefinition(),
+            'en',
+            'ModulesFooPersonaldata.addresses-tab',
+            []
+        );
+
+        $this->assertSame(['Address'], array_keys($catalogue['data']));
+    }
+
+    public function testGetDomainCatalogueOfADomainNameWithUnderscores(): void
+    {
+        $catalogue = $this->translationCatalogueBuilder->getDomainCatalogue(
+            new BackofficeProviderDefinition(),
+            'en',
+            'admin_second_domain',
+            []
+        );
+
+        $this->assertSame(2, $catalogue['info']['total_translations']);
     }
 
     /**
