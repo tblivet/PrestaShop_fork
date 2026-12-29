@@ -41,6 +41,8 @@ $component-name: ps-translation-editor;
     max-width: 100%;
 
     .ps-button__label {
+      // Its hidden "Remove" is cut with it, or it would widen the page
+      position: relative;
       overflow: hidden;
       text-align: start;
       text-overflow: ellipsis;
@@ -94,10 +96,18 @@ $component-name: ps-translation-editor;
     margin-block-end: 0;
   }
 
-  // Above the field: the bar stuck to the bottom of the page would hide it
+  // On a phone, under the field and in its own room: the totals are just above
+  &__jump {
+    flex-wrap: wrap;
+  }
+
+  // As wide as the page field and its button, never wider: the arrows keep their place
   &__page-error {
-    inset-block: auto 100%;
-    margin-block-end: map-get($spacers, 1);
+    position: static;
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    white-space: normal;
   }
 
   &__columns {
@@ -116,6 +126,10 @@ $component-name: ps-translation-editor;
     & & {
       padding-inline-start: map-get($spacers, 3);
     }
+  }
+
+  &__domains > .ps-card__body > &__tree:empty {
+    display: none;
   }
 
   // The text size of the tree under it
@@ -235,7 +249,7 @@ $component-name: ps-translation-editor;
 
   &__skeleton-label {
     width: 10rem;
-    margin-block: .25rem .90625rem;
+    margin-block: .25rem .75rem;
   }
 
   &__skeleton-input {
@@ -302,9 +316,26 @@ $component-name: ps-translation-editor;
     }
   }
 
+  // On the line of the error
+  [aria-invalid="true"] ~ &__reset {
+    height: calc(#{$form-feedback-font-size} * #{$line-height-base});
+  }
+
   // Nothing to save
   &__form[data-ps-state~="empty"] .ps-card__footer {
     display: none;
+  }
+
+  @include media-breakpoint-up(md) {
+    // Above the field: the bar stuck to the bottom of the page would hide it
+    &__page-error {
+      position: absolute;
+      inset-block: auto 100%;
+      width: auto;
+      min-width: 0;
+      margin-block-end: map-get($spacers, 1);
+      white-space: nowrap;
+    }
   }
 
   @include media-breakpoint-up(lg) {

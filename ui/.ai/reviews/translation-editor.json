@@ -1,0 +1,58 @@
+{
+  "page": "Translation editor",
+  "url": "http://localhost:8001/admin-dev/improve/international/translations/?lang=fr&type=back&locale=fr-FR",
+  "date": "2026-12-29",
+  "report": "/private/tmp/claude-502/s/448357869748/scratchpad/review-editor/index.html",
+  "states": {
+    "total": 20,
+    "captured": 0,
+    "emulated": 20,
+    "missing": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 12,
+    "suggestion": 10
+  },
+  "open": [
+    {
+      "severity": "suggestion",
+      "title": "No result: the empty state offers no next step",
+      "where": "search-long-no-result, 375, 768 and 1280; translation_editor.html.twig:102-104"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Two success messages for a saved translation",
+      "where": "saved-toast, all widths; translation_editor.html.twig:36; EmailBodyTranslationController.php:102"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The page number error has no period",
+      "where": "page-not-a-number, 375, 768 and 1280; translation_editor.html.twig:32; pagination.html.twig:25"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The editor's partial styles parts of Button, Icon, Check and Card",
+      "where": "ui/src/scss/components/_translation-editor.scss:43, 49, 81, 122, 126, 306"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The script keeps a few selectors and a class outside their usual place",
+      "where": "ui/src/js/components/translation-editor.ts:56, 130, 195, 375, 405, 872, 883"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The tree rebuilds Bootstrap's collapse",
+      "where": "ui/src/js/components/translation-editor.ts:877-884 (toggle branch) and 354-425 (drawTree); translation_editor.html.twig, translation-group-template (line 163)"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Field heights recalculated by hand where Bootstrap has $input-height",
+      "where": "ui/src/scss/components/_translation-editor.scss:89 and 242"
+    }
+  ],
+  "outOfScope": [
+    "The category names come from the API as technical names ('Advparameters', 'Orderscustomers', 'Shopparameters'): readable names would help employees find a text."
+  ]
+}

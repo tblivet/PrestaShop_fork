@@ -49,11 +49,16 @@ interface Row {
   input: HTMLTextAreaElement;
 }
 
-type View = 'loading' | 'error' | 'empty' | 'catalogue';
+type View = 'loading' | 'error' | 'empty' | 'complete' | 'catalogue';
 
 const PER_PAGE = 20;
-// Side by side with the tree from here (_translation-editor.scss)
-const SIDE_BY_SIDE = '(min-width: 992px)';
+
+// The tree beside the texts (_translation-editor.scss), not above them
+const isSideBySide = (): boolean => {
+  const breakpoint = getComputedStyle(document.documentElement).getPropertyValue('--psk-breakpoint-lg').trim();
+
+  return window.matchMedia(`(min-width: ${breakpoint})`).matches;
+};
 
 const childrenOf = (node: Pick<DomainNode, 'children'>): DomainNode[] => Object.values(node.children ?? {});
 
@@ -160,7 +165,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   let page = 1;
   let lastPage = 1;
   let rows: Row[] = [];
-  let hadMissing = false;
+  // Those missing when they came
+  let wasMissing: Row[] = [];
   let urls: Catalogue['data']['info'] | null = null;
   // The last request of each kind: an older answer is dropped
   let treeRequest = 0;
@@ -170,9 +176,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   // What the leave dialog goes on with
   let next: (() => void) | null = null;
   let isLeaving = false;
-  let isSaving = false;
-  // The last thing asked during a save
-  let afterSave: (() => void) | null = null;
+  // Saves and resets, one at a time: those on their way, and the last move asked meanwhile
+  let turns: Promise<void> = Promise.resolve();
+  let waiting = 0;
+  let afterTurns: (() => void) | null = null;
+  // The domain whose click opened the leave dialog: the tree may be drawn again under it
+  let asker: string | undefined;
 
   const totalText = (total: number): string =>
     total === 1
@@ -213,6 +222,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     part(selectors.translationLoading).hidden = view !== 'loading';
     part(selectors.translationLoadError).hidden = view !== 'error';
     part(selectors.translationNone).hidden = view !== 'empty';
+    part(selectors.translationComplete).hidden = view !== 'complete';
     part(selectors.translationCatalogue).hidden = view !== 'catalogue';
     // Nothing to save
     setState(form, 'empty', view !== 'catalogue' && !keepBar);
@@ -220,8 +230,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
   const ask = (goOn: () => void, { leavesPage = false } = {}): void => {
     // Nothing is lost yet: the question, if any, once the server has answered
-    if (isSaving) {
-      afterSave = () => ask(goOn, { leavesPage });
+    if (waiting > 0) {
+      afterTurns = () => ask(goOn, { leavesPage });
 
       return;
     }
@@ -231,6 +241,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return;
     }
     next = goOn;
+    asker = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.psDataDomain : undefined;
     part(selectors.modalTitle, leaveDialog).textContent = (leavesPage ? words.psDataLeaveTitle : words.psDataDiscardTitle) ?? '';
     part(selectors.translationLeaveMessage).textContent = (leavesPage ? words.psDataLeaveMessage : words.psDataDiscardMessage) ?? '';
     part(selectors.translationLeaveLabel).textContent = (leavesPage ? words.psDataLeaveLabel : words.psDataDiscardLabel) ?? '';
@@ -241,6 +252,23 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     isDirty: () => changedRows().length > 0,
     askToLeave: (href) => ask(() => window.location.assign(href), { leavesPage: true }),
   });
+
+  const inTurn = (button: HTMLElement, request: () => Promise<void>): Promise<void> => {
+    waiting += 1;
+    setButtonBusy(button, true);
+    turns = turns.then(request).finally(() => {
+      waiting -= 1;
+      setButtonBusy(button, false);
+      if (waiting === 0) {
+        const goOn = afterTurns;
+
+        afterTurns = null;
+        goOn?.();
+      }
+    });
+
+    return turns;
+  };
 
   // Its Restore default and its Missing badge: "quiet" keeps the place of the one not shown, so typing never moves a field
   const refreshRow = (row: Row): void => {
@@ -367,7 +395,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     }
   };
 
+  const domainButton = (name: string | undefined): HTMLButtonElement | undefined =>
+    [...part(selectors.translationTree).querySelectorAll('button')].find(({ dataset }) => name && dataset.psDataDomain === name);
+
   const drawTree = (): void => {
+    let groups = 0;
     const draw = (nodes: DomainNode[]): HTMLElement[] =>
       nodes.filter(isShown).map((node) => {
         const children = childrenOf(node);
@@ -385,6 +417,9 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
           button.setAttribute('aria-expanded', String(isOpen));
           list.hidden = !isOpen;
+          groups += 1;
+          list.id = `${editor.id}_group_${groups}`;
+          button.setAttribute('aria-controls', list.id);
           list.append(...draw(children));
         } else if (node.full_name === current?.full_name) {
           button.setAttribute('aria-current', 'true');
@@ -401,9 +436,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       : undefined;
 
     tree.replaceChildren(...draw(domains));
-    if (focused) {
-      [...tree.querySelectorAll('button')].find((button) => button.dataset.psDataDomain === focused)?.focus();
-    }
+    domainButton(focused)?.focus();
   };
 
   const openPathTo = (name: string, nodes = domains): boolean =>
@@ -430,22 +463,31 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       }
     });
 
-  const showNone = (): void => {
-    const hasTexts = domains.some(({ total_translations: total }) => total > 0);
-    const noResult = terms.length > 0 ? (words.psDataNoResult ?? '').replace('%s', () => terms.join('" + "')) : '';
+  const showNone = ({ focus = false } = {}): void => {
+    const isComplete = onlyMissing && domains.some(({ total_translations: total }) => total > 0);
+    const text = part(selectors.translationNoneText);
 
-    part(selectors.translationNoneText).textContent = onlyMissing && hasTexts ? (words.psDataNoMissing ?? '') : noResult;
-    show('empty');
-    announce(part(selectors.translationNone).textContent?.trim().replace(/\s+/g, ' ') ?? '');
+    text.textContent = terms.length > 0 ? (words.psDataNoResult ?? '').replace('%s', () => terms.join('" + "')) : '';
+    text.hidden = terms.length === 0;
+    show(isComplete ? 'complete' : 'empty');
+    if (focus) {
+      title.focus();
+    }
+    announce(
+      Array.from(
+        part(isComplete ? selectors.translationComplete : selectors.translationNone).querySelectorAll('h2, span:not(:empty)'),
+        ({ textContent }) => textContent?.trim()
+      ).join('. '),
+      { after: focus }
+    );
   };
 
   const showLoadError = (error: unknown): void => {
+    const text = part(selectors.translationLoadErrorText);
+
+    text.hidden = !(error instanceof SignedOutError);
     show('error');
-    if (error instanceof SignedOutError) {
-      showFailure(error);
-    } else {
-      announce(words.psDataLoadFailed ?? '', { urgent: true });
-    }
+    announce([words.psDataLoadFailed, text.hidden ? '' : text.textContent].filter(Boolean).join(' '), { urgent: true });
   };
 
   const loadCatalogue = async ({ focus = false, keepBar = false } = {}): Promise<void> => {
@@ -462,7 +504,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     url.searchParams.set('page_size', String(PER_PAGE));
     url.searchParams.set('page_index', String(page));
     rows = [];
-    hadMissing = false;
+    wasMissing = [];
     areRowsFiltered = onlyMissing;
     refreshChanges();
     drawPages();
@@ -482,11 +524,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       rows = Object.values(json.data.data)
         .filter((translation) => !onlyMissing || shownText(translation) === '')
         .map(drawRow);
-      hadMissing = rows.some(isMissing);
+      wasMissing = rows.filter(isMissing);
       part(selectors.translationFields).replaceChildren(...rows.map(({ field }) => field));
       drawPages();
       if (rows.length === 0) {
-        showNone();
+        showNone({ focus });
 
         return;
       }
@@ -494,6 +536,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       if (focus) {
         title.focus({ preventScroll: true });
         title.scrollIntoView({ block: 'start' });
+        if (lastPage > 1) {
+          announce(
+            (words.psDataPage ?? '').replace('%current%', String(page)).replace('%total%', String(lastPage)),
+            { after: true }
+          );
+        }
       } else {
         announce(`${title.textContent}, ${summary(current)}`, { after: true });
       }
@@ -547,6 +595,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return;
     }
 
+    onlyMissingBox.disabled = loading;
+    [expand, collapse].forEach((button) => button.toggleAttribute('disabled', loading));
     setState(tree, 'loading', loading);
     tree.inert = loading;
   };
@@ -593,7 +643,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
       if (!current) {
         drawTree();
-        showNone();
+        showNone({ focus });
 
         return;
       }
@@ -609,15 +659,18 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       await loadCatalogue({ focus });
     } catch (error) {
       if (request === treeRequest) {
-        setTreeLoading(false);
+        // The tree of the last search stays faded: it is not the one of the words shown
         if (domains.length === 0) {
+          setTreeLoading(false);
           part(selectors.translationSummary).textContent = '';
           drawTree();
         }
-        drawHeading(current);
         part(selectors.translationResultsText).textContent = '';
         retry = () => void loadTree({ focus: true });
         showLoadError(error);
+        if (focus) {
+          part(selectors.translationRetry).focus();
+        }
       }
     }
   };
@@ -644,6 +697,13 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     }
   };
 
+  // At once, before the tree's own counts come
+  const countMissing = (change: number): void => {
+    if (current) {
+      current.total_missing_translations += change;
+    }
+  };
+
   // The API's answer for each text: false when the server refuses it
   const send = async (url: string, sent: Row[], withText: boolean): Promise<Row[]> => {
     if (sent.length === 0) {
@@ -667,108 +727,134 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   };
 
   const saveChanges = async (): Promise<void> => {
-    const changed = changedRows();
-
     // No rows: the page is still loading
     if (!urls || !save || rows.length === 0) {
       return;
     }
-    if (changed.length === 0) {
-      showToast({ type: 'info', message: words.psDataUnchanged ?? '' });
+    const { edit_url: editUrl, reset_url: resetUrl } = urls;
+    let counts: Promise<void> | null = null;
 
-      return;
-    }
-    const texts = new Map(changed.map((row) => [row, typedText(row)]));
-    const edited = changed.filter((row) => texts.get(row) !== '');
-    const emptied = changed.filter((row) => texts.get(row) === '');
-    let refused: Row[] = [];
+    await inTurn(save, async () => {
+      const changed = changedRows();
 
-    isSaving = true;
-    setButtonBusy(save, true);
-    try {
-      const failedEdits = await send(urls.edit_url, edited, true);
+      if (changed.length === 0) {
+        showToast({ type: 'info', message: words.psDataUnchanged ?? '' });
+        counts = Promise.resolve();
 
-      edited
-        .filter((row) => !failedEdits.includes(row))
-        .forEach((row) => {
-          row.translation.user = texts.get(row) ?? null;
-        });
-      refused = failedEdits;
+        return;
+      }
+      const texts = new Map(changed.map((row) => [row, typedText(row)]));
+      const edited = changed.filter((row) => texts.get(row) !== '');
+      const emptied = changed.filter((row) => texts.get(row) === '');
+      const missing = rows.filter(isMissing).length;
+      let refused: Row[] = [];
+      let isAnySaved = false;
+      let failure: unknown = null;
 
-      const failedResets = await send(urls.reset_url, emptied.filter(({ translation }) => translation.user), false);
+      try {
+        refused = await send(editUrl, edited, true);
+        edited
+          .filter((row) => !refused.includes(row))
+          .forEach((row) => {
+            row.translation.user = texts.get(row) ?? null;
+            isAnySaved = true;
+          });
 
-      emptied
-        .filter((row) => !failedResets.includes(row))
-        .forEach((row) => {
-          row.translation.user = null;
-          if (typedText(row) === '') {
-            row.input.value = shownText(row.translation);
-          }
-        });
-      refused = [...refused, ...failedResets];
-    } catch (error) {
-      showFailure(error, words.psDataSaveFailed);
+        const failedResets = await send(resetUrl, emptied.filter(({ translation }) => translation.user), false);
 
-      return;
-    } finally {
-      isSaving = false;
-      setButtonBusy(save, false);
+        emptied
+          .filter((row) => !failedResets.includes(row))
+          .forEach((row) => {
+            row.translation.user = null;
+            isAnySaved = true;
+            if (typedText(row) === '') {
+              row.input.value = shownText(row.translation);
+            }
+          });
+        refused = [...refused, ...failedResets];
+      } catch (error) {
+        failure = error;
+      }
       changed.forEach((row) => {
         setRowError(row, refused.includes(row));
         refreshRow(row);
       });
       refreshChanges();
-      afterSave?.();
-      afterSave = null;
-    }
-    const counts = refreshCounts();
+      if (isAnySaved) {
+        countMissing(rows.filter(isMissing).length - missing);
+        counts = refreshCounts();
+      }
 
-    if (refused.length > 0) {
-      showToast({ type: 'danger', message: words.psDataNotSaved ?? '' });
-      refused[0].input.focus();
-
-      return;
-    }
-    showToast({ message: words.psDataSaved ?? '' });
+      if (failure) {
+        showFailure(failure, isAnySaved ? words.psDataPartlySaved : words.psDataSaveFailed);
+      } else if (refused.length > 0) {
+        showToast({ type: 'danger', message: words.psDataNotSaved ?? '' });
+        refused[0].input.focus();
+      } else {
+        showToast({ message: words.psDataSaved ?? '' });
+      }
+    });
 
     await counts;
-    if (areRowsFiltered !== onlyMissing && changedRows().length === 0) {
+    if (counts && areRowsFiltered !== onlyMissing && changedRows().length === 0) {
       void loadCatalogue({ keepBar: true });
     }
   };
 
-  const resetRow = async (row: Row, button: HTMLElement): Promise<void> => {
-    if (row.translation.user && urls) {
-      setButtonBusy(button, true);
-      try {
-        if ((await send(urls.reset_url, [row], false)).length > 0) {
-          throw new Error('Not reset');
-        }
-      } catch (error) {
-        showFailure(error, words.psDataResetFailed);
-
-        return;
-      } finally {
-        setButtonBusy(button, false);
-      }
-      row.translation.user = null;
-      showToast({ message: words.psDataResetDone ?? '' });
-      void refreshCounts();
-    }
+  const restoreDefault = (row: Row, button: HTMLElement): void => {
     row.input.value = shownText(row.translation);
     setRowError(row, false);
-    // Before the button hides, with the focus on it
-    row.input.focus();
+    // Before the button hides with the focus on it; an employee who went on elsewhere stays there
+    if (button === document.activeElement) {
+      row.input.focus();
+    }
     refreshRow(row);
     refreshChanges();
   };
 
-  // The API puts the missing texts first: once those of this page are saved, the next ones take their place here
+  const resetRow = async (row: Row, button: HTMLElement): Promise<void> => {
+    // Typed only, and not on its way to the server
+    if (!urls || (!row.translation.user && waiting === 0)) {
+      restoreDefault(row, button);
+
+      return;
+    }
+    const { reset_url: resetUrl } = urls;
+
+    // What is typed meanwhile would be lost
+    row.input.readOnly = true;
+    await inTurn(button, async () => {
+      const missing = rows.filter(isMissing).length;
+
+      try {
+        if (row.translation.user) {
+          if ((await send(resetUrl, [row], false)).length > 0) {
+            throw new Error('Not reset');
+          }
+          row.translation.user = null;
+          countMissing(rows.filter(isMissing).length - missing);
+          showToast({ message: (isMissing(row) ? words.psDataResetRemoved : words.psDataResetDone) ?? '' });
+          void refreshCounts();
+        }
+        restoreDefault(row, button);
+      } catch (error) {
+        showFailure(error, words.psDataResetFailed);
+      } finally {
+        row.input.readOnly = false;
+      }
+    });
+    // The end of the busy state took "quiet" away
+    refreshRow(row);
+  };
+
+  // The API puts the missing texts first: once some of this page are saved, the next ones move up to it
   const goToNextPage = (): void =>
     ask(() => {
-      const isFilled = hadMissing && !rows.some(isMissing) && (current?.total_missing_translations ?? 0) > 0;
+      const missingToHere = (page - 1) * PER_PAGE + rows.filter(isMissing).length;
+      const hasMovedUp =
+        wasMissing.some((row) => !isMissing(row)) && (current?.total_missing_translations ?? 0) > missingToHere;
 
-      page = isFilled ? page : Math.min(page + 1, lastPage);
+      page = hasMovedUp ? page : Math.min(page + 1, lastPage);
       void loadCatalogue({ focus: true, keepBar: true });
     });
 
@@ -891,7 +977,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
           page = 1;
           drawTree();
           // Under the tree on a small screen: go to them
-          void loadCatalogue({ focus: !window.matchMedia(SIDE_BY_SIDE).matches });
+          void loadCatalogue({ focus: !isSideBySide() });
         });
       }
     } else if (button.matches(selectors.translationPage)) {
@@ -960,6 +1046,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       refreshChanges();
       goOn();
     }
+    // After modal-return-focus.ts, whose button may be gone
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) {
+        (domainButton(asker) ?? title).focus();
+      }
+    });
   });
 
   void loadTree();

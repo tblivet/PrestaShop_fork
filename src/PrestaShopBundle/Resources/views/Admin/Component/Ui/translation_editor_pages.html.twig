@@ -12,7 +12,7 @@
       {#- As <twig:ui:Pagination jumpUrl>, whose form cannot be in this one: the script goes to the page typed -#}
       {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': '%last%'}, 'Admin.Global')|split('%field%', 2) %}
 
-      <div class="ps-pagination__jump">
+      <div class="ps-pagination__jump ps-translation-editor__jump">
         <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text="{{ around[1] ?? '' }}"></span></label>
         <twig:ui:Button variant="secondary" size="sm" data-ps-action="translation-go">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
         <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="{{ id }}_error" data-ps-ref="translation-page-error" hidden></span>

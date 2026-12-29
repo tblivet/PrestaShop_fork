@@ -4,6 +4,7 @@
  */
 // The markup <twig:ui:TranslationEditor> renders (translation_editor.html.twig) and its Twig call, for the
 // TranslationEditor story, and the API its script asks (translation-editor.ts, run by the preview), faked.
+import checkCircle from '../../icons/material-symbols/check-circle.svg?raw';
 import close from '../../icons/material-symbols/close.svg?raw';
 import chevronLeft from '../../icons/material-symbols/chevron-left.svg?raw';
 import chevronRight from '../../icons/material-symbols/chevron-right.svg?raw';
@@ -37,21 +38,23 @@ const WORDS = {
   'results-count': '%d results',
   'results-count-one': '1 result',
   'no-result': 'There are no results matching your query "%s".',
-  'no-missing': 'There are no missing translations.',
   'discard-title': 'Discard changes?',
   'discard-message': 'Your changes are not saved. They will be lost if you continue.',
   'discard-label': 'Discard changes',
   'leave-title': 'Leave this page?',
   'leave-message': 'Your changes are not saved. They will be lost if you leave.',
   'leave-label': 'Leave page',
+  page: 'Page %current% of %total%',
   'invalid-page': 'Enter a page number from 1 to %last%',
   'load-failed': 'The translations did not load.',
   'signed-out': 'Your session has ended. Sign in again in another tab, then try again here.',
   unchanged: 'There are no changes to save.',
   saved: 'The translations were saved.',
   'not-saved': 'Some translations were not saved. Check the fields in error.',
+  'partly-saved': 'Some translations were not saved. Try again.',
   'save-failed': 'The translations were not saved. Try again.',
   'reset-done': 'The default translation was restored.',
+  'reset-removed': 'Your translation was removed. This text has no default translation.',
   'reset-failed': 'The default translation was not restored. Try again.',
 };
 
@@ -66,7 +69,7 @@ const bar = (id) => `<div class="ps-translation-editor__bar" data-ps-ref="transl
   <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
   <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
       <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
-        <div class="ps-pagination__jump">
+        <div class="ps-pagination__jump ps-translation-editor__jump">
           <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
           ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
           <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_error" data-ps-ref="translation-page-error" hidden></span>
@@ -120,6 +123,7 @@ export default function translationEditor({
     size: 'sm',
     icon: 'error',
     title: 'The translations did not load.',
+    message: `<span data-ps-target="translation-load-error-text" hidden>${WORDS['signed-out']}</span>`,
     actions: [{ html: emptyStateButton({ label: 'Try again', variant: 'outline-secondary', icon: ['refresh', refresh] }).html.replace('>', ' data-ps-action="translation-retry">') }],
   }, { error });
 
@@ -130,6 +134,13 @@ export default function translationEditor({
     message: '<span data-ps-target="translation-none-text"></span>',
   }, { search_off: searchOff });
 
+  const complete = emptyState({
+    size: 'sm',
+    icon: 'check_circle',
+    title: 'No missing translations',
+    message: '<span>Uncheck &quot;Show only missing&quot; to see all the translations.</span>',
+  }, { check_circle: checkCircle });
+
   const catalogue = card({
     id: `${id}_translations`,
     title: 'Translations',
@@ -138,6 +149,7 @@ export default function translationEditor({
       <div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true">${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
+      <div class="ps-translation-editor__none" data-ps-ref="translation-complete" hidden>${complete.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
         ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
@@ -180,7 +192,7 @@ export default function translationEditor({
     <li class="placeholder-wave" aria-hidden="true">${'<span class="ps-translation-editor__skeleton"><span class="placeholder"></span></span>'.repeat(8)}</li>
   </template>
   <template data-ps-ref="translation-term-template">
-    <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span>${uiIcon(close, { size: 'lg' })}<span class="visually-hidden">Remove</span></button></li>
+    <li><button class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" type="button" data-ps-data-busy-label="Loading..." data-ps-action="translation-remove-term"><span class="ps-button__label"><span data-ps-ref="translation-term"></span><span class="visually-hidden">Remove</span></span>${uiIcon(close, { size: 'lg' })}</button></li>
   </template>
   <template data-ps-ref="translation-group-template">
     <li>

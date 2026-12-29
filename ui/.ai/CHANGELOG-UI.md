@@ -1989,6 +1989,11 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - Translation editor: while the domains load with none on screen (page opened, Try again, after a search without results), their shape shows (Bootstrap's `.placeholder-wave`, as the KPIs). The texts of a domain do the same, in place of the spinner.
 - Translation editor: the dialog on changes not saved is the one of every kit form: "Leave this page?", Cancel (focused) and Leave page in red. Save and Leave anyway are gone (`translation-leave-anyway`, `translation-leave-save`); `translation-leave-accept` is new.
 - Translation editor: Restore default (was Reset) and the Missing badge keep their place while they are hidden, so typing never moves a field.
+- Translation editor: saves and Restore default go to the server one at a time, and a move asked meanwhile waits for them. Next stays on a page partly filled while missing texts moved up to it. A translation of only spaces counts as empty.
+- Translation editor: with Show only missing and nothing missing, the page says so (`[data-ps-ref="translation-complete"]`) instead of "No translations found". Signed out, a failed load says it above Try again, without a toast. After a search that failed, the tree stays faded until Try again.
+- Translation editor: a word searched is a `<twig:ui:Button>`: `[data-ps-ref="translation-term"]` is now inside its `ps-button__label`.
+- `<twig:ui:EmptyState>`: a long word in its message wraps in the card.
+- New strings: "No missing translations", "Uncheck "Show only missing" to see all the translations.", "Some translations were not saved. Try again.", "Your translation was removed. This text has no default translation.". "There are no missing translations." is gone.
 - Rich text field: TinyMCE's windows (link, image, video, table, source code) look like the kit's modals: same width, spacing, close button and fields, the labels above, Cancel before Ok. They are centred and no longer move.
 - Email edit page: the help about `%d` and `%s` is replaced by one about the words in braces, the only codes an email has.
 - Grids: the icon of a No or a Disabled (`ps-grid__state--off`) is grey, not red: it is a fact, not an error. The text of these cells lines up with the rest of the row.

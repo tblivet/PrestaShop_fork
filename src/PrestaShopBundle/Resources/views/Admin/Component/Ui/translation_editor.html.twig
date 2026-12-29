@@ -6,6 +6,8 @@
     translation-editor.ts loads and saves them; the markup matches ui/src/stories/translation-editor.js -#}
 {%- set editorId = id -%}
 {%- set canEdit = not readonly -%}
+{%- set signedOut = 'Your session has ended. Sign in again in another tab, then try again here.'|trans({}, 'Admin.Notifications.Error') %}
+
 <div{{ attributes.defaults({
   class: 'ps-translation-editor',
   id: id,
@@ -22,21 +24,23 @@
   'data-ps-data-results-count': '%d results'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-results-count-one': '1 result'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-no-result': 'There are no results matching your query "%s".'|trans({}, 'Admin.Navigation.Search'),
-  'data-ps-data-no-missing': 'There are no missing translations.'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-discard-title': 'Discard changes?'|trans({}, 'Admin.Notifications.Warning'),
   'data-ps-data-discard-message': 'Your changes are not saved. They will be lost if you continue.'|trans({}, 'Admin.Notifications.Warning'),
   'data-ps-data-discard-label': 'Discard changes'|trans({}, 'Admin.Actions'),
   'data-ps-data-leave-title': 'Leave this page?'|trans({}, 'Admin.Notifications.Warning'),
   'data-ps-data-leave-message': 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning'),
   'data-ps-data-leave-label': 'Leave page'|trans({}, 'Admin.Actions'),
+  'data-ps-data-page': 'Page %current% of %total%'|trans({}, 'Admin.Global'),
   'data-ps-data-invalid-page': 'Enter a page number from 1 to %last%'|trans({}, 'Admin.Global'),
   'data-ps-data-load-failed': 'The translations did not load.'|trans({}, 'Admin.International.Notification'),
-  'data-ps-data-signed-out': 'Your session has ended. Sign in again in another tab, then try again here.'|trans({}, 'Admin.Notifications.Error'),
+  'data-ps-data-signed-out': signedOut,
   'data-ps-data-unchanged': 'There are no changes to save.'|trans({}, 'Admin.Notifications.Info'),
   'data-ps-data-saved': 'The translations were saved.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-not-saved': 'Some translations were not saved. Check the fields in error.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-partly-saved': 'Some translations were not saved. Try again.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-save-failed': 'The translations were not saved. Try again.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-reset-done': 'The default translation was restored.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-reset-removed': 'Your translation was removed. This text has no default translation.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-reset-failed': 'The default translation was not restored. Try again.'|trans({}, 'Admin.International.Notification'),
 }) }}>
   {#- Over both columns: it filters the tree and the translations -#}
@@ -92,6 +96,7 @@
 
         <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>
           <twig:ui:EmptyState size="sm" icon="error" title="{{ 'The translations did not load.'|trans({}, 'Admin.International.Notification') }}">
+            <span data-ps-target="translation-load-error-text" hidden>{{ signedOut }}</span>
             <twig:block name="actions">
               <twig:ui:Button variant="outline-secondary" size="sm" icon="refresh" data-ps-action="translation-retry">{{ 'Try again'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
             </twig:block>
@@ -101,6 +106,12 @@
         <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>
           <twig:ui:EmptyState size="sm" icon="search_off" title="{{ 'No translations found'|trans({}, 'Admin.International.Feature') }}">
             <span data-ps-target="translation-none-text"></span>
+          </twig:ui:EmptyState>
+        </div>
+
+        <div class="ps-translation-editor__none" data-ps-ref="translation-complete" hidden>
+          <twig:ui:EmptyState size="sm" icon="check_circle" title="{{ 'No missing translations'|trans({}, 'Admin.International.Feature') }}">
+            <span>{{ 'Uncheck "Show only missing" to see all the translations.'|trans({}, 'Admin.International.Help') }}</span>
           </twig:ui:EmptyState>
         </div>
 
@@ -154,7 +165,7 @@
   </template>
 
   <template data-ps-ref="translation-term-template">
-    <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span><twig:ui:Icon name="close" size="lg"/><span class="visually-hidden">{{ 'Remove'|trans({}, 'Admin.Actions') }}</span></button></li>
+    <li><twig:ui:Button variant="outline-secondary" size="sm" icon="close" iconPosition="end" class="ps-translation-editor__term" data-ps-action="translation-remove-term"><span data-ps-ref="translation-term"></span><span class="visually-hidden">{{ 'Remove'|trans({}, 'Admin.Actions') }}</span></twig:ui:Button></li>
   </template>
 
   {#- A domain with others under it opens and closes; one without shows its translations -#}
