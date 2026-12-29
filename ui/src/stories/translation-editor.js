@@ -18,7 +18,7 @@ import check from './check';
 import emptyState, { emptyStateButton } from './empty-state';
 import modal, { modalButton } from './modal';
 import uiIcon from './ui-icon';
-import { clusterClasses } from './layouts/layout-classes';
+import { clusterClasses, stackClasses } from './layouts/layout-classes';
 import { markup, twigCall } from './twig-snippet';
 
 // TranslationEditor.php defaults; id, treeUrl and locale are required
@@ -102,7 +102,7 @@ export default function translationEditor({
     title: 'Categories',
     actions: markup(`${link('Expand all', 'expand_all', 'translation-expand')}${link('Collapse all', 'collapse_all', 'translation-collapse')}`),
     class: 'ps-translation-editor__domains',
-    content: `<div class="${clusterClasses({ justify: 'between' })}">
+    content: `<div class="${stackClasses({ gap: 'sm' })}">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
         ${onlyMissing.html}
       </div>

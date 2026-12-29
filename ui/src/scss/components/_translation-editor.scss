@@ -122,7 +122,7 @@ $component-name: ps-translation-editor;
     max-height: var(--#{$prefix}translation-editor-tree-height);
     // Room for the focus ring of a domain, cut by the scroll otherwise
     padding: $btn-focus-width;
-    margin: map-get($spacers, 2) (-$btn-focus-width) (-$btn-focus-width);
+    margin: map-get($spacers, 3) (-$btn-focus-width) (-$btn-focus-width);
     overflow-y: auto;
   }
 
@@ -293,10 +293,10 @@ $component-name: ps-translation-editor;
       grid-template-columns: 18rem minmax(0, 1fr);
     }
 
-    // In view while the translations go on beside it, under the bar stuck to the top of the page. 17rem: the header, the
+    // In view while the translations go on beside it, under the bar stuck to the top of the page. 17.5rem: the header, the
     // card's title and its two lines above the tree, the space under it
     &__domains {
-      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 17rem);
+      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 17.5rem);
 
       position: sticky;
       inset-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 3)});
