@@ -15,15 +15,40 @@ $component-name: ps-translation-editor;
   flex-direction: column;
   gap: map-get($spacers, 4);
 
-  &__search {
-    max-width: $ps-empty-state-message-width;
-  }
-
+  // The words searched, then how many results at the end of the line; under them where there is no room beside
   &__results {
     display: flex;
-    flex-direction: column;
-    gap: map-get($spacers, 2);
-    margin-block-start: map-get($spacers, 2);
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  // No wider than the line, whatever its longest word searched
+  &__terms {
+    min-width: 0;
+  }
+
+  // On one line, a long expression cut: the cross stays in view, the whole text is in the label's title
+  &__terms > li {
+    max-width: min(100%, 20rem);
+  }
+
+  &__term {
+    --ps-button-label-wrap: nowrap;
+
+    max-width: 100%;
+
+    .ps-button__label {
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+    }
+
+    .ps-icon {
+      flex-shrink: 0;
+    }
   }
 
   &__results-text,

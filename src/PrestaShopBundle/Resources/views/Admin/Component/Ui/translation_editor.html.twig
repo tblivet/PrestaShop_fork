@@ -19,6 +19,8 @@
   'data-ps-data-missing-one': '1 missing'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-results': '%d results match your query "%s".'|trans({}, 'Admin.Navigation.Search'),
   'data-ps-data-results-one': '%d result matches your query "%s".'|trans({}, 'Admin.Navigation.Search'),
+  'data-ps-data-results-count': '%d results'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-results-count-one': '1 result'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-no-result': 'There are no results matching your query "%s".'|trans({}, 'Admin.Navigation.Search'),
   'data-ps-data-invalid-page': 'Enter a page number from 1 to %last%'|trans({}, 'Admin.Global'),
   'data-ps-data-load-failed': 'The translations did not load.'|trans({}, 'Admin.International.Notification'),
@@ -30,20 +32,21 @@
   'data-ps-data-reset-done': 'The default translation was restored.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-reset-failed': 'The default translation was not restored. Try again.'|trans({}, 'Admin.International.Notification'),
 }) }}>
-  <form class="ps-translation-editor__search" role="search" data-ps-action="translation-search">
-    <label class="form-label" for="{{ editorId }}_search">{{ 'Search translations'|trans({}, 'Admin.International.Feature') }}</label>
+  {#- Over both columns: it filters the tree and the translations -#}
+  <twig:ui:Card id="{{ editorId }}_search" title="{{ 'Search translations'|trans({}, 'Admin.International.Feature') }}" class="ps-translation-editor__search">
+    <form role="search" data-ps-action="translation-search">
+      <div class="input-group">
+        <input type="search" class="form-control" aria-labelledby="{{ editorId }}_search_title" placeholder="{{ 'e.g. "Order confirmation"'|trans({}, 'Admin.International.Help') }}" autocomplete="off" data-ps-ref="translation-search-input">
+        <twig:ui:Button type="submit">{{ 'Search'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      </div>
 
-    <div class="input-group">
-      <input type="search" class="form-control" id="{{ editorId }}_search" placeholder="{{ 'Word or expression, e.g. "Order confirmation"'|trans({}, 'Admin.International.Help') }}" autocomplete="off" data-ps-ref="translation-search-input">
-      <twig:ui:Button type="submit" icon="search">{{ 'Search'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-    </div>
-
-    {#- The words searched, all of them at once; each one can be taken out -#}
-    <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
-      <twig:ui:Layout:Cluster as="ul" aria-label="{{ 'Words searched'|trans({}, 'Admin.International.Feature') }}" class="ps-translation-editor__terms" data-ps-target="translation-terms"></twig:ui:Layout:Cluster>
-      <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
-    </div>
-  </form>
+      {#- The words searched, all of them at once; each one can be taken out -#}
+      <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
+        <twig:ui:Layout:Cluster as="ul" aria-label="{{ 'Words searched'|trans({}, 'Admin.International.Feature') }}" class="ps-translation-editor__terms" data-ps-target="translation-terms"></twig:ui:Layout:Cluster>
+        <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
+      </div>
+    </form>
+  </twig:ui:Card>
 
   <div class="ps-translation-editor__columns">
     <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Categories'|trans({}, 'Admin.Global') }}" class="ps-translation-editor__domains">

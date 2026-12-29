@@ -453,8 +453,10 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     part(selectors.translationTerms).replaceChildren(
       ...terms.map((term) => {
         const item = copy(selectors.translationTermTemplate);
+        const label = part(selectors.translationTerm, item);
 
-        part(selectors.translationTerm, item).textContent = term;
+        label.textContent = term;
+        label.title = term;
 
         return item;
       })
@@ -481,13 +483,18 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     tree.inert = loading;
   };
 
+  const resultsSentence = (total: number): string =>
+    ((total === 1 ? words.psDataResultsOne : words.psDataResults) ?? '')
+      .replace('%d', String(total))
+      .replace('%s', () => terms.join('" + "'));
+
+  // How many beside the words searched; the whole sentence is for the screen readers
   const drawResults = (total: number): void => {
     const query = terms.join('" + "');
-    const text = (total === 1 ? words.psDataResultsOne : words.psDataResults) ?? '';
+    const count = (total === 1 ? words.psDataResultsCountOne : words.psDataResultsCount) ?? '';
     const none = (words.psDataNoResult ?? '').replace('%s', () => query);
 
-    part(selectors.translationResultsText).textContent =
-      total === 0 ? '' : text.replace('%d', String(total)).replace('%s', () => query);
+    part(selectors.translationResultsText).textContent = total === 0 ? '' : count.replace('%d', String(total));
     part(selectors.translationNoneText).textContent = terms.length > 0 ? none : '';
   };
 
@@ -532,7 +539,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       }
       drawTree();
       if (terms.length > 0) {
-        announce(part(selectors.translationResultsText).textContent ?? '');
+        announce(resultsSentence(tree.total_translations));
       }
       await loadCatalogue({ focus });
     } catch (error) {

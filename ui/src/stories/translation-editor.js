@@ -11,7 +11,6 @@ import error from '../../icons/material-symbols/error.svg?raw';
 import keyboardArrowDown from '../../icons/material-symbols/keyboard-arrow-down.svg?raw';
 import refresh from '../../icons/material-symbols/refresh.svg?raw';
 import searchOff from '../../icons/material-symbols/search-off.svg?raw';
-import search from '../../icons/material-symbols/search.svg?raw';
 import badge from './badge';
 import button from './button';
 import card from './card';
@@ -33,6 +32,8 @@ const WORDS = {
   'missing-one': '1 missing',
   results: '%d results match your query "%s".',
   'results-one': '%d result matches your query "%s".',
+  'results-count': '%d results',
+  'results-count-one': '1 result',
   'no-result': 'There are no results matching your query "%s".',
   'invalid-page': 'Enter a page number from 1 to %last%',
   'load-failed': 'The translations did not load.',
@@ -71,6 +72,22 @@ export default function translationEditor({
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
   const link = (label, icon, action) => button({ label, icon, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
+
+  const searchCard = card({
+    id: `${id}_search`,
+    title: 'Search translations',
+    class: 'ps-translation-editor__search',
+    content: `<form role="search" data-ps-action="translation-search">
+      <div class="input-group">
+        <input type="search" class="form-control" aria-labelledby="${id}_search_title" placeholder="e.g. &quot;Order confirmation&quot;" autocomplete="off" data-ps-ref="translation-search-input">
+        <button class="btn btn-primary ps-button" type="submit" data-ps-data-busy-label="Loading...">Search</button>
+      </div>
+      <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
+        <ul class="${clusterClasses({ as: 'ul' })} ps-translation-editor__terms" aria-label="Words searched" data-ps-target="translation-terms"></ul>
+        <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
+      </div>
+    </form>`,
+  });
 
   const domains = card({
     id: `${id}_domains`,
@@ -131,17 +148,7 @@ export default function translationEditor({
   });
 
   const html = `<div class="ps-translation-editor" id="${escape(id)}" data-ps-ref="translation-editor" data-ps-data-tree-url="${escape(treeUrl)}" data-ps-data-locale="${escape(locale)}" data-ps-data-theme="${escape(theme ?? '')}"${words}>
-  <form class="ps-translation-editor__search" role="search" data-ps-action="translation-search">
-    <label class="form-label" for="${id}_search">Search translations</label>
-    <div class="input-group">
-      <input type="search" class="form-control" id="${id}_search" placeholder="Word or expression, e.g. &quot;Order confirmation&quot;" autocomplete="off" data-ps-ref="translation-search-input">
-      <button class="btn btn-primary ps-button" type="submit" data-ps-data-busy-label="Loading...">${uiIcon(search, { size: 'lg' })}<span class="ps-button__label">Search</span></button>
-    </div>
-    <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
-      <ul class="${clusterClasses({ as: 'ul' })} ps-translation-editor__terms" aria-label="Words searched" data-ps-target="translation-terms"></ul>
-      <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
-    </div>
-  </form>
+  ${searchCard.html}
   <div class="ps-translation-editor__columns">
     ${domains.html}
     <form class="ps-translation-editor__form" novalidate data-ps-ref="translation-form">
