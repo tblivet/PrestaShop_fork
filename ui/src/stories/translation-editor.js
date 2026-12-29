@@ -38,6 +38,12 @@ const WORDS = {
   'results-count-one': '1 result',
   'no-result': 'There are no results matching your query "%s".',
   'no-missing': 'There are no missing translations.',
+  'discard-title': 'Discard changes?',
+  'discard-message': 'Your changes are not saved. They will be lost if you continue.',
+  'discard-label': 'Discard changes',
+  'leave-title': 'Leave this page?',
+  'leave-message': 'Your changes are not saved. They will be lost if you leave.',
+  'leave-label': 'Leave page',
   'invalid-page': 'Enter a page number from 1 to %last%',
   'load-failed': 'The translations did not load.',
   'signed-out': 'Your session has ended. Sign in again in another tab, then try again here.',
@@ -145,12 +151,12 @@ export default function translationEditor({
 
   const leave = modal({
     id: `${id}_leave`,
-    title: 'Leave this page?',
+    title: 'Discard changes?',
     'data-ps-ref': 'translation-leave',
-    body: markup('<p>Your changes are not saved. They will be lost if you leave.</p>'),
+    body: markup('<p data-ps-ref="translation-leave-message">Your changes are not saved. They will be lost if you continue.</p>'),
     footer: [
       modalButton({ label: 'Cancel', variant: 'link', 'data-bs-dismiss': 'modal', 'data-ps-ref': 'translation-leave-cancel' }),
-      modalButton({ label: 'Leave page', variant: 'destructive', 'data-ps-action': 'translation-leave-accept' }),
+      modalButton({ label: '<span data-ps-ref="translation-leave-label">Discard changes</span>', variant: 'destructive', 'data-ps-action': 'translation-leave-accept' }),
     ],
   });
 

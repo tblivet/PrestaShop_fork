@@ -155,6 +155,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   let domains: DomainNode[] = [];
   let current: DomainNode | null = null;
   let onlyMissing = false;
+  // The box as it was when the texts on screen came: with changes not saved, it filters the domains alone until the save
+  let areRowsFiltered = false;
   let page = 1;
   let lastPage = 1;
   let rows: Row[] = [];
@@ -210,19 +212,22 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     setState(form, 'empty', view !== 'catalogue' && !keepBar);
   };
 
-  const ask = (goOn: () => void): void => {
+  const ask = (goOn: () => void, { leavesPage = false } = {}): void => {
     if (changedRows().length === 0) {
       goOn();
 
       return;
     }
     next = goOn;
+    part(selectors.modalTitle, leaveDialog).textContent = (leavesPage ? words.psDataLeaveTitle : words.psDataDiscardTitle) ?? '';
+    part(selectors.translationLeaveMessage).textContent = (leavesPage ? words.psDataLeaveMessage : words.psDataDiscardMessage) ?? '';
+    part(selectors.translationLeaveLabel).textContent = (leavesPage ? words.psDataLeaveLabel : words.psDataDiscardLabel) ?? '';
     Modal.getOrCreateInstance(leaveDialog).show();
   };
 
   const refreshChanges = trackOwnForm(form, {
     isDirty: () => changedRows().length > 0,
-    askToLeave: (href) => ask(() => window.location.assign(href)),
+    askToLeave: (href) => ask(() => window.location.assign(href), { leavesPage: true }),
   });
 
   // Its Restore default and its Missing badge: "quiet" keeps the place of the one not shown, so typing never moves a field
@@ -446,6 +451,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     url.searchParams.set('page_index', String(page));
     rows = [];
     hadMissing = false;
+    areRowsFiltered = onlyMissing;
     refreshChanges();
     drawPages();
     show('loading', { keepBar });
@@ -552,6 +558,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     // The answer of a domain chosen before the search is no longer wanted
     catalogueRequest += 1;
     rows = [];
+    areRowsFiltered = onlyMissing;
     refreshChanges();
     drawHeading(null);
     show('loading');
@@ -698,7 +705,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       });
       refreshChanges();
     }
-    void refreshCounts();
+    const counts = refreshCounts();
 
     if (refused.length > 0) {
       showToast({ type: 'danger', message: words.psDataNotSaved ?? '' });
@@ -707,6 +714,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return;
     }
     showToast({ message: words.psDataSaved ?? '' });
+
+    await counts;
+    if (areRowsFiltered !== onlyMissing && changedRows().length === 0) {
+      void loadCatalogue({ keepBar: true });
+    }
   };
 
   const resetRow = async (row: Row, button: HTMLElement): Promise<void> => {
@@ -794,28 +806,25 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   });
 
   onlyMissingBox.addEventListener('change', () => {
-    const wanted = onlyMissingBox.checked;
+    onlyMissing = onlyMissingBox.checked;
+    if (changedRows().length > 0) {
+      drawTree();
 
-    // Not before the answer about changes not saved
-    onlyMissingBox.checked = onlyMissing;
-    ask(() => {
-      onlyMissing = wanted;
-      onlyMissingBox.checked = wanted;
-      current = current && holdsTexts(current) ? current : (firstDomain(domains, holdsTexts) ?? null);
-      page = 1;
-      if (current) {
-        openPathTo(current.full_name);
-        drawTree();
-        void loadCatalogue();
-      } else {
-        catalogueRequest += 1;
-        rows = [];
-        refreshChanges();
-        drawTree();
-        drawHeading(null);
-        showNone();
-      }
-    });
+      return;
+    }
+    current = current && holdsTexts(current) ? current : (firstDomain(domains, holdsTexts) ?? null);
+    page = 1;
+    if (current) {
+      openPathTo(current.full_name);
+      drawTree();
+      void loadCatalogue();
+    } else {
+      catalogueRequest += 1;
+      rows = [];
+      drawTree();
+      drawHeading(null);
+      showNone();
+    }
   });
 
   form.addEventListener('submit', (event) => {

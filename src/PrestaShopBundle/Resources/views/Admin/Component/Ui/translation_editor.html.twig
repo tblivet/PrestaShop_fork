@@ -23,6 +23,12 @@
   'data-ps-data-results-count-one': '1 result'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-no-result': 'There are no results matching your query "%s".'|trans({}, 'Admin.Navigation.Search'),
   'data-ps-data-no-missing': 'There are no missing translations.'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-discard-title': 'Discard changes?'|trans({}, 'Admin.Notifications.Warning'),
+  'data-ps-data-discard-message': 'Your changes are not saved. They will be lost if you continue.'|trans({}, 'Admin.Notifications.Warning'),
+  'data-ps-data-discard-label': 'Discard changes'|trans({}, 'Admin.Actions'),
+  'data-ps-data-leave-title': 'Leave this page?'|trans({}, 'Admin.Notifications.Warning'),
+  'data-ps-data-leave-message': 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning'),
+  'data-ps-data-leave-label': 'Leave page'|trans({}, 'Admin.Actions'),
   'data-ps-data-invalid-page': 'Enter a page number from 1 to %last%'|trans({}, 'Admin.Global'),
   'data-ps-data-load-failed': 'The translations did not load.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-signed-out': 'Your session has ended. Sign in again in another tab, then try again here.'|trans({}, 'Admin.Notifications.Error'),
@@ -122,14 +128,14 @@
     </form>
   </div>
 
-  {#- Leaving translations not saved (another category, page or search, a link of the page): the question of every form of
-      the kit (form.html.twig) -#}
-  <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Leave this page?'|trans({}, 'Admin.Notifications.Warning') }}" data-ps-ref="translation-leave">
-    <p>{{ 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning') }}</p>
+  {#- Changes not saved: another category, page or search discards them; a link of the page asks the question of every form
+      of the kit (form.html.twig). translation-editor.ts writes the one asked -#}
+  <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Discard changes?'|trans({}, 'Admin.Notifications.Warning') }}" data-ps-ref="translation-leave">
+    <p data-ps-ref="translation-leave-message">{{ 'Your changes are not saved. They will be lost if you continue.'|trans({}, 'Admin.Notifications.Warning') }}</p>
 
     <twig:block name="footer">
       <twig:ui:Button variant="link" data-bs-dismiss="modal" data-ps-ref="translation-leave-cancel">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-      <twig:ui:Button variant="destructive" data-ps-action="translation-leave-accept">{{ 'Leave page'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      <twig:ui:Button variant="destructive" data-ps-action="translation-leave-accept"><span data-ps-ref="translation-leave-label">{{ 'Discard changes'|trans({}, 'Admin.Actions') }}</span></twig:ui:Button>
     </twig:block>
   </twig:ui:Modal>
 

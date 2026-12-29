@@ -306,5 +306,7 @@ export default {
   translationSave: '[data-ps-ref="translation-save"]',
   translationLeave: '[data-ps-ref="translation-leave"]',
   translationLeaveAccept: '[data-ps-action~="translation-leave-accept"]',
+  translationLeaveMessage: '[data-ps-ref="translation-leave-message"]',
+  translationLeaveLabel: '[data-ps-ref="translation-leave-label"]',
   translationLeaveCancel: '[data-ps-ref="translation-leave-cancel"]',
 } as const;

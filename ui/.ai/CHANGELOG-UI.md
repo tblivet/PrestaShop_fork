@@ -1976,6 +1976,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - The header of a card and of a grid is at least as tall as with a button in it, so the cards and the grids of the back office have the same header.
 - Tooltips: the tooltip of a button that its own click hides goes away with it.
 - Translation editor: the Missing badge follows the last word of the original text. Restore default is under the field, so a long text has the whole width.
+- Translation editor: another category, page or search with changes not saved asks "Discard changes?" (new strings: "Your changes are not saved. They will be lost if you continue.", "Discard changes"); only a link of the page asks "Leave this page?".
 - Translation editor: a "Show only missing" box (`translation-only-missing`) on a line of its own keeps the categories and the texts with a missing translation. Expand all and Collapse all are one icon button with a tooltip in the header of Categories, as the List actions of a grid: Collapse all shows once every category is open.
 - Translation API: the texts of a domain whose name holds a hyphen (`ModulesPsgdprPersonaldata.addresses-tab`) come; the list was empty.
 - Translation editor: the totals show what is missing in the colour of the Missing badge, and arrows part the names of the domain in the title (were `>`).
