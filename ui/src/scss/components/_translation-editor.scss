@@ -76,6 +76,11 @@ $component-name: ps-translation-editor;
   &__separator {
     margin-inline: map-get($spacers, 1);
     color: var(--#{$prefix}secondary-color);
+
+    // Between names mostly in lower case, centred on the capitals it looks too high
+    .ps-icon {
+      vertical-align: -.2em;
+    }
   }
 
   // As tall as its text, from one line; two lines where the browser does not know field-sizing
