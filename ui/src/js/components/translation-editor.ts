@@ -93,6 +93,13 @@ const fetchJson = async <T>(url: string | URL, init?: RequestInit): Promise<{ js
   return { json: (await response.json()) as T, headers: response.headers };
 };
 
+interface Pager {
+  nav: HTMLElement;
+  input: HTMLInputElement;
+  last: HTMLElement;
+  error: HTMLElement;
+}
+
 const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const part = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = editor): T => {
     const found = root.querySelector<T>(selector);
@@ -110,7 +117,13 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const form = part<HTMLFormElement>(selectors.translationForm);
   const searchInput = part<HTMLInputElement>(selectors.translationSearchInput);
   const leaveDialog = part(selectors.translationLeave);
-  const pageInput = part<HTMLInputElement>(selectors.translationPageInput);
+  // The same pages above and under the texts
+  const pagers = Array.from(editor.querySelectorAll<HTMLElement>(selectors.translationPages), (nav): Pager => ({
+    nav,
+    input: part<HTMLInputElement>(selectors.translationPageInput, nav),
+    last: part(selectors.translationLastPage, nav),
+    error: part(selectors.translationPageError, nav),
+  }));
   const save = editor.querySelector<HTMLElement>(selectors.translationSave);
 
   const terms: string[] = [];
@@ -234,18 +247,22 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     return row;
   };
 
-  const setPageError = (invalid: boolean): void => {
-    const error = part(selectors.translationPageError);
-
+  const setPageError = ({ input, error }: Pager, invalid: boolean): void => {
     error.hidden = !invalid;
     error.textContent = (words.psDataInvalidPage ?? '').replace('%last%', String(lastPage));
     if (invalid) {
-      pageInput.setAttribute('aria-invalid', 'true');
-      pageInput.setAttribute('aria-describedby', error.id);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
     } else {
-      pageInput.removeAttribute('aria-invalid');
-      pageInput.removeAttribute('aria-describedby');
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
     }
+  };
+
+  // The page shown, in place of what was typed
+  const resetPager = (pager: Pager): void => {
+    pager.input.value = String(page);
+    setPageError(pager, false);
   };
 
   const drawHeading = (): void => {
@@ -253,18 +270,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return;
     }
     drawSummary(part(selectors.translationDomainSummary), current);
-    editor.querySelectorAll<HTMLElement>(selectors.translationPages).forEach((pages) => {
-      pages.hidden = lastPage <= 1;
+    pagers.forEach((pager) => {
+      pager.nav.hidden = lastPage <= 1;
+      pager.last.textContent = (pager.last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
+      resetPager(pager);
     });
-    const position = part(selectors.translationPosition);
-    const last = part(selectors.translationLastPage);
-
-    position.textContent = (position.dataset.psDataText ?? '')
-      .replace('%current%', String(page))
-      .replace('%total%', String(lastPage));
-    setPageError(false);
-    pageInput.value = String(page);
-    last.textContent = (last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
     editor.querySelectorAll<HTMLButtonElement>(selectors.translationPage).forEach((button) => {
       const target = page + Number(button.dataset.psDataStep);
 
@@ -362,6 +372,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     rows = [];
     hadMissing = false;
     refreshChanges();
+    part(selectors.translationPagesSkeleton).hidden = current.total_translations <= PER_PAGE;
     show('loading', { keepBar });
 
     try {
@@ -655,26 +666,28 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       void loadCatalogue({ focus: true, keepBar: true });
     });
 
-  // As the kit's pagination: a number out of the pages goes to the nearest one, anything else is refused
-  const goToPage = (typed: number): void => {
-    if (Number.isNaN(typed)) {
-      pageInput.value = String(page);
-      setPageError(true);
-      pageInput.select();
-      announce(part(selectors.translationPageError).textContent ?? '', { urgent: true });
-
-      return;
-    }
-    const target = Math.min(Math.max(typed, 1), lastPage);
-
-    setPageError(false);
-    pageInput.value = String(page);
+  const goToPage = (target: number): void => {
     if (target !== page) {
       ask(() => {
         page = target;
         void loadCatalogue({ focus: true, keepBar: true });
       });
     }
+  };
+
+  // As the kit's pagination: a number out of the pages goes to the nearest one, anything else is refused
+  const goToTypedPage = (pager: Pager): void => {
+    const typed = Number.parseInt(pager.input.value.trim(), 10);
+
+    resetPager(pager);
+    if (Number.isNaN(typed)) {
+      setPageError(pager, true);
+      pager.input.select();
+      announce(pager.error.textContent ?? '', { urgent: true });
+
+      return;
+    }
+    goToPage(Math.min(Math.max(typed, 1), lastPage));
   };
 
   const rowOf = (element: Element): Row | undefined => {
@@ -707,13 +720,15 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     void saveChanges();
   });
 
-  pageInput.addEventListener('input', () => setPageError(false));
-  // Enter goes to the page typed, it does not save
-  pageInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      goToPage(Number.parseInt(pageInput.value.trim(), 10));
-    }
+  pagers.forEach((pager) => {
+    pager.input.addEventListener('input', () => setPageError(pager, false));
+    // Enter goes to the page typed, it does not save
+    pager.input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        goToTypedPage(pager);
+      }
+    });
   });
 
   form.addEventListener('input', (event) => {
@@ -757,7 +772,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         goToPage(page - 1);
       }
     } else if (button.matches(selectors.translationGo)) {
-      goToPage(Number.parseInt(pageInput.value.trim(), 10));
+      const pager = pagers.find(({ nav }) => nav.contains(button));
+
+      if (pager) {
+        goToTypedPage(pager);
+      }
     } else if (button.matches(selectors.translationExpand) || button.matches(selectors.translationCollapse)) {
       setAllOpen(button.matches(selectors.translationExpand));
       drawTree();

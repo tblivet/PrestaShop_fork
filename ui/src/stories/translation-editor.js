@@ -51,6 +51,16 @@ const pageArrow = (step, label, icon) => {
   return `<button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="${step}">${(step < 0 ? parts : parts.reverse()).join('')}</button>`;
 };
 
+// translation_editor_pages.html.twig, above and under the texts
+const pages = (id) => `<nav class="ps-pagination ps-translation-editor__pages" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
+    <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
+      <div class="ps-pagination__jump">
+        <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
+        ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
+        <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_error" data-ps-ref="translation-page-error" hidden></span>
+      </div>${pageArrow(1, 'Next', chevronRight)}</div>
+  </nav>`;
+
 const count = '<span class="ps-translation-editor__name" data-ps-ref="translation-name"></span><span class="ps-translation-editor__count" data-ps-ref="translation-count"></span>';
 
 /**
@@ -88,29 +98,18 @@ export default function translationEditor({
   }, { search_off: searchOff });
 
   const catalogue = card({
-    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
+    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span><span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
-        <div class="${clusterClasses({ justify: 'between', align: 'start' })}">
-          <div class="ps-translation-editor__heading">
-            <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-            <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-          </div>
-          <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
-            <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}<span class="ps-pagination__position" data-ps-target="translation-position" data-ps-data-text="Page %current% of %total%"></span>${pageArrow(1, 'Next', chevronRight)}</div>
-          </nav>
+        <div class="ps-translation-editor__heading">
+          <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
+          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
         </div>
         ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
+        ${pages(`${id}_pages_top`)}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
-        <nav class="ps-pagination ps-translation-editor__pages" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
-          <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
-            <div class="ps-pagination__jump">
-              <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
-              ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
-              <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_page_error" data-ps-ref="translation-page-error" hidden></span>
-            </div>${pageArrow(1, 'Next', chevronRight)}</div>
-        </nav>
+        ${pages(`${id}_pages_bottom`)}
       </div>`,
     footer: readonly ? null : {
       html: `<div class="${clusterClasses({ justify: 'end' })}">${button({ label: 'Save', type: 'submit', 'data-ps-ref': 'translation-save' }).html}</div>`,
