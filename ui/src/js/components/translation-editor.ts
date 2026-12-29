@@ -314,15 +314,14 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
   const drawTree = (): void => {
     const draw = (nodes: DomainNode[]): HTMLElement[] =>
-      // In a search: the domains that hold a result, and how many
+      // In a search: only the domains that hold a result
       nodes.filter(({ total_translations: total }) => terms.length === 0 || total > 0).map((node) => {
         const children = childrenOf(node);
         const item = copy(children.length > 0 ? selectors.translationGroupTemplate : selectors.translationDomainTemplate);
         const button = part<HTMLButtonElement>('button', item);
 
         part(selectors.translationName, item).textContent = node.name;
-        part(selectors.translationCount, item).textContent =
-          terms.length > 0 ? totalText(node.total_translations) : missingText(node.total_missing_translations);
+        part(selectors.translationCount, item).textContent = missingText(node.total_missing_translations);
         button.disabled = node.total_translations === 0;
         button.dataset.psDataDomain = node.full_name;
 
