@@ -223,8 +223,9 @@ $component-name: ps-translation-editor;
     flex-direction: column;
   }
 
+  // The line of Restore default in the gap
   &__shape {
-    gap: map-get($spacers, 4);
+    gap: calc(1.5rem + #{map-get($spacers, 1)} + #{map-get($spacers, 3)});
   }
 
   &__skeleton-label {
@@ -240,7 +241,7 @@ $component-name: ps-translation-editor;
   &__fields {
     display: flex;
     flex-direction: column;
-    gap: map-get($spacers, 4);
+    gap: map-get($spacers, 3);
   }
 
   // These set a display, which would win over the hidden attribute
@@ -258,7 +259,6 @@ $component-name: ps-translation-editor;
   }
 
   &__source {
-    display: flow-root;
     margin-block-end: $form-label-margin-bottom;
   }
 
@@ -276,13 +276,19 @@ $component-name: ps-translation-editor;
     visibility: hidden;
   }
 
-  // At the end of the first line and no taller than it; a long text goes on under it, over the whole width
+  &__field {
+    display: flow-root;
+  }
+
+  // Under the field, at its end; the error of the field takes the rest of the line
   &__reset {
+    --#{$prefix}btn-padding-x: 0;
     --#{$prefix}btn-padding-y: 0;
 
     float: inline-end;
     min-height: 1.5rem;
-    margin-inline-start: map-get($spacers, 2);
+    margin-block-start: map-get($spacers, 1);
+    margin-inline-start: map-get($spacers, 3);
   }
 
   // Nothing to save

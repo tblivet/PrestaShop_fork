@@ -16,6 +16,7 @@ import button from './button';
 import card from './card';
 import check from './check';
 import emptyState, { emptyStateButton } from './empty-state';
+import iconButton from './icon-button';
 import modal, { modalButton } from './modal';
 import uiIcon from './ui-icon';
 import { clusterClasses, stackClasses } from './layouts/layout-classes';
@@ -76,7 +77,7 @@ export default function translationEditor({
   id, treeUrl, locale, theme = null, readonly = false, ...attributes
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
-  const link = (label, icon, action) => button({ label, icon, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
+  const link = (label, icon, action) => iconButton({ label, icon, variant: 'link', tooltip: true, 'data-ps-action': action, hidden: '' }).html;
   const onlyMissing = check({
     label: 'Show only missing', id: `${id}_only_missing`, disabled: true, 'data-ps-action': 'translation-only-missing',
   });
@@ -187,11 +188,11 @@ export default function translationEditor({
   <template data-ps-ref="translation-field-template">
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">
       <div class="ps-translation-editor__source">
-        ${readonly ? '' : button({ label: 'Restore default', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
         <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
         ${badge({ label: 'Missing', variant: 'warning', class: 'ps-translation-editor__missing', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
       </div>
       <textarea class="form-control" rows="2" lang="${escape(locale)}" data-ps-ref="translation-input"${readonly ? ' readonly' : ''}></textarea>
+      ${readonly ? '' : button({ label: 'Restore default', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
       <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>Keep the codes of the original text, such as %d or %s. Scripts are not allowed.</div>
     </div>
   </template>

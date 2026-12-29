@@ -53,8 +53,8 @@
     <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Categories'|trans({}, 'Admin.Global') }}" class="ps-translation-editor__domains">
       {#- One at a time (translation-editor.ts): Collapse all once every category is open -#}
       <twig:block name="actions">
-        <twig:ui:Button variant="link" size="sm" icon="expand_all" data-ps-action="translation-expand" hidden>{{ 'Expand all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-        <twig:ui:Button variant="link" size="sm" icon="collapse_all" data-ps-action="translation-collapse" hidden>{{ 'Collapse all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        <twig:ui:IconButton icon="expand_all" :label="'Expand all'|trans({}, 'Admin.Actions')" variant="link" tooltip data-ps-action="translation-expand" hidden/>
+        <twig:ui:IconButton icon="collapse_all" :label="'Collapse all'|trans({}, 'Admin.Actions')" variant="link" tooltip data-ps-action="translation-collapse" hidden/>
       </twig:block>
 
       <twig:ui:Layout:Stack gap="sm">
@@ -165,17 +165,16 @@
 
   <template data-ps-ref="translation-field-template">
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">
-      {#- The action first: it floats at the end, the text and its badge run beside then under it -#}
       <div class="ps-translation-editor__source">
-        {%- if canEdit %}
-
-        <twig:ui:Button variant="link" size="sm" class="ps-translation-editor__reset" data-ps-action="translation-reset" hidden>{{ 'Restore default'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-        {%- endif %}
-
         <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
         <twig:ui:Badge variant="warning" class="ps-translation-editor__missing" data-ps-ref="translation-missing" hidden>{{ 'Missing'|trans({}, 'Admin.International.Feature') }}</twig:ui:Badge>
       </div>
       <textarea class="form-control" rows="2" lang="{{ locale }}" data-ps-ref="translation-input"{{ readonly ? ' readonly' }}></textarea>
+      {%- if canEdit %}
+
+      <twig:ui:Button variant="link" size="sm" class="ps-translation-editor__reset" data-ps-action="translation-reset" hidden>{{ 'Restore default'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      {%- endif %}
+
       <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>{{ 'Keep the codes of the original text, such as %d or %s. Scripts are not allowed.'|trans({}, 'Admin.International.Notification') }}</div>
     </div>
   </template>

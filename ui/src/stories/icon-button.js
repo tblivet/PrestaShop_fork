@@ -4,8 +4,10 @@
  */
 // The markup <twig:ui:IconButton> renders (icon_button.html.twig) and its Twig call, for its story and the page examples
 import add from '../../icons/material-symbols/add.svg?raw';
+import collapseAll from '../../icons/material-symbols/collapse-all.svg?raw';
 import deleteIcon from '../../icons/material-symbols/delete.svg?raw';
 import edit from '../../icons/material-symbols/edit.svg?raw';
+import expandAll from '../../icons/material-symbols/expand-all.svg?raw';
 import moreVert from '../../icons/material-symbols/more-vert.svg?raw';
 import refresh from '../../icons/material-symbols/refresh.svg?raw';
 import github from '../../icons/brand/github.svg?raw';
@@ -15,7 +17,7 @@ import { twigCall } from './twig-snippet';
 import uiIcon from './ui-icon';
 
 // Some <twig:ui:Icon> names an icon button can show; any icon works (Content/Icons)
-export const ICON_BUTTON_ICONS = { add, delete: deleteIcon, edit, more_vert: moreVert, refresh, 'brand:facebook': facebook, 'brand:github': github, 'brand:twitter-x': twitterX };
+export const ICON_BUTTON_ICONS = { add, collapse_all: collapseAll, delete: deleteIcon, edit, expand_all: expandAll, more_vert: moreVert, refresh, 'brand:facebook': facebook, 'brand:github': github, 'brand:twitter-x': twitterX };
 
 // IconButton.php defaults; icon and label are required
 export const ICON_BUTTON_DEFAULTS = { tooltip: false, tooltipPlacement: 'top', variant: 'primary', size: 'md', href: null, type: 'button', loading: false, busyLabel: null, disabled: false };
