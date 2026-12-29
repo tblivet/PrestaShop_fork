@@ -22,6 +22,7 @@
   'data-ps-data-results-count': '%d results'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-results-count-one': '1 result'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-no-result': 'There are no results matching your query "%s".'|trans({}, 'Admin.Navigation.Search'),
+  'data-ps-data-no-missing': 'There are no missing translations.'|trans({}, 'Admin.International.Feature'),
   'data-ps-data-invalid-page': 'Enter a page number from 1 to %last%'|trans({}, 'Admin.Global'),
   'data-ps-data-load-failed': 'The translations did not load.'|trans({}, 'Admin.International.Notification'),
   'data-ps-data-signed-out': 'Your session has ended. Sign in again in another tab, then try again here.'|trans({}, 'Admin.Notifications.Error'),
@@ -52,10 +53,7 @@
     <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Categories'|trans({}, 'Admin.Global') }}" class="ps-translation-editor__domains">
       <twig:ui:Layout:Cluster justify="between">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
-        <twig:ui:Layout:Cluster>
-          <twig:ui:Button variant="link" size="sm" icon="expand_all" data-ps-action="translation-expand" hidden>{{ 'Expand all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-          <twig:ui:Button variant="link" size="sm" icon="collapse_all" data-ps-action="translation-collapse" hidden>{{ 'Collapse all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
-        </twig:ui:Layout:Cluster>
+        <twig:ui:Check id="{{ editorId }}_only_missing" label="{{ 'Show only missing'|trans({}, 'Admin.International.Feature') }}" disabled data-ps-action="translation-only-missing"/>
       </twig:ui:Layout:Cluster>
 
       <ul class="ps-translation-editor__tree ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>
@@ -69,10 +67,7 @@
         <twig:block name="title"><span class="ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title">{{ title }}</span></twig:block>
 
         {#- The totals and the pages, known from the tree: they stay while the texts load -#}
-        <div class="ps-translation-editor__bar" data-ps-ref="translation-bar" hidden>
-          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-          {{ include('@PrestaShop/Admin/Component/Ui/translation_editor_pages.html.twig', {id: editorId ~ '_pages_top'}, with_context: false) }}
-        </div>
+        {{ include('@PrestaShop/Admin/Component/Ui/translation_editor_pages.html.twig', {id: editorId ~ '_pages_top'}, with_context: false) }}
 
         <div class="ps-translation-editor__loading" data-ps-ref="translation-loading">
           <span class="visually-hidden">{{ 'Loading...'|trans({}, 'Admin.Global') }}</span>

@@ -14,6 +14,7 @@ import searchOff from '../../icons/material-symbols/search-off.svg?raw';
 import badge from './badge';
 import button from './button';
 import card from './card';
+import check from './check';
 import emptyState, { emptyStateButton } from './empty-state';
 import modal, { modalButton } from './modal';
 import uiIcon from './ui-icon';
@@ -35,6 +36,7 @@ const WORDS = {
   'results-count': '%d results',
   'results-count-one': '1 result',
   'no-result': 'There are no results matching your query "%s".',
+  'no-missing': 'There are no missing translations.',
   'invalid-page': 'Enter a page number from 1 to %last%',
   'load-failed': 'The translations did not load.',
   'signed-out': 'Your session has ended. Sign in again in another tab, then try again here.',
@@ -53,14 +55,17 @@ const pageArrow = (step, label, icon) => {
 };
 
 // translation_editor_pages.html.twig, above and under the texts
-const pages = (id) => `<nav class="ps-pagination ps-translation-editor__pages" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
-    <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
-      <div class="ps-pagination__jump">
-        <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
-        ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
-        <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_error" data-ps-ref="translation-page-error" hidden></span>
-      </div>${pageArrow(1, 'Next', chevronRight)}</div>
-  </nav>`;
+const bar = (id) => `<div class="ps-translation-editor__bar" data-ps-ref="translation-bar" hidden>
+  <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+  <nav class="ps-pagination" aria-label="Pages of the translations" data-ps-ref="translation-pages" hidden>
+      <div class="pagination">${pageArrow(-1, 'Previous', chevronLeft)}
+        <div class="ps-pagination__jump">
+          <label class="ps-pagination__jump-field">Page <input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text=" of %last%"></span></label>
+          ${button({ label: 'Go', variant: 'secondary', size: 'sm', 'data-ps-action': 'translation-go' }).html}
+          <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="${id}_error" data-ps-ref="translation-page-error" hidden></span>
+        </div>${pageArrow(1, 'Next', chevronRight)}</div>
+    </nav>
+</div>`;
 
 const count = '<span class="ps-translation-editor__name" data-ps-ref="translation-name"></span><span class="ps-translation-editor__count" data-ps-ref="translation-count"></span>';
 
@@ -71,7 +76,9 @@ export default function translationEditor({
   id, treeUrl, locale, theme = null, readonly = false, ...attributes
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
-  const link = (label, icon, action) => button({ label, icon, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
+  const onlyMissing = check({
+    label: 'Show only missing', id: `${id}_only_missing`, disabled: true, 'data-ps-action': 'translation-only-missing',
+  });
 
   const searchCard = card({
     id: `${id}_search`,
@@ -95,7 +102,7 @@ export default function translationEditor({
     class: 'ps-translation-editor__domains',
     content: `<div class="${clusterClasses({ justify: 'between' })}">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
-        <div class="${clusterClasses({})}">${link('Expand all', 'expand_all', 'translation-expand')}${link('Collapse all', 'collapse_all', 'translation-collapse')}</div>
+        ${onlyMissing.html}
       </div>
       <ul class="ps-translation-editor__tree ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>`,
   });
@@ -118,17 +125,14 @@ export default function translationEditor({
     id: `${id}_translations`,
     title: 'Translations',
     titleBlock: markup('<span class="ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title">Translations</span>'),
-    content: `<div class="ps-translation-editor__bar" data-ps-ref="translation-bar" hidden>
-        <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-        ${pages(`${id}_pages_top`)}
-      </div>
+    content: `${bar(`${id}_pages_top`)}
       <div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true">${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
         ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
-        ${pages(`${id}_pages_bottom`)}
+        ${bar(`${id}_pages_bottom`)}
       </div>`,
     footer: readonly ? null : {
       html: `<div class="${clusterClasses({ justify: 'end' })}">${button({ label: 'Save', type: 'submit', 'data-ps-ref': 'translation-save' }).html}</div>`,

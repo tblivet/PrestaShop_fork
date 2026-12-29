@@ -84,9 +84,9 @@ $component-name: ps-translation-editor;
     min-height: calc(1lh + #{$input-padding-y * 2} + 2 * #{$input-border-width});
   }
 
-  // Under the texts, at the same place as above them: at the start of a phone's line
-  &__catalogue > &__pages {
-    align-self: flex-start;
+  // Under the texts, nothing comes after it
+  &__catalogue > &__bar {
+    margin-block-end: 0;
   }
 
   // Above the field: the bar stuck to the bottom of the page would hide it
@@ -111,6 +111,11 @@ $component-name: ps-translation-editor;
     & & {
       padding-inline-start: map-get($spacers, 3);
     }
+  }
+
+  // The text size of the tree under it
+  &__domains .ps-check__label {
+    font-size: $font-size-sm;
   }
 
   &__domains > .ps-card__body > &__tree {
@@ -280,12 +285,6 @@ $component-name: ps-translation-editor;
   // Nothing to save
   &__form[data-ps-state~="empty"] .ps-card__footer {
     display: none;
-  }
-
-  @include media-breakpoint-up(sm) {
-    &__catalogue > &__pages {
-      align-self: flex-end;
-    }
   }
 
   @include media-breakpoint-up(lg) {

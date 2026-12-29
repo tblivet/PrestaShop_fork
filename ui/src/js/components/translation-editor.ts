@@ -59,10 +59,10 @@ const childrenOf = (node: Pick<DomainNode, 'children'>): DomainNode[] => Object.
 
 const shownText = ({ user, project }: Translation): string => (user || project || '').replace(/\r\n?/g, '\n');
 
-const firstDomain = (nodes: DomainNode[]): DomainNode | undefined => {
-  const node = nodes.find(({ total_translations: total }) => total > 0);
+const firstDomain = (nodes: DomainNode[], isWanted: (node: DomainNode) => boolean): DomainNode | undefined => {
+  const node = nodes.find(isWanted);
 
-  return node && childrenOf(node).length > 0 ? firstDomain(childrenOf(node)) : node;
+  return node && childrenOf(node).length > 0 ? firstDomain(childrenOf(node), isWanted) : node;
 };
 
 const findDomain = (nodes: DomainNode[], name: string): DomainNode | undefined => {
@@ -108,6 +108,8 @@ const fetchJson = async <T>(url: string | URL, init?: RequestInit): Promise<{ js
 };
 
 interface Pager {
+  bar: HTMLElement;
+  total: HTMLElement;
   nav: HTMLElement;
   input: HTMLInputElement;
   last: HTMLElement;
@@ -131,12 +133,15 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const form = part<HTMLFormElement>(selectors.translationForm);
   const searchInput = part<HTMLInputElement>(selectors.translationSearchInput);
   const leaveDialog = part(selectors.translationLeave);
-  // The same pages above and under the texts
-  const pagers = Array.from(editor.querySelectorAll<HTMLElement>(selectors.translationPages), (nav): Pager => ({
-    nav,
-    input: part<HTMLInputElement>(selectors.translationPageInput, nav),
-    last: part(selectors.translationLastPage, nav),
-    error: part(selectors.translationPageError, nav),
+  const onlyMissingBox = part<HTMLInputElement>(selectors.translationOnlyMissing);
+  // The same totals and pages above and under the texts
+  const pagers = Array.from(editor.querySelectorAll<HTMLElement>(selectors.translationBar), (bar): Pager => ({
+    bar,
+    total: part(selectors.translationDomainSummary, bar),
+    nav: part(selectors.translationPages, bar),
+    input: part<HTMLInputElement>(selectors.translationPageInput, bar),
+    last: part(selectors.translationLastPage, bar),
+    error: part(selectors.translationPageError, bar),
   }));
   const title = part(selectors.translationTitle);
   // Shown while there is no domain
@@ -147,6 +152,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const opened = new Set<string>();
   let domains: DomainNode[] = [];
   let current: DomainNode | null = null;
+  let onlyMissing = false;
   let page = 1;
   let lastPage = 1;
   let rows: Row[] = [];
@@ -284,9 +290,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
   // The domain and its totals, known from the tree before its texts come
   const drawHeading = (domain: DomainNode | null): void => {
-    part(selectors.translationBar).hidden = !domain;
     if (!domain) {
       title.textContent = defaultTitle;
+      pagers.forEach(({ bar }) => {
+        bar.hidden = true;
+      });
 
       return;
     }
@@ -295,12 +303,14 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         index === 0 ? [name] : [copy(selectors.translationSeparatorTemplate), name]
       )
     );
-    drawSummary(part(selectors.translationDomainSummary), domain);
+    pagers.forEach(({ total }) => drawSummary(total, domain));
   };
 
   const drawPages = (): void => {
     pagers.forEach((pager) => {
       pager.nav.hidden = lastPage <= 1;
+      // Under the texts, the totals alone would only repeat those above
+      pager.bar.hidden = lastPage <= 1 && part(selectors.translationCatalogue).contains(pager.bar);
       pager.last.textContent = (pager.last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
       resetPager(pager);
     });
@@ -312,10 +322,18 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     });
   };
 
+  // With missing translations only, when asked
+  const holdsTexts = ({ total_translations: total, total_missing_translations: missing }: DomainNode): boolean =>
+    (onlyMissing ? missing : total) > 0;
+
+  // The domain on screen stays once its last missing translation is saved. Without a search or the box, the empty ones too
+  const isShown = (node: DomainNode): boolean =>
+    holdsTexts(node) ||
+    (onlyMissing ? current !== null && findDomain([node], current.full_name) !== undefined : terms.length === 0);
+
   const drawTree = (): void => {
     const draw = (nodes: DomainNode[]): HTMLElement[] =>
-      // In a search: only the domains that hold a result
-      nodes.filter(({ total_translations: total }) => terms.length === 0 || total > 0).map((node) => {
+      nodes.filter(isShown).map((node) => {
         const children = childrenOf(node);
         const item = copy(children.length > 0 ? selectors.translationGroupTemplate : selectors.translationDomainTemplate);
         const button = part<HTMLButtonElement>('button', item);
@@ -338,10 +356,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
         return item;
       });
-    editor.querySelectorAll<HTMLElement>(`${selectors.translationExpand}, ${selectors.translationCollapse}`).forEach((button) => {
-      button.hidden = domains.length === 0;
-      (button as HTMLButtonElement).disabled = false;
-    });
+    onlyMissingBox.disabled = domains.length === 0;
     // Drawn again with the focus on one of its domains: it stays there
     const tree = part(selectors.translationTree);
     const focused = tree.contains(document.activeElement)
@@ -370,13 +385,22 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       return holds;
     });
 
-  const setAllOpen = (open: boolean, nodes = domains): void =>
+  const openAll = (nodes = domains): void =>
     nodes.forEach((node) => {
       if (childrenOf(node).length > 0) {
-        opened[open ? 'add' : 'delete'](node.full_name);
-        setAllOpen(open, childrenOf(node));
+        opened.add(node.full_name);
+        openAll(childrenOf(node));
       }
     });
+
+  const showNone = (): void => {
+    const hasTexts = domains.some(({ total_translations: total }) => total > 0);
+    const noResult = terms.length > 0 ? (words.psDataNoResult ?? '').replace('%s', () => terms.join('" + "')) : '';
+
+    part(selectors.translationNoneText).textContent = onlyMissing && hasTexts ? (words.psDataNoMissing ?? '') : noResult;
+    show('empty');
+    announce(part(selectors.translationNone).textContent?.trim().replace(/\s+/g, ' ') ?? '');
+  };
 
   const showLoadError = (error: unknown): void => {
     show('error');
@@ -395,13 +419,14 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     const request = catalogueRequest;
     const url = new URL(current.domain_catalog_link, window.location.href);
 
+    drawHeading(current);
+    lastPage = Math.max(1, Math.ceil((onlyMissing ? current.total_missing_translations : current.total_translations) / PER_PAGE));
+    page = Math.min(page, lastPage);
     url.searchParams.set('page_size', String(PER_PAGE));
     url.searchParams.set('page_index', String(page));
     rows = [];
     hadMissing = false;
     refreshChanges();
-    drawHeading(current);
-    lastPage = Math.max(1, Math.ceil(current.total_translations / PER_PAGE));
     drawPages();
     show('loading', { keepBar });
 
@@ -412,11 +437,21 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         return;
       }
       urls = json.data.info;
-      lastPage = Math.max(1, Number(headers.get('Total-Pages')));
-      rows = Object.values(json.data.data).map(drawRow);
+      // The missing ones come first: they fill the first pages, the last of which ends with others
+      if (!onlyMissing) {
+        lastPage = Math.max(1, Number(headers.get('Total-Pages')));
+      }
+      rows = Object.values(json.data.data)
+        .filter((translation) => !onlyMissing || shownText(translation) === '')
+        .map(drawRow);
       hadMissing = rows.some(isMissing);
       part(selectors.translationFields).replaceChildren(...rows.map(({ field }) => field));
       drawPages();
+      if (rows.length === 0) {
+        showNone();
+
+        return;
+      }
       show('catalogue');
       if (focus) {
         title.focus({ preventScroll: true });
@@ -469,11 +504,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     if (loading && domains.length === 0) {
       part(selectors.translationSummary).replaceChildren(copy(selectors.translationSummarySkeleton));
       tree.replaceChildren(copy(selectors.translationTreeSkeleton));
-      // In place already, so the tree does not move when it comes
-      editor.querySelectorAll<HTMLButtonElement>(`${selectors.translationExpand}, ${selectors.translationCollapse}`).forEach((button) => {
-        button.hidden = false;
-        button.disabled = true;
-      });
+      onlyMissingBox.disabled = true;
 
       return;
     }
@@ -489,12 +520,9 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
   // How many beside the words searched; the whole sentence is for the screen readers
   const drawResults = (total: number): void => {
-    const query = terms.join('" + "');
     const count = (total === 1 ? words.psDataResultsCountOne : words.psDataResultsCount) ?? '';
-    const none = (words.psDataNoResult ?? '').replace('%s', () => query);
 
     part(selectors.translationResultsText).textContent = total === 0 ? '' : count.replace('%d', String(total));
-    part(selectors.translationNoneText).textContent = terms.length > 0 ? none : '';
   };
 
   const loadTree = async ({ focus = false } = {}): Promise<void> => {
@@ -520,19 +548,18 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       domains = childrenOf(tree);
       drawSummary(part(selectors.translationSummary), tree);
       drawResults(tree.total_translations);
-      current = firstDomain(domains) ?? null;
+      current = firstDomain(domains, holdsTexts) ?? null;
       page = 1;
       opened.clear();
 
       if (!current) {
         drawTree();
-        show('empty');
-        announce(part(selectors.translationNone).textContent?.trim().replace(/\s+/g, ' ') ?? '');
+        showNone();
 
         return;
       }
       if (terms.length > 0) {
-        setAllOpen(true);
+        openAll();
       } else {
         openPathTo(current.full_name);
       }
@@ -746,6 +773,31 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     });
   });
 
+  onlyMissingBox.addEventListener('change', () => {
+    const wanted = onlyMissingBox.checked;
+
+    // Not before the answer about changes not saved
+    onlyMissingBox.checked = onlyMissing;
+    ask(() => {
+      onlyMissing = wanted;
+      onlyMissingBox.checked = wanted;
+      current = current && holdsTexts(current) ? current : (firstDomain(domains, holdsTexts) ?? null);
+      page = 1;
+      if (current) {
+        openPathTo(current.full_name);
+        drawTree();
+        void loadCatalogue();
+      } else {
+        catalogueRequest += 1;
+        rows = [];
+        refreshChanges();
+        drawTree();
+        drawHeading(null);
+        showNone();
+      }
+    });
+  });
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     void saveChanges();
@@ -808,9 +860,6 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       if (pager) {
         goToTypedPage(pager);
       }
-    } else if (button.matches(selectors.translationExpand) || button.matches(selectors.translationCollapse)) {
-      setAllOpen(button.matches(selectors.translationExpand));
-      drawTree();
     } else if (button.matches(selectors.translationRemoveTerm)) {
       const term = button.querySelector(selectors.translationTerm)?.textContent ?? '';
 
