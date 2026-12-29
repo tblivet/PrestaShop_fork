@@ -10,20 +10,21 @@
     <twig:ui:CardSection
       id="translations-copy"
       :title="'Copy translations'|trans({}, 'Admin.International.Feature')"
-      :description="'Copy the translations of one language to another.'|trans({}, 'Admin.International.Help')"
+      :description="'Copy the emails and the old translation files of one language to another.'|trans({}, 'Admin.International.Help')"
     >
       <fieldset class="ps-form-fields"{% if not canSave %} disabled{% endif %}><twig:ui:Layout:Stack>
         <twig:ui:Alert type="warning">
-          <p>{{ 'The copy replaces all the translations of the destination language.'|trans({}, 'Admin.International.Help') }}</p>
+          <p>{{ 'The copy replaces the older files of the destination language. Translations made in the editor are not copied.'|trans({}, 'Admin.International.Help') }}</p>
         </twig:ui:Alert>
         {{ form_row(copyLanguageForm.from_language, {
           label: 'Source language'|trans({}, 'Admin.International.Feature'),
           placeholder: 'Select a language'|trans({}, 'Admin.International.Feature'),
           required_message: languageMessage,
-          help: 'Its translations must be complete.'|trans({}, 'Admin.International.Help'),
+          help: 'Its files must be complete.'|trans({}, 'Admin.International.Help'),
         }) }}
         {{ form_row(copyLanguageForm.from_theme, {
           label: 'Source theme'|trans({}, 'Admin.International.Feature'),
+          help: 'Only for the old language file of the theme.'|trans({}, 'Admin.International.Help'),
         }) }}
         {{ form_row(copyLanguageForm.to_language, {
           label: 'Destination language'|trans({}, 'Admin.International.Feature'),

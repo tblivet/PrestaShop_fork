@@ -20,6 +20,21 @@ $component-name: ps-flash-messages;
     margin-block-end: 0;
   }
 
+  // The messages past the first ones, under the button that shows them
+  &__rest {
+    margin-block-start: map-get($spacers, 2);
+  }
+
+  &__rest &__message:first-child {
+    margin-block-start: map-get($spacers, 2);
+  }
+
+  // The button says what it does next
+  &__toggle[aria-expanded="false"] &__less,
+  &__toggle[aria-expanded="true"] &__more {
+    display: none;
+  }
+
   // Closing the last alert (or a page script removing them) leaves the wrapper empty: hidden, it takes no gap in its layout
   &:not(:has(.ps-alert)) {
     display: none;

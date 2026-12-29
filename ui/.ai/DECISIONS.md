@@ -485,3 +485,9 @@ The missing translations come first in the API, so a page saved in full is fille
 Replaces the part of #61 that kept it. On these pages (`controllers_all_shop_context`) the band has the `all_shops` lock, no switcher, and names the shop or group chosen before, which PrestaShop keeps for the other pages. A page that edits shared data in the shop's own context (`multistoreShared`) keeps Change.
 
 Why: choosing a shop there changed nothing on screen, so the button looked broken. The old note ("your context has just switched") said that the shop was lost, which is wrong.
+
+## 77. A long list of flash messages is folded — 2026-12-29
+
+Past five messages of a type, `<twig:ui:FlashMessages>` shows the first three and a "Show 75 more" button (Bootstrap's collapse, no script). The button comes before the others, so it stays in place once they are open. A controller that adds a summary adds it first.
+
+Why: a copy of a language whose files were missing filled the screen with 78 lines, and any bulk action can do the same. In the flash messages, not in `<twig:ui:Alert>`: no other alert has a list that long.

@@ -54,6 +54,36 @@ class FlashMessagesComponentTest extends KernelTestCase
         $this->assertStringContainsString('data-bs-dismiss="alert"', $html);
     }
 
+    public function testFoldsTheMessagesOfALongList(): void
+    {
+        foreach (range(1, 8) as $number) {
+            $this->session->getFlashBag()->add('error', 'Error ' . $number . '.');
+        }
+
+        $html = $this->render('<twig:ui:FlashMessages/>');
+        [$shown, $rest] = explode('<div class="collapse" id="flash-messages-rest-error">', $html);
+
+        $this->assertStringContainsString('Error 3.', $shown);
+        $this->assertStringNotContainsString('Error 4.', $shown);
+        $this->assertStringContainsString('Show 5 more', $shown);
+        $this->assertStringContainsString('data-bs-target="#flash-messages-rest-error"', $shown);
+        $this->assertStringContainsString('aria-expanded="false"', $shown);
+        $this->assertStringContainsString('Error 4.', $rest);
+        $this->assertStringContainsString('Error 8.', $rest);
+    }
+
+    public function testShowsAllTheMessagesOfAShortList(): void
+    {
+        foreach (range(1, 5) as $number) {
+            $this->session->getFlashBag()->add('error', 'Error ' . $number . '.');
+        }
+
+        $html = $this->render('<twig:ui:FlashMessages/>');
+
+        $this->assertStringContainsString('Error 5.', $html);
+        $this->assertStringNotContainsString('data-bs-toggle="collapse"', $html);
+    }
+
     public function testEachMessageShowsOnce(): void
     {
         $this->session->getFlashBag()->add('success', 'Saved');

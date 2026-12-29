@@ -1873,7 +1873,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 **Strings**
 - "Type of translation" stays. "Select the type of email content" → "Email content"; "Select your theme" → "Theme"; "Select your module" → "Module"; "Select your language" and "Please select the language you want to add or update" → "Language".
 - "Add / Update a language" → "Add or update a language"; its button → "Add or update". "Copy" (title) → "Copy translations"; "From", "To" → "Source language", "Source theme", "Destination language", "Destination theme".
-- "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces all the translations of the destination language."
+- "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces the older files of the destination language. Translations made in the editor are not copied."
 
 ## Rich text field and email translations — 2026-12-28
 
@@ -1995,6 +1995,9 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - `<twig:ui:EmptyState>`: a long word in its message wraps in the card.
 - New strings: "No missing translations", "Uncheck "Show only missing" to see all the translations.", "Some translations were not saved. Try again.", "Your translation was removed. This text has no default translation.". "There are no missing translations." is gone.
 - Rich text field: TinyMCE's windows (link, image, video, table, source code) look like the kit's modals: same width, spacing, close button and fields, the labels above, Cancel before Ok. They are centred and no longer move.
+- `<twig:ui:FlashMessages>`: past five messages of a type, the first three show and "Show 75 more" opens the others (`.ps-flash-messages__rest`, `#flash-messages-rest-<type>`). A UI test that reads the fourth message of a long list opens it first.
+- Copy translations: the card says what the copy does (emails and old translation files, only over older files, not the translations of the editor). After a partial copy, "A part of the data has been copied…" is the first message, not the last.
+- New strings: "Show %count% more", "Show less", "Only for the old language file of the theme.".
 - Email edit page: the help about `%d` and `%s` is replaced by one about the words in braces, the only codes an email has.
 - Grids: the icon of a No or a Disabled (`ps-grid__state--off`) is grey, not red: it is a fact, not an error. The text of these cells lines up with the rest of the row.
 
@@ -2004,6 +2007,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - "Search a word or expression, e.g.: "Order confirmation"" → "Word or expression, e.g. "Order confirmation"".
 - "Front office Translations" → "Front office translations", "Installed modules translations" → "Installed module translations": the UI tests choose the type by these words.
 - "The translations have been successfully added." → "The language was added." for a new language, "The translations are up to date." for one already there.
+- "Copies data from one language to another." → "Copy the emails and the old translation files of one language to another.", "Language files must be complete to allow copying of translations." → "Its files must be complete." (kit only).
 - "The translation was successfully copied." → "The translations were copied."
 - "An error has occurred, this module does not exist: %s" → "This module does not exist: %s. Select another one."
 - "Email template "%template%" has been successfully updated." → "Successful update."
