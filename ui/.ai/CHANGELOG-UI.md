@@ -2000,6 +2000,11 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - `<twig:ui:FlashMessages>`: past five messages of a type, the first three show and "Show 75 more" opens the others (`.ps-flash-messages__rest`, `[data-ps-ref="flash-rest"]`), "Show less" at the end of the list closes them. A UI test that reads the fourth message of a long list opens it first.
 - Copy translations: the card says what the copy does (emails and old translation files, only over older files, not the translations of the editor). After a partial copy, "A part of the data has been copied…" is the first message, not the last.
 - New strings: "Show %count% more", "Show less", "Only for the old language file of the theme.".
+- `<twig:ui:Button>`: new prop `truncate` (`ps-button--truncate`), one line cut with an ellipsis, for a text the button does not choose. The words searched in the translation editor use it (`.ps-translation-editor__term` is gone).
+- `<twig:ui:Check>`: `--ps-check-label-font-size`, set around it, sizes its label.
+- Translation editor: a search without results has a Clear search button (`data-ps-action="translation-clear-search"`). New string: "Clear search" (`Admin.Actions`).
+- Translation editor: a group of the tree opens with Bootstrap's collapse (`data-bs-toggle="collapse"`, `aria-controls`); `data-ps-action="translation-toggle"` is gone, every line of the tree is `[data-ps-ref="translation-node"]`. The form has no `empty` state: its action bar is `hidden`.
+- Translation editor: after a save, "Successful update." as on every page (was "The translations were saved.").
 - Email edit page: the help about `%d` and `%s` is replaced by one about the words in braces, the only codes an email has.
 - Grids: the icon of a No or a Disabled (`ps-grid__state--off`) is grey, not red: it is a fact, not an error. The text of these cells lines up with the rest of the row.
 

@@ -248,13 +248,7 @@ None.
 
 ### Translation editor — 2026-12-29
 
-- **suggestion** No result: the empty state offers no next step (search-long-no-result, 375, 768 and 1280; translation_editor.html.twig:102-104)
-- **suggestion** Two success messages for a saved translation (saved-toast, all widths; translation_editor.html.twig:36; EmailBodyTranslationController.php:102)
 - **suggestion** The page number error has no period (page-not-a-number, 375, 768 and 1280; translation_editor.html.twig:32; pagination.html.twig:25)
-- **suggestion** The editor's partial styles parts of Button, Icon, Check and Card (ui/src/scss/components/_translation-editor.scss:43, 49, 81, 122, 126, 306)
-- **suggestion** The script keeps a few selectors and a class outside their usual place (ui/src/js/components/translation-editor.ts:56, 130, 195, 375, 405, 872, 883)
-- **suggestion** The tree rebuilds Bootstrap's collapse (ui/src/js/components/translation-editor.ts:877-884 (toggle branch) and 354-425 (drawTree); translation_editor.html.twig, translation-group-template (line 163))
-- **suggestion** Field heights recalculated by hand where Bootstrap has $input-height (ui/src/scss/components/_translation-editor.scss:89 and 242)
 
 ### Translations — 2026-12-28
 

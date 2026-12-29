@@ -35,24 +35,6 @@ $component-name: ps-translation-editor;
     max-width: min(100%, 20rem);
   }
 
-  &__term {
-    --ps-button-label-wrap: nowrap;
-
-    max-width: 100%;
-
-    .ps-button__label {
-      // Its hidden "Remove" is cut with it, or it would widen the page
-      position: relative;
-      overflow: hidden;
-      text-align: start;
-      text-overflow: ellipsis;
-    }
-
-    .ps-icon {
-      flex-shrink: 0;
-    }
-  }
-
   &__results-text,
   &__summary,
   &__terms {
@@ -78,17 +60,17 @@ $component-name: ps-translation-editor;
   &__separator {
     margin-inline: map-get($spacers, 1);
     color: var(--#{$prefix}secondary-color);
+  }
 
-    // Between names mostly in lower case, centred on the capitals it looks too high
-    .ps-icon {
-      vertical-align: -.2em;
-    }
+  // Between names mostly in lower case, centred on the capitals it looks too high
+  &__separator-icon {
+    vertical-align: -.2em;
   }
 
   // As tall as its text, from one line; two lines where the browser does not know field-sizing
   &__field textarea {
     field-sizing: content;
-    min-height: calc(1lh + #{$input-padding-y * 2} + 2 * #{$input-border-width});
+    min-height: $input-height;
   }
 
   // Under the texts, nothing comes after it
@@ -117,7 +99,6 @@ $component-name: ps-translation-editor;
     align-items: start;
   }
 
-  // The first list scrolls in its card, so the translations stay close under it on a small screen
   &__tree {
     padding: 0;
     margin: 0;
@@ -128,21 +109,22 @@ $component-name: ps-translation-editor;
     }
   }
 
-  &__domains > .ps-card__body > &__tree:empty {
-    display: none;
+  // The text size of the tree, for Show only missing above it
+  &__domains {
+    --ps-check-label-font-size: #{$font-size-sm};
   }
 
-  // The text size of the tree under it
-  &__domains .ps-check__label {
-    font-size: $font-size-sm;
-  }
-
-  &__domains > .ps-card__body > &__tree {
+  // The first list scrolls in its card, so the translations stay close under it on a small screen
+  &__tree--root {
     max-height: var(--#{$prefix}translation-editor-tree-height);
     // Room for the focus ring of a domain, cut by the scroll otherwise
     padding: $btn-focus-width;
     margin: map-get($spacers, 3) (-$btn-focus-width) (-$btn-focus-width);
     overflow-y: auto;
+
+    &:empty {
+      display: none;
+    }
   }
 
   // The domains of the last search, until those of the new one come
@@ -253,7 +235,8 @@ $component-name: ps-translation-editor;
   }
 
   &__skeleton-input {
-    height: calc(#{$input-line-height * 1rem + $input-padding-y * 2} + 2 * #{$input-border-width});
+    height: $input-height;
+    font-size: $input-font-size;
   }
 
   &__catalogue,
@@ -261,13 +244,6 @@ $component-name: ps-translation-editor;
     display: flex;
     flex-direction: column;
     gap: map-get($spacers, 4);
-  }
-
-  // These set a display, which would win over the hidden attribute
-  &__bar[hidden],
-  &__catalogue[hidden],
-  &__results[hidden] {
-    display: none;
   }
 
   // Focused by the script when the page of translations changes, never by the keyboard
@@ -319,11 +295,6 @@ $component-name: ps-translation-editor;
   // On the line of the error
   [aria-invalid="true"] ~ &__reset {
     height: calc(#{$form-feedback-font-size} * #{$line-height-base});
-  }
-
-  // Nothing to save
-  &__form[data-ps-state~="empty"] .ps-card__footer {
-    display: none;
   }
 
   @include media-breakpoint-up(md) {

@@ -5,7 +5,6 @@
 // The markup <twig:ui:TranslationEditor> renders (translation_editor.html.twig) and its Twig call, for the
 // TranslationEditor story, and the API its script asks (translation-editor.ts, run by the preview), faked.
 import checkCircle from '../../icons/material-symbols/check-circle.svg?raw';
-import close from '../../icons/material-symbols/close.svg?raw';
 import chevronLeft from '../../icons/material-symbols/chevron-left.svg?raw';
 import chevronRight from '../../icons/material-symbols/chevron-right.svg?raw';
 import error from '../../icons/material-symbols/error.svg?raw';
@@ -49,7 +48,7 @@ const WORDS = {
   'load-failed': 'The translations did not load.',
   'signed-out': 'Your session has ended. Sign in again in another tab, then try again here.',
   unchanged: 'There are no changes to save.',
-  saved: 'The translations were saved.',
+  saved: 'Successful update.',
   'not-saved': 'Some translations were not saved. Check the fields in error.',
   'partly-saved': 'Some translations were not saved. Try again.',
   'save-failed': 'The translations were not saved. Try again.',
@@ -98,7 +97,7 @@ export default function translationEditor({
     content: `<form role="search" data-ps-action="translation-search">
       <div class="input-group">
         <input type="search" class="form-control" aria-labelledby="${id}_search_title" placeholder="e.g. &quot;Order confirmation&quot;" autocomplete="off" data-ps-ref="translation-search-input">
-        <button class="btn btn-primary ps-button" type="submit" data-ps-data-busy-label="Loading...">Search</button>
+        ${button({ label: 'Search', type: 'submit' }).html}
       </div>
       <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
         <ul class="${clusterClasses({ as: 'ul' })} ps-translation-editor__terms" aria-label="Words searched" data-ps-target="translation-terms"></ul>
@@ -116,7 +115,7 @@ export default function translationEditor({
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>
         ${onlyMissing.html}
       </div>
-      <ul class="ps-translation-editor__tree ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>`,
+      <ul class="ps-translation-editor__tree ps-translation-editor__tree--root ps-scroll-fade ps-scroll-fade--y" data-ps-action="scroll-fade" data-ps-target="translation-tree"></ul>`,
   });
 
   const loadError = emptyState({
@@ -131,14 +130,15 @@ export default function translationEditor({
     size: 'sm',
     icon: 'search_off',
     title: 'No translations found',
-    message: '<span data-ps-target="translation-none-text"></span>',
+    message: '<span data-ps-ref="translation-state-text" data-ps-target="translation-none-text"></span>',
+    actions: [button({ label: 'Clear search', size: 'sm', icon: 'close', 'data-ps-action': 'translation-clear-search', hidden: '' })],
   }, { search_off: searchOff });
 
   const complete = emptyState({
     size: 'sm',
     icon: 'check_circle',
     title: 'No missing translations',
-    message: '<span>Uncheck &quot;Show only missing&quot; to see all the translations.</span>',
+    message: '<span data-ps-ref="translation-state-text">Uncheck &quot;Show only missing&quot; to see all the translations.</span>',
   }, { check_circle: checkCircle });
 
   const catalogue = card({
@@ -183,8 +183,9 @@ export default function translationEditor({
   </div>
   ${leave.html}
   <template data-ps-ref="translation-separator-template">
-    <span class="ps-translation-editor__separator">${uiIcon(chevronRight, { flipRtl: true })}<span class="visually-hidden">, </span></span>
+    <span class="ps-translation-editor__separator">${uiIcon(chevronRight, { flipRtl: true, class: 'ps-translation-editor__separator-icon' })}<span class="visually-hidden">, </span></span>
   </template>
+  <template data-ps-ref="translation-summary-missing-template"><span class="ps-translation-editor__summary-missing"></span></template>
   <template data-ps-ref="translation-summary-skeleton">
     <span class="placeholder-wave" aria-hidden="true"><span class="placeholder ps-translation-editor__summary-skeleton"></span></span>
   </template>
@@ -192,16 +193,16 @@ export default function translationEditor({
     <li class="placeholder-wave" aria-hidden="true">${'<span class="ps-translation-editor__skeleton"><span class="placeholder"></span></span>'.repeat(8)}</li>
   </template>
   <template data-ps-ref="translation-term-template">
-    <li><button class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" type="button" data-ps-data-busy-label="Loading..." data-ps-action="translation-remove-term"><span class="ps-button__label"><span data-ps-ref="translation-term"></span><span class="visually-hidden">Remove</span></span>${uiIcon(close, { size: 'lg' })}</button></li>
+    <li>${button({ label: '<span data-ps-ref="translation-term"></span><span class="visually-hidden">Remove</span>', variant: 'outline-secondary', size: 'sm', icon: 'close', iconPosition: 'end', truncate: true, 'data-ps-action': 'translation-remove-term' }).html}</li>
   </template>
   <template data-ps-ref="translation-group-template">
     <li>
-      <button type="button" class="ps-translation-editor__domain" aria-expanded="false" data-ps-action="translation-toggle">${uiIcon(keyboardArrowDown, { class: 'ps-translation-editor__chevron' })}${count}</button>
-      <ul class="ps-translation-editor__tree" data-ps-target="translation-children" hidden></ul>
+      <button type="button" class="ps-translation-editor__domain" aria-expanded="false" data-bs-toggle="collapse" data-ps-ref="translation-node">${uiIcon(keyboardArrowDown, { class: 'ps-translation-editor__chevron' })}${count}</button>
+      <ul class="collapse ps-translation-editor__tree" data-ps-target="translation-children"></ul>
     </li>
   </template>
   <template data-ps-ref="translation-domain-template">
-    <li><button type="button" class="ps-translation-editor__domain" data-ps-action="translation-domain">${count}</button></li>
+    <li><button type="button" class="ps-translation-editor__domain" data-ps-ref="translation-node" data-ps-action="translation-domain">${count}</button></li>
   </template>
   <template data-ps-ref="translation-field-template">
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">

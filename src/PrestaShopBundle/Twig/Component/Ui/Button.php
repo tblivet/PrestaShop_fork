@@ -53,6 +53,9 @@ final class Button
 
     public bool $disabled = false;
 
+    /** One line, cut with an ellipsis where it has no room: a text the button does not choose (a word searched, a name) */
+    public bool $truncate = false;
+
     #[PreMount]
     public function preMount(array $data): array
     {
@@ -69,6 +72,7 @@ final class Button
                 'loading' => false,
                 'busyLabel' => null,
                 'disabled' => false,
+                'truncate' => false,
             ])
             ->setAllowedValues('variant', self::VARIANTS)
             ->setAllowedValues('size', self::SIZES)
@@ -80,6 +84,7 @@ final class Button
             ->setAllowedTypes('busyLabel', ['null', 'string'])
             ->setAllowedValues('busyLabel', fn (?string $label): bool => null === $label || '' !== trim($label))
             ->setAllowedTypes('disabled', 'bool')
+            ->setAllowedTypes('truncate', 'bool')
             // A link navigates: it has no type, and the page it opens shows the progress
             ->setNormalizer('href', function (Options $options, ?string $href) use ($data): ?string {
                 if (null !== $href && array_key_exists('type', $data)) {

@@ -5,6 +5,7 @@
 import type { Modal as BootstrapModal } from 'bootstrap';
 import selectors from '../selectors';
 import { announce } from './announcer';
+import { isFrom } from './breakpoint';
 import { setButtonBusy } from './busy-button';
 import { trackOwnForm } from './form-changes';
 import { setState } from './state';
@@ -52,13 +53,6 @@ interface Row {
 type View = 'loading' | 'error' | 'empty' | 'complete' | 'catalogue';
 
 const PER_PAGE = 20;
-
-// The tree beside the texts (_translation-editor.scss), not above them
-const isSideBySide = (): boolean => {
-  const breakpoint = getComputedStyle(document.documentElement).getPropertyValue('--psk-breakpoint-lg').trim();
-
-  return window.matchMedia(`(min-width: ${breakpoint})`).matches;
-};
 
 const childrenOf = (node: Pick<DomainNode, 'children'>): DomainNode[] => Object.values(node.children ?? {});
 
@@ -199,9 +193,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
   // What is missing in the colour of the Missing badge
   const drawSummary = (target: HTMLElement, node: Pick<DomainNode, 'total_translations' | 'total_missing_translations'>): void => {
-    const missing = document.createElement('span');
+    const missing = copy(selectors.translationSummaryMissingTemplate);
 
-    missing.className = 'ps-translation-editor__summary-missing';
     missing.textContent = missingText(node.total_missing_translations);
     target.replaceChildren(totalText(node.total_translations), ...(missing.textContent ? [', ', missing] : []));
   };
@@ -224,8 +217,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     part(selectors.translationNone).hidden = view !== 'empty';
     part(selectors.translationComplete).hidden = view !== 'complete';
     part(selectors.translationCatalogue).hidden = view !== 'catalogue';
-    // Nothing to save
-    setState(form, 'empty', view !== 'catalogue' && !keepBar);
+    // Nothing to save; an employee who may only read has no bar
+    form.querySelector(selectors.cardFooter)?.toggleAttribute('hidden', view !== 'catalogue' && !keepBar);
   };
 
   const ask = (goOn: () => void, { leavesPage = false } = {}): void => {
@@ -396,7 +389,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   };
 
   const domainButton = (name: string | undefined): HTMLButtonElement | undefined =>
-    [...part(selectors.translationTree).querySelectorAll('button')].find(({ dataset }) => name && dataset.psDataDomain === name);
+    [...part(selectors.translationTree).querySelectorAll<HTMLButtonElement>(selectors.translationNode)].find(({ dataset }) => name && dataset.psDataDomain === name);
 
   const drawTree = (): void => {
     let groups = 0;
@@ -404,7 +397,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       nodes.filter(isShown).map((node) => {
         const children = childrenOf(node);
         const item = copy(children.length > 0 ? selectors.translationGroupTemplate : selectors.translationDomainTemplate);
-        const button = part<HTMLButtonElement>('button', item);
+        const button = part<HTMLButtonElement>(selectors.translationNode, item);
 
         part(selectors.translationName, item).textContent = node.name;
         part(selectors.translationCount, item).textContent = missingText(node.total_missing_translations);
@@ -415,11 +408,13 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
           const list = part(selectors.translationChildren, item);
           const isOpen = opened.has(node.full_name);
 
-          button.setAttribute('aria-expanded', String(isOpen));
-          list.hidden = !isOpen;
           groups += 1;
           list.id = `${editor.id}_group_${groups}`;
+          list.dataset.psDataDomain = node.full_name;
+          list.classList.toggle('show', isOpen);
+          button.dataset.bsTarget = `#${list.id}`;
           button.setAttribute('aria-controls', list.id);
+          button.setAttribute('aria-expanded', String(isOpen));
           list.append(...draw(children));
         } else if (node.full_name === current?.full_name) {
           button.setAttribute('aria-current', 'true');
@@ -469,13 +464,14 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
 
     text.textContent = terms.length > 0 ? (words.psDataNoResult ?? '').replace('%s', () => terms.join('" + "')) : '';
     text.hidden = terms.length === 0;
+    part(selectors.translationClearSearch).hidden = terms.length === 0;
     show(isComplete ? 'complete' : 'empty');
     if (focus) {
       title.focus();
     }
     announce(
       Array.from(
-        part(isComplete ? selectors.translationComplete : selectors.translationNone).querySelectorAll('h2, span:not(:empty)'),
+        part(isComplete ? selectors.translationComplete : selectors.translationNone).querySelectorAll(selectors.translationStateText),
         ({ textContent }) => textContent?.trim()
       ).join('. '),
       { after: focus }
@@ -955,20 +951,12 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   });
 
   editor.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest<HTMLElement>('button') : null;
+    const button = event.target instanceof Element ? event.target.closest<HTMLElement>(selectors.translationAction) : null;
 
     if (!button || button.getAttribute('aria-disabled') === 'true') {
       return;
     }
-    if (button.matches(selectors.translationToggle)) {
-      const name = button.dataset.psDataDomain ?? '';
-      const open = !opened.has(name);
-
-      opened[open ? 'add' : 'delete'](name);
-      button.setAttribute('aria-expanded', String(open));
-      part(selectors.translationChildren, button.parentElement!).hidden = !open;
-      drawExpand();
-    } else if (button.matches(selectors.translationDomain)) {
+    if (button.matches(selectors.translationDomain)) {
       const node = findDomain(domains, button.dataset.psDataDomain ?? '');
 
       if (node && node.full_name !== current?.full_name) {
@@ -976,8 +964,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
           current = node;
           page = 1;
           drawTree();
-          // Under the tree on a small screen: go to them
-          void loadCatalogue({ focus: !isSideBySide() });
+          // Under the tree, not beside it (_translation-editor.scss): go to them
+          void loadCatalogue({ focus: !isFrom('lg') });
         });
       }
     } else if (button.matches(selectors.translationPage)) {
@@ -1006,6 +994,11 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         terms.splice(terms.indexOf(term), 1);
         searchInput.focus();
       });
+    } else if (button.matches(selectors.translationClearSearch)) {
+      search(() => {
+        terms.length = 0;
+        searchInput.focus();
+      });
     } else if (button.matches(selectors.translationReset)) {
       const row = rowOf(button);
 
@@ -1016,6 +1009,19 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       retry();
     }
   });
+
+  // Bootstrap's collapse opens and closes a group; the tree drawn again keeps it as it was
+  const keepGroup = ({ target, type }: Event): void => {
+    const name = target instanceof HTMLElement ? target.dataset.psDataDomain : undefined;
+
+    if (name) {
+      opened[type === 'show.bs.collapse' ? 'add' : 'delete'](name);
+      drawExpand();
+    }
+  };
+
+  part(selectors.translationTree).addEventListener('show.bs.collapse', keepGroup);
+  part(selectors.translationTree).addEventListener('hide.bs.collapse', keepGroup);
 
   leaveDialog.addEventListener('click', ({ target }) => {
     if (target instanceof Element && target.closest(selectors.translationLeaveAccept)) {
