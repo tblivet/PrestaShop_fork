@@ -1995,7 +1995,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - `<twig:ui:EmptyState>`: a long word in its message wraps in the card.
 - New strings: "No missing translations", "Uncheck "Show only missing" to see all the translations.", "Some translations were not saved. Try again.", "Your translation was removed. This text has no default translation.". "There are no missing translations." is gone.
 - Rich text field: TinyMCE's windows (link, image, video, table, source code) look like the kit's modals: same width, spacing, close button and fields, the labels above, Cancel before Ok. They are centred and no longer move.
-- `<twig:ui:FlashMessages>`: past five messages of a type, the first three show and "Show 75 more" opens the others (`.ps-flash-messages__rest`, `#flash-messages-rest-<type>`). A UI test that reads the fourth message of a long list opens it first.
+- `<twig:ui:FlashMessages>`: past five messages of a type, the first three show and "Show 75 more" opens the others (`.ps-flash-messages__rest`, `[data-ps-ref="flash-rest"]`), "Show less" at the end of the list closes them. A UI test that reads the fourth message of a long list opens it first.
 - Copy translations: the card says what the copy does (emails and old translation files, only over older files, not the translations of the editor). After a partial copy, "A part of the data has been copied…" is the first message, not the last.
 - New strings: "Show %count% more", "Show less", "Only for the old language file of the theme.".
 - Email edit page: the help about `%d` and `%s` is replaced by one about the words in braces, the only codes an email has.

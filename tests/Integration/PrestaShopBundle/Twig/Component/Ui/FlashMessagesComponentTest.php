@@ -61,15 +61,15 @@ class FlashMessagesComponentTest extends KernelTestCase
         }
 
         $html = $this->render('<twig:ui:FlashMessages/>');
-        [$shown, $rest] = explode('<div class="collapse" id="flash-messages-rest-error">', $html);
+        [$shown, $rest] = explode('<div class="collapse" id="flash-messages-rest-error" data-ps-ref="flash-rest">', $html);
 
         $this->assertStringContainsString('Error 3.', $shown);
         $this->assertStringNotContainsString('Error 4.', $shown);
-        $this->assertStringContainsString('Show 5 more', $shown);
-        $this->assertStringContainsString('data-bs-target="#flash-messages-rest-error"', $shown);
-        $this->assertStringContainsString('aria-expanded="false"', $shown);
         $this->assertStringContainsString('Error 4.', $rest);
-        $this->assertStringContainsString('Error 8.', $rest);
+        [, $toggle] = explode('Error 8.', $rest);
+        $this->assertStringContainsString('Show 5 more', $toggle);
+        $this->assertStringContainsString('data-bs-target="#flash-messages-rest-error"', $toggle);
+        $this->assertStringContainsString('aria-expanded="false"', $toggle);
     }
 
     public function testShowsAllTheMessagesOfAShortList(): void

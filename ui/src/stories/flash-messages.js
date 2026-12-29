@@ -52,7 +52,7 @@ const content = (type, messages) => {
     'aria-expanded': 'false',
   }).html;
 
-  return `${print(messages.slice(0, FIRST_MESSAGES))}<div class="ps-flash-messages__rest" aria-live="off">${toggle}<div class="collapse" id="${id}">${print(messages.slice(FIRST_MESSAGES))}</div></div>`;
+  return `${print(messages.slice(0, FIRST_MESSAGES))}<div class="ps-flash-messages__rest" aria-live="off"><div class="collapse" id="${id}" data-ps-ref="flash-rest">${print(messages.slice(FIRST_MESSAGES))}</div>${toggle}</div>`;
 };
 
 /**

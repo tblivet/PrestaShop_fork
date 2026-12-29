@@ -146,6 +146,8 @@ export default {
   // The page's content, where the focus goes when what had it goes away
   mainContent: '[data-ps-target="main-content"]',
   flashAlert: '[data-ps-ref="flash-alert"]',
+  // The messages of a long list past the first ones (flash-messages.ts)
+  flashRest: '[data-ps-ref="flash-rest"]',
   // A form-level error (ui_kit_layout.html.twig, form_errors): an expired token, a constraint on the whole form
   formError: '[data-ps-ref="form-error"]',
   // A field the server or the client marked invalid: its ARIA state, which form-validation.ts and the form theme set

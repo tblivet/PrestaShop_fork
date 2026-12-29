@@ -488,6 +488,6 @@ Why: choosing a shop there changed nothing on screen, so the button looked broke
 
 ## 77. A long list of flash messages is folded — 2026-12-29
 
-Past five messages of a type, `<twig:ui:FlashMessages>` shows the first three and a "Show 75 more" button (Bootstrap's collapse, no script). The button comes before the others, so it stays in place once they are open. A controller that adds a summary adds it first.
+Past five messages of a type, `<twig:ui:FlashMessages>` shows the first three and a "Show 75 more" button (Bootstrap's collapse). The button stays at the end of the list, "Show less" once open; folding from there brings the alert back in view (`flash-messages.ts`). A controller that adds a summary adds it first.
 
 Why: a copy of a language whose files were missing filled the screen with 78 lines, and any bulk action can do the same. In the flash messages, not in `<twig:ui:Alert>`: no other alert has a list that long.

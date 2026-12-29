@@ -18,6 +18,7 @@ import initDropdownTopLayer from './components/dropdown-top-layer';
 import initCurrencyForm from './components/currency-form';
 import initDependentChoices from './components/dependent-choices';
 import initFieldDependencies from './components/field-dependency';
+import initFlashMessages from './components/flash-messages';
 import initFormValidation from './components/form-validation';
 import initGridBulk from './components/grid-bulk';
 import initGridFilters from './components/grid-filters';
@@ -87,6 +88,7 @@ document.addEventListener('DOMContentLoaded', initNotifications);
 initBusyButtons();
 initSubmitOnce();
 initAlertDismissFocus();
+initFlashMessages();
 initTooltips(bootstrap.Tooltip);
 // The script loads in <head>: the boxes are not there yet
 document.addEventListener('DOMContentLoaded', initScrollFade);
