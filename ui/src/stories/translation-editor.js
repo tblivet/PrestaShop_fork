@@ -187,9 +187,9 @@ export default function translationEditor({
   <template data-ps-ref="translation-field-template">
     <div class="ps-translation-editor__field" data-ps-ref="translation-field">
       <div class="ps-translation-editor__source">
+        ${readonly ? '' : button({ label: 'Restore default', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
         <label class="form-label ps-translation-editor__label" lang="en" data-ps-ref="translation-label"></label>
         ${badge({ label: 'Missing', variant: 'warning', class: 'ps-translation-editor__missing', 'data-ps-ref': 'translation-missing' }).html.replace('>', ' hidden>')}
-        ${readonly ? '' : button({ label: 'Restore default', variant: 'link', size: 'sm', class: 'ps-translation-editor__reset', 'data-ps-action': 'translation-reset', hidden: '' }).html}
       </div>
       <textarea class="form-control" rows="2" lang="${escape(locale)}" data-ps-ref="translation-input"${readonly ? ' readonly' : ''}></textarea>
       <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>Keep the codes of the original text, such as %d or %s. Scripts are not allowed.</div>

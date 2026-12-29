@@ -258,14 +258,14 @@ $component-name: ps-translation-editor;
   }
 
   &__source {
-    display: flex;
-    gap: map-get($spacers, 2);
-    align-items: baseline;
+    display: flow-root;
+    margin-block-end: $form-label-margin-bottom;
   }
 
-  // The original text, with its own line breaks
+  // The original text, with its own line breaks; inline, so the badge follows its last word
   &__label {
-    min-width: 0;
+    display: inline;
+    margin-inline-end: map-get($spacers, 1);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
@@ -276,10 +276,13 @@ $component-name: ps-translation-editor;
     visibility: hidden;
   }
 
-  // The badge follows the text; the action keeps its place at the end
+  // At the end of the first line and no taller than it; a long text goes on under it, over the whole width
   &__reset {
-    flex-shrink: 0;
-    margin-inline-start: auto;
+    --#{$prefix}btn-padding-y: 0;
+
+    float: inline-end;
+    min-height: 1.5rem;
+    margin-inline-start: map-get($spacers, 2);
   }
 
   // Nothing to save
