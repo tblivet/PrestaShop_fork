@@ -19,7 +19,46 @@ const TOOLBAR =
 const MIN_HEIGHT = 200;
 const MAX_HEIGHT = 480;
 
+const isReadOnly = (textarea: HTMLTextAreaElement): boolean => textarea.readOnly || textarea.matches(':disabled');
 const isDocument = (html: string): boolean => /<body[\s>]/i.test(html);
+
+// Whether the last thing done was Tab, in the page or in an editor (a frame: the page does not hear its keys)
+let isTabbing = false;
+const watched = new WeakSet<Document>();
+
+const watchTab = (target: Document): void => {
+  if (watched.has(target)) {
+    return;
+  }
+  watched.add(target);
+  target.addEventListener('keydown', (event) => (isTabbing = event.key === 'Tab'), true);
+  target.addEventListener('pointerdown', () => (isTabbing = false), true);
+};
+
+const toolbarKeys = (): string => (/Mac OS X/.test(navigator.userAgent) ? 'Option+F10' : 'Alt+F10');
+
+// Tab does not go to the toolbar (TinyMCE): its shortcut shows when the text is reached with Tab, until the text changes
+// or the toolbar has the focus. Hidden from screen readers, which have it in the name of the text
+const showToolbarHelp = (editor: TinyMceEditor, message: string): void => {
+  const container = editor.getContainer();
+  const help = document.createElement('span');
+  const hide = (): void => help.remove();
+
+  help.className = 'ps-rich-text-help';
+  help.setAttribute('aria-hidden', 'true');
+  help.textContent = message;
+  editor.on('focus', () => {
+    if (isTabbing) {
+      container.append(help);
+    }
+  });
+  editor.on('blur input', hide);
+  container.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof HTMLIFrameElement)) {
+      hide();
+    }
+  });
+};
 
 // The fields already set up: Storybook looks for them again at each story
 const started = new WeakSet<HTMLTextAreaElement>();
@@ -75,8 +114,14 @@ const connect = (editor: TinyMceEditor, textarea: HTMLTextAreaElement): void => 
   const body = editor.getBody();
   const name = label?.textContent?.trim();
 
+  const help = isReadOnly(textarea) ? '' : (textarea.dataset.psDataToolbarHelp ?? '').replace('%keys%', toolbarKeys());
+
+  watchTab(body.ownerDocument);
+  if (help) {
+    showToolbarHelp(editor, help);
+  }
   if (name) {
-    body.setAttribute('aria-label', name);
+    body.setAttribute('aria-label', help ? `${name}. ${help}` : name);
     editor.getContainer().querySelector('iframe')?.setAttribute('title', name);
   }
   // The language of the text, for a screen reader's voice
@@ -124,7 +169,7 @@ const start = (textarea: HTMLTextAreaElement): void => {
   const language = window.iso_user;
   const emitter = window.prestashop?.component?.EventEmitter;
   const whole = isDocument(textarea.value);
-  const readOnly = textarea.readOnly || textarea.matches(':disabled');
+  const readOnly = isReadOnly(textarea);
   const plugins = filemanager ? PLUGINS : PLUGINS.replace(' filemanager', '');
 
   const config: TinyMceConfig = {
@@ -174,6 +219,7 @@ const start = (textarea: HTMLTextAreaElement): void => {
 };
 
 export default function initRichText(root: ParentNode = document): void {
+  watchTab(document);
   root.querySelectorAll<HTMLTextAreaElement>(selectors.richText).forEach((textarea) => {
     if (started.has(textarea)) {
       return;

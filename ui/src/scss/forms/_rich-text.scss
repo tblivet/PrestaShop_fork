@@ -43,6 +43,7 @@ $ps-rich-text-line-width: .125rem;
 
 // ── The editor ───────────────────────────────────────────────────────────────
 .mce-tinymce.mce-container {
+  position: relative;
   // TinyMCE hides it until its skin gives this
   visibility: visible !important; // stylelint-disable-line declaration-no-important
   background: var(--#{$prefix}body-bg);
@@ -87,6 +88,18 @@ $ps-rich-text-line-width: .125rem;
 
 .mce-btn-group:not(:first-child) {
   margin-inline-start: map-get($spacers, 2);
+}
+
+// How to reach the toolbar, over a corner of the text (rich-text.ts): the field keeps its height
+.ps-rich-text-help {
+  position: absolute;
+  inset-block-end: map-get($spacers, 2);
+  inset-inline-start: map-get($spacers, 2);
+  padding: $tooltip-padding-y $tooltip-padding-x;
+  font-size: $tooltip-font-size;
+  color: $tooltip-color;
+  pointer-events: none;
+  background-color: $tooltip-bg;
 }
 
 // ── Buttons ──────────────────────────────────────────────────────────────────
