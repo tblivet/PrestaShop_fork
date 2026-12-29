@@ -1893,7 +1893,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 
 **Strings**
 - "Email body templates — %locale%" → "Email body templates: %language%", with the name of the language.
-- Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent."
+- Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent.", the example in a `<code>`
 - Kit: "HTML content", "Text content" (titles) → "HTML version", "Text version". The fields keep their labels.
 - The alignment button of TinyMCE has a name, "Alignment" (both themes).
 

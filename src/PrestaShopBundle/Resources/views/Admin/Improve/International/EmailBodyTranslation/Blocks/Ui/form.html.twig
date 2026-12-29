@@ -6,7 +6,7 @@
     names in braces, not the %s of the other translations -#}
 <twig:ui:Form :form="emailBodyTemplateEditForm" id="email-body-template-form">
   <twig:ui:Layout:Stack>
-    <twig:ui:Alert type="info">{{ 'Keep the words in braces, such as %example%. They are replaced when the email is sent.'|trans({'%example%': '{shop_name}'}, 'Admin.International.Help') }}</twig:ui:Alert>
+    <twig:ui:Alert type="info">{{ 'Keep the words in braces, such as %example%. They are replaced when the email is sent.'|trans({'%example%': '<code>{shop_name}</code>'}, 'Admin.International.Help')|raw_purified }}</twig:ui:Alert>
     {{ form_errors(emailBodyTemplateEditForm) }}
     <twig:ui:Card id="email-body-template" layout="sections">
       <twig:ui:CardSection id="email-body-template-html" :title="'HTML version'|trans({}, 'Admin.International.Feature')" :description="'What most customers see.'|trans({}, 'Admin.International.Help')">

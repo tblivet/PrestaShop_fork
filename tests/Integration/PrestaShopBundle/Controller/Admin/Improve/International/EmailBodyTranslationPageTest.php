@@ -78,6 +78,7 @@ class EmailBodyTranslationPageTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $form = $crawler->filter('form#email-body-template-form');
+        $this->assertStringContainsString('<code>{shop_name}</code>', $this->client->getResponse()->getContent());
         $this->assertCount(1, $form->filter('#email-body-template-html textarea[data-ps-ref="rich-text"][lang="en"]'));
         $this->assertCount(1, $form->filter('#email-body-template-text textarea'));
         $this->assertStringContainsString('<body', $form->filter('textarea[data-ps-ref="rich-text"]')->text(null, false));
