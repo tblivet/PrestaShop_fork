@@ -268,6 +268,8 @@ export default {
   translationTerm: '[data-ps-ref="translation-term"]',
   translationRemoveTerm: '[data-ps-action~="translation-remove-term"]',
   translationSummary: '[data-ps-target="translation-summary"]',
+  translationExpand: '[data-ps-action~="translation-expand"]',
+  translationCollapse: '[data-ps-action~="translation-collapse"]',
   translationOnlyMissing: '[data-ps-action~="translation-only-missing"]',
   translationTree: '[data-ps-target="translation-tree"]',
   translationGroupTemplate: '[data-ps-ref="translation-group-template"]',

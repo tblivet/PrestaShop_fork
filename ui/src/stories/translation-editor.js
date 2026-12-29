@@ -76,6 +76,7 @@ export default function translationEditor({
   id, treeUrl, locale, theme = null, readonly = false, ...attributes
 }) {
   const words = Object.entries(WORDS).map(([name, value]) => ` data-ps-data-${name}="${escape(value)}"`).join('');
+  const link = (label, icon, action) => button({ label, icon, variant: 'link', size: 'sm', 'data-ps-action': action, hidden: '' }).html;
   const onlyMissing = check({
     label: 'Show only missing', id: `${id}_only_missing`, disabled: true, 'data-ps-action': 'translation-only-missing',
   });
@@ -99,6 +100,7 @@ export default function translationEditor({
   const domains = card({
     id: `${id}_domains`,
     title: 'Categories',
+    actions: markup(`${link('Expand all', 'expand_all', 'translation-expand')}${link('Collapse all', 'collapse_all', 'translation-collapse')}`),
     class: 'ps-translation-editor__domains',
     content: `<div class="${clusterClasses({ justify: 'between' })}">
         <p class="form-text ps-translation-editor__summary" data-ps-target="translation-summary"></p>

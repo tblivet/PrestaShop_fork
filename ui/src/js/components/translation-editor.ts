@@ -133,6 +133,8 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
   const form = part<HTMLFormElement>(selectors.translationForm);
   const searchInput = part<HTMLInputElement>(selectors.translationSearchInput);
   const leaveDialog = part(selectors.translationLeave);
+  const expand = part(selectors.translationExpand);
+  const collapse = part(selectors.translationCollapse);
   const onlyMissingBox = part<HTMLInputElement>(selectors.translationOnlyMissing);
   // The same totals and pages above and under the texts
   const pagers = Array.from(editor.querySelectorAll<HTMLElement>(selectors.translationBar), (bar): Pager => ({
@@ -331,6 +333,23 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     holdsTexts(node) ||
     (onlyMissing ? current !== null && findDomain([node], current.full_name) !== undefined : terms.length === 0);
 
+  // Collapse all once every domain on screen is open, else Expand all; the one that comes takes the focus of the other
+  const drawExpand = (): void => {
+    const groupsOf = (nodes: DomainNode[]): string[] =>
+      nodes
+        .filter((node) => isShown(node) && childrenOf(node).length > 0)
+        .flatMap((node) => [node.full_name, ...groupsOf(childrenOf(node))]);
+    const groups = groupsOf(domains);
+    const isAllOpen = groups.every((name) => opened.has(name));
+    const isFocused = [expand, collapse].some((button) => button === document.activeElement);
+
+    expand.hidden = groups.length === 0 || isAllOpen;
+    collapse.hidden = groups.length === 0 || !isAllOpen;
+    if (isFocused) {
+      (isAllOpen ? collapse : expand).focus();
+    }
+  };
+
   const drawTree = (): void => {
     const draw = (nodes: DomainNode[]): HTMLElement[] =>
       nodes.filter(isShown).map((node) => {
@@ -357,6 +376,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
         return item;
       });
     onlyMissingBox.disabled = domains.length === 0;
+    drawExpand();
     // Drawn again with the focus on one of its domains: it stays there
     const tree = part(selectors.translationTree);
     const focused = tree.contains(document.activeElement)
@@ -836,6 +856,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       opened[open ? 'add' : 'delete'](name);
       button.setAttribute('aria-expanded', String(open));
       part(selectors.translationChildren, button.parentElement!).hidden = !open;
+      drawExpand();
     } else if (button.matches(selectors.translationDomain)) {
       const node = findDomain(domains, button.dataset.psDataDomain ?? '');
 
@@ -860,6 +881,13 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       if (pager) {
         goToTypedPage(pager);
       }
+    } else if (button === expand || button === collapse) {
+      if (button === expand) {
+        openAll();
+      } else {
+        opened.clear();
+      }
+      drawTree();
     } else if (button.matches(selectors.translationRemoveTerm)) {
       const term = button.querySelector(selectors.translationTerm)?.textContent ?? '';
 
