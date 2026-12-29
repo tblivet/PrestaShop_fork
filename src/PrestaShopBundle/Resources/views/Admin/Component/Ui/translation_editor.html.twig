@@ -61,12 +61,16 @@
     <form class="ps-translation-editor__form" novalidate data-ps-ref="translation-form">
       <template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>{{ 'Unsaved changes'|trans({}, 'Admin.Global') }}</p></template>
 
-      <twig:ui:Card>
+      {#- Its title, then the domain shown: its names and its totals (translation-editor.ts) -#}
+      <twig:ui:Card id="{{ editorId }}_translations" title="{{ 'Translations'|trans({}, 'Admin.Navigation.Menu') }}">
+        <twig:block name="title"><span class="ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title">{{ title }}</span></twig:block>
+        <twig:block name="actions"><p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p></twig:block>
+
         <div class="ps-translation-editor__loading" data-ps-ref="translation-loading">
           <span class="visually-hidden">{{ 'Loading...'|trans({}, 'Admin.Global') }}</span>
-          {#- The shape of a domain: its title, its totals, its pages when it has several, its first texts -#}
+          {#- The shape of a domain: its pages when it has several, its first texts -#}
           <div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true">
-            <span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span><span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>
+            <span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>
             {%- for row in 1..8 %}<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>{% endfor %}
 
           </div>
@@ -87,10 +91,6 @@
         </div>
 
         <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
-          <div class="ps-translation-editor__heading">
-            <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-            <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-          </div>
           {%- if readonly %}
 
           <p class="ps-card__note">{{ 'You don\'t have permission to modify translations.'|trans({}, 'Admin.Notifications.Info') }}</p>

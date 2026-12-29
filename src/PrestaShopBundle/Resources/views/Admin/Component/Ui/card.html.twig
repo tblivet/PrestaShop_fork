@@ -7,7 +7,7 @@
     the bottom while the card goes on below. With an id,
     the title names the section. layout="sections": a body of <twig:ui:CardSection>s, reaching its edges.
     layout="outside": the header above the card (body and footer), on the page (components/_card.scss). Without a title,
-    a plain box with no header -#}
+    a plain box with no header. The title block: markup in place of the title's text (a title a script changes) -#}
 {%- set actions -%}{%- block actions %}{% endblock -%}{%- endset -%}
 {%- set footer -%}{%- block footer %}{% endblock -%}{%- endset -%}
 {%- set cardId = attributes.all.id ?? null -%}
@@ -18,7 +18,7 @@
 <{{ element }}{{ attributes.defaults({class: classes}|merge(cardId and title is not null ? {'aria-labelledby': cardId ~ '_title'} : {})) }}>
   {%- if title is not null -%}
   <header class="{{ outside ? '' : 'card-header ' }}ps-card__header">
-    <h{{ headingLevel }}{% if cardId %} id="{{ cardId }}_title"{% endif %} class="ps-card__title">{{ title }}</h{{ headingLevel }}>
+    <h{{ headingLevel }}{% if cardId %} id="{{ cardId }}_title"{% endif %} class="ps-card__title">{% block title %}{{ title }}{% endblock %}</h{{ headingLevel }}>
     {%- if description is not null -%}
       <p class="ps-card__description">{{ description }}</p>
     {%- endif -%}

@@ -32,11 +32,13 @@ $component-name: ps-translation-editor;
     margin: 0;
   }
 
-  // The title of the domain, then its totals
-  &__heading {
-    display: flex;
-    flex-direction: column;
-    gap: map-get($spacers, 2);
+  // The totals at the end of the header; under the title, at its start, where they have no room beside it
+  &__form .ps-card__header {
+    justify-content: space-between;
+  }
+
+  &__form .ps-card__actions {
+    margin-inline-start: 0;
   }
 
   // The colour of the Missing badge, for the totals only: on every domain of the tree it would lose its meaning
@@ -191,32 +193,17 @@ $component-name: ps-translation-editor;
   }
 
   &__shape {
-    gap: map-get($spacers, 2);
-  }
-
-  &__skeleton-title {
-    width: 14rem;
-    height: calc(#{$ps-card-title-font-size} * #{$headings-line-height});
-  }
-
-  // The line of text of the totals, then the one of a label with its Reset
-  &__shape > &__summary-skeleton {
-    margin-block-end: .3125rem;
+    gap: map-get($spacers, 4);
   }
 
   &__pages-skeleton {
     align-self: center;
     width: 14rem;
     height: $ps-pagination-item-size;
-    margin-block-start: map-get($spacers, 3);
 
     &[hidden] {
       display: none;
     }
-  }
-
-  &__skeleton-field {
-    margin-block-start: map-get($spacers, 3);
   }
 
   &__skeleton-label {

@@ -77,6 +77,20 @@ const findDomain = (nodes: DomainNode[], name: string): DomainNode | undefined =
   return undefined;
 };
 
+// The names of a domain and of those it is in, the first one first
+const namesOf = (nodes: DomainNode[], name: string): string[] => {
+  for (const node of nodes) {
+    const children = childrenOf(node);
+    const below = namesOf(children, name);
+
+    if (below.length > 0 || (children.length === 0 && node.full_name === name)) {
+      return [node.name, ...below];
+    }
+  }
+
+  return [];
+};
+
 // The API answered with the sign-in page
 class SignedOutError extends Error {}
 
@@ -124,6 +138,9 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     last: part(selectors.translationLastPage, nav),
     error: part(selectors.translationPageError, nav),
   }));
+  const title = part(selectors.translationTitle);
+  // Shown while there is no domain
+  const defaultTitle = title.textContent ?? '';
   const save = editor.querySelector<HTMLElement>(selectors.translationSave);
 
   const terms: string[] = [];
@@ -265,11 +282,25 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     setPageError(pager, false);
   };
 
-  const drawHeading = (): void => {
-    if (!current) {
+  // The header of the card: the domain and its totals, known from the tree before its texts come
+  const drawHeading = (domain: DomainNode | null): void => {
+    const totals = part(selectors.translationDomainSummary);
+
+    if (!domain) {
+      title.textContent = defaultTitle;
+      totals.textContent = '';
+
       return;
     }
-    drawSummary(part(selectors.translationDomainSummary), current);
+    title.replaceChildren(
+      ...namesOf(domains, domain.full_name).flatMap((name, index) =>
+        index === 0 ? [name] : [copy(selectors.translationSeparatorTemplate), name]
+      )
+    );
+    drawSummary(totals, domain);
+  };
+
+  const drawPages = (): void => {
     pagers.forEach((pager) => {
       pager.nav.hidden = lastPage <= 1;
       pager.last.textContent = (pager.last.dataset.psDataText ?? '').replace('%last%', String(lastPage));
@@ -372,6 +403,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     rows = [];
     hadMissing = false;
     refreshChanges();
+    drawHeading(current);
     part(selectors.translationPagesSkeleton).hidden = current.total_translations <= PER_PAGE;
     show('loading', { keepBar });
 
@@ -386,15 +418,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       rows = Object.values(json.data.data).map(drawRow);
       hadMissing = rows.some(isMissing);
       part(selectors.translationFields).replaceChildren(...rows.map(({ field }) => field));
-
-      const title = part(selectors.translationTitle);
-
-      title.replaceChildren(
-        ...(rows[0]?.translation.tree_domain ?? [current.full_name]).flatMap((name, index) =>
-          index === 0 ? [name] : [copy(selectors.translationSeparatorTemplate), name]
-        )
-      );
-      drawHeading();
+      drawPages();
       show('catalogue');
       if (focus) {
         title.focus({ preventScroll: true });
@@ -476,6 +500,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
     catalogueRequest += 1;
     rows = [];
     refreshChanges();
+    drawHeading(null);
     show('loading');
     drawSearch();
     setTreeLoading(true);
@@ -518,6 +543,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
           part(selectors.translationSummary).textContent = '';
           drawTree();
         }
+        drawHeading(current);
         part(selectors.translationResultsText).textContent = '';
         retry = () => void loadTree({ focus: true });
         showLoadError(error);
@@ -541,7 +567,7 @@ const start = (editor: HTMLElement, Modal: typeof BootstrapModal): void => {
       drawSummary(part(selectors.translationSummary), tree);
       current = (current && findDomain(domains, current.full_name)) ?? current;
       drawTree();
-      drawHeading();
+      drawHeading(current);
     } catch {
       // The translations are saved: only the counts wait for the next request
     }

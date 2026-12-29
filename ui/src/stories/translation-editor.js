@@ -98,14 +98,14 @@ export default function translationEditor({
   }, { search_off: searchOff });
 
   const catalogue = card({
-    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__skeleton-title"></span><span class="placeholder ps-translation-editor__summary-skeleton"></span><span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
+    id: `${id}_translations`,
+    title: 'Translations',
+    titleBlock: markup('<span class="ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title">Translations</span>'),
+    actions: markup('<p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>'),
+    content: `<div class="ps-translation-editor__loading" data-ps-ref="translation-loading"><span class="visually-hidden">Loading...</span><div class="placeholder-wave ps-translation-editor__shape" aria-hidden="true"><span class="placeholder ps-translation-editor__pages-skeleton" data-ps-ref="translation-pages-skeleton" hidden></span>${'<span class="ps-translation-editor__skeleton-field"><span class="placeholder ps-translation-editor__skeleton-label"></span><span class="placeholder ps-translation-editor__skeleton-input"></span></span>'.repeat(8)}</div></div>
       <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>${loadError.html}</div>
       <div class="ps-translation-editor__none" data-ps-ref="translation-none" hidden>${none.html}</div>
       <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
-        <div class="ps-translation-editor__heading">
-          <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
-          <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
-        </div>
         ${readonly ? '<p class="ps-card__note">You don\'t have permission to modify translations.</p>' : ''}
         ${pages(`${id}_pages_top`)}
         <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
