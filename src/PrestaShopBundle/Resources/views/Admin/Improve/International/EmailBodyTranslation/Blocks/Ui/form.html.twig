@@ -10,10 +10,10 @@
     {{ form_errors(emailBodyTemplateEditForm) }}
     <twig:ui:Card id="email-body-template" layout="sections">
       <twig:ui:CardSection id="email-body-template-html" :title="'HTML version'|trans({}, 'Admin.International.Feature')" :description="'What most customers see.'|trans({}, 'Admin.International.Help')">
-        {{ form_row(emailBodyTemplateEditForm.html_content) }}
+        {{ form_row(emailBodyTemplateEditForm.html_content, {attr: emailBodyTemplateEditForm.html_content.vars.attr|merge({lang: locale})}) }}
       </twig:ui:CardSection>
       <twig:ui:CardSection id="email-body-template-text" :title="'Text version'|trans({}, 'Admin.International.Feature')" :description="'Shown when an email app cannot display HTML.'|trans({}, 'Admin.International.Help')">
-        {{ form_row(emailBodyTemplateEditForm.txt_content) }}
+        {{ form_row(emailBodyTemplateEditForm.txt_content, {attr: emailBodyTemplateEditForm.txt_content.vars.attr|merge({lang: locale})}) }}
       </twig:ui:CardSection>
       {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: emailBodyTemplateEditForm, id: 'email-body-template-more'}) }}
       <twig:block name="footer">

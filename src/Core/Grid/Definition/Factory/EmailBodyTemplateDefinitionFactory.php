@@ -10,6 +10,7 @@ use PrestaShop\PrestaShop\Core\Grid\Action\Row\RowActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\Type\LinkRowAction;
 use PrestaShop\PrestaShop\Core\Grid\Column\ColumnCollection;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\ActionColumn;
+use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\BooleanColumn;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Filter\Filter;
 use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollection;
@@ -56,7 +57,7 @@ final class EmailBodyTemplateDefinitionFactory extends AbstractGridDefinitionFac
                 (new DataColumn('source'))
                     ->setName($this->trans('Source', [], 'Admin.International.Feature'))
                     ->setOptions([
-                        'field' => 'source',
+                        'field' => 'source_label',
                         'sortable' => true,
                     ])
             )
@@ -69,19 +70,21 @@ final class EmailBodyTemplateDefinitionFactory extends AbstractGridDefinitionFac
                     ])
             )
             ->add(
-                (new DataColumn('has_html'))
+                (new BooleanColumn('has_html'))
                     ->setName($this->trans('HTML', [], 'Admin.International.Feature'))
                     ->setOptions([
-                        'field' => 'has_html_label',
-                        'sortable' => false,
+                        'field' => 'has_html',
+                        'true_name' => $this->trans('Yes', [], 'Admin.Global'),
+                        'false_name' => $this->trans('No', [], 'Admin.Global'),
                     ])
             )
             ->add(
-                (new DataColumn('has_txt'))
+                (new BooleanColumn('has_txt'))
                     ->setName($this->trans('TXT', [], 'Admin.International.Feature'))
                     ->setOptions([
-                        'field' => 'has_txt_label',
-                        'sortable' => false,
+                        'field' => 'has_txt',
+                        'true_name' => $this->trans('Yes', [], 'Admin.Global'),
+                        'false_name' => $this->trans('No', [], 'Admin.Global'),
                     ])
             )
             ->add(

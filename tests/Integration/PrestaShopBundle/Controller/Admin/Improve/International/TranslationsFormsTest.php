@@ -72,6 +72,9 @@ class TranslationsFormsTest extends WebTestCase
             $this->assertGreaterThan(0, $row->filter('[name*="[' . $type . '_selectors][selected_value]"]')->count(), $type);
             $this->assertCount(0, $form->filter('input[type="radio"]'));
         }
+        // Their first choice is empty, not a placeholder: the message shows under the field all the same
+        $this->assertCount(1, $form->filter('[data-ps-target="client-error"][data-ps-data-required="Select a theme."]'));
+        $this->assertCount(1, $form->filter('[data-ps-target="client-error"][data-ps-data-required="Select a module."]'));
     }
 
     public function testExportsWhatIsChosenAndRefusesNothing(): void
@@ -98,7 +101,7 @@ class TranslationsFormsTest extends WebTestCase
         $this->assertSame(['en-US/messages.en-US.xlf'], $export(['core_selectors' => ['core_type' => '1', 'selected_value' => ['others']]]));
         $this->assertContains('en-US/ModulesBannerAdmin.en-US.xlf', $export(['modules_selectors' => ['modules_type' => '1', 'selected_value' => 'ps_banner']]));
         $this->assertSame([], $export(['core_selectors' => ['core_type' => '1']]));
-        $this->assertStringContainsString('You must select at least one translation type', $this->client->followRedirect()->text());
+        $this->assertStringContainsString('Select what to export.', $this->client->followRedirect()->text());
     }
 
     public static function provideThemes(): iterable

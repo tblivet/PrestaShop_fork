@@ -31,6 +31,14 @@ $component-name: ps-pagination;
       background-color: var(--#{$prefix}pagination-bg);
       box-shadow: none;
     }
+
+    // An arrow that is a button (the translation editor) keeps its place and the focus where it leads nowhere
+    &[aria-disabled="true"] {
+      color: var(--#{$prefix}pagination-disabled-color);
+      cursor: default;
+      background-color: var(--#{$prefix}pagination-disabled-bg);
+      border-color: var(--#{$prefix}pagination-disabled-border-color);
+    }
   }
 
   &__position {

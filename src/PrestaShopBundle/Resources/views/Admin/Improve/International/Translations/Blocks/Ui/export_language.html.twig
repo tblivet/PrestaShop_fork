@@ -38,6 +38,7 @@
             label: 'Theme'|trans({}, 'Admin.Global'),
             required: true,
             required_message: 'Select a theme.'|trans({}, 'Admin.International.Notification'),
+            help: exportCataloguesForm.themes_selectors.selected_value.vars.choices|length > 1 ? null : 'You have no other theme. The translations of Hummingbird and Classic are in PrestaShop translations, Front office.'|trans({}, 'Admin.International.Help'),
           }) }}
         </div>
         <div data-ps-ref="field-dependent" data-ps-data-when="translations-export-type=modules" hidden>

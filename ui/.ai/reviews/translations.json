@@ -1,0 +1,175 @@
+{
+  "page": "Translations",
+  "url": "http://localhost:8001/admin-dev/index.php/improve/international/translations/settings",
+  "date": "2026-12-28",
+  "report": "/private/tmp/claude-502/-Users-tBlivet-Sites-GitHub-PrestaShop-fork/1b6785b6-e5ac-4792-bba6-6c28f0142496/scratchpad/review-translations/index.html",
+  "states": {
+    "total": 26,
+    "captured": 20,
+    "emulated": 6,
+    "missing": []
+  },
+  "findings": {
+    "blocker": 0,
+    "major": 3,
+    "minor": 16,
+    "suggestion": 11
+  },
+  "open": [
+    {
+      "severity": "major",
+      "title": "Editor pager: the arrow that leads nowhere looks active, and the arrows are not the kit's",
+      "where": "Editor action bar, 375 and 1280"
+    },
+    {
+      "severity": "major",
+      "title": "Export card: the empty required Theme or Module gets no message",
+      "where": "settings-export-fields, 375 and 1280; src/PrestaShopBundle/Resources/views/Admin/TwigTemplateForm/ui_kit_layout.html.twig:242"
+    },
+    {
+      "severity": "major",
+      "title": "Editor leave dialog: the focus is lost after Cancel or Escape",
+      "where": "editor-leave-dialog, 375 and 1280; ui/src/js/components/translation-editor.ts:169 and 677"
+    },
+    {
+      "severity": "minor",
+      "title": "On a phone, toasts cover the page controls of the action bar",
+      "where": "Editor after a save (saved, refused, failed), 375"
+    },
+    {
+      "severity": "minor",
+      "title": "Long translations are cut in a two-row field",
+      "where": "Editor fields, 375 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "No result: a bare sentence instead of the kit's empty state",
+      "where": "Editor, search without a result and type without any text, 375 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "The domain tree is cut with no sign that it scrolls",
+      "where": "Editor, Domains card, 375 (and 1280 once expanded)"
+    },
+    {
+      "severity": "minor",
+      "title": "Default margins break the spacing rhythm of the editor",
+      "where": "Editor heading and search results, 375 and 1280"
+    },
+    {
+      "severity": "minor",
+      "title": "Theme translations in the export card: an empty list that does not say why",
+      "where": "settings-export-fields, 375 and 1280; Blocks/Ui/export_language.html.twig:37-41"
+    },
+    {
+      "severity": "minor",
+      "title": "A refused translation is explained with \"arguments\", a developer's word",
+      "where": "editor-refused-translation, 375 and 1280; translation_editor.html.twig:152"
+    },
+    {
+      "severity": "minor",
+      "title": "The email list shows raw values and bare signs",
+      "where": "email-list-rest, 375 and 1280; EmailBodyTemplateGridDataFactory.php:36-37"
+    },
+    {
+      "severity": "minor",
+      "title": "'Try again' loses the focus when the domain list reloads",
+      "where": "editor-load-failed (tree request), 1280 and 375; ui/src/js/components/translation-editor.ts:380-417"
+    },
+    {
+      "severity": "minor",
+      "title": "All the editor's pages have the same browser title",
+      "where": "editor-rest and editor-other-types; src/PrestaShopBundle/Controller/Admin/Improve/International/TranslationsController.php:75 and 142"
+    },
+    {
+      "severity": "minor",
+      "title": "The language of the original texts and of the emails is not declared",
+      "where": "translation_editor.html.twig:143; EmailBodyTranslation/Blocks/Ui/form.html.twig:13-16; ui/src/js/components/rich-text.ts:75-90"
+    },
+    {
+      "severity": "minor",
+      "title": "A search during a Reset can leave the spinner on for good",
+      "where": "ui/src/js/components/translation-editor.ts:349-358, 380-391, 412-415, 538"
+    },
+    {
+      "severity": "minor",
+      "title": "The editor's page field rejects a number without showing why",
+      "where": "editor-last-page, 1280 and 375; ui/src/js/components/translation-editor.ts:548-555"
+    },
+    {
+      "severity": "minor",
+      "title": "The action bar stays usable while translations load",
+      "where": "editor-loading, 375 and 1280; ui/src/js/components/translation-editor.ts:153-160"
+    },
+    {
+      "severity": "minor",
+      "title": "Read-only editor with one page: an empty action bar is left",
+      "where": "no-permission (ps_banner), 375 and 1280; translation_editor.html.twig:89-108"
+    },
+    {
+      "severity": "minor",
+      "title": "'File manager' is hard-coded in English in the rich text field",
+      "where": "ui/src/js/components/rich-text.ts:129"
+    },
+    {
+      "severity": "suggestion",
+      "title": "At 1280 the last button of the rich text toolbar sits alone on a second line",
+      "where": "Edit an email, HTML content, 1280"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The same types of translation have different names in Modify and Export",
+      "where": "settings-modify-dependent-fields and settings-export-fields, 375 and 1280; TranslationTypeChoiceProvider.php:38-39; export_language.html.twig:26"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Success messages differ from one card and page to the next",
+      "where": "TranslationsController.php:213 and 359; EmailBodyTranslationController.php:102; translation_editor.html.twig:27"
+    },
+    {
+      "severity": "suggestion",
+      "title": "When the rich text editor does not load, raw code shows with no explanation",
+      "where": "email-edit-no-tinymce, 375 and 1280; ui/src/js/components/rich-text.ts:171-173"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Every Reset button has the same name",
+      "where": "editor-unsaved-changes, 375 and 1280; translation_editor.html.twig:147"
+    },
+    {
+      "severity": "suggestion",
+      "title": "No way to skip the domain tree with the keyboard",
+      "where": "editor-rest and editor-tree-expanded, 1280; translation_editor.html.twig:48-61"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The editor's partial styles the Card's own elements",
+      "where": "ui/src/scss/components/_translation-editor.scss:50 and 157"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Rich text: after an update, browsers may keep an old alignment button with no name",
+      "where": "email-edit-rest and email-edit-refused; ui/src/js/components/rich-text.ts:83-85 and 120"
+    },
+    {
+      "severity": "suggestion",
+      "title": "Unused hook, classes and untyped lookups in the new editor",
+      "where": "ui/src/js/selectors.ts:271; translation_editor.html.twig:70,81,90,125,141; ui/src/js/components/translation-editor.ts:107,625"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The editor's column and tree sizes have no reason given",
+      "where": "ui/src/scss/components/_translation-editor.scss:10, 168, 173, 182"
+    },
+    {
+      "severity": "suggestion",
+      "title": "The loading spinner is not announced",
+      "where": "editor-loading, 375 and 1280; src/PrestaShopBundle/Resources/views/Admin/Component/Ui/translation_editor.html.twig:65-68"
+    }
+  ],
+  "outOfScope": [
+    "In the Hummingbird editor, the domain \"Modules > Blockwishlist > Shop\" says 20 expressions but holds 61 texts on 4 pages: the total sent by the translations API does not match the texts.",
+    "When the server refuses an action on the settings page, the redirect loses the choices made and the card has to be filled in again.",
+    "When the content of an email is refused, the server could attach the error to the HTML field, so the field is marked and takes the focus instead of only a message at the top."
+  ]
+}

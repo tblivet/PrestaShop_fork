@@ -12,12 +12,14 @@ use PrestaShop\PrestaShop\Adapter\MailTemplate\EmailBodyTemplateRepository;
 use PrestaShop\PrestaShop\Core\Grid\Data\GridData;
 use PrestaShop\PrestaShop\Core\Grid\Record\RecordCollection;
 use PrestaShop\PrestaShop\Core\Grid\Search\SearchCriteriaInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class EmailBodyTemplateGridDataFactory implements GridDataFactoryInterface
 {
     public function __construct(
         private readonly EmailBodyTemplateRepository $repository,
         private readonly string $defaultLocale,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -32,9 +34,10 @@ final class EmailBodyTemplateGridDataFactory implements GridDataFactoryInterface
         $templates = $this->applyPagination($templates, $searchCriteria);
 
         $records = array_map(
-            static fn (array $template) => array_merge($template, [
-                'has_html_label' => $template['has_html'] ? '✓' : '✗',
-                'has_txt_label' => $template['has_txt'] ? '✓' : '✗',
+            fn (array $template) => array_merge($template, [
+                'source_label' => $template['source'] === 'module'
+                    ? $this->translator->trans('Module', [], 'Admin.Global')
+                    : $this->translator->trans('Core', [], 'Admin.International.Feature'),
                 'source_with_module' => $template['source'] === 'module'
                     ? $template['source'] . ':' . $template['module_name']
                     : $template['source'],
