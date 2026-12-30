@@ -38,6 +38,7 @@ import initScrollFade from '../src/js/components/scroll-fade';
 import initStickyState from '../src/js/components/sticky-state';
 import initFormChanges, { trackForms } from '../src/js/components/form-changes';
 import initToasts from '../src/js/components/toast';
+import initTranslationEditors from '../src/js/components/translation-editor';
 import initTooltips from '../src/js/components/tooltips';
 import initTranslatableFields from '../src/js/components/translatable-field';
 import { addons } from '@storybook/preview-api';
@@ -192,6 +193,8 @@ const preview = {
         initRichText(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
         initAddressFormatBuilders(root);
+        // As main.ts on DOMContentLoaded: the translation editors load their translations
+        initTranslationEditors(bootstrap.Modal, root);
         // As main.ts on DOMContentLoaded: "Select all" and its count follow the boxes
         syncCheckAll();
         // As main.ts on DOMContentLoaded, after them: the forms' changes are tracked from what they show now

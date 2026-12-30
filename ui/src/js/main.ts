@@ -46,6 +46,7 @@ import initSubmitOnce from './components/submit-once';
 import initToasts from './components/toast';
 import initTooltips from './components/tooltips';
 import initTranslatableFields from './components/translatable-field';
+import initTranslationEditors from './components/translation-editor';
 import registerJqueryPlugins from './compat/jquery-plugins';
 
 // Single Bootstrap instance shared with the back-office bundles.
@@ -94,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => initShowcaseModals(bootstrap
 document.addEventListener('DOMContentLoaded', () => initKpis());
 document.addEventListener('DOMContentLoaded', () => initAddressFormatBuilders());
 document.addEventListener('DOMContentLoaded', () => initRichText());
+document.addEventListener('DOMContentLoaded', () => initTranslationEditors(bootstrap.Modal));
 // After the scripts that set fields on load (the address format builder): what the page opened with
 document.addEventListener('DOMContentLoaded', initFormChanges);
 // The script loads in <head>: wait for the page

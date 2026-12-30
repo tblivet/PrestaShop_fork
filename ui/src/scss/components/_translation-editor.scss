@@ -1,0 +1,185 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// <twig:ui:TranslationEditor> (Admin/Component/Ui/translation_editor.html.twig): the search, then the tree of the
+// domains and the translations of the one chosen: one under the other, side by side from lg up.
+$component-name: ps-translation-editor;
+
+.#{$component-name} {
+  --#{$prefix}translation-editor-tree-height: 20rem;
+  --#{$prefix}translation-editor-current-bg: var(--#{$prefix}oceanblue-bg-subtle);
+
+  display: flex;
+  flex-direction: column;
+  gap: map-get($spacers, 4);
+
+  &__search {
+    max-width: $ps-empty-state-message-width;
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 2);
+    margin-block-start: map-get($spacers, 2);
+  }
+
+  &__results-text {
+    margin: 0;
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: map-get($spacers, 4);
+    align-items: start;
+  }
+
+  // The first list scrolls in its card, so the translations stay close under it on a small screen
+  &__tree {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    & & {
+      padding-inline-start: map-get($spacers, 3);
+    }
+  }
+
+  &__domains > .ps-card__body > &__tree {
+    max-height: var(--#{$prefix}translation-editor-tree-height);
+    // Room for the focus ring of a domain, cut by the scroll otherwise
+    padding: $btn-focus-width;
+    margin: map-get($spacers, 2) (-$btn-focus-width) (-$btn-focus-width);
+    overflow-y: auto;
+  }
+
+  &__domain {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: center;
+    width: 100%;
+    padding: map-get($spacers, 2);
+    font-size: $font-size-sm;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+
+    &:hover {
+      background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: $focus-ring-box-shadow;
+    }
+
+    &:disabled {
+      color: var(--#{$prefix}secondary-color);
+      background: none;
+    }
+
+    &[aria-current="true"] {
+      font-weight: $font-weight-semibold;
+      background-color: var(--#{$prefix}translation-editor-current-bg);
+    }
+  }
+
+  // No chevron: its name lines up with those that have one
+  &__domain:not([aria-expanded]) {
+    padding-inline-start: calc(#{map-get($spacers, 2) * 2} + 1em);
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    @include transition(transform var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+  }
+
+  &__domain[aria-expanded="true"] &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &__name {
+    flex-grow: 1;
+    overflow-wrap: anywhere;
+  }
+
+  &__count {
+    flex-shrink: 0;
+    font-size: $form-text-font-size;
+    font-weight: $font-weight-normal;
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  &__loading,
+  &__none {
+    padding-block: map-get($spacers, 5);
+    margin: 0;
+    text-align: center;
+  }
+
+  &__catalogue,
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 4);
+  }
+
+  // These set a display, which would win over the hidden attribute
+  &__catalogue[hidden],
+  &__results[hidden] {
+    display: none;
+  }
+
+  // Focused by the script when the page of translations changes, never by the keyboard
+  &__title {
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 4)});
+    outline: 0;
+  }
+
+  &__source {
+    display: flex;
+    gap: map-get($spacers, 2);
+    align-items: baseline;
+  }
+
+  // The original text, with its own line breaks
+  &__label {
+    flex-grow: 1;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  // Nothing to save, nothing to page through
+  &__form[data-ps-state~="empty"] .ps-card__footer {
+    display: none;
+  }
+
+  // At its end, with or without the pages before it
+  &__save {
+    margin-inline-start: auto;
+  }
+
+  @include media-breakpoint-up(lg) {
+    &__columns {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    // In view while the translations go on beside it, under the bar stuck to the top of the page
+    &__domains {
+      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 16rem);
+
+      position: sticky;
+      inset-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 3)});
+    }
+  }
+
+  @include media-breakpoint-up(xl) {
+    &__columns {
+      grid-template-columns: 22rem minmax(0, 1fr);
+    }
+  }
+}

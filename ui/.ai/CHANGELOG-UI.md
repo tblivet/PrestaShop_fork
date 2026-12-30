@@ -1896,3 +1896,27 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent."
 - Kit: "HTML content", "Text content" (titles) → "HTML version", "Text version". The fields keep their labels.
 - The alignment button of TinyMCE has a name, "Alignment" (both themes).
+
+## Translation editor — 2026-12-28
+
+`<twig:ui:TranslationEditor>`, `translation-editor.ts`, `_translation-editor.scss` (new), `form-changes.ts` (`trackOwnForm`), `Translations/overview.html.twig`, `TranslationsController::overviewAction`. Story Components/TranslationEditor.
+
+**Markup**
+- Kit: `#translations-app`, `window.data` and `translations.bundle.js` are gone from the page, with the Vue app's classes. Hooks: `data-ps-ref` `translation-editor`, `translation-search-input`, `translation-title`, `translation-field`, `translation-input`, `translation-missing`, `translation-save`, `translation-leave`; `data-ps-action` `translation-domain`, `translation-toggle`, `translation-expand`, `translation-collapse`, `translation-page`, `translation-go`, `translation-remove-term`, `translation-reset`.
+
+**Behaviour**
+- Kit: Save and the pages are in one bar, always in view (they were above and below the list).
+- Kit: the domain is in the title of the list, not under each field. Reset shows only on a field that has something to reset.
+- Kit: a refused translation keeps its text, with the reason under it. The old page says that everything is saved.
+- Kit: the buttons of the leave dialog work (they did nothing), and leaving the page with unsaved changes asks too.
+- Kit: Reset works on a module's translations.
+- Kit: a translation of a core theme (Hummingbird, Classic) is saved without the theme's name, as the API reads it. The old page saves it with the name, then no longer shows it and cannot reset it.
+- Kit: Save and Reset are hidden from an employee who can only read.
+- Both themes: without a type or a language, the address goes to the Translations page.
+
+**Strings**
+- Kit: the title of the page says what is translated and the language, as "Back office translations: Français (French)".
+- Kit: new messages, see `missing-translations.mjs`.
+
+**Old theme**
+- Its Vue editor is unchanged.

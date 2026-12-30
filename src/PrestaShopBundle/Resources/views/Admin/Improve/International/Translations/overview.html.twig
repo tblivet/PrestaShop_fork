@@ -5,12 +5,30 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
 {% block content %}
-  <div id="translations-app"></div>
+  {% if ui_kit %}
+    <twig:ui:Link back :href="path('admin_international_translations_show_settings')">{{ 'Back to translations'|trans({}, 'Admin.International.Feature') }}</twig:ui:Link>
+
+    <twig:ui:TranslationEditor
+      id="translation-editor"
+      :treeUrl="url('api_translation_domains_tree', {
+        lang: app.request.query.get('lang'),
+        type: app.request.query.get('type'),
+        selected: app.request.query.get('selected'),
+      })"
+      :locale="locale"
+      :theme="translatedTheme"
+      :readonly="not canEdit"
+    />
+  {% else %}
+    <div id="translations-app"></div>
+  {% endif %}
 {% endblock %}
 
 {% block javascripts %}
   {{ parent() }}
 
+  {#- The old Vue editor; the kit's has its script in ui.js -#}
+  {% if not ui_kit %}
   <script>
     var data = {
       baseUrl: '{{ app.request.getBasePath() }}',
@@ -34,5 +52,5 @@
   {% else %}
     <script src="{{ asset('themes/new-theme/public/translations.bundle.js') }}"></script>
   {% endif %}
-
+  {% endif %}
 {% endblock %}

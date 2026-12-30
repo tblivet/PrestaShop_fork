@@ -1,0 +1,155 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- <twig:ui:TranslationEditor>: a search, the tree of the domains, and the translations of the domain chosen in a form.
+    translation-editor.ts loads and saves them; the markup matches ui/src/stories/translation-editor.js -#}
+{%- set editorId = id -%}
+{%- set canEdit = not readonly -%}
+<div{{ attributes.defaults({
+  class: 'ps-translation-editor',
+  id: id,
+  'data-ps-ref': 'translation-editor',
+  'data-ps-data-tree-url': treeUrl,
+  'data-ps-data-locale': locale,
+  'data-ps-data-theme': theme ?? '',
+  'data-ps-data-total': '%nb_translations% expressions'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-total-one': '%nb_translation% expression'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-missing': '%d missing'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-missing-one': '1 missing'|trans({}, 'Admin.International.Feature'),
+  'data-ps-data-results': '%d results match your query "%s".'|trans({}, 'Admin.Navigation.Search'),
+  'data-ps-data-results-one': '%d result matches your query "%s".'|trans({}, 'Admin.Navigation.Search'),
+  'data-ps-data-no-result': 'There are no results matching your query "%s".'|trans({}, 'Admin.Navigation.Search'),
+  'data-ps-data-invalid-page': 'Enter a page number from 1 to %last%'|trans({}, 'Admin.Global'),
+  'data-ps-data-load-failed': 'The translations did not load.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-signed-out': 'Your session has ended. Sign in again in another tab, then try again here.'|trans({}, 'Admin.Notifications.Error'),
+  'data-ps-data-unchanged': 'There are no changes to save.'|trans({}, 'Admin.Notifications.Info'),
+  'data-ps-data-saved': 'The translations were saved.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-not-saved': 'Some translations were not saved. Check the fields in error.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-save-failed': 'The translations were not saved. Try again.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-reset-done': 'The translation was reset.'|trans({}, 'Admin.International.Notification'),
+  'data-ps-data-reset-failed': 'The translation was not reset. Try again.'|trans({}, 'Admin.International.Notification'),
+}) }}>
+  <form class="ps-translation-editor__search" role="search" data-ps-action="translation-search">
+    <label class="form-label" for="{{ editorId }}_search">{{ 'Search translations'|trans({}, 'Admin.International.Feature') }}</label>
+
+    <div class="input-group">
+      <input type="search" class="form-control" id="{{ editorId }}_search" placeholder="{{ 'Search a word or expression, e.g.: "Order confirmation"'|trans({}, 'Admin.International.Help') }}" autocomplete="off" data-ps-ref="translation-search-input">
+      <twig:ui:Button type="submit" icon="search">{{ 'Search'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+    </div>
+
+    {#- The words searched, all of them at once; each one can be taken out -#}
+    <div class="ps-translation-editor__results" data-ps-ref="translation-results" hidden>
+      <twig:ui:Layout:Cluster as="ul" aria-label="{{ 'Words searched'|trans({}, 'Admin.International.Feature') }}" data-ps-target="translation-terms"></twig:ui:Layout:Cluster>
+      <p class="form-text ps-translation-editor__results-text" data-ps-target="translation-results-text"></p>
+    </div>
+  </form>
+
+  <div class="ps-translation-editor__columns">
+    <twig:ui:Card id="{{ editorId }}_domains" title="{{ 'Domains'|trans({}, 'Admin.International.Feature') }}" class="ps-translation-editor__domains">
+      <twig:ui:Layout:Cluster justify="between">
+        <p class="form-text" data-ps-target="translation-summary"></p>
+        <twig:ui:Layout:Cluster>
+          <twig:ui:Button variant="link" size="sm" data-ps-action="translation-expand">{{ 'Expand all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+          <twig:ui:Button variant="link" size="sm" data-ps-action="translation-collapse">{{ 'Collapse all'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        </twig:ui:Layout:Cluster>
+      </twig:ui:Layout:Cluster>
+
+      <ul class="ps-translation-editor__tree" data-ps-target="translation-tree"></ul>
+    </twig:ui:Card>
+
+    <form class="ps-translation-editor__form" novalidate data-ps-ref="translation-form">
+      <template data-ps-ref="form-changes-template"><p class="ps-form-changes" data-ps-ref="form-changes-status" hidden>{{ 'Unsaved changes'|trans({}, 'Admin.Global') }}</p></template>
+
+      <twig:ui:Card>
+        <div class="ps-translation-editor__loading" data-ps-ref="translation-loading">
+          <span class="spinner-border" aria-hidden="true"></span>
+          <span class="visually-hidden">{{ 'Loading...'|trans({}, 'Admin.Global') }}</span>
+        </div>
+
+        <div class="ps-translation-editor__error" data-ps-ref="translation-load-error" hidden>
+          <twig:ui:EmptyState size="sm" icon="error" title="{{ 'The translations did not load.'|trans({}, 'Admin.International.Notification') }}">
+            <twig:block name="actions">
+              <twig:ui:Button variant="outline-secondary" size="sm" icon="refresh" data-ps-action="translation-retry">{{ 'Try again'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            </twig:block>
+          </twig:ui:EmptyState>
+        </div>
+
+        <p class="ps-translation-editor__none" data-ps-ref="translation-none" hidden></p>
+
+        <div class="ps-translation-editor__catalogue" data-ps-ref="translation-catalogue" hidden>
+          <div class="ps-translation-editor__heading">
+            <h2 class="ps-card__title ps-translation-editor__title" tabindex="-1" data-ps-ref="translation-title"></h2>
+            <p class="form-text" data-ps-ref="translation-domain-summary"></p>
+          </div>
+
+          <div class="ps-translation-editor__fields" data-ps-target="translation-fields"></div>
+        </div>
+
+        <twig:block name="footer">
+          <twig:ui:Layout:Cluster justify="between" class="ps-translation-editor__bar">
+            <nav class="ps-pagination" aria-label="{{ 'Pages of the translations'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-pages" hidden>
+              <twig:ui:Layout:Cluster :wrap="false">
+                <twig:ui:IconButton variant="outline-secondary" size="sm" icon="chevron_left" label="{{ 'Previous'|trans({}, 'Admin.Global') }}" data-ps-action="translation-page" data-ps-data-step="-1"/>
+                {#- As <twig:ui:Pagination jumpUrl>, whose form cannot be in this one: the script goes to the page typed -#}
+                {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': '%last%'}, 'Admin.Global')|split('%field%', 2) %}
+
+                <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text="{{ around[1] ?? '' }}"></span></label>
+                <twig:ui:Button variant="secondary" size="sm" data-ps-action="translation-go">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+                <twig:ui:IconButton variant="outline-secondary" size="sm" icon="chevron_right" label="{{ 'Next'|trans({}, 'Admin.Global') }}" data-ps-action="translation-page" data-ps-data-step="1"/>
+              </twig:ui:Layout:Cluster>
+            </nav>
+            {%- if canEdit %}
+
+            <twig:ui:Button type="submit" class="ps-translation-editor__save" data-ps-ref="translation-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+            {%- endif %}
+
+          </twig:ui:Layout:Cluster>
+        </twig:block>
+      </twig:ui:Card>
+    </form>
+  </div>
+
+  {#- Leaving translations not saved: another domain, page or search, or a link of the page -#}
+  <twig:ui:Modal id="{{ editorId }}_leave" title="{{ 'Save your changes?'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-leave">
+    <p>{{ 'Your changes are not saved. They will be lost if you leave.'|trans({}, 'Admin.Notifications.Warning') }}</p>
+
+    <twig:block name="footer">
+      <twig:ui:Button variant="link" data-bs-dismiss="modal">{{ 'Cancel'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+      <twig:ui:Button variant="outline-secondary" data-ps-action="translation-leave-anyway">{{ 'Leave anyway'|trans({}, 'Admin.Notifications.Warning') }}</twig:ui:Button>
+      <twig:ui:Button data-ps-action="translation-leave-save">{{ 'Save'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+    </twig:block>
+  </twig:ui:Modal>
+
+  <template data-ps-ref="translation-term-template">
+    <li><button type="button" class="btn btn-outline-secondary btn-sm ps-button ps-translation-editor__term" data-ps-action="translation-remove-term"><span class="ps-button__label" data-ps-ref="translation-term"></span><twig:ui:Icon name="close" size="lg"/><span class="visually-hidden">{{ 'Remove'|trans({}, 'Admin.Actions') }}</span></button></li>
+  </template>
+
+  {#- A domain with others under it opens and closes; one without shows its translations -#}
+  <template data-ps-ref="translation-group-template">
+    <li data-ps-ref="translation-group">
+      <button type="button" class="ps-translation-editor__domain" aria-expanded="false" data-ps-action="translation-toggle"><twig:ui:Icon name="keyboard_arrow_down" class="ps-translation-editor__chevron"/><span class="ps-translation-editor__name" data-ps-ref="translation-name"></span><span class="ps-translation-editor__count" data-ps-ref="translation-count"></span></button>
+      <ul class="ps-translation-editor__tree" data-ps-target="translation-children" hidden></ul>
+    </li>
+  </template>
+
+  <template data-ps-ref="translation-domain-template">
+    <li><button type="button" class="ps-translation-editor__domain" data-ps-action="translation-domain"><span class="ps-translation-editor__name" data-ps-ref="translation-name"></span><span class="ps-translation-editor__count" data-ps-ref="translation-count"></span></button></li>
+  </template>
+
+  <template data-ps-ref="translation-field-template">
+    <div class="ps-translation-editor__field" data-ps-ref="translation-field">
+      <div class="ps-translation-editor__source">
+        <label class="form-label ps-translation-editor__label" data-ps-ref="translation-label"></label>
+        <twig:ui:Badge variant="warning" data-ps-ref="translation-missing" hidden>{{ 'Missing'|trans({}, 'Admin.International.Feature') }}</twig:ui:Badge>
+        {%- if canEdit %}
+
+        <twig:ui:Button variant="link" size="sm" data-ps-action="translation-reset" hidden>{{ 'Reset'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        {%- endif %}
+
+      </div>
+      <textarea class="form-control" rows="2" lang="{{ locale }}" data-ps-ref="translation-input"{{ readonly ? ' readonly' }}></textarea>
+      <div class="invalid-feedback" data-ps-ref="translation-field-error" hidden>{{ 'Keep the same arguments as the original (%d, %s…), and no HTML that runs a script.'|trans({}, 'Admin.International.Notification') }}</div>
+    </div>
+  </template>
+</div>

@@ -473,3 +473,9 @@ A new behaviour for every page goes first through the `ui-product-manager` agent
 A read-only field (`readonly`, a `TextPreviewType`) keeps the border and the height of the others and takes the fill of a disabled one. It is not marked "Required", and its help says why it cannot change. It is `readonly`, never `disabled`, so it can be selected and is still sent.
 
 Why: Bootstrap's plain text (`form-control-plaintext`) looked like a lost field among bordered ones, and its `readonly` field looked editable.
+
+## 75. The translation editor on the kit: Twig and TypeScript — 2026-12-28
+
+On kit pages, International > Translations > Modify is `<twig:ui:TranslationEditor>` and `translation-editor.ts`, not the Vue app, which the old theme keeps unchanged. Same reasons as the address format builder (#57). The translations API is unchanged.
+
+A form filled and saved by a script (`trackOwnForm` in `form-changes.ts`) follows its changes like the others, and asks with its own dialog, where Save is possible.

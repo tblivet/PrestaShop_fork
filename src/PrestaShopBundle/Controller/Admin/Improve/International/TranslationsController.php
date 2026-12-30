@@ -8,17 +8,22 @@ namespace PrestaShopBundle\Controller\Admin\Improve\International;
 
 use PrestaShop\PrestaShop\Adapter\LegacyContext;
 use PrestaShop\PrestaShop\Adapter\Translations\TranslationRouteFinder;
+use PrestaShop\PrestaShop\Core\Addon\Theme\Theme;
+use PrestaShop\PrestaShop\Core\Form\ChoiceProvider\TranslationTypeChoiceProvider;
 use PrestaShop\PrestaShop\Core\Form\FormHandlerInterface;
 use PrestaShop\PrestaShop\Core\Kpi\Row\HookableKpiRowFactory;
 use PrestaShop\PrestaShop\Core\Language\Copier\LanguageCopierConfig;
 use PrestaShop\PrestaShop\Core\Language\Copier\LanguageCopierInterface;
+use PrestaShop\PrestaShop\Core\Language\LanguageInterface;
 use PrestaShop\PrestaShop\Core\Language\LanguageRepositoryInterface;
 use PrestaShop\PrestaShop\Core\Language\Pack\Import\LanguagePackImporterInterface;
+use PrestaShop\PrestaShop\Core\Security\Permission;
 use PrestaShop\PrestaShop\Core\Translation\Export\TranslationCatalogueExporter;
 use PrestaShop\PrestaShop\Core\Translation\Storage\Provider\Definition\ProviderDefinitionInterface;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Controller\Attribute\AllShopContext;
 use PrestaShopBundle\Exception\InvalidModuleException;
+use PrestaShopBundle\Form\Admin\Improve\International\Translations\ModifyTranslationsType;
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use PrestaShopBundle\Translation\Exporter\ThemeExporter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -45,11 +50,34 @@ class TranslationsController extends PrestaShopAdminController
      * Renders the translation page
      */
     #[AdminSecurity("is_granted('read', request.get('_legacy_controller'))")]
-    public function overviewAction(): Response
-    {
+    public function overviewAction(
+        Request $request,
+        LanguageRepositoryInterface $languageRepository,
+        TranslationTypeChoiceProvider $typeChoiceProvider,
+    ): Response {
+        $type = $request->query->getString('type');
+        $selected = $request->query->getString('selected');
+        $lang = $request->query->getString('lang');
+
+        // Opened without what to translate
+        if ('' === $type || '' === $lang) {
+            return $this->redirectToRoute('admin_international_translations_show_settings');
+        }
+
+        $isTheme = ProviderDefinitionInterface::TYPE_THEMES === $type && ModifyTranslationsType::CORE_TRANSLATIONS_CHOICE_INDEX !== $selected;
+        /** @var LanguageInterface|null $language */
+        $language = $languageRepository->getOneByIsoCode($lang);
+        $title = $this->trans('Translations', [], 'Admin.Navigation.Menu');
+        $name = $isTheme || ProviderDefinitionInterface::TYPE_MODULES === $type ? $selected : array_search($type, $typeChoiceProvider->getChoices(), true);
+
         return $this->render('@PrestaShop/Admin/Improve/International/Translations/overview.html.twig', [
             'is_shop_context' => $this->getShopContext()->getShopConstraint()->isSingleShopContext(),
-            'layoutTitle' => $this->trans('Translations', [], 'Admin.Navigation.Menu'),
+            'layoutTitle' => $title,
+            'layoutHeading' => sprintf('%s: %s', $name ?: $title, $language?->getName() ?? strtoupper($lang)),
+            'canEdit' => $this->isGranted(Permission::CREATE, self::CONTROLLER_NAME) || $this->isGranted(Permission::UPDATE, self::CONTROLLER_NAME),
+            'locale' => $request->query->getString('locale') ?: $language?->getLocale() ?? $lang,
+            // The theme the translations are saved for. The API reads those of a core theme as the core's own, without a theme
+            'translatedTheme' => $isTheme && !in_array($selected, Theme::CORE_THEMES, true) ? $selected : null,
         ]);
     }
 
