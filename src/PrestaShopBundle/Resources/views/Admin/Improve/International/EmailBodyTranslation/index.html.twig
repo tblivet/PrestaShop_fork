@@ -4,10 +4,19 @@
  #}
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
+{# The kit page head's button #}
+{% if ui_kit %}
+  {% set layoutHeaderToolbarBtn = {
+    translations: {
+      href: path('admin_international_translations_show_settings'),
+      desc: 'Back to translations'|trans({}, 'Admin.International.Feature'),
+      icon: 'arrow_back',
+    },
+  } %}
+{% endif %}
+
 {% block content %}
-  {% if ui_kit %}
-    <twig:ui:Link back :href="path('admin_international_translations_show_settings')">{{ 'Back to translations'|trans({}, 'Admin.International.Feature') }}</twig:ui:Link>
-  {% else %}
+  {% if not ui_kit %}
     <div class="row">
       <div class="col-12 mb-3">
         <a href="{{ path('admin_international_translations_show_settings') }}" class="btn btn-outline-secondary">

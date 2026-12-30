@@ -15,15 +15,24 @@ $component-name: ps-translation-editor;
   flex-direction: column;
   gap: map-get($spacers, 4);
 
-  &__search {
-    max-width: $ps-empty-state-message-width;
-  }
-
+  // The words searched, then how many results at the end of the line; under them where there is no room beside
   &__results {
     display: flex;
-    flex-direction: column;
-    gap: map-get($spacers, 2);
-    margin-block-start: map-get($spacers, 2);
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: map-get($spacers, 3);
+  }
+
+  // No wider than the line, whatever its longest word searched
+  &__terms {
+    min-width: 0;
+  }
+
+  // On one line, a long expression cut: the cross stays in view, the whole text is in the label's title
+  &__terms > li {
+    max-width: min(100%, 20rem);
   }
 
   &__results-text,
@@ -32,16 +41,55 @@ $component-name: ps-translation-editor;
     margin: 0;
   }
 
+  // The totals, then the pages at the end of the line; under them where they have no room beside them
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: map-get($spacers, 4);
+  }
+
+  // The colour of the Missing badge, for the totals only: on every domain of the tree it would lose its meaning
+  &__summary-missing {
+    font-weight: $font-weight-semibold;
+    color: var(--#{$prefix}warning-text-emphasis);
+  }
+
+  &__separator {
+    margin-inline: map-get($spacers, 1);
+    color: var(--#{$prefix}secondary-color);
+  }
+
+  // Between names mostly in lower case, centred on the capitals it looks too high
+  &__separator-icon {
+    vertical-align: -.2em;
+  }
+
   // As tall as its text, from one line; two lines where the browser does not know field-sizing
   &__field textarea {
     field-sizing: content;
-    min-height: calc(1lh + #{$input-padding-y * 2} + 2 * #{$input-border-width});
+    min-height: $input-height;
   }
 
-  // Above the field: the bar is at the bottom of the page
+  // Under the texts, nothing comes after it
+  &__catalogue > &__bar {
+    margin-block-end: 0;
+  }
+
+  // On a phone, under the field and in its own room: the totals are just above
+  &__jump {
+    flex-wrap: wrap;
+  }
+
+  // As wide as the page field and its button, never wider: the arrows keep their place
   &__page-error {
-    inset-block: auto 100%;
-    margin-block-end: map-get($spacers, 1);
+    position: static;
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    white-space: normal;
   }
 
   &__columns {
@@ -51,7 +99,6 @@ $component-name: ps-translation-editor;
     align-items: start;
   }
 
-  // The first list scrolls in its card, so the translations stay close under it on a small screen
   &__tree {
     padding: 0;
     margin: 0;
@@ -62,12 +109,54 @@ $component-name: ps-translation-editor;
     }
   }
 
-  &__domains > .ps-card__body > &__tree {
+  // The text size of the tree, for Show only missing above it
+  &__domains {
+    --ps-check-label-font-size: #{$font-size-sm};
+  }
+
+  // The first list scrolls in its card, so the translations stay close under it on a small screen
+  &__tree--root {
     max-height: var(--#{$prefix}translation-editor-tree-height);
     // Room for the focus ring of a domain, cut by the scroll otherwise
     padding: $btn-focus-width;
-    margin: map-get($spacers, 2) (-$btn-focus-width) (-$btn-focus-width);
+    margin: map-get($spacers, 3) (-$btn-focus-width) (-$btn-focus-width);
     overflow-y: auto;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // The domains of the last search, until those of the new one come
+  &__tree {
+    @include transition(opacity var(--#{$prefix}transition-duration) var(--#{$prefix}transition-easing));
+
+    &[data-ps-state~="loading"] {
+      opacity: $btn-disabled-opacity;
+    }
+  }
+
+  // As tall as a domain, with names of several lengths
+  &__skeleton {
+    display: block;
+    padding: map-get($spacers, 2);
+    font-size: $font-size-sm;
+
+    > .placeholder {
+      width: 55%;
+    }
+
+    &:nth-child(3n + 2) > .placeholder {
+      width: 75%;
+    }
+
+    &:nth-child(3n) > .placeholder {
+      width: 40%;
+    }
+  }
+
+  &__summary-skeleton {
+    width: 10rem;
   }
 
   &__domain {
@@ -128,10 +217,26 @@ $component-name: ps-translation-editor;
     color: var(--#{$prefix}secondary-color);
   }
 
-  &__loading {
-    padding-block: map-get($spacers, 5);
-    margin: 0;
-    text-align: center;
+  // The shape of a domain while it loads, each part where the real one comes
+  &__shape,
+  &__skeleton-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // The gap of the fields, and the margin of Restore default
+  &__shape {
+    gap: map-get($spacers, 4) + map-get($spacers, 1);
+  }
+
+  &__skeleton-label {
+    width: 10rem;
+    margin-block: .25rem .75rem;
+  }
+
+  &__skeleton-input {
+    height: $input-height;
+    font-size: $input-font-size;
   }
 
   &__catalogue,
@@ -139,12 +244,6 @@ $component-name: ps-translation-editor;
     display: flex;
     flex-direction: column;
     gap: map-get($spacers, 4);
-  }
-
-  // These set a display, which would win over the hidden attribute
-  &__catalogue[hidden],
-  &__results[hidden] {
-    display: none;
   }
 
   // Focused by the script when the page of translations changes, never by the keyboard
@@ -155,32 +254,59 @@ $component-name: ps-translation-editor;
   }
 
   &__source {
-    display: flex;
-    gap: map-get($spacers, 2);
-    align-items: baseline;
+    margin-block-end: $form-label-margin-bottom;
   }
 
-  // The original text, with its own line breaks
+  // The original text, with its own line breaks; inline, so the badge follows its last word
   &__label {
-    min-width: 0;
+    display: inline;
+    margin-inline-end: map-get($spacers, 1);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
-  // The badge follows the text; the action keeps its place at the end
+  // Out of sight and of reach, their place kept (translation-editor.ts)
+  &__missing[data-ps-state~="quiet"],
+  &__reset[data-ps-state~="quiet"] {
+    visibility: hidden;
+  }
+
+  &__field {
+    display: flow-root;
+  }
+
+  // Under the field, at its end, in the space before the next one (the gap of __fields is as tall as it). It
+  // takes its own room in the last field, which has none after it, and beside an error, which takes the rest of the line
   &__reset {
-    flex-shrink: 0;
-    margin-inline-start: auto;
+    --#{$prefix}btn-padding-x: 0;
+    --#{$prefix}btn-padding-y: 0;
+
+    float: inline-end;
+    height: map-get($spacers, 4);
+    margin-block: map-get($spacers, 1) (-(map-get($spacers, 4)));
+    margin-inline-start: map-get($spacers, 3);
+
+    :last-child > &,
+    [aria-invalid="true"] ~ & {
+      margin-block-end: 0;
+    }
   }
 
-  // Nothing to save, nothing to page through
-  &__form[data-ps-state~="empty"] .ps-card__footer {
-    display: none;
+  // On the line of the error
+  [aria-invalid="true"] ~ &__reset {
+    height: calc(#{$form-feedback-font-size} * #{$line-height-base});
   }
 
-  // At its end, with or without the pages before it
-  &__save {
-    margin-inline-start: auto;
+  @include media-breakpoint-up(md) {
+    // Above the field: the bar stuck to the bottom of the page would hide it
+    &__page-error {
+      position: absolute;
+      inset-block: auto 100%;
+      width: auto;
+      min-width: 0;
+      margin-block-end: map-get($spacers, 1);
+      white-space: nowrap;
+    }
   }
 
   @include media-breakpoint-up(lg) {
@@ -189,10 +315,10 @@ $component-name: ps-translation-editor;
       grid-template-columns: 18rem minmax(0, 1fr);
     }
 
-    // In view while the translations go on beside it, under the bar stuck to the top of the page. 16rem: the header, the
+    // In view while the translations go on beside it, under the bar stuck to the top of the page. 17.5rem: the header, the
     // card's title and its two lines above the tree, the space under it
     &__domains {
-      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 16rem);
+      --#{$prefix}translation-editor-tree-height: calc(100vh - var(--ps-sticky-top, 0px) - 17.5rem);
 
       position: sticky;
       inset-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 3)});

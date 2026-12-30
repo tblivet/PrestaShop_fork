@@ -1873,7 +1873,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 **Strings**
 - "Type of translation" stays. "Select the type of email content" → "Email content"; "Select your theme" → "Theme"; "Select your module" → "Module"; "Select your language" and "Please select the language you want to add or update" → "Language".
 - "Add / Update a language" → "Add or update a language"; its button → "Add or update". "Copy" (title) → "Copy translations"; "From", "To" → "Source language", "Source theme", "Destination language", "Destination theme".
-- "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces all the translations of the destination language."
+- "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces the older files of the destination language. Translations made in the editor are not copied."
 
 ## Rich text field and email translations — 2026-12-28
 
@@ -1893,7 +1893,7 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 
 **Strings**
 - "Email body templates — %locale%" → "Email body templates: %language%", with the name of the language.
-- Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent."
+- Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent.", the example in a `<code>`
 - Kit: "HTML content", "Text content" (titles) → "HTML version", "Text version". The fields keep their labels.
 - The alignment button of TinyMCE has a name, "Alignment" (both themes).
 
@@ -1960,3 +1960,81 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 **Strings** (`Admin.Navigation.Header`)
 - New: "This page always applies to all shops.", "This page always applies to all shops. The other pages stay on %name%."
 - Removed: "This page stays on All shops. The other pages open in the shop or group you choose."
+
+## "Back to translations" in the page head — 2026-12-28
+
+The translation editor, the list of the email translations, `_icon-link.scss`.
+
+**Markup**
+- Kit: "Back to translations" is the main button of the page head (`layoutHeaderToolbarBtn`, `#page-header-desc-configuration-translations`); it was a link at the top of the page's content.
+- An icon link is as wide as its text, never as its container.
+
+## Card header height — 2026-12-28
+
+`_card.scss`, `_grid.scss`, `<twig:ui:TranslationEditor>`.
+
+- The header of a card and of a grid is at least as tall as with a button in it, so the cards and the grids of the back office have the same header.
+- Tooltips: the tooltip of a button that its own click hides goes away with it.
+- Translation editor: the Missing badge follows the last word of the original text. Restore default is under the field, so a long text has the whole width.
+- Translation editor: another category, page or search with changes not saved asks "Discard changes?" (new strings: "Your changes are not saved. They will be lost if you continue.", "Discard changes"); only a link of the page asks "Leave this page?".
+- Translation editor: a "Show only missing" box (`translation-only-missing`) on a line of its own keeps the categories and the texts with a missing translation. Expand all and Collapse all are one icon button with a tooltip in the header of Categories, as the List actions of a grid: Collapse all shows once every category is open.
+- Translation API: the texts of a domain whose name holds a hyphen (`ModulesPsgdprPersonaldata.addresses-tab`) come; the list was empty.
+- Translation editor: the totals show what is missing in the colour of the Missing badge, and arrows part the names of the domain in the title (were `>`).
+- Translation editor: a word searched or removed shows at once, with "Loading..." for its results and the tree faded (`data-ps-state="loading"`, `inert`) until the answer.
+- Translation editor: the pages, with the field to go to one, are above the texts and under them, the same and at the end of the line; the domain's totals are at its start (`ps-translation-editor__bar`), on both lines when there are several pages. This line stays while the texts load. They left the card's footer, which holds Unsaved changes and Save; an employee who can only read has no footer. `[data-ps-ref="translation-pages"]` and what it holds are now there twice; `ps-translation-editor__save` is gone.
+- Translation editor: the domain's title is in the header of the card, as Categories beside it, and shows at the click, before the texts. `[data-ps-ref="translation-title"]` is a `span` in the heading.
+- Translation editor: the search is in a card over both columns (`ps-translation-editor__search` is now this card), "Search translations" in its header names the field, its button without an icon. The words searched are at the start of a line, "29 results" at its end; screen readers still hear the whole sentence. A long word searched is cut on one line. New strings: `%d results`, `1 result`; `e.g. "Order confirmation"` (was `Word or expression, e.g. "Order confirmation"`).
+- Translation editor: in a search, the categories show how many translations are missing, as without a search (were the number of results).
+- `<twig:ui:Card>`: a `title` block, for markup in place of the title's text.
+- Translation editor: while the domains load with none on screen (page opened, Try again, after a search without results), their shape shows (Bootstrap's `.placeholder-wave`, as the KPIs). The texts of a domain do the same, in place of the spinner.
+- Translation editor: the dialog on changes not saved is the one of every kit form: "Leave this page?", Cancel (focused) and Leave page in red. Save and Leave anyway are gone (`translation-leave-anyway`, `translation-leave-save`); `translation-leave-accept` is new.
+- Translation editor: Restore default (was Reset) and the Missing badge keep their place while they are hidden, so typing never moves a field.
+- Translation editor: saves and Restore default go to the server one at a time, and a move asked meanwhile waits for them. Next stays on a page partly filled while missing texts moved up to it. A translation of only spaces counts as empty.
+- Translation editor: with Show only missing and nothing missing, the page says so (`[data-ps-ref="translation-complete"]`) instead of "No translations found". Signed out, a failed load says it above Try again, without a toast. After a search that failed, the tree stays faded until Try again.
+- Translation editor: a word searched is a `<twig:ui:Button>`: `[data-ps-ref="translation-term"]` is now inside its `ps-button__label`.
+- `<twig:ui:EmptyState>`: a long word in its message wraps in the card.
+- New strings: "No missing translations", "Uncheck "Show only missing" to see all the translations.", "Some translations were not saved. Try again.", "Your translation was removed. This text has no default translation.". "There are no missing translations." is gone.
+- Rich text field: the buttons of the bar are no longer blue under the pointer or when they are on. One that is on, or whose menu is open, has a line under it. The thick outline after a click is gone; the keyboard's is thinner, inside the button.
+- Rich text field: reached with Tab, it shows how to go to its toolbar; screen readers have it after the field's name. New string: "Press %keys% to reach the toolbar.".
+- Rich text field: TinyMCE's windows (link, image, video, table, source code) look like the kit's modals: same width, spacing, close button and fields, the labels above, Cancel before Ok. They are centred and no longer move.
+- `<twig:ui:FlashMessages>`: past five messages of a type, the first three show and "Show 75 more" opens the others (`.ps-flash-messages__rest`, `[data-ps-ref="flash-rest"]`), "Show less" at the end of the list closes them. A UI test that reads the fourth message of a long list opens it first.
+- Copy translations: the card says what the copy does (emails and old translation files, only over older files, not the translations of the editor). After a partial copy, "A part of the data has been copied…" is the first message, not the last.
+- New strings: "Show %count% more", "Show less", "Only for the old language file of the theme.".
+- `<twig:ui:Button>`: new prop `truncate` (`ps-button--truncate`), one line cut with an ellipsis, for a text the button does not choose. The words searched in the translation editor use it (`.ps-translation-editor__term` is gone).
+- `<twig:ui:Check>`: `--ps-check-label-font-size`, set around it, sizes its label.
+- Translation editor: a search without results has a Clear search button (`data-ps-action="translation-clear-search"`). New string: "Clear search" (`Admin.Actions`).
+- Translation editor: a group of the tree opens with Bootstrap's collapse (`data-bs-toggle="collapse"`, `aria-controls`); `data-ps-action="translation-toggle"` is gone, every line of the tree is `[data-ps-ref="translation-node"]`. The form has no `empty` state: its action bar is `hidden`.
+- Translation editor: after a save, "Successful update." as on every page (was "The translations were saved.").
+- Email edit page: the help about `%d` and `%s` is replaced by one about the words in braces, the only codes an email has.
+- Grids: the icon of a No or a Disabled (`ps-grid__state--off`) is grey, not red: it is a fact, not an error. The text of these cells lines up with the rest of the row.
+
+**Strings** (both themes, to translate again)
+- "Domains" → "Categories" (kit only).
+- "Reset" → "Restore default", "The translation was reset." → "The default translation was restored.", "The translation was not reset. Try again." → "The default translation was not restored. Try again." (kit only).
+- "Search a word or expression, e.g.: "Order confirmation"" → "Word or expression, e.g. "Order confirmation"".
+- "Front office Translations" → "Front office translations", "Installed modules translations" → "Installed module translations": the UI tests choose the type by these words.
+- "The translations have been successfully added." → "The language was added." for a new language, "The translations are up to date." for one already there.
+- "Copies data from one language to another." → "Copy the emails and the old translation files of one language to another.", "Language files must be complete to allow copying of translations." → "Its files must be complete." (kit only).
+- "The translation was successfully copied." → "The translations were copied."
+- "An error has occurred, this module does not exist: %s" → "This module does not exist: %s. Select another one."
+- "Email template "%template%" has been successfully updated." → "Successful update."
+- "Edit email template: %template% (%locale%)" → "Edit email template: %template% (%language%)", with the language's name.
+- "The email template content is invalid. JavaScript is not allowed in HTML email templates." → "The email template was not saved. Remove the JavaScript from the HTML version."
+- "An error occurred while processing the email template." → "The email template was not saved. Try again."
+
+## Tests of the components checked — 2026-12-30
+
+- `node ui/.ai/bin/test-parity.mjs` checks that every `<twig:ui:*>` component has a test and that each of its props is in one; the lint CI and `ci-checks.mjs` run it.
+- Alert story: the docs name `<twig:ui:FlashMessages>` for a list of messages.
+
+## Shops, the last section of a form — 2026-12-30
+
+- Edit forms of the kit, in multistore: the "Shops" section (`#…-more-shops`) comes after "Other settings" (`#…-more`), the fields modules add. It was before. Without such a field, nothing changes.
+
+## Shop band's lock, read-only employees — 2026-12-30
+
+- Shop band, on a page that edits what every shop shares (`multistoreShared`): the lock (`.ps-multistore-header__lock`) shows only where a shop or a group is chosen. With All shops, the same sentence has no lock (`.ps-multistore-header__scope`), as on the other pages.
+- Grids: a cell's link the employee may not open is its text only.
+- Languages (both themes): the name is no longer a link, as in the other International lists. The row and its Edit action open the edit page.
+- Preferences: an employee who may not save sees the fields disabled, as on the other settings pages. Each section's fields are in a `fieldset.ps-form-fields`.
+- "Other settings", the fields modules add, are disabled too in a settings form the employee may not save (`readOnly` of `card_section_rest.html.twig`).

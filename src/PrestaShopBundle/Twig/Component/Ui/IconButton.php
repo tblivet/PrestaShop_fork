@@ -74,7 +74,8 @@ final class IconButton
         ;
         $own = $resolver->resolve(array_intersect_key($data, array_flip(['icon', 'label', 'tooltip', 'tooltipPlacement'])));
         $button = (new Button())->preMount(array_diff_key($data, $own));
-        unset($button['icon'], $button['iconPosition']);
+        // It has no text to cut
+        unset($button['icon'], $button['iconPosition'], $button['truncate']);
 
         return $own + $button;
     }

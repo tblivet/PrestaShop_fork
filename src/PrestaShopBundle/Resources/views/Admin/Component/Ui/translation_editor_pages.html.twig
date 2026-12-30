@@ -1,0 +1,23 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{#- The totals and the pages of <twig:ui:TranslationEditor>, on a line above and under the texts. id: unique in the page, for the field's error -#}
+<div class="ps-translation-editor__bar" data-ps-ref="translation-bar" hidden>
+  <p class="form-text ps-translation-editor__summary" data-ps-ref="translation-domain-summary"></p>
+  <nav class="ps-pagination" aria-label="{{ 'Pages of the translations'|trans({}, 'Admin.International.Feature') }}" data-ps-ref="translation-pages" hidden>
+    {#- The arrows and the field of <twig:ui:Pagination>, as buttons: nothing here is an address -#}
+    <div class="pagination">
+      <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="-1"><twig:ui:Icon name="chevron_left" flipRtl/><span class="visually-hidden">{{ 'Previous'|trans({}, 'Admin.Global') }}</span></button>
+      {#- As <twig:ui:Pagination jumpUrl>, whose form cannot be in this one: the script goes to the page typed -#}
+      {%- set around = 'Page %current% of %total%'|trans({'%current%': '%field%', '%total%': '%last%'}, 'Admin.Global')|split('%field%', 2) %}
+
+      <div class="ps-pagination__jump ps-translation-editor__jump">
+        <label class="ps-pagination__jump-field">{{ around[0] }}<input class="form-control form-control-sm ps-pagination__jump-input" type="text" inputmode="numeric" autocomplete="off" data-ps-ref="translation-page-input"><span data-ps-target="translation-last-page" data-ps-data-text="{{ around[1] ?? '' }}"></span></label>
+        <twig:ui:Button variant="secondary" size="sm" data-ps-action="translation-go">{{ 'Go'|trans({}, 'Admin.Actions') }}</twig:ui:Button>
+        <span class="invalid-tooltip ps-pagination__error ps-translation-editor__page-error" id="{{ id }}_error" data-ps-ref="translation-page-error" hidden></span>
+      </div>
+      <button type="button" class="page-link ps-pagination__link" data-ps-action="translation-page" data-ps-data-step="1"><span class="visually-hidden">{{ 'Next'|trans({}, 'Admin.Global') }}</span><twig:ui:Icon name="chevron_right" flipRtl/></button>
+    </div>
+  </nav>
+</div>

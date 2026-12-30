@@ -47,6 +47,11 @@ class ButtonComponentTest extends KernelTestCase
         $this->assertMatchesRegularExpression('#<span class="ps-button__label">Next</span><svg [^>]*class="ps-icon ps-icon--lg"#', $html);
     }
 
+    public function testCutsItsLabelOnOneLine(): void
+    {
+        $this->assertStringContainsString('<button class="btn btn-primary ps-button ps-button--truncate" type="button" data-ps-data-busy-label="Loading..."><span class="ps-button__label">Long name</span></button>', $this->render('<twig:ui:Button truncate>Long name</twig:ui:Button>'));
+    }
+
     public function testRendersLoadingState(): void
     {
         $html = $this->render('<twig:ui:Button variant="primary" type="submit" loading>Send</twig:ui:Button>');

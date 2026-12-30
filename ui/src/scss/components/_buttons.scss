@@ -90,6 +90,21 @@ $component-name: ps-button;
       text-align: end;
     }
   }
+
+  // truncate: one line, cut where it has no room; the icon stays in view
+  &--truncate {
+    max-width: 100%;
+  }
+
+  &--truncate &__label {
+    // A hidden text in it is cut with it, or it would widen the page
+    position: relative;
+    display: block;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
 }
 
 // $btn-custom-bg gives certain variants a subtle tinted bg

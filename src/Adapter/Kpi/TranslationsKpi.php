@@ -58,7 +58,7 @@ final class TranslationsKpi implements KpiInterface, KpiDataInterface
         $kpi->id = 'box-translations';
         $kpi->icon = 'list';
         $kpi->color = 'color3';
-        $kpi->title = $this->translator->trans('Front office Translations', [], 'Admin.International.Feature');
+        $kpi->title = $this->translator->trans('Front office translations', [], 'Admin.International.Feature');
 
         if (false !== $frontOfficeTranslations) {
             $kpi->value = $frontOfficeTranslations;

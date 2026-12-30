@@ -23,7 +23,7 @@ const richText = ({
   return formRow({
     label,
     inputId: id,
-    content: `<textarea id="${id}" name="form[${id}]" class="form-control" data-ps-ref="rich-text" data-ps-data-script="/tiny_mce/tinymce.min.js"${limit ? ` maxlength="${limit}"` : ''}${describedBy ? ` aria-describedby="${describedBy}"` : ''}${error ? ' aria-invalid="true"' : ''}${disabled ? ' disabled' : ''}>${escape(value)}</textarea>${count}${errorHtml}`,
+    content: `<textarea id="${id}" name="form[${id}]" class="form-control" data-ps-ref="rich-text" data-ps-data-script="/tiny_mce/tinymce.min.js" data-ps-data-toolbar-help="Press %keys% to reach the toolbar."${limit ? ` maxlength="${limit}"` : ''}${describedBy ? ` aria-describedby="${describedBy}"` : ''}${error ? ' aria-invalid="true"' : ''}${disabled ? ' disabled' : ''}>${escape(value)}</textarea>${count}${errorHtml}`,
   }).html;
 };
 
@@ -39,6 +39,7 @@ export default {
           '**Twig usage**: nothing to call, the form type turns it on and the kit form theme renders it: `->add(\'description\', FormattedTextareaType::class, [\'limit\' => 21844])`. `autoload: false` leaves a plain text area. Not in a `TranslatableType` yet: such a form keeps its old page.',
           '**Markup**: the text area, the field of the form, with `data-ps-ref="rich-text"`, `data-ps-data-script` (TinyMCE\'s address) and `data-ps-data-filemanager` (the image picker\'s, none here). TinyMCE, the version the shop ships, comes over it.',
           '**Behaviour** (`rich-text.ts`): the text area follows the text, so the count, the checks and the unsaved changes work as for any field. A text not changed keeps the exact HTML it had. A whole HTML document (an email) keeps its head. If TinyMCE cannot load, the text area is used as it is.',
+          '**Keyboard**: Alt+F10 (Option+F10 on a Mac) goes to the toolbar, the arrows move in it, Escape goes back to the text. The shortcut is in the name of the text for screen readers, and shows in a corner of the editor when Tab reaches it.',
           '**Count**: the text without its HTML, as the server counts it, for a limit of 21844 characters or less.',
           '**Modules**: the `initTinyMCE` and `tinymceEditorSetup` events and `defaultTinyMceConfig` work as in the old theme.',
           '**Do**: a text shown formatted to customers (a description, an email). **Don\'t**: a note or a message shown as plain text: a text area.',

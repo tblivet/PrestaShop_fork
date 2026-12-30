@@ -8,6 +8,9 @@
 // When the text wraps, the icon stays on the first line, centred on it
 .icon-link {
   align-items: flex-start;
+  // Its own width, in a column that stretches its items too
+  width: fit-content;
+  max-width: 100%;
 
   > .ps-icon {
     margin-block: calc((1lh - var(--ps-icon-size)) / 2);

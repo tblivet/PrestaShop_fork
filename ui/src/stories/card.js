@@ -38,10 +38,10 @@ export const cardFooterButtons = (buttons) => ({
 
 /**
  * @param {object} props the props and attributes as in Twig: title, headingLevel, id…; content is the content block
- *   (a node or HTML), actions and footer the nodes of those blocks
+ *   (a node or HTML), titleBlock, actions and footer the nodes of those blocks
  */
 export default function card({
-  title = null, description = null, headingLevel = 2, layout = 'header', content = '', actions = null, footer = null, ...attributes
+  title = null, description = null, headingLevel = 2, layout = 'header', content = '', titleBlock = null, actions = null, footer = null, ...attributes
 }) {
   const body = typeof content === 'string' ? markup(content) : content;
   const { id, class: extraClass, ...rest } = attributes;
@@ -61,6 +61,9 @@ export default function card({
   if (body.twig) {
     children.push(body);
   }
+  if (titleBlock) {
+    children.push({ twig: `<twig:block name="title">${titleBlock.twig}</twig:block>` });
+  }
   if (actions) {
     children.push({ twig: `<twig:block name="actions">\n  ${actions.twig.replace(/\n/g, '\n  ')}\n</twig:block>` });
   }
@@ -72,7 +75,7 @@ export default function card({
   const element = title === null ? 'div' : 'section';
   const text = description === null || description.trim() === '' ? '' : `<p class="ps-card__description">${escape(description)}</p>`;
   const header = title === null ? '' : `<header class="${outside ? '' : 'card-header '}ps-card__header">`
-    + `<h${headingLevel}${titleId} class="ps-card__title">${escape(title)}</h${headingLevel}>${text}${actionsHtml}</header>`;
+    + `<h${headingLevel}${titleId} class="ps-card__title">${titleBlock ? titleBlock.html : escape(title)}</h${headingLevel}>${text}${actionsHtml}</header>`;
   const box = `<div class="card-body ps-card__body">${body.html}</div>${footerHtml}`;
 
   return {

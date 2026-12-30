@@ -52,6 +52,7 @@ class TranslationEditorPageTest extends WebTestCase
         $this->assertSame('en-US', $editor->attr('data-ps-data-locale'));
         $this->assertSame($theme, $editor->attr('data-ps-data-theme'));
         $this->assertCount(1, $editor->filter('[data-ps-ref="translation-save"]'));
+        $this->assertCount(1, $crawler->filter('.ps-page-head__main-action a[href*="/translations/settings"]'));
         $this->assertStringStartsWith($heading, trim($crawler->filter('h1')->text()));
         $this->assertStringStartsWith($heading, trim($crawler->filter('title')->text()));
         $this->assertStringNotContainsString('translations.bundle.js', (string) $this->client->getResponse()->getContent());
@@ -60,7 +61,7 @@ class TranslationEditorPageTest extends WebTestCase
     public static function provideTranslations(): iterable
     {
         yield 'back office' => ['back', '', '', 'Back office translations: '];
-        yield 'front office, no theme' => ['themes', '0', '', 'Front office Translations: '];
+        yield 'front office, no theme' => ['themes', '0', '', 'Front office translations: '];
         // The API reads the translations of a core theme, as those of a module, without a theme
         yield 'a core theme' => ['themes', 'classic', '', 'classic: '];
         yield 'another theme' => ['themes', 'mytheme', 'mytheme', 'mytheme: '];

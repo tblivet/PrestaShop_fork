@@ -46,8 +46,14 @@ jobs:
       - name: BackOffice UI kit `ui`
         run: cd ./ui && npm ci && npm run lint:scss
 
+      - name: UI kit types
+        run: cd ./ui && npm run typecheck
+
       - name: UI kit components and their stories in sync
         run: node ui/.ai/bin/story-parity.mjs
+
+      - name: UI kit components and their tests in sync
+        run: node ui/.ai/bin/test-parity.mjs
 
   eslint:
     if: github.event_name != 'push' || !github.event.repository.private

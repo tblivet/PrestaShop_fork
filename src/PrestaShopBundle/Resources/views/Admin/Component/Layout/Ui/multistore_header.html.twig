@@ -49,9 +49,10 @@
       {%- set targets = targets + ((group.url and not group.current) ? 1 : 0) + group.shops|filter(shop => shop.url and not shop.current)|length -%}
     {%- endfor -%}
     {#- A page that forces All shops (controllers_all_shop_context), then nothing else to switch to: no Change, the
-        sentence says why. A page that edits what every shop shares (multistoreShared, a state) keeps it -#}
+        sentence says why. A page that edits what every shop shares (multistoreShared, a state) keeps it, and has the lock
+        only in a shop or group context: with All shops, its changes reach every shop as on any other page -#}
     {%- set forcesAllShops = this.lockedToAllShopContext is defined and this.lockedToAllShopContext -%}
-    {%- set lock = forcesAllShops ? 'all_shops' : (targets == 0 ? 'access' : ((this.sharedPage is defined and this.sharedPage) ? 'page' : null)) -%}
+    {%- set lock = forcesAllShops ? 'all_shops' : (targets == 0 ? 'access' : ((context != 'all' and this.sharedPage is defined and this.sharedPage) ? 'page' : null)) -%}
 
     {#- No colour yet: a link to set one, for an employee who may. A shop has no menu entry of its own: it is edited under
         Multistore, the AdminShopGroup tab, whose rights cover it -#}

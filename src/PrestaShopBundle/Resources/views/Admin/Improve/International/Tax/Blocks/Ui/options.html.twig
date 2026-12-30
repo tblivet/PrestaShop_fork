@@ -41,7 +41,7 @@
       </twig:ui:Layout:Stack></fieldset>
     </twig:ui:CardSection>
     {#- Any other visible field left (a module's) in a last section of the card -#}
-    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: form, id: 'tax-options-more'}) }}
+    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: form, id: 'tax-options-more', readOnly: not canSave}) }}
     <twig:block name="footer">
       {%- if canSave -%}
         <twig:ui:Layout:Cluster justify="end">

@@ -29,8 +29,15 @@ $component-name: ps-empty-state;
   }
 
   &__message {
-    max-width: $ps-empty-state-message-width;
+    max-width: min(100%, #{$ps-empty-state-message-width});
     color: var(--#{$prefix}secondary-color);
+    // It may repeat a long word searched
+    overflow-wrap: anywhere;
+
+    // Its text not needed yet (a script shows it)
+    &:has(> [hidden]:only-child) {
+      display: none;
+    }
 
     > :last-child {
       margin-block-end: 0;

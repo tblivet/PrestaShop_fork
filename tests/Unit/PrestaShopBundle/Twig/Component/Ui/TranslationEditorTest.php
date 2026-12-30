@@ -41,6 +41,7 @@ class TranslationEditorTest extends TestCase
         yield 'an id that is not one' => [['id' => '1 editor'] + self::REQUIRED];
         yield 'no address' => [['treeUrl' => ' '] + self::REQUIRED];
         yield 'no language' => [['locale' => ''] + self::REQUIRED];
+        yield 'theme not a string' => [['theme' => 1] + self::REQUIRED];
         yield 'readonly not a boolean' => [['readonly' => 'yes'] + self::REQUIRED];
     }
 }

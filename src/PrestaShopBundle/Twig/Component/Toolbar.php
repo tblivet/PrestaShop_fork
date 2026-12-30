@@ -118,7 +118,7 @@ class Toolbar
 
     /**
      * Set by a kit page that edits what every shop shares (a state): {% set multistoreShared = true %} at the top of its
-     * template. The multistore band's lock then says the page applies to all shops; Change stays
+     * template. In a shop or group context, the multistore band's lock then says the page applies to all shops; Change stays
      */
     public bool $multistoreShared = false;
 

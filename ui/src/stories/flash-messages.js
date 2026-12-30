@@ -5,6 +5,7 @@
 // The markup <twig:ui:FlashMessages> renders (flash_messages.html.twig) for the messages of the session, and its Twig call,
 // for its story and the page examples
 import alert from './alert';
+import button from './button';
 import { twigCall } from './twig-snippet';
 
 // FlashMessages.php defaults (no type given: all of them)
@@ -28,6 +29,32 @@ export const FLASH_SAMPLES = {
   info: ['<strong>Check your inbox.</strong><br/>If an account exists for this email address, you\'ll receive a link to reset your password.'],
 };
 
+// FlashMessages::MAX_MESSAGES and FIRST_MESSAGES
+const MAX_MESSAGES = 5;
+const FIRST_MESSAGES = 3;
+
+const print = (messages) => messages.map((message) => `<div class="ps-flash-messages__message">${message}</div>`).join('');
+
+// The messages of a type: past five, the first three and a button that shows the others
+const content = (type, messages) => {
+  if (messages.length <= MAX_MESSAGES) {
+    return print(messages);
+  }
+  const id = `flash-messages-rest-${type}`;
+  const toggle = button({
+    label: `<span class="ps-flash-messages__more">Show ${messages.length - FIRST_MESSAGES} more</span><span class="ps-flash-messages__less">Show less</span>`,
+    variant: 'outline-primary',
+    size: 'sm',
+    class: 'ps-flash-messages__toggle',
+    'data-bs-toggle': 'collapse',
+    'data-bs-target': `#${id}`,
+    'aria-controls': id,
+    'aria-expanded': 'false',
+  }).html;
+
+  return `${print(messages.slice(0, FIRST_MESSAGES))}<div class="ps-flash-messages__rest" aria-live="off"><div class="collapse" id="${id}" data-ps-ref="flash-rest">${print(messages.slice(FIRST_MESSAGES))}</div>${toggle}</div>`;
+};
+
 /**
  * @param {object} props types and dismissible as in Twig; flashes the session's messages, {type: [messages]}
  */
@@ -37,7 +64,7 @@ export default function flashMessages({ types = [], dismissible = true, flashes 
     const [alertType, icon] = TYPES[type];
 
     return alert({
-      type: alertType, icon, dismissible, 'data-ps-ref': 'flash-alert', content: flashes[type].map((message) => `<div class="ps-flash-messages__message">${message}</div>`).join(''),
+      type: alertType, icon, dismissible, 'data-ps-ref': 'flash-alert', content: content(type, flashes[type]),
     }).html;
   });
 

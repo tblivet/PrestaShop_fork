@@ -33,6 +33,14 @@ class CardSectionRestTest extends KernelTestCase
         $this->assertStringNotContainsString('id="country_name"', $html);
     }
 
+    public function testAModulesFieldIsDisabledInAFormTheEmployeeMayNotSave(): void
+    {
+        $disabled = '#<fieldset class="ps-form-fields" disabled>.*id="country_vat_prefix".*</fieldset>#s';
+
+        $this->assertMatchesRegularExpression($disabled, $this->render(['vat_prefix' => TextType::class], readOnly: true));
+        $this->assertDoesNotMatchRegularExpression($disabled, $this->render(['vat_prefix' => TextType::class]));
+    }
+
     public function testOnlyHiddenFieldsLeftAddNoSection(): void
     {
         $html = $this->render(['tracking' => HiddenType::class]);
@@ -72,6 +80,20 @@ class CardSectionRestTest extends KernelTestCase
         $this->assertStringNotContainsString('Other settings', $html);
     }
 
+    public function testTheShopsComeAfterTheFieldsOfModules(): void
+    {
+        $html = $this->render([
+            'shop_association' => [ShopChoiceTreeType::class, [
+                'row_attr' => [],
+                'choices_tree' => [['name' => 'Default', 'id_shop' => null, 'children' => [['name' => 'PrestaShop', 'id_shop' => 1]]]],
+            ]],
+            'vat_prefix' => TextType::class,
+        ]);
+
+        preg_match_all('#<section class="ps-card-section"[^>]* id="([^"]+)">#', $html, $sections);
+        $this->assertSame(['country-more', 'country-more-shops'], $sections[1]);
+    }
+
     public function testWithoutMultistoreTheShopAssociationIsHiddenButStillPosted(): void
     {
         $html = $this->render(['shop_association' => [ShopChoiceTreeType::class, [
@@ -88,7 +110,7 @@ class CardSectionRestTest extends KernelTestCase
     /**
      * @param array<string, class-string|array{class-string, array<string, mixed>}> $moduleFields
      */
-    private function render(array $moduleFields): string
+    private function render(array $moduleFields, bool $readOnly = false): string
     {
         self::bootKernel();
         $request = new Request();
@@ -102,8 +124,8 @@ class CardSectionRestTest extends KernelTestCase
         }
         // The page places its own fields, then the rest
         $template = "{% form_theme form '@PrestaShop/Admin/TwigTemplateForm/ui_kit_layout.html.twig' %}{% do form.name.setRendered() %}"
-            . "{{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: form, id: 'country-more'}) }}";
+            . "{{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: form, id: 'country-more', readOnly: readOnly}) }}";
 
-        return static::getContainer()->get('twig')->createTemplate($template)->render(['form' => $builder->getForm()->createView()]);
+        return static::getContainer()->get('twig')->createTemplate($template)->render(['form' => $builder->getForm()->createView(), 'readOnly' => $readOnly]);
     }
 }

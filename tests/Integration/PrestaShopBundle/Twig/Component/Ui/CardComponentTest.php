@@ -36,6 +36,13 @@ class CardComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('ps-card__footer', $this->render('<twig:ui:Card title="Customer">Jane Doe</twig:ui:Card>'));
     }
 
+    public function testTheTitleBlockReplacesTheText(): void
+    {
+        $html = $this->render('<twig:ui:Card title="Translations"><twig:block name="title"><span tabindex="-1">{{ title }}</span></twig:block>Rows</twig:ui:Card>');
+
+        $this->assertStringContainsString('<h2 class="ps-card__title"><span tabindex="-1">Translations</span></h2>', $html);
+    }
+
     private function render(string $template): string
     {
         return preg_replace('/>\s+</', '><', trim($this->twig->createTemplate($template)->render()));

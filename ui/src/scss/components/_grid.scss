@@ -14,6 +14,7 @@ $component-name: ps-grid;
     display: flex;
     gap: map-get($spacers, 2);
     align-items: center;
+    @include ps-card-header-min-height();
 
     &--actions-only {
       background-color: transparent;
@@ -347,14 +348,17 @@ $component-name: ps-grid;
     display: inline-flex;
     gap: map-get($spacers, 1);
     align-items: center;
+    // As tall as the line: on the same line as the text of the other cells, which its baseline would miss by 1px
+    vertical-align: top;
   }
 
   &__state--on &__state-icon {
     color: var(--#{$prefix}success);
   }
 
+  // A fact, not an error: no red
   &__state--off &__state-icon {
-    color: var(--#{$prefix}danger);
+    color: var(--#{$prefix}secondary-color);
   }
 
   // A badge in the record's own colour (over its light variant), its text dark or light by their contrast with it

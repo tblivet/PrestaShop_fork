@@ -26,6 +26,7 @@ class ButtonTest extends TestCase
         'loading' => false,
         'busyLabel' => null,
         'disabled' => false,
+        'truncate' => false,
     ];
 
     public function testDefaults(): void
@@ -66,6 +67,7 @@ class ButtonTest extends TestCase
         yield 'unknown icon position' => [['icon' => 'add', 'iconPosition' => 'left']];
         yield 'non boolean loading' => [['loading' => 'yes']];
         yield 'non boolean disabled' => [['disabled' => 1]];
+        yield 'non boolean truncate' => [['truncate' => 'yes']];
         yield 'link with a type' => [['href' => '/admin', 'type' => 'button']];
         yield 'link loading' => [['href' => '/admin', 'loading' => true]];
         yield 'link with a busy label' => [['href' => '/admin', 'busyLabel' => 'Opening...']];

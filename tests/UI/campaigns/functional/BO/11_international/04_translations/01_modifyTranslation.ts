@@ -153,7 +153,7 @@ describe('BO - International - Translation : Modify translation', async () => {
     it(`should choose the translation 'Front office' and the language '${dataLanguages.french.name}'`, async function () {
       await testContext.addContextItem(this, 'testIdentifier', 'modifyTranslation2', baseContext);
 
-      await boTranslationsPage.modifyTranslation(page, 'Front office Translations', 'classic', dataLanguages.french.name);
+      await boTranslationsPage.modifyTranslation(page, 'Front office translations', 'classic', dataLanguages.french.name);
 
       const pageTitle = await boTranslationsPage.getPageTitle(page);
       expect(pageTitle).to.contains(boTranslationsPage.pageTitle);
@@ -217,7 +217,7 @@ describe('BO - International - Translation : Modify translation', async () => {
       async function () {
         await testContext.addContextItem(this, 'testIdentifier', 'modifyTranslation3', baseContext);
 
-        await boTranslationsPage.modifyTranslation(page, 'Front office Translations', 'hummingbird', dataLanguages.english.name);
+        await boTranslationsPage.modifyTranslation(page, 'Front office translations', 'hummingbird', dataLanguages.english.name);
 
         const pageTitle = await boTranslationsPage.getPageTitle(page);
         expect(pageTitle).to.contains(boTranslationsPage.pageTitle);
@@ -288,7 +288,7 @@ describe('BO - International - Translation : Modify translation', async () => {
 
       await boTranslationsPage.modifyTranslation(
         page,
-        'Installed modules translations',
+        'Installed module translations',
         'hummingbird',
         dataLanguages.english.name,
         dataModules.contactForm.name,

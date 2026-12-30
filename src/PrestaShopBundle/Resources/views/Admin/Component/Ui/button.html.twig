@@ -7,12 +7,12 @@
 {%- if size != 'md' -%}
   {%- set classes = classes|merge(['btn-' ~ size]) -%}
 {%- endif -%}
-{%- set classes = classes|merge(['ps-button']) -%}
+{%- set classes = classes|merge(truncate ? ['ps-button', 'ps-button--truncate'] : ['ps-button']) -%}
 
 {%- set defaults = {class: classes|join(' ')} -%}
 
 {%- set label -%}{%- block content %}{% endblock -%}{%- endset -%}
-{%- set withIconAndLabel = icon and label|trim is not empty -%}
+{%- set boxedLabel = (icon or truncate) and label|trim is not empty -%}
 {%- do this.checkLabel(label, attributes.all['aria-label'] is defined) -%}
 {%- set busyText = busyLabel ?? 'Loading...'|trans({}, 'Admin.Global') -%}
 
@@ -45,8 +45,8 @@
     <twig:ui:Icon :name="icon" size="lg"/>
   {%- endif -%}
 
-  {#- Beside an icon, the label is its own box, so a label that wraps stays against the icon -#}
-  {%- if withIconAndLabel -%}
+  {#- Beside an icon, the label is its own box, so a label that wraps stays against the icon; so is one that may be cut -#}
+  {%- if boxedLabel -%}
     <span class="ps-button__label">{{ label }}</span>
   {%- else -%}
     {{ label }}

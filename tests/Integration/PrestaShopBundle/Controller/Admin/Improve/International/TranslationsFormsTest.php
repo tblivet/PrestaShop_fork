@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Tests\Integration\PrestaShopBundle\Controller\Admin\Improve\International;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PrestaShop\PrestaShop\Core\Language\Pack\Import\LanguagePackImporterInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -119,6 +120,25 @@ class TranslationsFormsTest extends WebTestCase
         $crawler = $this->client->followRedirect();
 
         $this->assertStringContainsString('Select a language.', $crawler->text());
+    }
+
+    public static function provideLanguages(): iterable
+    {
+        yield 'a new language' => ['Add a language', 'The language was added.'];
+        yield 'a language of the shop' => ['Update a language', 'The translations are up to date.'];
+    }
+
+    #[DataProvider('provideLanguages')]
+    public function testSaysWhetherTheLanguageIsNew(string $group, string $message): void
+    {
+        $isoCode = $this->openPage(true)->filter('#translations-add-update-form optgroup[label="' . $group . '"] option')->attr('value');
+        $importer = $this->createMock(LanguagePackImporterInterface::class);
+        $importer->expects($this->once())->method('import')->with($isoCode)->willReturn([]);
+        self::getContainer()->set('prestashop.adapter.language.pack.importer', $importer);
+
+        $this->client->request('POST', $this->url('admin_international_translations_add_update_language'), ['form' => ['iso_localization_pack' => $isoCode]]);
+
+        $this->assertStringContainsString($message, $this->client->followRedirect()->text());
     }
 
     private function url(string $route, array $parameters = []): string

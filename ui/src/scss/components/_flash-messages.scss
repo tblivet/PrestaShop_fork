@@ -11,6 +11,11 @@ $component-name: ps-flash-messages;
   display: grid;
   gap: 0.5rem;
 
+  // Scrolled back in view when its long list folds (flash-messages.ts), clear of the bar stuck at the top
+  > * {
+    scroll-margin-block-start: calc(var(--ps-sticky-top, 0px) + #{map-get($spacers, 4)});
+  }
+
   // Two messages of a type in one alert; what a message holds (a list, paragraphs) ends without a space of its own
   &__message + &__message {
     margin-block-start: map-get($spacers, 2);
@@ -18,6 +23,18 @@ $component-name: ps-flash-messages;
 
   &__message > :last-child {
     margin-block-end: 0;
+  }
+
+  // The messages past the first ones, then the button that shows them. The space is inside the fold: it closes with it
+  &__rest &__message:first-child,
+  &__toggle {
+    margin-block-start: map-get($spacers, 2);
+  }
+
+  // The button says what it does next
+  &__toggle[aria-expanded="false"] &__less,
+  &__toggle[aria-expanded="true"] &__more {
+    display: none;
   }
 
   // Closing the last alert (or a page script removing them) leaves the wrapper empty: hidden, it takes no gap in its layout

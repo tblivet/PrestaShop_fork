@@ -6,7 +6,8 @@
 {% set alerts = [] %}
 {% for flashType, alert in this.alerts %}
   {% if app.session.flashbag.peek(flashType) is not empty %}
-    {% set alerts = alerts|merge([alert|merge({messages: app.session.flashbag.get(flashType)})]) %}
+    {% set messages = app.session.flashbag.get(flashType) %}
+    {% set alerts = alerts|merge([alert|merge({flashType: flashType, messages: messages, shownCount: this.countShown(messages|length)})]) %}
   {% endif %}
 {% endfor %}
 
@@ -14,10 +15,24 @@
   <div{{ attributes.defaults({class: 'ps-flash-messages', 'data-ps-ref': 'flash-messages'}) }}>
     {% for alert in alerts %}
       <twig:ui:Alert :type="alert.type" :icon="alert.icon" :dismissible="dismissible" data-ps-ref="flash-alert">
-        {% for message in alert.messages %}
+        {% for message in alert.messages|slice(0, alert.shownCount) %}
           {#- Not a paragraph: a message may hold a list -#}
           <div class="ps-flash-messages__message">{{ message|raw_purified }}</div>
         {% endfor %}
+        {% if alert.messages|length > alert.shownCount %}
+          {% set restId = 'flash-messages-rest-' ~ alert.flashType %}
+          {#- Not live: opening the rest would read the whole alert again -#}
+          <div class="ps-flash-messages__rest" aria-live="off">
+            <div class="collapse" id="{{ restId }}" data-ps-ref="flash-rest">
+              {% for message in alert.messages|slice(alert.shownCount) %}
+                <div class="ps-flash-messages__message">{{ message|raw_purified }}</div>
+              {% endfor %}
+            </div>
+            <twig:ui:Button variant="outline-primary" size="sm" class="ps-flash-messages__toggle" data-bs-toggle="collapse" :data-bs-target="'#' ~ restId" :aria-controls="restId" aria-expanded="false">
+              <span class="ps-flash-messages__more">{{ 'Show %count% more'|trans({'%count%': alert.messages|length - alert.shownCount}, 'Admin.Actions') }}</span><span class="ps-flash-messages__less">{{ 'Show less'|trans({}, 'Admin.Actions') }}</span>
+            </twig:ui:Button>
+          </div>
+        {% endif %}
       </twig:ui:Alert>
     {% endfor %}
   </div>

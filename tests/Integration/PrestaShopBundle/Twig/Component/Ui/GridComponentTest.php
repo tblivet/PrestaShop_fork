@@ -653,6 +653,24 @@ class GridComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('Rearrange', $html);
     }
 
+    public function testALinkTheEmployeeMayNotOpenIsItsText(): void
+    {
+        $route = ['route' => 'admin_orders_view', 'route_param_name' => 'orderId', 'route_param_field' => 'id_order'];
+        $html = $this->renderRefusingAll(override: [
+            'columns' => [
+                ['id' => 'reference', 'name' => 'Reference', 'type' => 'link', 'options' => ['field' => 'reference', 'sortable' => false] + $route],
+                ['id' => 'links', 'name' => 'Links', 'type' => 'link_group', 'options' => ['links' => [$route + ['icon' => 'remove_red_eye', 'is_link_available_field' => 'viewable', 'label' => 'View']]]],
+            ],
+            'filters' => [],
+            'records' => [['id_order' => 1024, 'reference' => 'XKBKNABJK', 'viewable' => true]],
+            'records_total' => 1,
+            'pagination' => ['offset' => 0, 'limit' => 50],
+        ]);
+
+        $this->assertMatchesRegularExpression('#ps-grid__cell--link">\s*XKBKNABJK\s*</th>#', $html);
+        $this->assertStringNotContainsString('/sell/orders/1024/view', $html);
+    }
+
     public function testAStatusTheEmployeeMayNotChangeIsABadge(): void
     {
         $html = $this->renderRefusingAll();
@@ -683,14 +701,14 @@ class GridComponentTest extends KernelTestCase
     /**
      * The grid as an employee refused every action sees it
      */
-    private function renderRefusingAll(string $fixture = 'order-grid'): string
+    private function renderRefusingAll(string $fixture = 'order-grid', array $override = []): string
     {
         self::bootKernel();
         $refuseAll = $this->createMock(AuthorizationCheckerInterface::class);
         $refuseAll->method('isGranted')->willReturn(false);
         static::getContainer()->set('security.authorization_checker', $refuseAll);
 
-        return $this->render([], '', false, $fixture);
+        return $this->render($override, '', false, $fixture);
     }
 
     /**

@@ -29,6 +29,12 @@ final class FlashMessages
         'info' => ['type' => 'info', 'icon' => 'info'],
     ];
 
+    /** Up to this many messages of a type all show */
+    public const MAX_MESSAGES = 5;
+
+    /** Past it, the ones that show before "Show %count% more" */
+    public const FIRST_MESSAGES = 3;
+
     /** @var string[] */
     public array $types = [];
 
@@ -40,6 +46,11 @@ final class FlashMessages
     public function getAlerts(): array
     {
         return array_intersect_key(self::TYPES, array_flip($this->types));
+    }
+
+    public function countShown(int $messageCount): int
+    {
+        return $messageCount > self::MAX_MESSAGES ? self::FIRST_MESSAGES : $messageCount;
     }
 
     #[PreMount]

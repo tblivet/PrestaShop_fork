@@ -32,7 +32,7 @@ final class TranslationEditor
     /** The theme the translations belong to, none for the others */
     public ?string $theme = null;
 
-    /** The employee may only read: no Save, no Reset */
+    /** The employee may only read: no Save, no Restore default */
     public bool $readonly = false;
 
     #[PreMount]

@@ -31,6 +31,22 @@ class FlashMessagesTest extends TestCase
         $this->assertSame('danger', $component->getAlerts()['error']['type']);
     }
 
+    /**
+     * @dataProvider provideMessageCounts
+     */
+    public function testShowsTheFirstMessagesOfALongList(int $messageCount, int $expected): void
+    {
+        $this->assertSame($expected, (new FlashMessages())->countShown($messageCount));
+    }
+
+    public static function provideMessageCounts(): iterable
+    {
+        yield 'one' => [1, 1];
+        yield 'the most that all show' => [5, 5];
+        yield 'one more' => [6, 3];
+        yield 'many' => [78, 3];
+    }
+
     public function testRejectsUnknownType(): void
     {
         $this->expectException(InvalidOptionsException::class);

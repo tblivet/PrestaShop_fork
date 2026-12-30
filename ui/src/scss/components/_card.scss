@@ -24,12 +24,22 @@ $card-variants: (
 // heading of the page, its description under it and the card's actions at its end; its footer is the card's action bar
 $component-name: ps-card;
 
+// As tall with a button in it as without: the cards and the grids of a page line up
+@mixin ps-card-header-min-height {
+  min-height: calc(#{$btn-font-size * $btn-line-height + $btn-padding-y * 2} + 2 * #{$btn-border-width} + 2 * var(--#{$prefix}card-cap-padding-y) + var(--#{$prefix}card-border-width));
+}
+
 .#{$component-name} {
   &__header {
     display: flex;
     flex-wrap: wrap;
     gap: map-get($spacers, 2);
     align-items: center;
+  }
+
+  // Not the header above the card (layout="outside"), which is no .card-header
+  &__header.card-header {
+    @include ps-card-header-min-height();
   }
 
   &__title {

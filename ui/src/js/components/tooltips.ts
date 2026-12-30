@@ -36,6 +36,14 @@ export default function initTooltips(Tooltip: typeof BootstrapTooltip): void {
       element.removeAttribute('aria-describedby');
     }
   });
+  // A button its own click hides (Expand all, replaced by Collapse all) never sees the pointer leave: its tooltip would stay
+  document.addEventListener('click', (event) => {
+    const element = event.target instanceof Element ? event.target.closest(selectors.tooltip) : null;
+
+    if (element && element.getClientRects().length === 0) {
+      Tooltip.getInstance(element)?.hide();
+    }
+  });
   document.addEventListener('show.bs.dropdown', (event) => {
     const box = event.target instanceof Element ? event.target.closest(selectors.dropdownTooltip) : null;
 

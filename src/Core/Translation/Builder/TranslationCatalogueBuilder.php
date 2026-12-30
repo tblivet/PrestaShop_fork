@@ -17,7 +17,6 @@ use PrestaShop\PrestaShop\Core\Translation\Storage\Provider\CatalogueProviderFac
 use PrestaShop\PrestaShop\Core\Translation\Storage\Provider\Definition\OthersProviderDefinition;
 use PrestaShop\PrestaShop\Core\Translation\Storage\Provider\Definition\ProviderDefinitionInterface;
 use PrestaShop\PrestaShop\Core\Translation\Storage\Provider\Definition\ThemeProviderDefinition;
-use PrestaShop\PrestaShop\Core\Util\Inflector;
 use PrestaShopBundle\Translation\Provider\AbstractProvider;
 
 /**
@@ -70,7 +69,8 @@ class TranslationCatalogueBuilder
         // When getting messages for a domain, we have to do the reverse operation to match the catalogue domain
         $catalogueDomain = $domain;
         if ($catalogueDomain !== OthersProviderDefinition::OTHERS_DOMAIN_NAME) {
-            $catalogueDomain = ucfirst(Inflector::getInflector()->camelize($catalogueDomain));
+            // Only the underscores: a module's domain may hold hyphens (ModulesFooPersonaldata.addresses-tab)
+            $catalogueDomain = str_replace('_', '', ucwords($catalogueDomain, '_'));
         }
 
         $domainTranslation = $this->getRawCatalogue(

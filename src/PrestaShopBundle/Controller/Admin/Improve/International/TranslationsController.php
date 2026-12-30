@@ -173,7 +173,7 @@ class TranslationsController extends PrestaShopAdminController
             $route = $routeFinder->findRoute($request);
             $routeParameters = $routeFinder->findRouteParameters($request);
         } catch (InvalidModuleException $e) {
-            $this->addFlash('error', $this->trans('An error has occurred, this module does not exist: %s', [$e->getMessage()], 'Admin.International.Notification'));
+            $this->addFlash('error', $this->trans('This module does not exist: %s. Select another one.', [$e->getMessage()], 'Admin.International.Notification'));
 
             return $this->redirectToRoute('admin_international_translations_show_settings');
         }
@@ -195,7 +195,8 @@ class TranslationsController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.admin.translations_settings.add_update_language.form_handler')]
         FormHandlerInterface $formHandler,
         #[Autowire(service: 'prestashop.adapter.language.pack.importer')]
-        LanguagePackImporterInterface $languagePackImporter
+        LanguagePackImporterInterface $languagePackImporter,
+        LanguageRepositoryInterface $languageRepository
     ): RedirectResponse {
         $addUpdateLanguageForm = $formHandler->getForm();
         $addUpdateLanguageForm->handleRequest($request);
@@ -204,12 +205,15 @@ class TranslationsController extends PrestaShopAdminController
             $data = $addUpdateLanguageForm->getData();
             $isoCode = $data['iso_localization_pack'];
 
+            $isNewLanguage = $languageRepository->getOneByIsoCode($isoCode) === null;
             $errors = $languagePackImporter->import($isoCode);
 
             if (empty($errors)) {
                 $this->addFlash(
                     'success',
-                    $this->trans('The translations have been successfully added.', [], 'Admin.International.Notification')
+                    $isNewLanguage
+                        ? $this->trans('The language was added.', [], 'Admin.International.Notification')
+                        : $this->trans('The translations are up to date.', [], 'Admin.International.Notification')
                 );
 
                 return $this->redirectToRoute('admin_international_translations_show_settings');
@@ -355,7 +359,7 @@ class TranslationsController extends PrestaShopAdminController
             } else {
                 $this->addFlash(
                     'success',
-                    $this->trans('The translation was successfully copied.', [], 'Admin.International.Notification')
+                    $this->trans('The translations were copied.', [], 'Admin.International.Notification')
                 );
             }
         }

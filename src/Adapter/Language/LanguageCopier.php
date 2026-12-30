@@ -116,11 +116,12 @@ final class LanguageCopier implements LanguageCopierInterface
         }
 
         if (!empty($errors)) {
-            $errors[] = [
+            // First: a long list of files is folded after its first messages
+            array_unshift($errors, [
                 'key' => 'A part of the data has been copied but some of the language files could not be found.',
                 'domain' => 'Admin.International.Notification',
                 'parameters' => [],
-            ];
+            ]);
         }
 
         return $errors;
