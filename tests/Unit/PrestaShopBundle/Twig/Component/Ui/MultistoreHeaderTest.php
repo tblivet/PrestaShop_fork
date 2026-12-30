@@ -30,7 +30,7 @@ class MultistoreHeaderTest extends TestCase
             'allShopsCurrent' => false,
             'groups' => [],
             'sideMenu' => false,
-            'staysOnAllShops' => false,
+            'keptContext' => null,
             'sharedExceptMarked' => false,
             'sticky' => false,
         ], (new MultistoreHeader())->preMount(['context' => 'all']));
@@ -114,6 +114,8 @@ class MultistoreHeaderTest extends TestCase
         $this->assertSame(5, $header->getRowCount(), 'every group and shop, with or without a URL; not All shops');
         $header->lock = 'page';
         $this->assertTrue($header->isSwitchable(), 'a page shared by every shop keeps Change');
+        $header->lock = 'all_shops';
+        $this->assertFalse($header->isSwitchable(), 'a page that forces All shops stays there whatever is chosen');
         $header->lock = 'access';
         $this->assertFalse($header->isSwitchable());
     }

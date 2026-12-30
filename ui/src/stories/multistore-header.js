@@ -30,13 +30,13 @@ export const MULTISTORE_HEADER_DEFAULTS = {
   allShopsCurrent: false,
   groups: [],
   sideMenu: false,
-  staysOnAllShops: false,
+  keptContext: null,
   sharedExceptMarked: false,
   sticky: false,
 };
 
 export const MULTISTORE_CONTEXTS = ['all', 'group', 'shop'];
-export const MULTISTORE_LOCKS = ['page', 'access'];
+export const MULTISTORE_LOCKS = ['page', 'all_shops', 'access'];
 
 const ID = 'ps-multistore-switcher';
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -60,6 +60,7 @@ const SHARED_EXCEPT_MARKED = {
 };
 const LOCK = {
   page: 'Changes apply to all shops.',
+  all_shops: 'This page always applies to all shops.',
   access: { group: 'You can only work in this group.', shop: 'You can only work in this shop.' },
 };
 
@@ -112,7 +113,7 @@ const groupBlock = (group, index) => {
     + `<ul class="ps-multistore-header__shops" aria-labelledby="${ID}-g${index + 1}">${group.shops.map(shopRow).join('')}</ul></li>`;
 };
 
-const panel = ({ allShopsUrl, allShopsCurrent, groups, staysOnAllShops }) => {
+const panel = ({ allShopsUrl, allShopsCurrent, groups }) => {
   const total = groups.reduce((n, group) => n + 1 + group.shops.length, 0);
   const [modifier, target] = currentAttrs(allShopsCurrent, 'ps-multistore-header__entry');
   const allIcon = uiIcon(apps, { class: 'ps-multistore-header__row-icon' });
@@ -128,7 +129,7 @@ const panel = ({ allShopsUrl, allShopsCurrent, groups, staysOnAllShops }) => {
     + `<div class="offcanvas-header ps-multistore-header__panel-header"><h2 class="offcanvas-title ps-multistore-header__panel-title" id="${ID}-title">Change shop context</h2>`
     + '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>'
     + '<div class="ps-multistore-header__filter" role="search">'
-    + `<p class="ps-multistore-header__intro" id="${ID}-intro">${staysOnAllShops ? 'This page stays on All shops. The other pages open in the shop or group you choose.' : 'The page reloads for the shop or group you choose.'}</p>`
+    + `<p class="ps-multistore-header__intro" id="${ID}-intro">The page reloads for the shop or group you choose.</p>`
     + `<label class="form-label" for="${ID}-filter">Filter by shop or group name</label>`
     + `<input type="search" class="form-control" id="${ID}-filter" autocomplete="off" aria-describedby="${ID}-count" data-ps-action="multistore-filter">`
     + `<p class="ps-multistore-header__count" id="${ID}-count" data-ps-target="multistore-count" data-ps-data-count="%shown% of %total% shown" data-ps-data-total="%total% shops and groups" data-ps-data-empty="No shop or group matches your search.">${total} shops and groups</p></div>`
@@ -151,13 +152,17 @@ export default function multistoreHeader(props) {
   const setColor = colorUrl && !validColor(color) && context !== 'all'
     ? `<a class="icon-link ps-multistore-header__set-color" href="${colorUrl}" aria-label="Set a color for ${escape(name)}">${uiIcon(palette, { size: 'lg' })}Set a color</a>`
     : '';
-  // Change and the switcher unless the employee has nothing else to switch to; a page lock keeps them
-  const switchable = locked !== 'access';
+  // Change and the switcher: not where another context would change nothing, or when there is none
+  const switchable = !['all_shops', 'access'].includes(locked);
   const change = !switchable
     ? ''
     : `<button class="btn btn-secondary btn-sm ps-button" type="button" data-ps-data-busy-label="Loading..." aria-label="Change shop context" data-bs-toggle="offcanvas" data-bs-target="#${ID}" aria-controls="${ID}" aria-haspopup="dialog" aria-describedby="ps-multistore-header-scope">`
       + `${uiIcon(swapHoriz, { size: 'lg' })}<span class="ps-button__label">Change</span></button>`;
-  const lockText = locked === 'page' ? LOCK.page : (locked === 'access' ? LOCK.access[context] ?? LOCK.access.shop : null);
+  const lockText = {
+    page: LOCK.page,
+    all_shops: `${LOCK.all_shops}${p.keptContext ? ` The other pages stay on ${escape(p.keptContext)}.` : ''}`,
+    access: LOCK.access[context] ?? LOCK.access.shop,
+  }[locked];
   const scope = lockText
     ? `<p class="ps-multistore-header__lock"${switchable ? ' id="ps-multistore-header-scope"' : ''}>${uiIcon(lock, { size: 'lg', class: 'ps-multistore-header__lock-icon' })}<span class="ps-multistore-header__lock-text">${lockText}</span></p>`
     : `<p class="ps-multistore-header__scope" id="ps-multistore-header-scope">${p.sharedExceptMarked && context !== 'all' ? SHARED_EXCEPT_MARKED[context] : SCOPE[context]}</p>`;
