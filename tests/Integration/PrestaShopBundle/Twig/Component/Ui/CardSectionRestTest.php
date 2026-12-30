@@ -72,6 +72,20 @@ class CardSectionRestTest extends KernelTestCase
         $this->assertStringNotContainsString('Other settings', $html);
     }
 
+    public function testTheShopsComeAfterTheFieldsOfModules(): void
+    {
+        $html = $this->render([
+            'shop_association' => [ShopChoiceTreeType::class, [
+                'row_attr' => [],
+                'choices_tree' => [['name' => 'Default', 'id_shop' => null, 'children' => [['name' => 'PrestaShop', 'id_shop' => 1]]]],
+            ]],
+            'vat_prefix' => TextType::class,
+        ]);
+
+        preg_match_all('#<section class="ps-card-section"[^>]* id="([^"]+)">#', $html, $sections);
+        $this->assertSame(['country-more', 'country-more-shops'], $sections[1]);
+    }
+
     public function testWithoutMultistoreTheShopAssociationIsHiddenButStillPosted(): void
     {
         $html = $this->render(['shop_association' => [ShopChoiceTreeType::class, [

@@ -2026,3 +2026,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 
 - `node ui/.ai/bin/test-parity.mjs` checks that every `<twig:ui:*>` component has a test and that each of its props is in one; the lint CI and `ci-checks.mjs` run it.
 - Alert story: the docs name `<twig:ui:FlashMessages>` for a list of messages.
+
+## Shops, the last section of a form — 2026-12-30
+
+- Edit forms of the kit, in multistore: the "Shops" section (`#…-more-shops`) comes after "Other settings" (`#…-more`), the fields modules add. It was before. Without such a field, nothing changes.
