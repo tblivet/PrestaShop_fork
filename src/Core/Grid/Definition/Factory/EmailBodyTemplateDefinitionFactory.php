@@ -16,10 +16,20 @@ use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollection;
 use PrestaShopBundle\Form\Admin\Type\SearchAndResetType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Service\Attribute\Required;
 
 final class EmailBodyTemplateDefinitionFactory extends AbstractGridDefinitionFactory
 {
     public const GRID_ID = 'email_body_template';
+
+    private RequestStack $requestStack;
+
+    #[Required]
+    public function setRequestStack(RequestStack $requestStack): void
+    {
+        $this->requestStack = $requestStack;
+    }
 
     protected function getId()
     {
@@ -142,11 +152,19 @@ final class EmailBodyTemplateDefinitionFactory extends AbstractGridDefinitionFac
                         ],
                         'redirect_route' => 'admin_email_body_translation_index',
                         'redirect_route_params' => [
-                            'locale' => 'en',
+                            'locale' => $this->getLocale(),
                         ],
                     ])
                     ->setAssociatedColumn('actions')
             )
         ;
+    }
+
+    /**
+     * The language of the page listing the templates: Clear filters comes back to it
+     */
+    private function getLocale(): string
+    {
+        return (string) ($this->requestStack->getCurrentRequest()?->attributes->get('locale') ?? 'en');
     }
 }

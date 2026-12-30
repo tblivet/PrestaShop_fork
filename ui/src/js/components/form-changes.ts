@@ -151,7 +151,8 @@ export default function initFormChanges(): void {
   };
 
   // A pointer or a key, never a focus: a script may focus a field on load (the keyboard's Tab comes before its focus)
-  ['pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, start, true));
+  // (a rich text field says it itself, what happens in its frame is not seen here: rich-text.ts)
+  ['pointerdown', 'keydown', 'ps:edit-start'].forEach((type) => document.addEventListener(type, start, true));
 
   let pending = 0;
   const lookAgain = (event: Event): void => {

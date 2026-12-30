@@ -1874,3 +1874,25 @@ The Localization, Languages, Currencies and Geolocation pages, `<twig:ui:FlashMe
 - "Type of translation" stays. "Select the type of email content" → "Email content"; "Select your theme" → "Theme"; "Select your module" → "Module"; "Select your language" and "Please select the language you want to add or update" → "Language".
 - "Add / Update a language" → "Add or update a language"; its button → "Add or update". "Copy" (title) → "Copy translations"; "From", "To" → "Source language", "Source theme", "Destination language", "Destination theme".
 - "Warning: This will replace all of the existing data inside the destination language." → "The copy replaces all the translations of the destination language."
+
+## Rich text field and email translations — 2026-12-28
+
+`rich-text.ts` (new), `_rich-text.scss` (new), `ui_kit_layout.html.twig` (`formatted_textarea_widget`), `EmailBodyTranslation/{index,edit}.html.twig` and `Blocks/`, `EmailBodyTranslationController`, `EmailBodyTemplateDefinitionFactory`, `EmailBodyTemplateFilterFormFactory` (new). Story Forms/RichText.
+
+**Markup**
+- A `FormattedTextareaType` is `textarea[data-ps-ref="rich-text"]`, without the `autoload_rte` class. TinyMCE keeps its own icons, not Material Icons. `span.currentLength` and `span.maxLength` → the kit's count (`#<field id>_count`), not shown for a limit over 21844 characters.
+- Email form: `#email-body-template-form`, one card with the sections `#email-body-template-html` and `#email-body-template-text`. The field ids and `#save-button` are kept. `email_body_translation.bundle.js` and `email_body_translation_form.bundle.js` are not loaded with the kit on.
+
+**Hooks**
+- `initTinyMCE`, `tinymceEditorSetup` and `window.defaultTinyMceConfig` work as before.
+
+**Behaviour**
+- Kit: an email keeps its doctype, its head and its Outlook comments when it is saved. The old page still loses its head.
+- An email not changed is saved as it was, and its form follows unsaved changes.
+- List: the address of the search and of Clear filters comes from the server, in the language listed (both themes). A script of the page set them before.
+
+**Strings**
+- "Email body templates — %locale%" → "Email body templates: %language%", with the name of the language.
+- Kit: the note on `%d` and `%s`, which emails do not use → "Keep the words in braces, such as %example%. They are replaced when the email is sent."
+- Kit: "HTML content", "Text content" (titles) → "HTML version", "Text version". The fields keep their labels.
+- The alignment button of TinyMCE has a name, "Alignment" (both themes).

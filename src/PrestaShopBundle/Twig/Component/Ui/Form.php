@@ -30,7 +30,7 @@ final class Form
 {
     /** The field types the kit theme renders (a type is the block prefix before the field's own); the *_choice ones are choices */
     public const FIELD_TYPES = [
-        'button', 'choice', 'configurable_country_choice', 'country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'file', 'hidden',
+        'button', 'choice', 'configurable_country_choice', 'country_choice', 'csrf_token', 'currency_choice', 'date_picker', 'email', 'enum', 'file', 'formatted_textarea', 'hidden',
         'integer', 'locale_choice', 'material_choice_table', 'number', 'password', 'reset', 'shop_choice_tree', 'submit', 'switch', 'text', 'text_preview', 'text_with_length_counter',
         'text_with_recommended_length', 'textarea', 'translatable', 'zone_choice',
     ];
@@ -94,6 +94,10 @@ final class Form
                     return false;
                 }
             }
+            // A rich text per language: the translatable field shows and hides text fields only
+            if ('translatable' === $type && self::hasRichText($child)) {
+                return false;
+            }
             if (self::isCheckGroup($child)) {
                 continue;
             }
@@ -103,6 +107,17 @@ final class Form
         }
 
         return true;
+    }
+
+    private static function hasRichText(FormView $translatable): bool
+    {
+        foreach ($translatable->children as $language) {
+            if (in_array('formatted_textarea', $language->vars['block_prefixes'] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** A choice of several, expanded: its boxes are rendered with it (<twig:ui:CheckGroup>) */

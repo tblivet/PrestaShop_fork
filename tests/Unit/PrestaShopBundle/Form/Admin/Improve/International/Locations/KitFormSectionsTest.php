@@ -33,6 +33,7 @@ class KitFormSectionsTest extends TestCase
         yield 'zone' => ['Locations/ZoneType.php', 'Zone/Blocks/Ui/form.html.twig', 'zoneForm', ['shop_association']];
         yield 'currency' => ['Currencies/CurrencyType.php', 'Currency/Blocks/Ui/form.html.twig', 'currencyForm', ['shop_association']];
         yield 'language' => ['Language/LanguageType.php', 'Language/Blocks/Ui/form.html.twig', 'languageForm', ['shop_association']];
+        yield 'email body template' => ['../Design/MailTheme/EmailBodyTemplateEditType.php', 'EmailBodyTranslation/Blocks/Ui/form.html.twig', 'emailBodyTemplateEditForm', []];
         yield 'localization configuration' => ['Localization/LocalizationConfigurationType.php', 'Localization/Blocks/Ui/configuration.html.twig', 'configurationForm', []];
         yield 'tax' => ['Tax/TaxType.php', 'Tax/Blocks/Ui/form.html.twig', 'taxForm', []];
         yield 'tax options' => ['Tax/TaxOptionsType.php', 'Tax/Blocks/Ui/options.html.twig', 'form', []];

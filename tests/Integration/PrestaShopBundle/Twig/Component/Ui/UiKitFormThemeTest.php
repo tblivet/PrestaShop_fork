@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Tests\Integration\PrestaShopBundle\Twig\Component\Ui;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TextWithLengthCounterType;
 use PrestaShopBundle\Form\Admin\Type\TextWithRecommendedLengthType;
@@ -156,6 +157,28 @@ class UiKitFormThemeTest extends KernelTestCase
 
         $this->assertMatchesRegularExpression('#<textarea id="options_note" name="options\[note\]" maxlength="50" aria-describedby="options_note_count options_note_help" class="form-control">A note</textarea>\s*<div class="form-text ps-character-count" id="options_note_count"#', $html);
         $this->assertStringContainsString('data-ps-target="character-count-shown">6/50</span>', $html);
+    }
+
+    public function testARichTextIsATextAreaForTheEditorWithTheCountOfItsText(): void
+    {
+        $html = $this->render($this->countForm(FormattedTextareaType::class, ['limit' => 50], '<p>A note</p>'));
+
+        $this->assertMatchesRegularExpression('#<textarea id="options_note"[^>]* data-ps-ref="rich-text" data-ps-data-script="[^"]*/js/tiny_mce/tinymce\.min\.js[^"]*" data-ps-data-filemanager="[^"?]*filemanager/" maxlength="50"#', $html);
+        $this->assertStringContainsString('data-ps-target="character-count-shown">6/50</span>', $html);
+        $this->assertStringNotContainsString('autoload_rte', $html);
+    }
+
+    public function testARichTextOfMillionsOfCharactersHasNoCount(): void
+    {
+        $html = $this->render($this->countForm(FormattedTextareaType::class, ['limit' => FormattedTextareaType::LIMIT_MEDIUMTEXT_UTF8], 'A note'));
+
+        $this->assertStringContainsString('data-ps-ref="rich-text"', $html);
+        $this->assertStringNotContainsString('character-count', $html);
+    }
+
+    public function testARichTextNotLoadedByItselfIsATextArea(): void
+    {
+        $this->assertStringNotContainsString('data-ps-ref="rich-text"', $this->render($this->countForm(FormattedTextareaType::class, ['autoload' => false], 'A note')));
     }
 
     public function testAFieldWithALengthAdvisedSaysTheCharactersUsedOutOfIt(): void

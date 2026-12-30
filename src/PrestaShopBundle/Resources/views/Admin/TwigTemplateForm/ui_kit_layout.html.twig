@@ -396,12 +396,38 @@
   {%- if ownCount -%}
     {%- set countId = id ~ '_count' -%}
     {%- set countFor = id -%}
-    {%- set countLength = value|length -%}
+      {%- set countLength = counted_length ?? value|length -%}
     {%- set countLimit = max_length ?? null -%}
     {%- set countRecommended = recommended_length ?? null -%}
     {{- block('character_count') -}}
   {%- endif -%}
 {%- endblock counted_widget -%}
+
+{# A FormattedTextareaType: TinyMCE over the text area (ui/src/js/components/rich-text.ts), or the text area alone with
+ # autoload false. Its limit is the length of the text without its HTML; the count is shown for a limit an employee may
+ # reach, not for a column of millions of characters. autoload_rte is the old theme's hook: its script must not start a
+ # second editor #}
+{%- block formatted_textarea_widget -%}
+  {%- set max_length = attr.counter -%}
+  {%- set input_attr = {} -%}
+  {%- set input = 'textarea' -%}
+  {%- set counted = max_length <= constant('PrestaShopBundle\\Form\\Admin\\Type\\FormattedTextareaType::LIMIT_TEXT_UTF8') -%}
+  {%- set richText = 'autoload_rte' in attr.class -%}
+  {%- set attr = attr|filter((value, name) => name != 'counter')|merge({class: attr.class|replace({autoload_rte: ''})|trim}) -%}
+  {%- if richText -%}
+    {%- set attr = attr|merge({
+      'data-ps-ref': 'rich-text',
+      'data-ps-data-script': asset('tiny_mce/tinymce.min.js', 'front_js'),
+      'data-ps-data-filemanager': asset('filemanager/')|split('?')|first,
+    }) -%}
+  {%- endif -%}
+  {%- if counted -%}
+    {%- set counted_length = value|striptags|length -%}
+    {{- block('text_with_length_counter_widget') -}}
+  {%- else -%}
+    {{- block('textarea_widget') -}}
+  {%- endif -%}
+{%- endblock formatted_textarea_widget -%}
 
 {# The count under a field (counted_widget, translatable_widget), in the field's description; character-count.ts updates
  # it as the user types. countFor: the ids of the fields it counts, the shown one counted (the languages of a translatable

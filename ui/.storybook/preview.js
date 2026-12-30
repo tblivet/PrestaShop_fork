@@ -33,6 +33,7 @@ import initKpis from '../src/js/components/kpi';
 import initModalReturnFocus from '../src/js/components/modal-return-focus';
 import initPaginationJump from '../src/js/components/pagination-jump';
 import initQuickAccess from '../src/js/components/quick-access';
+import initRichText from '../src/js/components/rich-text';
 import initScrollFade from '../src/js/components/scroll-fade';
 import initStickyState from '../src/js/components/sticky-state';
 import initFormChanges, { trackForms } from '../src/js/components/form-changes';
@@ -188,6 +189,7 @@ const preview = {
         root.querySelectorAll('[data-bs-toggle="tab"], [data-bs-toggle="pill"]').forEach((node) => bootstrap.Tab.getOrCreateInstance(node));
         // As main.ts on DOMContentLoaded: the out-of-date KPIs fetch their value
         initKpis(root);
+        initRichText(root);
         // As main.ts on DOMContentLoaded: the address format builders draw their lines
         initAddressFormatBuilders(root);
         // As main.ts on DOMContentLoaded: "Select all" and its count follow the boxes
