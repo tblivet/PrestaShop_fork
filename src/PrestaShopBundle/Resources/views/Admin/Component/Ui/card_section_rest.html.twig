@@ -6,14 +6,22 @@
     in no section (a module adds them), then the shop association (multistore) in a Shops section, always the last one.
     Only the visible ones: the hidden fields and the token go with form_end(), so a module that adds only a hidden field
     adds no empty section.
-    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: countryForm, id: 'country-more'}) }} -#}
+    {{ include('@PrestaShop/Admin/Component/Ui/card_section_rest.html.twig', {form: countryForm, id: 'country-more'}) }}
+    readOnly: a settings form the employee may not save, its fields disabled as in the page's sections (DECISIONS.md #51) -#}
 {%- set fields = form.children|filter(field => not field.rendered and 'hidden' not in field.vars.block_prefixes) -%}
 {%- set others = fields|filter(field => 'shop_choice_tree' not in field.vars.block_prefixes) -%}
 {%- if others is not empty -%}
   <twig:ui:CardSection :id="id" :title="'Other settings'|trans({}, 'Admin.Global')" :description="'Settings added by your modules.'|trans({}, 'Admin.Global')">
-    {%- for field in others -%}
-      {{ form_row(field) }}
-    {%- endfor -%}
+    {%- set rows -%}
+      {%- for field in others -%}
+        {{ form_row(field) }}
+      {%- endfor -%}
+    {%- endset -%}
+    {%- if readOnly ?? false -%}
+      <fieldset class="ps-form-fields" disabled><twig:ui:Layout:Stack>{{ rows }}</twig:ui:Layout:Stack></fieldset>
+    {%- else -%}
+      {{ rows }}
+    {%- endif -%}
   </twig:ui:CardSection>
 {%- endif -%}
 {#- The shops an entity is available in (shop association), in a section of their own; hidden without multistore -#}
