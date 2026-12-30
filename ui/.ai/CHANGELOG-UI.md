@@ -2034,6 +2034,7 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 ## Shop band's lock, read-only employees — 2026-12-30
 
 - Shop band, on a page that edits what every shop shares (`multistoreShared`): the lock (`.ps-multistore-header__lock`) shows only where a shop or a group is chosen. With All shops, the same sentence has no lock (`.ps-multistore-header__scope`), as on the other pages.
-- Grids: a cell's link the employee may not open is its text only (the names of the Languages list for an employee who may only read).
+- Grids: a cell's link the employee may not open is its text only.
+- Languages (both themes): the name is no longer a link, as in the other International lists. The row and its Edit action open the edit page.
 - Preferences: an employee who may not save sees the fields disabled, as on the other settings pages. Each section's fields are in a `fieldset.ps-form-fields`.
 - "Other settings", the fields modules add, are disabled too in a settings form the employee may not save (`readOnly` of `card_section_rest.html.twig`).
