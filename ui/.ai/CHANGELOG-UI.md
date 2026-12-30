@@ -2021,3 +2021,8 @@ The translation editor, the list of the email translations, `_icon-link.scss`.
 - "Edit email template: %template% (%locale%)" → "Edit email template: %template% (%language%)", with the language's name.
 - "The email template content is invalid. JavaScript is not allowed in HTML email templates." → "The email template was not saved. Remove the JavaScript from the HTML version."
 - "An error occurred while processing the email template." → "The email template was not saved. Try again."
+
+## Tests of the components checked — 2026-12-30
+
+- `node ui/.ai/bin/test-parity.mjs` checks that every `<twig:ui:*>` component has a test and that each of its props is in one; the lint CI and `ci-checks.mjs` run it.
+- Alert story: the docs name `<twig:ui:FlashMessages>` for a list of messages.

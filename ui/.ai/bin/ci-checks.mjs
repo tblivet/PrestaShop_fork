@@ -64,6 +64,7 @@ const groups = [
   ],
   [
     ['Stories in sync', () => run(['node', 'ui/.ai/bin/story-parity.mjs'])],
+    ['Tests in sync', () => run(['node', 'ui/.ai/bin/test-parity.mjs'])],
     ['Context rules', () => inPhp('.ai/bin/generate-context-rules.php', '--dry-run')],
     ['Kit SCSS lint', () => run(['npm', 'run', 'lint:scss'], resolve(root, 'ui'))],
     ['Kit types', () => run(['npm', 'run', 'typecheck'], resolve(root, 'ui'))],

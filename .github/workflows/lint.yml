@@ -52,6 +52,9 @@ jobs:
       - name: UI kit components and their stories in sync
         run: node ui/.ai/bin/story-parity.mjs
 
+      - name: UI kit components and their tests in sync
+        run: node ui/.ai/bin/test-parity.mjs
+
   eslint:
     if: github.event_name != 'push' || !github.event.repository.private
     name: ESLint

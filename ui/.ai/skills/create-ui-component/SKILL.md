@@ -63,4 +63,4 @@ Generic behaviour goes to `ui/src/js/components/{name}.ts` (strict TypeScript), 
 
 ## 7. Verify
 
-`node ui/.ai/bin/story-markup.mjs` then `node ui/.ai/bin/story-parity.mjs` (every prop in the story's Props line and controls, every story with Twig code, snapshot current), `StoryMarkupTest` (the stories show what the component renders), `make admin-ui`, the two PHPUnit tests, `php vendor/bin/php-cs-fixer fix` and `phpstan` on the new PHP, the story in Storybook, then one real page using the component with `PS_UI_KIT=1`. Run the `ui-review` skill on that page.
+`node ui/.ai/bin/story-markup.mjs` then `node ui/.ai/bin/story-parity.mjs` (every prop in the story's Props line and controls, every story with Twig code, snapshot current) and `node ui/.ai/bin/test-parity.mjs` (every prop in a test), `StoryMarkupTest` (the stories show what the component renders), `make admin-ui`, the two PHPUnit tests, `php vendor/bin/php-cs-fixer fix` and `phpstan` on the new PHP, the story in Storybook, then one real page using the component with `PS_UI_KIT=1`. Run the `ui-review` skill on that page.
